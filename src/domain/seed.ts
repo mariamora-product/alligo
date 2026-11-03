@@ -142,7 +142,7 @@ const SPECS: SeedSpec[] = [
     minutesAgo: 290, ...p('Sara Molina', '7702 MFT', 'Citroën', 'C3', 'Verde', 2023),
     location: { address: 'Calle de Embajadores 180, Madrid', reference: '', source: 'manual' },
     incident: { type: 'accidente', canContinue: 'si', description: 'Rozadura con una columna del parking. Solo daños leves.' },
-    photos: ['lateral'],
+    photos: [],
     steps: [
       [{ type: 'start_review' }, 'gestor', 10],
       [{ type: 'assign', providerId: 'PR-2', providerName: 'Asistencia Centro 24 h', etaMinutes: 50 }, 'gestor', 16],
@@ -172,7 +172,7 @@ const PHOTO_SRC: Record<string, { src: string; view: 'frontal' | 'lateral_der' |
   rueda: { src: 'demo-photos/rueda.jpg', view: 'detalle' },
   capo: { src: 'demo-photos/capo.jpg', view: 'frontal' },
   bateria: { src: 'demo-photos/bateria.jpg', view: 'detalle' },
-  lateral: { src: 'demo-photos/lateral.svg', view: 'lateral_der' },
+  lateral: { src: 'demo-photos/lateral.jpg', view: 'lateral_der' },
   frontal: { src: 'demo-photos/frontal.svg', view: 'frontal' },
 };
 
