@@ -9,9 +9,9 @@ import type { Case, CaseAction, CaseLocation, Contact, Incident, Policy, Provide
  */
 
 export const DEMO_DRIVER = {
-  policy: { insurer: 'Mutua Demo', number: 'MD-2024-4821', holder: 'Lucía Martín' } satisfies Policy,
+  policy: { insurer: 'Mutua Demo', number: 'MD-2024-4821', holder: 'María Martín' } satisfies Policy,
   vehicle: { plate: '4821 LKM', make: 'SEAT', model: 'León', color: 'Gris', year: 2019, photo: 'vehicles/seat-leon.jpg' } satisfies Vehicle,
-  contact: { name: 'Lucía Martín', phone: '648 215 309' } satisfies Contact,
+  contact: { name: 'María Martín', phone: '648 215 309' } satisfies Contact,
 };
 
 export const PROVIDERS: Provider[] = [

@@ -21,7 +21,7 @@ export function DriverHome() {
 
   return (
     <>
-      <PageHeading eyebrow="Hola, Lucía">¿En qué te ayudamos?</PageHeading>
+      <PageHeading eyebrow="Hola, María">¿En qué te ayudamos?</PageHeading>
 
       {active && (
         <Link to={`/conductor/expediente/${active.id}`}
