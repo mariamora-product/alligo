@@ -1,4 +1,4 @@
-import { IconArrowRight, IconCar, IconColumns, IconList } from '../../ui/icons';
+import { IconArrowRight, IconCar, IconColumns, IconHeadset } from '../../ui/icons';
 import { Logo } from '../../ui/primitives';
 
 /**
@@ -19,7 +19,7 @@ export function Landing() {
         <ul className="mt-8 grid gap-4 sm:grid-cols-2">
           <li>
             <a href="./conductor.html" className="group flex h-full flex-col rounded-[var(--radius-ui)] border border-line bg-surface p-6 hover:border-indigo">
-              <IconCar size={28} />
+              <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconCar size={24} /></span>
               <span className="mt-4 text-[22px] font-bold leading-7" style={{ fontFamily: 'var(--font-display)' }}>Soy conductora</span>
               <span className="mt-1 text-[15px] text-ink-2">Se me ha parado el coche y pido ayuda desde el móvil.</span>
               <span className="mt-5 inline-flex items-center gap-1.5 font-semibold">Abrir la app <IconArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" /></span>
@@ -27,7 +27,7 @@ export function Landing() {
           </li>
           <li>
             <a href="./index.html#/gestor" className="group flex h-full flex-col rounded-[var(--radius-ui)] border border-line bg-surface p-6 hover:border-indigo">
-              <IconList size={28} />
+              <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconHeadset size={24} /></span>
               <span className="mt-4 text-[22px] font-bold leading-7" style={{ fontFamily: 'var(--font-display)' }}>Soy gestor</span>
               <span className="mt-1 text-[15px] text-ink-2">Atiendo las solicitudes de asistencia de la mutua.</span>
               <span className="mt-5 inline-flex items-center gap-1.5 font-semibold">Abrir la consola <IconArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" /></span>

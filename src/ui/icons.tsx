@@ -39,6 +39,7 @@ export const IconPlus = (p: P) => base({ ...p, children: <path d="M12 5v14M5 12h
 export const IconShield = (p: P) => base({ ...p, children: <path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6Z" /> });
 export const IconArrowRight = (p: P) => base({ ...p, children: <path d="M4 12h15M13 6l6 6-6 6" /> });
 export const IconList = (p: P) => base({ ...p, children: <path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1" /> });
+export const IconHeadset = (p: P) => base({ ...p, children: <><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="3" y="13" width="4" height="6" /><rect x="17" y="13" width="4" height="6" /><path d="M19 19v1a2 2 0 0 1-2 2h-4" /></> });
 export const IconCopy = (p: P) => base({ ...p, children: <><rect x="8" y="8" width="12" height="12" /><path d="M4 16V4h12" /></> });
 
 // Status glyphs: each state has its own shape, so status never depends on colour.
