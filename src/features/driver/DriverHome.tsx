@@ -60,8 +60,9 @@ export function DriverHome() {
         </div>
       </section>
 
+      {/* One request at a time: while one is in progress, its card at the top is the main action. */}
       <div className="mt-6 flex flex-col gap-2">
-        {draftStarted ? (
+        {active ? null : draftStarted ? (
           <>
             <Button variant="primary" size="lg" block onClick={() => navigate('/conductor/solicitud/ubicacion')}>
               Continuar mi solicitud
