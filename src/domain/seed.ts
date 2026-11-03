@@ -62,7 +62,7 @@ const SPECS: SeedSpec[] = [
   {
     minutesAgo: 14, ...p('Marta Ruiz', '1187 JRM', 'Toyota', 'Corolla', 'Azul', 2021),
     location: { address: 'Avenida de la Albufera 210, Madrid', reference: 'Frente al número 210', source: 'manual' },
-    incident: { type: 'accidente', canContinue: 'no_se', description: 'Golpe por alcance en un semáforo. Nadie herido.', occupants: 3, children: 1, ownSeats: true },
+    incident: { type: 'accidente', canContinue: 'no_se', description: 'Golpe por alcance en un semáforo. Nadie herido.', occupants: 3, children: 1, ownSeats: false },
     photos: [], steps: [],
   },
   {

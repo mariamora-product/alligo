@@ -31,7 +31,6 @@ async function fillRequest(driver: Page, opts: { photo: boolean; family?: boolea
     await driver.getByRole('button', { name: 'Una persona más' }).click();
     await driver.getByRole('checkbox', { name: /Viajan niños que necesitan sillita/ }).check();
     await driver.getByRole('button', { name: 'Un niño más' }).click();
-    await expect(driver.getByRole('checkbox', { name: /Llevamos nuestras sillitas/ })).not.toBeChecked();
   }
   await driver.getByLabel('Cuéntanos brevemente qué ha pasado').fill('El motor se ha parado y no arranca.');
   await driver.getByRole('button', { name: 'Continuar' }).click();

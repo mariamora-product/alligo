@@ -344,3 +344,7 @@ Tras enviar, la conductora no edita la solicitud: el gestor puede haber mandado 
 
 ## 17e. Campos al escribir en el móvil
 Mientras hay un campo con foco, la barra inferior deja de ser fija y pasa al final del formulario, para que el teclado y la barra no tapen el campo. El foco de los campos es de 2 px en total (borde + 1 px), igual que el estado de error.
+
+
+## 12m. Sin «llevamos nuestras sillitas»
+Se quitó la pregunta: una decisión menos en un momento de estrés. El taxi va siempre con tantas sillitas como niños se indiquen; si la familia lleva las suyas, no estorba. El modelo conserva el campo por si la mutua quiere recuperarlo.
