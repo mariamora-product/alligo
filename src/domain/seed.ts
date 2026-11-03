@@ -67,7 +67,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     minutesAgo: 22, ...p('Jorge Peña', '5562 HZF', 'Volkswagen', 'Golf', 'Negro', 2016),
-    location: { address: 'M-30, salida 7, calzada exterior', reference: '', source: 'manual' },
+    location: { address: 'A-4, km 52, sentido Córdoba', reference: 'Arcén derecho, pasado el cartel de Aranjuez', source: 'manual' },
     incident: { type: 'averia', canContinue: 'no', description: 'Sale humo del capó y huele a quemado.', occupants: 4 },
     photos: ['capo'], steps: [[{ type: 'start_review' }, 'gestor', 4]],
   },
@@ -170,7 +170,7 @@ export function newDraft(id: string, idempotencyKey: string, now: Date, over: Pa
 
 const PHOTO_SRC: Record<string, { src: string; view: 'frontal' | 'lateral_der' | 'detalle' }> = {
   rueda: { src: 'demo-photos/rueda.jpg', view: 'detalle' },
-  capo: { src: 'demo-photos/capo.svg', view: 'frontal' },
+  capo: { src: 'demo-photos/capo.jpg', view: 'frontal' },
   bateria: { src: 'demo-photos/bateria.svg', view: 'detalle' },
   lateral: { src: 'demo-photos/lateral.svg', view: 'lateral_der' },
   frontal: { src: 'demo-photos/frontal.svg', view: 'frontal' },

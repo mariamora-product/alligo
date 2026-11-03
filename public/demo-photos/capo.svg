@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-label="Capó delantero">
-<rect width="640" height="480" fill="#c9ccd8"/><rect y="380" width="640" height="100" fill="#b3b7c6"/>
-<path d="M120 300 l60-90 h280 l60 90 v60 h-400z" fill="#5b6280"/><rect x="150" y="300" width="80" height="26" fill="#d9dce6"/><rect x="410" y="300" width="80" height="26" fill="#d9dce6"/><path d="M300 150 q20 -40 0 -80 M340 160 q20 -40 0 -80" stroke="#9aa0b4" stroke-width="10" fill="none"/>
-<text x="24" y="452" font-family="Inter,Arial,sans-serif" font-size="22" fill="#22294F">Capó delantero</text></svg>
