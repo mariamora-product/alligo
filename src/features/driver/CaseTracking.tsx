@@ -76,9 +76,12 @@ export function CaseTracking({ id }: { id: string }) {
 
       {c.status !== 'completed' && (
         <div className="mt-6 flex flex-col gap-2">
-          <LinkButton href={`tel:${INSURER_PHONE.replace(/\s/g, '')}`} variant="secondary" block icon={<IconPhone size={18} />}>
-            Llamar a Mutua Solana · {INSURER_PHONE}
-          </LinkButton>
+          {/* Once a crew is assigned, its «Llamar» is the single way to call (same masked line). */}
+          {!c.assignment?.crew && (
+            <LinkButton href={`tel:${INSURER_PHONE.replace(/\s/g, '')}`} variant="secondary" block icon={<IconPhone size={18} />}>
+              Llamar a Mutua Solana · {INSURER_PHONE}
+            </LinkButton>
+          )}
           <p className="text-[14px] text-ink-2">Si la situación cambia y hay peligro, llama al 112.</p>
         </div>
       )}
