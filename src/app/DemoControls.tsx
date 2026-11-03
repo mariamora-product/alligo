@@ -66,7 +66,7 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
       </button>
       {open && (
         <div id="scenarios-panel" ref={panel} role="group" aria-label="Escenarios"
-          className="anim-in absolute right-0 top-13 z-50 max-h-[calc(100dvh-80px)] w-[min(360px,calc(100vw-24px))] overflow-y-auto rounded-[var(--radius-ui)] border border-dashed border-ink-2 bg-surface p-4 text-left text-ink shadow-[0_12px_32px_-12px_rgb(34_41_79/0.35)]">
+          className="anim-in z-50 overflow-y-auto max-sm:fixed max-sm:inset-x-3 max-sm:top-[68px] max-sm:max-h-[calc(100dvh-80px)] sm:absolute sm:right-0 sm:top-13 sm:max-h-[calc(100dvh-80px)] sm:w-[360px] overflow-y-auto rounded-[var(--radius-ui)] border border-dashed border-ink-2 bg-surface p-4 text-left text-ink shadow-[0_12px_32px_-12px_rgb(34_41_79/0.35)]">
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="font-semibold">Escenarios</p>
