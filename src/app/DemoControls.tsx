@@ -4,7 +4,7 @@ import { navigate } from '../lib/router';
 import { resetDemo } from '../state/reset';
 import { demoStore, useDemo } from '../state/demo';
 import { incidentInProgress, incomingRequest, requestWithoutPhotos } from '../state/scenarios';
-import { IconCamera, IconColumns, IconFlask, IconReset, IconSend, IconX } from '../ui/icons';
+import { IconCamera, IconColumns, IconFlask, IconHome, IconReset, IconSend, IconX } from '../ui/icons';
 import { Button } from '../ui/primitives';
 import { toast } from '../ui/toast';
 
@@ -120,7 +120,7 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
               </a>
             )}
             <a href="./index.html#/" className="flex min-h-11 items-center gap-2 rounded-[var(--radius-ui)] px-2 font-medium hover:bg-soft">
-              <IconReset size={18} className="rotate-0" /> Volver a la pantalla inicial
+              <IconHome size={18} /> Volver a elegir conductora o gestor
             </a>
           </div>
 
