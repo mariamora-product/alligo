@@ -348,3 +348,6 @@ Mientras hay un campo con foco, la barra inferior deja de ser fija y pasa al fin
 
 ## 12m. Sin «llevamos nuestras sillitas»
 Se quitó la pregunta: una decisión menos en un momento de estrés. El taxi va siempre con tantas sillitas como niños se indiquen; si la familia lleva las suyas, no estorba. El modelo conserva el campo por si la mutua quiere recuperarlo.
+
+## 17f. «Siguiente paso»: un icono, una columna
+Solo el título lleva icono. Todo lo demás (plazo, «Asignar asistencia», «¿Falta algún dato?») cuelga del título con sangría hasta el texto, sin iconos propios que compitan. El plazo es una línea secundaria; si está vencido, una etiqueta naranja «Fuera de plazo». Todos los desplegables usan el mismo componente que los campos (altura, borde, foco, flecha) y ocupan todo el ancho, incluido el filtro de la bandeja.

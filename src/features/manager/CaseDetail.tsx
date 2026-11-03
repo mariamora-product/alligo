@@ -16,7 +16,7 @@ import { Link } from '../../lib/router';
 import { fmtAge, fmtDateTime, fmtTime } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { repo, useCase } from '../../state/cases';
-import { IconChevronLeft, IconClock, IconInfo, IconPhone, IconPin, IconQuestion, IconTruck, STATUS_ICON } from '../../ui/icons';
+import { IconChevronLeft, IconInfo, IconPhone, IconPin, IconTruck, STATUS_ICON } from '../../ui/icons';
 import { Button, Dialog, Notice, Select, StatusTag, TextArea, TextField } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
@@ -136,10 +136,10 @@ function NextStep({ c }: { c: Case }) {
 
   return (
     <section aria-labelledby="next-h" className="rounded-[var(--radius-ui)] border-2 border-indigo bg-surface p-5">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h2 id="next-h" className="flex items-center gap-2 text-[20px] font-bold"><Icon size={20} className="shrink-0" /> Siguiente paso</h2>
-        <Deadline c={c} />
-      </div>
+      <h2 id="next-h" className="flex items-center gap-3 text-[20px] font-bold"><Icon size={20} className="shrink-0" /> Siguiente paso</h2>
+      {/* Everything below hangs from the title, indented past the icon: one icon, one column, sub-sections read as part of it. */}
+      <div className="pl-8">
+      <Deadline c={c} />
 
       {c.status === 'submitted' && (
         <>
@@ -152,9 +152,9 @@ function NextStep({ c }: { c: Case }) {
       )}
 
       {c.status === 'reviewing' && (
-        <div className="mt-2 grid gap-5 lg:grid-cols-2">
+        <div className="mt-4 grid gap-6 lg:grid-cols-2 lg:gap-8">
           <AssignForm c={c} act={act} />
-          <ClarifyForm c={c} act={act} />
+          <div className="border-t border-line pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"><ClarifyForm c={c} act={act} /></div>
         </div>
       )}
 
@@ -202,6 +202,7 @@ function NextStep({ c }: { c: Case }) {
       )}
 
       {act.error && <Notice tone="error" className="mt-4" title="No se ha aplicado el cambio">{act.error}</Notice>}
+      </div>
     </section>
   );
 }
@@ -214,14 +215,11 @@ function Deadline({ c }: { c: Case }) {
   const d = nextStepDeadline(c);
   if (!d) return null;
   const late = now > d.dueAt;
+  const due = fmtTime(new Date(d.dueAt).toISOString());
   return (
-    <p className="flex items-start gap-2 text-[15px] leading-6">
-      <IconClock size={20} className="mt-0.5 shrink-0" />
-      {late ? (
-        <span className="font-semibold">Fuera de plazo · {DEADLINE_LABEL[d.step]} antes de las {fmtTime(new Date(d.dueAt).toISOString())}</span>
-      ) : (
-        <span>{DEADLINE_LABEL[d.step]} antes de las <span className="font-semibold tabular">{fmtTime(new Date(d.dueAt).toISOString())}</span> (objetivo {d.targetMin} min)</span>
-      )}
+    <p className="mt-1 text-[14px] text-ink-2">
+      {late && <span className="mr-2 inline-flex rounded-[4px] bg-[var(--color-alert)] px-1.5 text-[12px] font-semibold text-ink">Fuera de plazo</span>}
+      {DEADLINE_LABEL[d.step]} antes de las <span className="font-semibold text-ink tabular">{due}</span> · objetivo {d.targetMin} min
     </p>
   );
 }
@@ -249,7 +247,7 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
 
   return (
     <form onSubmit={submit} noValidate aria-labelledby="assign-h" className="flex flex-col gap-3">
-      <h3 id="assign-h" className="flex items-center gap-2 font-sans text-[16px] font-semibold"><IconTruck size={18} /> Asignar asistencia</h3>
+      <h3 id="assign-h" className="font-sans text-[16px] font-semibold">Asignar asistencia</h3>
       {c.photos.length === 0 && <p className="text-[14px] text-ink-2">No hay fotos. No son necesarias para asignar.</p>}
       <Select label="Proveedor" value={provider} onChange={(e) => setProvider(e.target.value)} error={errors.provider}
         hint="Proveedores de la red de asistencia de Mutua Solana.">
@@ -290,8 +288,8 @@ function ClarifyForm({ c, act }: { c: Case; act: Act }) {
   };
 
   return (
-    <form onSubmit={submit} noValidate aria-labelledby="clar-h" className="flex flex-col gap-3 lg:border-l lg:border-line lg:pl-5">
-      <h3 id="clar-h" className="flex items-center gap-2 font-sans text-[16px] font-semibold"><IconQuestion size={18} /> ¿Falta algún dato?</h3>
+    <form onSubmit={submit} noValidate aria-labelledby="clar-h" className="flex flex-col gap-3">
+      <h3 id="clar-h" className="font-sans text-[16px] font-semibold">¿Falta algún dato?</h3>
       <TextArea label="Pregunta" rows={3} value={msg} counter={MAX_MESSAGE} error={error}
         hint="Una sola pregunta concreta. Aparecerá en el seguimiento del móvil."
         onChange={(e) => { setMsg(e.target.value); if (error) setError(undefined); }} />

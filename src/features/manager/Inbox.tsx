@@ -11,7 +11,7 @@ import { IconCamera, IconChevronDown, IconClock, IconSearch, IconUser } from '..
 import { isOverdue } from '../../domain/sla';
 import { occupantsLabel, taxiSuggested } from '../../domain/occupants';
 import { unseenUpdates } from '../../domain/updates';
-import { Button, StatusTag } from '../../ui/primitives';
+import { Button, StatusTag, Select, inputCls } from '../../ui/primitives';
 
 type Filter = 'open' | 'all' | CaseStatus;
 const FILTERS: Array<{ value: Filter; label: string }> = [
@@ -63,16 +63,12 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
           <div className="relative">
             <IconSearch size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
             <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="AG-0141 o 4821 LKM"
-              className="min-h-11 w-full rounded-[var(--radius-ui)] border border-line-strong bg-surface pl-10 pr-3 text-[15px] placeholder:text-ink-3 focus:outline-2 focus:outline-offset-0 focus:outline-indigo" />
+              className={clsx(inputCls(), 'min-h-12 pl-10')} />
           </div>
         </div>
-        <div>
-          <label htmlFor="st" className="mb-1.5 block text-[14px] font-semibold">Estado</label>
-          <select id="st" value={filter} onChange={(e) => setFilter(e.target.value as Filter)}
-            className="min-h-11 w-full rounded-[var(--radius-ui)] border border-line-strong bg-surface px-3 text-[15px] focus:outline-2 focus:outline-offset-0 focus:outline-indigo">
-            {FILTERS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-        </div>
+        <Select label="Estado" value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
+          {FILTERS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </Select>
       </div>
 
       <p className="mt-3 text-[14px] text-ink-2" aria-live="polite">

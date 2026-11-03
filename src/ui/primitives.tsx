@@ -102,7 +102,8 @@ function Label({ htmlFor, label, optional }: { htmlFor: string; label: string; o
   );
 }
 
-const inputCls = (error?: string) =>
+/** Shared look of every field (inputs, textareas, selects). */
+export const inputCls = (error?: string) =>
   clsx(
     'block w-full rounded-[var(--radius-ui)] border bg-surface px-3.5 text-[16px] text-ink placeholder:text-ink-3',
     'focus:outline-offset-0',
