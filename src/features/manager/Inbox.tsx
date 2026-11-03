@@ -84,7 +84,11 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
           <Button variant="secondary" className="mt-3" onClick={() => { setQuery(''); setFilter('open'); }}>Quitar filtros</Button>
         </div>
       ) : (
-        <div className="mt-2 overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface scrollbar-thin">
+        <>
+        <ul className={clsx('mt-2 flex flex-col gap-2', compact ? 'hidden' : 'md:hidden')}>
+          {rows.map((c) => <CardRow key={c.id} c={c} now={now} />)}
+        </ul>
+        <div className={clsx('mt-2 overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface scrollbar-thin', !compact && 'max-md:hidden')}>
           <table className="w-full border-collapse text-left text-[15px]">
             <caption className="sr-only">Expedientes de Mutua Solana. Usa la cabecera Antigüedad para cambiar el orden.</caption>
             <thead className="border-b border-line bg-soft text-[13px] text-ink-2">
@@ -106,8 +110,39 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
             </tbody>
           </table>
         </div>
+        </>
       )}
     </section>
+  );
+}
+
+/** Small screens: one card per case, nothing cut off. */
+function CardRow({ c, now }: { c: Case; now: number }) {
+  const isFresh = useFreshIds().includes(c.id);
+  const taxi = taxiSuggested(c).suggested;
+  return (
+    <li>
+      <Link to={`/gestor/${c.id}`}
+        className={clsx('block rounded-[var(--radius-ui)] border bg-surface p-4 hover:bg-soft', isFresh ? 'border-coral shadow-[inset_4px_0_0_var(--color-coral)]' : 'border-line')}>
+        <span className="flex items-start justify-between gap-3">
+          <span className="flex items-center gap-2">
+            <span className={clsx('tabular', c.status === 'submitted' ? 'font-bold' : 'font-semibold')}>{c.id}</span>
+            {isFresh && <span className="rounded-[4px] bg-coral px-1.5 text-[12px] font-semibold text-on-coral">Nueva</span>}
+          </span>
+          <StatusTag status={c.status} />
+        </span>
+        <span className="mt-2 block text-[15px]">
+          {c.incident.type && INCIDENT_LABEL[c.incident.type]} · <span className="tabular">{c.vehicle.plate}</span> · {c.vehicle.make} {c.vehicle.model}
+        </span>
+        <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-ink-2">
+          <span className="tabular">{fmtAge(c.submittedAt ?? c.createdAt, now)}</span>
+          {c.incident.canContinue && <span>{CAN_CONTINUE_LABEL[c.incident.canContinue]}</span>}
+          {taxi && <span className="inline-flex items-center gap-1 font-medium text-ink"><IconUser size={14} />{occupantsLabel(c)}</span>}
+          {c.photos.length > 0 && <span className="inline-flex items-center gap-1"><IconCamera size={14} />{c.photos.length}<span className="sr-only"> fotos</span></span>}
+          {isOverdue(c, now) && <span className="inline-flex items-center gap-1 font-semibold text-ink"><IconClock size={14} />Fuera de plazo</span>}
+        </span>
+      </Link>
+    </li>
   );
 }
 

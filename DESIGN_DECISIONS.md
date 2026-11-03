@@ -194,8 +194,11 @@ horizontal, así que no se corta información esencial.
 - Índigo `#22294F`: base, texto y superficies oscuras.
 - Coral `#FF4E45`: solo la acción principal de cada pantalla y acentos. Texto sobre coral en `#14182F`.
 - Neutros de la guía para todo lo demás.
-- Los estados se expresan con **icono propio + texto** sobre superficies neutras. La paleta de estados y
-  los badges de versiones anteriores no se usan.
+- Los estados se expresan con **icono propio + texto** y un color suave por **significado para el gestor**:
+  ámbar = recibida, nadie la ha mirado; azul = esperando a la conductora; índigo = en curso; verde = completada.
+  El briefing retiraba la paleta de estados anterior por su aspecto; esta se ha rehecho para convivir con el
+  índigo y el coral, con texto oscuro sobre fondos suaves (contraste ≥ 7:1). El coral sigue reservado a la
+  acción principal.
 - Los errores llevan icono, texto y un borde: el coral nunca es la única señal.
 - Titulares en **DM Sans** 700 (ver 17b), interfaz en Inter 400/500/600.
 - Radio de 8 px y espaciado 4/8/12/16/24/32.

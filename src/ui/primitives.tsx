@@ -226,14 +226,30 @@ export function Notice({ tone = 'info', title, children, action, className, live
 }
 
 /** Status shown as glyph + text on a neutral surface. Never colour alone. */
+const TONE = {
+  new: 'border-st-new-line bg-st-new-bg text-st-new-fg',
+  wait: 'border-st-wait-line bg-st-wait-bg text-st-wait-fg',
+  active: 'border-st-active-line bg-st-active-bg text-st-active-fg',
+  done: 'border-st-done-line bg-st-done-bg text-st-done-fg',
+};
+/** New (manager must act) · waiting on the driver · in progress · done. */
+const STATUS_TONE: Record<CaseStatus, string> = {
+  draft: TONE.active,
+  submitted: TONE.new,
+  needs_information: TONE.wait,
+  reviewing: TONE.active,
+  assigned: TONE.active,
+  en_route: TONE.active,
+  completed: TONE.done,
+};
+
 export function StatusTag({ status, audience = 'manager', className }: { status: CaseStatus; audience?: 'driver' | 'manager'; className?: string }) {
   const copy = STATUS_COPY[status];
   const Icon = STATUS_ICON[copy.icon];
-  const attention = status === 'submitted'; // the only state waiting on the manager with no one looking at it
   return (
     <span className={clsx(
       'inline-flex items-center gap-1.5 whitespace-nowrap rounded-[6px] border px-2 py-0.5 text-[13px] font-medium',
-      status === 'completed' ? 'border-line bg-surface text-ink-2' : attention ? 'border-indigo bg-surface text-ink' : 'border-line bg-soft text-ink',
+      STATUS_TONE[status],
       className,
     )}>
       <Icon size={15} />
