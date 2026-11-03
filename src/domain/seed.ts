@@ -22,8 +22,8 @@ export const PROVIDERS: Provider[] = [
 
 export const EXAMPLE_DRAFT = {
   location: {
-    address: 'Calle de Alcalá 512, Madrid',
-    reference: 'Junto a la gasolinera, en el carril de servicio',
+    address: 'A-45, km 147, sentido Málaga · Antequera (Málaga)',
+    reference: 'Arcén derecho, pasada el área de servicio',
     source: 'manual',
   } satisfies CaseLocation,
   incident: {

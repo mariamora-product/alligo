@@ -9,11 +9,13 @@ export interface DemoState {
   failNextSubmit: boolean;
   failNextPhoto: boolean;
   latencyMs: number;
+  /** Presentation: «Usar mi ubicación» returns a position near Antequera instead of the real GPS. */
+  simulateLocation: boolean;
 }
 
-export const demoStore = createStore<DemoState>(() => ({ failNextSubmit: false, failNextPhoto: false, latencyMs: 700 }), {
+export const demoStore = createStore<DemoState>(() => ({ failNextSubmit: false, failNextPhoto: false, latencyMs: 700, simulateLocation: false }), {
   key: 'alligo-demo',
-  version: 1,
+  version: 2,
   pick: (s) => s,
 });
 

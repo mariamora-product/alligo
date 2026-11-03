@@ -4,7 +4,7 @@ import { navigate } from '../lib/router';
 import { resetDemo } from '../state/reset';
 import { demoStore, useDemo } from '../state/demo';
 import { incidentInProgress, incomingRequest, requestWithoutPhotos } from '../state/scenarios';
-import { IconCamera, IconColumns, IconFlask, IconReset, IconSend, IconX } from '../ui/icons';
+import { IconCamera, IconColumns, IconFlask, IconLocate, IconReset, IconSend, IconX } from '../ui/icons';
 import { Button } from '../ui/primitives';
 import { toast } from '../ui/toast';
 
@@ -30,6 +30,7 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
   const [confirmReset, setConfirmReset] = useState(false);
   const failSubmit = useDemo((s) => s.failNextSubmit);
   const failPhoto = useDemo((s) => s.failNextPhoto);
+  const simLocation = useDemo((s) => s.simulateLocation);
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 
@@ -112,6 +113,13 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
             <Toggle checked={failPhoto} onChange={(v) => demoStore.set({ failNextPhoto: v })}
               icon={<IconCamera size={18} />} label="Fallar la próxima foto"
               hint="La siguiente foto no se guardará. El estado de la solicitud no cambia." />
+          </fieldset>
+
+          <fieldset className="mt-3 border-t border-line pt-3">
+            <legend className="sr-only">Ubicación</legend>
+            <Toggle checked={simLocation} onChange={(v) => demoStore.set({ simulateLocation: v })}
+              icon={<IconLocate size={18} />} label="Simular ubicación en Antequera"
+              hint="«Usar mi ubicación» devuelve un punto de la A-45 o la A-92 en vez del GPS. Útil donde el navegador no da acceso al GPS." />
           </fieldset>
 
           <div className="mt-3 flex flex-col gap-1 border-t border-line pt-3">

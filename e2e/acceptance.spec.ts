@@ -135,7 +135,7 @@ test('pedir ayuda sin fotos y recuperar un envío fallido sin duplicados', async
   await expect(page.getByText('Llegada estimada: Pendiente de confirmar')).toBeVisible();
 });
 
-test('ubicación sin geolocalización y datos conservados al retroceder y cambiar de vista', async ({ browser }) => {
+test('ubicación automática o escrita a mano y datos conservados al retroceder y cambiar de vista', async ({ browser }) => {
   const context = await browser.newContext({ permissions: [], viewport: MOBILE }); // geolocation not granted
   const page = await context.newPage();
   await fresh(page);
@@ -148,6 +148,7 @@ test('ubicación sin geolocalización y datos conservados al retroceder y cambia
 
   await page.getByRole('button', { name: 'Usar mi ubicación' }).click();
   await expect(page.getByText(/No tenemos permiso para usar tu ubicación|No hemos podido obtener tu posición/)).toBeVisible();
+  // Manual entry is always enough.
   await page.getByLabel('Dirección o punto kilométrico').fill('Calle de Alcalá 512, Madrid');
   await page.getByLabel(/Referencia/).fill('Junto a la gasolinera');
   await page.getByRole('button', { name: 'Continuar' }).click();
@@ -163,6 +164,29 @@ test('ubicación sin geolocalización y datos conservados al retroceder y cambia
   await expect(page.getByLabel('Dirección o punto kilométrico')).toHaveValue('Calle de Alcalá 512, Madrid');
   await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByLabel('Cuéntanos brevemente qué ha pasado')).toHaveValue('Pinchazo');
+  await context.close();
+});
+
+test('«Usar mi ubicación» pide permiso, usa el GPS y convierte la posición en una dirección', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: MOBILE, permissions: ['geolocation'], geolocation: { latitude: 37.0412, longitude: -4.5873, accuracy: 15 } });
+  const page = await context.newPage();
+  let asked = '';
+  await page.route('https://nominatim.openstreetmap.org/**', (route) => {
+    asked = route.request().url();
+    return route.fulfill({ json: { address: { road: 'Autovía A-45', town: 'Antequera', province: 'Málaga' } } });
+  });
+  await fresh(page);
+  await page.goto('/conductor.html#/conductor/solicitud/ubicacion');
+  await page.getByRole('button', { name: 'Usar mi ubicación' }).click();
+  await expect(page.getByLabel('Dirección o punto kilométrico')).toHaveValue('Autovía A-45 · Antequera (Málaga)');
+  expect(asked).toContain('lat=37.0412');
+  // If the address lookup fails, the coordinates are kept and a reference is requested.
+  await page.unroute('https://nominatim.openstreetmap.org/**');
+  await page.route('https://nominatim.openstreetmap.org/**', (route) => route.abort());
+  await page.getByLabel('Dirección o punto kilométrico').fill('');
+  await page.getByRole('button', { name: 'Usar mi ubicación' }).click();
+  await expect(page.getByLabel('Dirección o punto kilométrico')).toHaveValue(/Posición GPS 37\.04/);
+  await expect(page.getByText(/Tenemos tu posición, pero no la dirección/)).toBeVisible();
   await context.close();
 });
 
@@ -184,7 +208,7 @@ test('un fallo al subir una foto no cambia el estado', async ({ context, page })
   await fillRequest(page, { photo: false });
   await page.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click();
   await expect(page.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
-  await page.evaluate(() => localStorage.setItem('alligo-demo', JSON.stringify({ v: 1, data: { failNextSubmit: false, failNextPhoto: true, latencyMs: 300 } })));
+  await page.evaluate(() => localStorage.setItem('alligo-demo', JSON.stringify({ v: 2, data: { failNextSubmit: false, failNextPhoto: true, latencyMs: 300, simulateLocation: false } })));
   await page.reload();
   await page.locator('input[type=file]').first().setInputFiles(PHOTO);
   await expect(page.getByText(/No se ha podido subir la foto/)).toBeVisible();

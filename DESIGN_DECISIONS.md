@@ -110,11 +110,15 @@ vez, el segundo recibe «Este expediente ya tiene un proveedor asignado».
 - Pocos campos: ubicación, tipo, si puede circular, descripción corta y teléfono precargado.
 - No hay cuestionario de seguros.
 
-### 10. Ubicación honesta
-«Usar mi ubicación» pide permiso al navegador. Si no se concede, se explica y se sigue con la dirección
-escrita: es suficiente para pedir ayuda. Sin APIs externas no hay geocodificación inversa, así que las
-coordenadas se guardan tal cual y se pide añadir una referencia. El gestor ve de dónde salió la dirección
-(escrita, GPS o ejemplo simulado).
+### 10. Ubicación: GPS real y siempre editable
+«Usar mi ubicación» pide permiso al navegador, toma la posición del GPS y la convierte en una dirección legible
+con el geocodificador inverso de OpenStreetMap (Nominatim). La conductora puede corregirla o escribirla a mano:
+la dirección escrita basta para pedir ayuda. Si niega el permiso, se le explica cómo activarlo y se sigue a mano.
+Si falla la búsqueda de la dirección, se guardan las coordenadas y se pide una referencia. El gestor ve de dónde
+salió la dirección (escrita o GPS del móvil) y las coordenadas.
+**Límite:** el visor de artefactos de claude.ai no permite pedir el GPS. Para presentar ahí, «Escenarios →
+Simular ubicación en Antequera» devuelve un punto de la A-45 o la A-92 junto a Antequera (Málaga).
+En producción, el geocodificador debería ser un servicio contratado: Nominatim público tiene límites de uso.
 
 ### 11. Nada se pierde
 El borrador se guarda en cada cambio. Retroceder, cambiar de rol o recargar conserva lo escrito. La

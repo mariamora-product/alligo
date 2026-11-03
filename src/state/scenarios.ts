@@ -61,7 +61,7 @@ export function incidentInProgress(): Promise<Case> {
     let c = await repo.submit(draft);
     for (const action of [
       { type: 'start_review' as const },
-      { type: 'request_information' as const, message: '¿Estás en el carril de servicio o en la calzada principal?' },
+      { type: 'request_information' as const, message: '¿Estás en el arcén o dentro de un carril de circulación?' },
     ]) {
       const r = await repo.apply(c.id, action, 'gestor');
       if (r.ok) c = r.value;

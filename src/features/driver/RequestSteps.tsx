@@ -4,6 +4,7 @@ import type { CanContinue, IncidentType } from '../../domain/types';
 import { MAX_DESCRIPTION, validateDetails, validateLocation, type DraftErrors } from '../../domain/validation';
 import { track } from '../../lib/analytics';
 import { navigate } from '../../lib/router';
+import { getDevicePosition, LocationError } from '../../lib/location';
 import { driverActions, useDriver } from '../../state/driver';
 import { IconLocate } from '../../ui/icons';
 import { Button, ChoiceGroup, Notice, TextArea, TextField } from '../../ui/primitives';
@@ -18,11 +19,13 @@ export function focusFirstInvalid(root: HTMLElement | null) {
 }
 
 type Geo = 'idle' | 'locating' | 'denied' | 'unavailable' | 'done';
+type Found = { accuracyM?: number; readable: boolean };
 
 export function LocationStep() {
   const draft = useDriver((s) => s.draft);
   const [errors, setErrors] = useState<DraftErrors>({});
   const [geo, setGeo] = useState<Geo>('idle');
+  const [found, setFound] = useState<Found>({ readable: true });
   const formRef = useRef<HTMLFormElement>(null);
   const loc = draft.location;
 
@@ -31,23 +34,18 @@ export function LocationStep() {
     if (errors.address && patch.address != null) setErrors(validateLocation({ location: { ...loc, ...patch } }));
   };
 
-  const locate = () => {
-    if (!('geolocation' in navigator)) return setGeo('unavailable');
+  const locate = async () => {
+    if (geo === 'locating') return;
     setGeo('locating');
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const { latitude: lat, longitude: lng } = pos.coords;
-        // No reverse geocoding in the prototype (no external APIs): we keep the
-        // coordinates and ask the driver to add a readable reference.
-        driverActions.updateDraft({
-          location: { ...loc, source: 'geolocation', coords: { lat, lng }, address: loc.address || `Posición GPS ${lat.toFixed(5)}, ${lng.toFixed(5)}` },
-        });
-        setErrors({});
-        setGeo('done');
-      },
-      (err) => setGeo(err.code === err.PERMISSION_DENIED ? 'denied' : 'unavailable'),
-      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
-    );
+    try {
+      const pos = await getDevicePosition();
+      driverActions.updateDraft({ location: { ...loc, source: 'geolocation', coords: pos.coords, address: pos.address } });
+      setFound({ accuracyM: pos.accuracyM, readable: pos.readable });
+      setErrors({});
+      setGeo('done');
+    } catch (err) {
+      setGeo(err instanceof LocationError && err.reason === 'denied' ? 'denied' : 'unavailable');
+    }
   };
 
   const submit = (e: FormEvent) => {
@@ -69,13 +67,21 @@ export function LocationStep() {
       </Button>
       <div aria-live="polite" className="mt-3 empty:hidden">
         {geo === 'denied' && (
-          <Notice tone="neutral">No tenemos permiso para usar tu ubicación. Escribe la dirección abajo: es suficiente para pedir ayuda.</Notice>
+          <Notice tone="neutral">
+            No tenemos permiso para usar tu ubicación. Puedes activarlo en los ajustes del navegador o escribir la dirección abajo:
+            es suficiente para pedir ayuda.
+          </Notice>
         )}
         {geo === 'unavailable' && (
           <Notice tone="neutral">No hemos podido obtener tu posición. Escribe la dirección abajo.</Notice>
         )}
         {geo === 'done' && (
-          <Notice tone="neutral">Hemos añadido tu posición GPS. Si puedes, cámbiala por una dirección o añade una referencia.</Notice>
+          <Notice tone="neutral">
+            {found.readable
+              ? 'Hemos añadido tu ubicación. Si no es exacta, corrígela y añade una referencia.'
+              : 'Tenemos tu posición, pero no la dirección. Añade una referencia para que te encuentren antes.'}
+            {found.accuracyM != null && found.accuracyM > 50 && ` Precisión aproximada: ${found.accuracyM} m.`}
+          </Notice>
         )}
       </div>
 

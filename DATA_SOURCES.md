@@ -17,7 +17,12 @@ Los expedientes de fondo se construyen **aplicando acciones a través de la máq
 que sus cronologías cumplen las mismas reglas que un caso nuevo. Las matrículas terminan en «DMO» y los
 teléfonos usan el prefijo 600 000.
 
-No se simula una comprobación de cobertura. No hay mapas, geocodificación inversa ni APIs externas.
+No se simula una comprobación de cobertura. No hay mapas ni integraciones con aseguradoras.
+
+**Ubicación.** «Usar mi ubicación» usa el GPS real del navegador (con permiso) y el geocodificador inverso
+público de OpenStreetMap (Nominatim, © colaboradores de OpenStreetMap) para obtener la dirección. Es la única
+llamada externa de la app. Con «Escenarios → Simular ubicación en Antequera» activado, devuelve una de cinco
+posiciones fijas en la A-45 y la A-92 junto a Antequera (Málaga) (`src/lib/location.ts`).
 
 ## Expedientes: localStorage
 
