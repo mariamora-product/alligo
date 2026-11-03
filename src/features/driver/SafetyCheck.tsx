@@ -12,8 +12,8 @@ export function SafetyCheck() {
   return (
     <>
       <BackLink to="/conductor">Inicio</BackLink>
-      <PageHeading>Antes de empezar</PageHeading>
-      <p className="mb-4 text-[17px]">¿Hay alguien herido o en peligro inmediato?</p>
+      {/* The question is the heading: it's the only thing to read on this screen. */}
+      <PageHeading eyebrow="Antes de empezar">¿Hay alguien herido o en peligro inmediato?</PageHeading>
       <div className="flex flex-col gap-3">
         {/* One tap: the link itself is the call. The phone shows its own confirmation; nothing is
             dialled automatically and the app stays on this screen, so after the call she can ask for the tow. */}

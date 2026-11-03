@@ -280,7 +280,7 @@ test('pantalla inicial: cada opción abre su producto y la consola pide iniciar 
   await page.goto('/index.html');
   await page.getByRole('link', { name: /María, conductora/ }).click();
   // «Momento cero»: the driver app opens on the first question.
-  await expect(page.getByRole('heading', { name: 'Antes de empezar' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '¿Hay alguien herido o en peligro inmediato?' })).toBeVisible();
 
   // Back in the console: it only offers its own scenarios and never jumps to the driver app.
   await page.goto('/index.html#/gestor');

@@ -91,7 +91,7 @@ export function Stepper({ current }: { current: StepSlug }) {
 /** Bottom action area. Sticks to the bottom of the viewport on small screens so the main action stays within thumb reach. */
 export function ActionBar({ children }: { children: ReactNode }) {
   return (
-    <div className="sticky bottom-0 -mx-4 mt-auto flex flex-col gap-2 border-t border-line bg-canvas/95 px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 backdrop-blur-[2px]">
+    <div className="action-bar sticky bottom-0 -mx-4 mt-auto flex flex-col gap-2 border-t border-line bg-canvas/95 px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 backdrop-blur-[2px]">
       {children}
     </div>
   );

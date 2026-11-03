@@ -68,3 +68,13 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* While typing on a phone, the keyboard takes half the screen: the sticky action bar
+   would cover the field being edited. It drops back into the page flow until the field loses focus. */
+@media (max-width: 767px) {
+  body:has(:is(input:not([type="checkbox"], [type="radio"]), textarea, select):focus) .action-bar {
+    position: static;
+  }
+}
+/* Fields scrolled into view (keyboard, error focus) keep clear of the action bar. */
+html { scroll-padding-bottom: 96px; }
