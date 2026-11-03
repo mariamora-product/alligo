@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { availableActions, MAX_MESSAGE, openClarification } from '../../domain/machine';
-import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, PHOTO_VIEW_LABEL, ROLE_LABEL, STATUS_COPY } from '../../domain/labels';
+import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, PHOTO_VIEW_LABEL, ROLE_LABEL } from '../../domain/labels';
 import { PROVIDERS } from '../../domain/seed';
 import type { Case, CaseAction, CaseStatus, PhotoRef } from '../../domain/types';
 import { nextStepDeadline } from '../../domain/sla';
@@ -16,7 +16,7 @@ import { Link } from '../../lib/router';
 import { fmtAge, fmtDateTime, fmtTime } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { repo, useCase } from '../../state/cases';
-import { IconChevronLeft, IconInfo, IconPhone, IconPin, IconTruck, STATUS_ICON } from '../../ui/icons';
+import { IconChevronLeft, IconPhone, IconPin, IconTruck } from '../../ui/icons';
 import { Button, Dialog, Notice, Select, StatusTag, TextArea, TextField } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
@@ -132,13 +132,12 @@ function NextStep({ c }: { c: Case }) {
   const actions = availableActions(c, 'gestor');
   const act = useCaseAction(c);
   const [confirmDone, setConfirmDone] = useState(false);
-  const Icon = STATUS_ICON[STATUS_COPY[c.status].icon];
 
   return (
     <section aria-labelledby="next-h" className="rounded-[var(--radius-ui)] border-2 border-indigo bg-surface p-5">
-      <h2 id="next-h" className="flex items-center gap-3 text-[20px] font-bold"><Icon size={20} className="shrink-0" /> Siguiente paso</h2>
-      {/* Everything below hangs from the title, indented past the icon: one icon, one column, sub-sections read as part of it. */}
-      <div className="pl-8">
+      <h2 id="next-h" className="text-[20px] font-bold">Siguiente paso</h2>
+      {/* No icon: the status tag above already says where the case is. One column, sub-sections hang from the title. */}
+      <div>
       <Deadline c={c} />
 
       {c.status === 'submitted' && (
@@ -261,7 +260,7 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
           <p className="mb-2 text-[14px] font-medium text-danger">La póliza venció el {c.policy.validUntil.split('-').reverse().join('/')}. Confirma la cobertura antes de asignar.</p>
         )}
         {taxiHint.suggested && (
-          <p className="mb-2 flex items-start gap-1.5 text-[14px] font-medium"><IconInfo size={16} className="mt-0.5 shrink-0" />{taxiHint.reason}</p>
+          <p className="mb-2 text-[14px] font-medium">{taxiHint.reason}</p>
         )}
         <label className="flex min-h-11 cursor-pointer items-center gap-3">
           <input type="checkbox" checked={taxi} onChange={(e) => setTaxi(e.target.checked)} className="size-5 accent-[var(--color-indigo)]" />
