@@ -9,7 +9,7 @@ import { IconCar, IconChevronRight } from '../../ui/icons';
 import { Button, StatusTag } from '../../ui/primitives';
 import { PageHeading } from './layout';
 import { CoverageSummary } from '../../ui/Coverage';
-import { fmtPolicyDate, policyActive } from '../../domain/policy';
+import { policyActive } from '../../domain/policy';
 import { InsurerLine } from './CaseTracking';
 
 export function DriverHome() {
@@ -72,14 +72,14 @@ export function DriverHome() {
             <dt className="sr-only">Coche</dt><dd className="font-semibold">{vehicle.make} {vehicle.model}</dd>
             <dt className="sr-only">Color y año</dt><dd className="text-ink-2">{vehicle.color} · {vehicle.year}</dd>
             <dt className="sr-only">Matrícula</dt><dd className="tabular">{vehicle.plate}</dd>
-            <dt className="sr-only">Póliza</dt><dd className="text-[14px] text-ink-2">{policy.insurer} · <span className="tabular">{policy.number}</span></dd>
+            <dt className="sr-only">Póliza</dt><dd className="text-[14px] text-ink-2">Póliza <span className="whitespace-nowrap tabular">{policy.number}</span></dd>
           </dl>
         </div>
         <details className="group mt-4 border-t border-line pt-1">
           <summary className="-mx-1 flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-[var(--radius-ui)] px-1 hover:bg-soft [&::-webkit-details-marker]:hidden">
             <span>
               <span className="block text-[15px] font-semibold">Tu asistencia en carretera</span>
-              <span className="block text-[13px] text-ink-2">{policyActive(policy) ? `En vigor hasta el ${fmtPolicyDate(policy.validUntil)}` : 'Póliza vencida'} · ver qué incluye</span>
+              <span className="block text-[13px] text-ink-2">{policyActive(policy) ? `Vigente hasta el ${policy.validUntil.split('-').reverse().join('/')}` : 'Póliza vencida'}</span>
             </span>
             <IconChevronRight size={18} className="shrink-0 transition-transform group-open:rotate-90" />
           </summary>

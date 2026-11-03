@@ -143,22 +143,30 @@ function Occupants({ value, onChange }: { value: People; onChange: (p: People) =
           describedBy="occ-hint" onChange={setPeople} />
       </div>
       {occupants > 1 && (
-        <div className="rounded-[var(--radius-ui)] border border-line bg-surface p-3.5">
-          <p className="text-[14px] font-semibold text-ink">¿Cuántos niños necesitan sillita?</p>
-          <p id="kids-hint" className="mb-2 text-[14px] text-ink-2">
-            Los que miden 135 cm o menos. Fuera de la ciudad tienen que ir en sillita también en taxi, y la grúa no lleva.
-          </p>
-          <Counter value={children} min={0} max={occupants - 1} unit={['niño', 'niños']} less="Un niño menos" more="Un niño más"
-            describedBy="kids-hint" onChange={(k) => onChange({ occupants, children: k, ownSeats: k > 0 && ownSeats })} />
+        <div>
+          <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-3.5 py-2.5 hover:bg-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo">
+            <input type="checkbox" checked={children > 0}
+              onChange={(e) => onChange({ occupants, children: e.target.checked ? 1 : 0, ownSeats: false })}
+              className="size-5 shrink-0 accent-[var(--color-indigo)] focus:outline-none" />
+            <span>
+              <span className="block text-[15px] font-medium leading-5">Viajan niños que necesitan sillita</span>
+              <span className="block text-[13px] text-ink-2">Los que miden 135 cm o menos</span>
+            </span>
+          </label>
           {children > 0 && (
-            <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-3.5 py-2.5 hover:bg-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo">
-              <input type="checkbox" checked={ownSeats} onChange={(e) => onChange({ occupants, children, ownSeats: e.target.checked })}
-                className="size-5 shrink-0 accent-[var(--color-indigo)] focus:outline-none" />
-              <span>
-                <span className="block text-[15px] font-medium leading-5">Llevamos nuestras sillitas en el coche</span>
-                <span className="block text-[13px] text-ink-2">Si no, pediremos un taxi que las lleve.</span>
-              </span>
-            </label>
+            <div className="mt-2 rounded-[var(--radius-ui)] border border-line bg-surface p-3.5">
+              <p id="kids-hint" className="mb-2 text-[14px] font-semibold text-ink">¿Cuántos?</p>
+              <Counter value={children} min={1} max={occupants - 1} unit={['niño', 'niños']} less="Un niño menos" more="Un niño más"
+                describedBy="kids-hint" onChange={(k) => onChange({ occupants, children: k, ownSeats })} />
+              <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-3.5 py-2.5 hover:bg-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo">
+                <input type="checkbox" checked={ownSeats} onChange={(e) => onChange({ occupants, children, ownSeats: e.target.checked })}
+                  className="size-5 shrink-0 accent-[var(--color-indigo)] focus:outline-none" />
+                <span>
+                  <span className="block text-[15px] font-medium leading-5">Llevamos nuestras sillitas en el coche</span>
+                  <span className="block text-[13px] text-ink-2">Fuera de la ciudad son obligatorias también en taxi. Si no las lleváis, pedimos un taxi que las tenga.</span>
+                </span>
+              </label>
+            </div>
           )}
         </div>
       )}

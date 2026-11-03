@@ -29,7 +29,7 @@ async function fillRequest(driver: Page, opts: { photo: boolean; family?: boolea
   if (opts.family) {
     await driver.getByRole('button', { name: 'Una persona más' }).click();
     await driver.getByRole('button', { name: 'Una persona más' }).click();
-    await driver.getByRole('button', { name: 'Un niño más' }).click();
+    await driver.getByRole('checkbox', { name: /Viajan niños que necesitan sillita/ }).check();
     await driver.getByRole('button', { name: 'Un niño más' }).click();
     await expect(driver.getByRole('checkbox', { name: /Llevamos nuestras sillitas/ })).not.toBeChecked();
   }
@@ -268,7 +268,7 @@ test('después de enviar, la conductora avisa de un cambio y el gestor lo marca 
   await signIn(manager);
   await expect(manager.locator('table').getByText('Aviso nuevo')).toBeVisible();
   await manager.getByRole('link', { name: 'AG-0141' }).first().click();
-  await expect(manager.getByText('«Me he movido de sitio: estoy en la salida 24»')).toBeVisible();
+  await expect(manager.getByRole('status').getByText('«Me he movido de sitio: estoy en la salida 24»')).toBeVisible();
   await manager.getByRole('button', { name: 'Marcar como visto' }).click();
   await expect(manager.getByRole('button', { name: 'Marcar como visto' })).toHaveCount(0);
 
