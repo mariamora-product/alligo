@@ -2,33 +2,32 @@
 
 ## Datos de demostración
 
-Todo es ficticio y se identifica como tal en la interfaz (etiquetas «Demo» y «Simulado»).
+Todo es ficticio. La interfaz no lo anuncia con etiquetas («demo», «simulado»): se presenta como un
+producto real, y estas fuentes están documentadas aquí.
 
 | Dato | Origen | Dónde |
 |---|---|---|
-| Mutua | «Mutua Solana», única aseguradora | `src/domain/seed.ts` |
-| Conductora | María Martín, póliza MS-2024-4821, SEAT León gris 4821 LKM (foto en `public/vehicles/`) | `DEMO_DRIVER` |
-| Expedientes de fondo | 10 casos (AG-0131 … AG-0140) en estados variados, con fechas relativas al momento de cargar la demo | `generateSeed()` |
-| Proveedores | Grúas Demo Norte, Asistencia Ficticia Centro, Remolques Ejemplo Sur | `PROVIDERS` |
-| Fotos de los casos | Fotografías generadas con IA para el portfolio (sin matrículas legibles ni personas) | `public/demo-photos/` |
-| Caso de ejemplo | Dirección y descripción precargadas, marcadas como ubicación simulada | `EXAMPLE_DRAFT` |
+| Mutua | «Mutua Solana», única aseguradora; teléfono 900 000 000 | `src/domain/seed.ts`, `providers.ts` |
+| Conductora | María Martín, póliza MS-2024-4821 (vigente hasta el 31/03/2027, cobertura estándar), SEAT León gris 4821 LKM (foto en `public/vehicles/`, con la matrícula en blanco) | `DEMO_DRIVER` |
+| Coberturas | Estándar (grúa 150 km, taxi, coche de sustitución 3 días, desde el km 0) y básica (50 km, sin taxi ni coche, desde 25 km) | `STANDARD_COVERAGE`, `BASIC_COVERAGE` |
+| Expedientes de fondo | 10 casos (AG-0131 … AG-0140) en estados variados, con fechas relativas al momento de cargar | `generateSeed()` |
+| Proveedores y tripulaciones | Grúas Norte Madrid, Asistencia Centro 24 h, Remolques del Sur, con conductores y matrículas de grúa inventados; estimación de llegada estable por caso | `providers.ts` |
+| Fotos de los casos | Fotografías generadas con IA (sin matrículas legibles ni personas) | `public/demo-photos/` |
+| Caso de los escenarios | A-45, km 147, sentido Málaga (Antequera), tres personas y un niño | `EXAMPLE_DRAFT` |
 
 Los expedientes de fondo se construyen **aplicando acciones a través de la máquina de estados real**, así
-que sus cronologías cumplen las mismas reglas que un caso nuevo. Las matrículas terminan en «DMO» y los
-teléfonos usan el prefijo 600 000.
-
-No se simula una comprobación de cobertura. No hay mapas ni integraciones con aseguradoras.
+que sus cronologías cumplen las mismas reglas que un caso nuevo.
 
 **Ubicación.** «Usar mi ubicación» usa el GPS real del navegador (con permiso) y el geocodificador inverso
-público de OpenStreetMap (Nominatim, © colaboradores de OpenStreetMap) para obtener la dirección. Es la única
-llamada externa de la app (`src/lib/location.ts`). Los casos de los escenarios usan un punto fijo de la A-45
-junto a Antequera (Málaga) para que el seguimiento de la grúa tenga mapa.
+público de OpenStreetMap (Nominatim, © colaboradores de OpenStreetMap). Los mapas usan teselas de
+OpenStreetMap con Leaflet. La posición de la grúa se interpola entre su salida y la hora estimada de llegada.
 
 ## Expedientes: localStorage
 
 - Clave `alligo-cases`: lista de expedientes enviados y el siguiente número.
 - Clave `alligo-driver`: el borrador del conductor (solo en su dispositivo) y los expedientes enviados desde él.
-- Clave `alligo-demo`: interruptores de los controles de demo.
+- Clave `alligo-demo`: interruptores de «Escenarios» (fallos preparados, sin cobertura).
+- Clave `alligo-session`: sesión simulada del gestor.
 
 Cada clave lleva versión; si cambia el formato, se vuelve a los datos iniciales en lugar de fallar.
 
@@ -51,10 +50,10 @@ El borrador nunca se escribe en `alligo-cases`: la consola no puede verlo hasta 
 consola en otro navegador, la referencia existe pero la imagen no. La interfaz lo indica («Imagen no
 disponible en este navegador») en lugar de mostrar una imagen rota.
 
-**Fallos de subida:** si una foto no se guarda (se puede provocar desde los controles de demo), la
+**Fallos de subida:** si una foto no se guarda (se puede provocar desde «Escenarios»), la
 solicitud no cambia de estado y se ofrece reintentar. Las fotos no se exigen en ningún momento.
 
-**Reiniciar demo:** vuelve a generar los expedientes de fondo, vacía el borrador, borra las fotos de
+**Reiniciar datos:** vuelve a generar los expedientes de fondo, vacía el borrador, borra las fotos de
 IndexedDB y desactiva los fallos preparados.
 
 ## Sustituir el almacenamiento por una API
