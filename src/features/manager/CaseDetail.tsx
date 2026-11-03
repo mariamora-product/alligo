@@ -4,6 +4,8 @@ import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, PHOTO_VIEW_LABEL, ROLE_LABEL, STATU
 import { PROVIDERS } from '../../domain/seed';
 import type { Case, CaseAction, CaseStatus, PhotoRef } from '../../domain/types';
 import { nextStepDeadline } from '../../domain/sla';
+import { towStatus } from '../../domain/tow';
+import { TowMap } from '../driver/TowMap';
 import { occupantsLabel, taxiSuggested } from '../../domain/occupants';
 import { track, type AnalyticsEvent } from '../../lib/analytics';
 import { Link } from '../../lib/router';
@@ -293,6 +295,10 @@ function Details({ c }: { c: Case }) {
             {SOURCE_LABEL[c.location.source]}
             {c.location.coords && ` · ${c.location.coords.lat.toFixed(5)}, ${c.location.coords.lng.toFixed(5)}`}
           </p>
+          {c.location.coords && (
+            <TowMap driver={c.location.coords} truck={c.status === 'en_route' ? towStatus(c).truck : undefined} start={towStatus(c).start}
+              className="mt-3 h-48 w-full rounded-[6px] border border-line" label="Mapa con la posición de la conductora" />
+          )}
         </Panel>
         <Panel title="Contacto">
           <p className="font-medium">{c.contact.name}</p>
@@ -362,6 +368,7 @@ function Details({ c }: { c: Case }) {
           {c.assignment ? (
             <>
               <p className="font-medium">{c.assignment.providerName}</p>
+              {c.assignment.crew && <p className="text-[15px]">{c.assignment.crew.driverName} · {c.assignment.crew.truckType} · <span className="tabular">{c.assignment.crew.truckPlate}</span></p>}
               <p className="text-[15px]">Llegada estimada: {c.assignment.eta ? fmtTime(c.assignment.eta) : 'Pendiente de confirmar'}</p>
               {c.assignment.taxi && <p className="text-[15px]">Con taxi para los ocupantes</p>}
               <p className="text-[13px] text-ink-2">Asignado {fmtDateTime(c.assignment.assignedAt)}</p>

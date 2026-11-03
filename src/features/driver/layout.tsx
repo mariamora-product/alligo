@@ -2,7 +2,8 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { IS_EMBED, Link } from '../../lib/router';
 import { DemoControls } from '../../app/DemoControls';
-import { IconChevronLeft } from '../../ui/icons';
+import { IconChevronLeft, IconSignalOff } from '../../ui/icons';
+import { useOnline } from '../../lib/network';
 import { Logo } from '../../ui/primitives';
 
 /**
@@ -12,19 +13,33 @@ import { Logo } from '../../ui/primitives';
 export function DriverFrame({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-full w-full max-w-[440px] flex-col bg-canvas">
-      <header className="flex items-center gap-3 border-b border-line bg-surface px-4 py-2">
+      <header className="flex items-center gap-3 border-b border-line bg-surface px-4 pb-2 pt-[max(8px,env(safe-area-inset-top))]">
         <Link to="/conductor" aria-label="allígo, inicio" className="flex min-h-11 items-center">
           <Logo className="w-[112px]" />
         </Link>
         <span className="ml-auto text-[13px] text-ink-2">Mutua Solana</span>
         {!IS_EMBED && <DemoControls surface="driver" tone="light" />}
       </header>
+      <OfflineBar />
       <main className="flex flex-1 flex-col px-4 pb-8 pt-5">{children}</main>
+      <footer className="border-t border-line px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 text-center text-[13px] text-ink-2">
+        Mutua Solana · <Link to="/conductor/privacidad" className="inline-flex min-h-11 items-center underline underline-offset-2">Privacidad</Link> · <Link to="/conductor/condiciones" className="inline-flex min-h-11 items-center underline underline-offset-2">Condiciones del servicio</Link>
+      </footer>
     </div>
   );
 }
 
 /** Moves focus to the page heading on every screen change, so screen readers announce the new step. */
+function OfflineBar() {
+  const online = useOnline();
+  if (online) return null;
+  return (
+    <p role="status" className="on-dark flex items-center gap-2 bg-indigo px-4 py-2 text-[14px] font-medium text-white">
+      <IconSignalOff size={18} className="shrink-0" /> Sin conexión. Guardamos lo que hagas y lo enviamos al recuperar la señal.
+    </p>
+  );
+}
+
 export function PageHeading({ children, className, eyebrow }: { children: ReactNode; className?: string; eyebrow?: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -76,7 +91,7 @@ export function Stepper({ current }: { current: StepSlug }) {
 /** Bottom action area. Sticks to the bottom of the viewport on small screens so the main action stays within thumb reach. */
 export function ActionBar({ children }: { children: ReactNode }) {
   return (
-    <div className="sticky bottom-0 -mx-4 mt-auto flex flex-col gap-2 border-t border-line bg-canvas/95 px-4 pb-4 pt-3 backdrop-blur-[2px]">
+    <div className="sticky bottom-0 -mx-4 mt-auto flex flex-col gap-2 border-t border-line bg-canvas/95 px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 backdrop-blur-[2px]">
       {children}
     </div>
   );

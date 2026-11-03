@@ -6,7 +6,9 @@ import { track } from '../../lib/analytics';
 import { Link, navigate } from '../../lib/router';
 import { driverActions, useDriver } from '../../state/driver';
 import { IconEdit, IconSend } from '../../ui/icons';
-import { Button, Notice } from '../../ui/primitives';
+import { Button, Notice, Spinner } from '../../ui/primitives';
+import { isOnline } from '../../lib/network';
+import { INSURER_PHONE } from '../../domain/providers';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { ActionBar, PageHeading, Stepper } from './layout';
 
@@ -29,6 +31,7 @@ function Block({ title, edit, children }: { title: string; edit?: string; childr
 
 export function ReviewStep() {
   const draft = useDriver((s) => s.draft);
+  const queued = useDriver((s) => !!s.queuedAt);
   const [state, setState] = useState<'idle' | 'sending' | 'failed'>('idle');
   const attempts = useRef(0);
   const errors = validateDraft(draft);
@@ -39,6 +42,11 @@ export function ReviewStep() {
     if (state === 'sending' || missing) return; // never two requests in flight
     attempts.current += 1;
     if (attempts.current > 1) track('submit_retried', { attempt: attempts.current });
+    if (!isOnline()) {
+      driverActions.queue(); // sent automatically when coverage returns (see DriverApp)
+      setState('idle');
+      return;
+    }
     setState('sending');
     try {
       const c = await driverActions.submit();
@@ -101,14 +109,26 @@ export function ReviewStep() {
 
 
       <ActionBar>
-        {state === 'failed' && (
+        {queued && (
+          <Notice tone="info" live="polite" title="Sin conexión. Tu solicitud está guardada.">
+            Se enviará sola en cuanto el móvil recupere la señal; no hace falta que hagas nada.
+            Si es urgente y puedes llamar, marca el <a className="font-semibold underline" href={`tel:${INSURER_PHONE.replace(/\s/g, '')}`}>{INSURER_PHONE}</a>.
+          </Notice>
+        )}
+        {state === 'failed' && !queued && (
           <Notice tone="error" title="No se ha enviado. Tus datos siguen guardados.">
             Vuelve a intentarlo. No se creará una solicitud duplicada.
           </Notice>
         )}
-        <Button variant="primary" size="lg" block icon={<IconSend />} loading={state === 'sending'} disabled={missing} onClick={send}>
-          {state === 'sending' ? 'Enviando…' : state === 'failed' ? 'Reintentar el envío' : 'Enviar solicitud de asistencia'}
-        </Button>
+        {queued ? (
+          <Button variant="secondary" size="lg" block disabled>
+            <Spinner /> Esperando señal…
+          </Button>
+        ) : (
+          <Button variant="primary" size="lg" block icon={<IconSend />} loading={state === 'sending'} disabled={missing} onClick={send}>
+            {state === 'sending' ? 'Enviando…' : state === 'failed' ? 'Reintentar el envío' : 'Enviar solicitud de asistencia'}
+          </Button>
+        )}
       </ActionBar>
     </div>
   );

@@ -1,6 +1,7 @@
 import type { Case, CaseAction, CaseActionType, CaseStatus, Result, Role, TimelineEvent } from './types';
 import { STATUS_COPY } from './labels';
 import { hasErrors, validateDraft } from './validation';
+import { crewFor } from './providers';
 
 /**
  * The case state machine. One table defines every legal transition, which role
@@ -93,7 +94,7 @@ export function applyAction(c: Case, action: CaseAction, role: Role, now: Date =
         return { ok: false, error: 'La estimación debe estar entre 5 y 240 minutos.' };
       }
       const eta = mins != null ? new Date(now.getTime() + mins * 60_000).toISOString() : undefined;
-      const assignment = { providerId: action.providerId, providerName: action.providerName, assignedAt: at, eta, taxi: !!action.taxi };
+      const assignment = { providerId: action.providerId, providerName: action.providerName, assignedAt: at, eta, taxi: !!action.taxi, crew: crewFor(action.providerId, c.id) };
       timeline.push(event(at, role, {
         kind: 'assigned', from: c.status, to: t.to,
         text: `Asignado a ${action.providerName}${mins != null ? ` · llegada estimada en ${mins} min` : ' · sin estimación'}${action.taxi ? ' · con taxi para los ocupantes' : ''}`,

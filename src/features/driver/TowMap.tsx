@@ -20,7 +20,7 @@ const TRUCK_ICON = pin(
   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"><path d="M2 6h11v10H2ZM13 9h4l4 4v3h-8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
 );
 
-export function TowMap({ driver, truck, start, className }: { driver: LatLng; truck?: LatLng; start?: LatLng; className?: string }) {
+export function TowMap({ driver, truck, start, className, label = 'Mapa con tu posición y la de la grúa' }: { driver: LatLng; truck?: LatLng; start?: LatLng; className?: string; label?: string }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layers = useRef<{ truck?: L.Marker; route?: L.Polyline; driver?: L.Marker }>({});
@@ -54,10 +54,10 @@ export function TowMap({ driver, truck, start, className }: { driver: LatLng; tr
     }
     const pts: L.LatLngExpression[] = [[driver.lat, driver.lng]];
     if (truck) pts.push([truck.lat, truck.lng]);
-    else if (start) pts.push([start.lat, start.lng]);
+    else if (start && truck !== undefined) pts.push([start.lat, start.lng]);
     if (pts.length > 1) m.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 15 });
     else m.setView([driver.lat, driver.lng], 14);
   }, [driver.lat, driver.lng, truck?.lat, truck?.lng, start?.lat, start?.lng]);
 
-  return <div ref={el} className={className} role="img" aria-label="Mapa con tu posición y la de la grúa" style={{ background: '#e8eaf0' }} />;
+  return <div ref={el} className={className} role="img" aria-label={label} style={{ background: '#e8eaf0' }} />;
 }

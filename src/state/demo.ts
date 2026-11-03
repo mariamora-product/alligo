@@ -9,11 +9,13 @@ export interface DemoState {
   failNextSubmit: boolean;
   failNextPhoto: boolean;
   latencyMs: number;
+  /** Presentation: behave as if the phone had no data coverage. */
+  offline: boolean;
 }
 
-export const demoStore = createStore<DemoState>(() => ({ failNextSubmit: false, failNextPhoto: false, latencyMs: 700 }), {
+export const demoStore = createStore<DemoState>(() => ({ failNextSubmit: false, failNextPhoto: false, latencyMs: 700, offline: false }), {
   key: 'alligo-demo',
-  version: 3,
+  version: 4,
   pick: (s) => s,
 });
 

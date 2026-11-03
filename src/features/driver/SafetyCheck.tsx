@@ -17,17 +17,19 @@ export function SafetyCheck() {
       <PageHeading>Antes de empezar</PageHeading>
       <p className="mb-4 text-[17px]">¿Hay alguien herido o en peligro inmediato?</p>
       <div className="flex flex-col gap-3">
-        <button
-          className="flex min-h-16 items-center gap-3 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-4 py-3 text-left hover:bg-soft"
-          onClick={() => navigate('/conductor/emergencia')}
+        {/* One tap: the phone asks to confirm the call (never automatic). When she comes back, the
+            app shows the emergency screen so she can ask for the tow once everyone is safe. */}
+        <a
+          href="tel:112"
+          onClick={() => { window.setTimeout(() => navigate('/conductor/emergencia'), 300); }}
+          className="on-dark flex min-h-16 items-center gap-3 rounded-[var(--radius-ui)] bg-indigo px-4 py-3.5 text-white hover:bg-indigo-hover"
         >
-          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconPhone size={22} /></span>
+          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-white text-indigo"><IconPhone size={22} /></span>
           <span className="flex-1">
-            <span className="block text-[17px] font-semibold">Sí, hay una emergencia</span>
-            <span className="block text-[14px] text-ink-2">Personas heridas, fuego o peligro en la vía</span>
+            <span className="block text-[18px] font-semibold">Sí · Llamar al 112</span>
+            <span className="block text-[14px] text-white/85">Personas heridas, fuego o peligro en la vía</span>
           </span>
-          <IconChevronRight className="shrink-0" />
-        </button>
+        </a>
         <button
           className="flex min-h-16 items-center gap-3 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-4 py-3 text-left hover:bg-soft"
           onClick={() => { driverActions.passSafetyCheck(); navigate('/conductor/solicitud/ubicacion'); }}
@@ -41,7 +43,7 @@ export function SafetyCheck() {
         </button>
       </div>
       <p className="mt-6 text-[14px] text-ink-2">
-        Esta pregunta solo sirve para orientarte. No es una valoración de tu situación ni garantiza tu seguridad.
+        Esta pregunta solo sirve para orientarte, no valora tu situación.
       </p>
     </>
   );

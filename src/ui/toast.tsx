@@ -8,7 +8,7 @@ let seq = 1;
 
 export function toast(text: string, tone: Toast['tone'] = 'done') {
   const t: Toast = { id: seq++, text, tone };
-  store.set((s) => ({ items: [...s.items, t].slice(-3) }));
+  store.set({ items: [t] }); // one at a time: the newest replaces the previous
   setTimeout(() => dismiss(t.id), 5000);
 }
 const dismiss = (id: number) => store.set((s) => ({ items: s.items.filter((x) => x.id !== id) }));

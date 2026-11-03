@@ -30,6 +30,7 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
   const [confirmReset, setConfirmReset] = useState(false);
   const failSubmit = useDemo((s) => s.failNextSubmit);
   const failPhoto = useDemo((s) => s.failNextPhoto);
+  const offline = useDemo((s) => s.offline);
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 
@@ -45,7 +46,7 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown); };
   }, [open]);
 
-  const armed = failSubmit || failPhoto;
+  const armed = failSubmit || failPhoto || offline;
   const close = () => setOpen(false);
   const run = async (key: string, fn: () => Promise<void>) => {
     setBusy(key);
@@ -101,6 +102,8 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
               title="Fallar el próximo envío" hint="Falla una vez. Al reintentar no se duplica." />
             <SwitchRow checked={failPhoto} onChange={(v) => demoStore.set({ failNextPhoto: v })}
               title="Fallar la próxima foto" hint="No se guarda y el estado no cambia." />
+            <SwitchRow checked={offline} onChange={(v) => demoStore.set({ offline: v })}
+              title="Sin cobertura" hint="El móvil se queda sin datos. Al desactivarlo vuelve la señal." />
           </Section>
 
           <div className="mt-4 flex flex-col">

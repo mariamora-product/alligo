@@ -97,10 +97,14 @@ test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', 
   await expect(driver.getByRole('heading', { name: /Asistencia asignada/ })).toBeVisible();
   await expect(driver.getByText('Grúas Norte Madrid')).toBeVisible();
   await expect(driver.getByText(/También va un taxi/)).toBeVisible();
+  // The crew is shown like a ride-hailing app: driver, truck and plate, with a call button.
+  await expect(driver.getByRole('link', { name: /^Llamar a (?!Mutua)/ })).toBeVisible();
+  await expect(driver.getByText(/Grúa (plataforma|de arrastre) · \d{4} [A-Z]{3}/)).toBeVisible();
   await expect(driver.getByText(/hacia las \d\d:\d\d/i).first()).toBeVisible();
 
   await manager.getByRole('button', { name: 'Marcar asistencia en camino' }).click();
   await expect(driver.getByRole('heading', { name: /Asistencia en camino/ })).toBeVisible();
+  await expect(driver.getByText(/Tu grúa está en camino/)).toBeVisible(); // notice of the manager's change
   await expect(driver.getByText(/Llega en \d+ min/)).toBeVisible();
 
   await manager.getByRole('button', { name: 'Completar la atención' }).click();
@@ -204,11 +208,35 @@ test('«Usar mi ubicación» pide permiso, usa el GPS y convierte la posición e
   await context.close();
 });
 
+test('sin cobertura: la solicitud se guarda y se envía sola al volver la señal', async ({ page }) => {
+  await page.setViewportSize(MOBILE);
+  await fresh(page);
+  await page.goto('/conductor.html#/conductor');
+  await fillRequest(page, { photo: false });
+  await page.getByRole('button', { name: 'Escenarios' }).click();
+  await page.getByText('Sin cobertura').click();
+  await page.getByRole('button', { name: 'Cerrar escenarios' }).click();
+  await expect(page.getByText(/Sin conexión\. Guardamos lo que hagas/)).toBeVisible();
+  await page.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click();
+  await expect(page.getByText('Sin conexión. Tu solicitud está guardada.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Esperando señal/ })).toBeDisabled();
+  // Signal comes back → sent automatically, no duplicate.
+  await page.getByRole('button', { name: /Escenarios/ }).click();
+  await page.getByText('Sin cobertura').click();
+  await expect(page.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
+  await expect(page.getByText('AG-0141')).toBeVisible();
+  const count = await page.evaluate(() => JSON.parse(localStorage.getItem('alligo-cases')!).data.cases.filter((c: { idempotencyKey: string; seeded?: boolean }) => !c.seeded).length);
+  expect(count).toBe(1);
+});
+
 test('la rama de emergencia orienta al 112 sin llamar automáticamente', async ({ page }) => {
   await page.setViewportSize(MOBILE);
   await fresh(page);
   await page.goto('/conductor.html#/conductor/comprobacion');
-  await page.getByRole('button', { name: /Sí, hay una emergencia/ }).click();
+  // One tap: the option itself is the call to 112 (the phone asks to confirm; nothing is automatic).
+  const call = page.getByRole('link', { name: /Sí · Llamar al 112/ });
+  await expect(call).toHaveAttribute('href', 'tel:112');
+  await call.click();
   await expect(page.getByRole('heading', { name: 'Llama a emergencias' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Llamar al 112' })).toHaveAttribute('href', 'tel:112');
   await page.getByRole('button', { name: 'Pedir asistencia para el vehículo' }).click();
@@ -222,7 +250,7 @@ test('un fallo al subir una foto no cambia el estado', async ({ context, page })
   await fillRequest(page, { photo: false });
   await page.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click();
   await expect(page.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
-  await page.evaluate(() => localStorage.setItem('alligo-demo', JSON.stringify({ v: 3, data: { failNextSubmit: false, failNextPhoto: true, latencyMs: 300 } })));
+  await page.evaluate(() => localStorage.setItem('alligo-demo', JSON.stringify({ v: 4, data: { failNextSubmit: false, failNextPhoto: true, latencyMs: 300, offline: false } })));
   await page.reload();
   await page.locator('input[type=file]').first().setInputFiles(PHOTO);
   await expect(page.getByText(/No se ha podido subir la foto/)).toBeVisible();

@@ -65,6 +65,7 @@ export function LocationStep() {
       <Button variant="secondary" block icon={<IconLocate />} onClick={locate} loading={geo === 'locating'}>
         {geo === 'locating' ? 'Buscando tu posición…' : 'Usar mi ubicación'}
       </Button>
+      <p className="mt-2 text-[13px] text-ink-2">Solo usamos tu ubicación para enviarte ayuda. No la guardamos cuando termina la asistencia.</p>
       <div aria-live="polite" className="mt-3 empty:hidden">
         {geo === 'denied' && (
           <Notice tone="neutral">

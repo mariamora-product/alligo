@@ -72,6 +72,7 @@ export class LocalCaseRepository implements CaseRepository {
 
   async submit(draft: Case): Promise<Case> {
     await this.latency();
+    if (demoStore.get().offline) throw new SubmitError('Sin conexión.');
     if (consume('failNextSubmit')) throw new SubmitError();
     // Read the latest state *after* the wait: another tab, or a previous
     // attempt, may already have stored this submission.

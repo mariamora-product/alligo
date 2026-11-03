@@ -1,7 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { useOnline } from '../../lib/network';
+import { toast } from '../../ui/toast';
+import { useCaseUpdates } from './notify';
 import { navigate, OPENED_WITHOUT_ROUTE, useRoute } from '../../lib/router';
-import { driverStore } from '../../state/driver';
+import { driverActions, driverStore, useDriver } from '../../state/driver';
 import { CaseTracking } from './CaseTracking';
+import { Legal } from './Legal';
 import { DriverHome } from './DriverHome';
 import { DriverFrame } from './layout';
 import { PhotosStep } from './PhotosStep';
@@ -16,6 +20,21 @@ export function DriverApp() {
 
   // «Momento cero»: opening the insurer's link with nothing in progress lands
   // straight on the first question, as if she had just tapped «Necesito asistencia».
+  useCaseUpdates();
+
+  // Queued request (sent without coverage): send it as soon as there is signal again.
+  const online = useOnline();
+  const queued = useDriver((s) => !!s.queuedAt);
+  const sending = useRef(false);
+  useEffect(() => {
+    if (!queued || !online || sending.current) return;
+    sending.current = true;
+    driverActions.submit()
+      .then((c) => { toast('Señal recuperada: tu solicitud se ha enviado.'); navigate(`/conductor/expediente/${c.id}`, { replace: true }); })
+      .catch(() => { /* still no luck: stays queued, retried on the next change */ })
+      .finally(() => { sending.current = false; });
+  }, [queued, online]);
+
   useEffect(() => {
     const { myCaseIds, draft } = driverStore.get();
     const started = !!(draft.location.address || draft.incident.description || draft.incident.type || draft.photos.length);
@@ -27,5 +46,6 @@ export function DriverApp() {
   else if (a === 'solicitud') {
     screen = b === 'detalles' ? <DetailsStep /> : b === 'fotos' ? <PhotosStep /> : b === 'revisar' ? <ReviewStep /> : <LocationStep />;
   } else if (a === 'expediente' && b) screen = <CaseTracking id={b} />;
+  else if (a === 'privacidad' || a === 'condiciones') screen = <Legal page={a} />;
   return <DriverFrame><div key={path} className="flex flex-1 flex-col">{screen}</div></DriverFrame>;
 }

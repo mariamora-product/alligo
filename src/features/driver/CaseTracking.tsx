@@ -5,6 +5,7 @@ import { nextStepDeadline, TARGET_COPY } from '../../domain/sla';
 import { towStatus } from '../../domain/tow';
 import { occupantsLabel } from '../../domain/occupants';
 import { TowMap } from './TowMap';
+import { askPermission, usePermission } from './notify';
 import { useNow } from '../../lib/useNow';
 import type { CaseStatus } from '../../domain/types';
 import { CAN_CONTINUE_LABEL, DRIVER_PROGRESS, INCIDENT_LABEL, PHOTO_VIEW_LABEL, STATUS_COPY } from '../../domain/labels';
@@ -13,8 +14,9 @@ import { track } from '../../lib/analytics';
 import { fmtDateTime, fmtTime } from '../../lib/time';
 import { repo, useCase } from '../../state/cases';
 import { driverActions, useDriver } from '../../state/driver';
-import { IconCar, IconCheck, IconClock, IconPlus, IconQuestion, IconTruck, STATUS_ICON } from '../../ui/icons';
-import { Button, Notice, Spinner, TextArea } from '../../ui/primitives';
+import { IconBell, IconCar, IconCheck, IconChevronRight, IconClock, IconPhone, IconPlus, IconQuestion, IconTruck, STATUS_ICON } from '../../ui/icons';
+import { Button, LinkButton, Notice, Spinner, TextArea } from '../../ui/primitives';
+import { INSURER_PHONE } from '../../domain/providers';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
 import { usePicker } from './PhotosStep';
@@ -52,6 +54,7 @@ export function CaseTracking({ id }: { id: string }) {
 
       <p className="text-[17px]">{copy.next}</p>
 
+      {mine && c.status !== 'completed' && <NotifyOptIn />}
       {c.status === 'needs_information' && <ClarificationAnswer c={c} />}
       {c.assignment && <AssignmentCard c={c} />}
 
@@ -72,9 +75,34 @@ export function CaseTracking({ id }: { id: string }) {
       </details>
 
       {c.status !== 'completed' && (
-        <p className="mt-6 text-[14px] text-ink-2">Si la situación cambia y hay peligro, llama al 112.</p>
+        <div className="mt-6 flex flex-col gap-2">
+          <LinkButton href={`tel:${INSURER_PHONE.replace(/\s/g, '')}`} variant="secondary" block icon={<IconPhone size={18} />}>
+            Llamar a Mutua Solana · {INSURER_PHONE}
+          </LinkButton>
+          <p className="text-[14px] text-ink-2">Si la situación cambia y hay peligro, llama al 112.</p>
+        </div>
       )}
     </>
+  );
+}
+
+/** Lets the driver opt in to system notifications. Hidden where the browser can't show them. */
+function NotifyOptIn() {
+  const perm = usePermission();
+  if (perm === 'unsupported' || perm === 'denied') return null;
+  if (perm === 'granted') {
+    return <p className="mt-3 flex items-center gap-2 text-[14px] text-ink-2"><IconBell size={18} className="shrink-0" /> Te avisaremos en este móvil cuando haya novedades.</p>;
+  }
+  return (
+    <button onClick={askPermission}
+      className="mt-4 flex min-h-12 w-full items-center gap-3 rounded-[var(--radius-ui)] border border-line bg-surface px-3.5 py-2.5 text-left hover:bg-soft">
+      <IconBell size={20} className="shrink-0" />
+      <span className="flex-1">
+        <span className="block text-[15px] font-semibold">Avisarme de las novedades</span>
+        <span className="block text-[13px] text-ink-2">Te avisamos cuando revisemos tu solicitud o la grúa salga.</span>
+      </span>
+      <IconChevronRight size={18} className="shrink-0 text-ink-2" />
+    </button>
   );
 }
 
@@ -155,9 +183,28 @@ function AssignmentCard({ c }: { c: Case }) {
             Saldrá en breve. Llegada estimada: <span className="font-semibold">{a.eta ? `hacia las ${fmtTime(a.eta)}` : 'pendiente de confirmar'}</span>
           </p>
         )}
-        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
-          <dt className="text-ink-2">Proveedor</dt><dd className="font-semibold">{a.providerName}</dd>
-        </dl>
+        {a.crew ? (
+          <div className="mt-4 flex items-center gap-3 border-t border-line pt-4">
+            <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo text-[15px] font-semibold text-white">
+              {a.crew.driverName.split(' ').map((w) => w[0]).join('').slice(0, 2)}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{a.crew.driverName}</span>
+              <span className="block text-[14px] text-ink-2">{a.crew.truckType} · <span className="tabular">{a.crew.truckPlate}</span></span>
+              <span className="block text-[13px] text-ink-2">{a.providerName}</span>
+            </span>
+            {c.status !== 'completed' && (
+              <LinkButton href={`tel:${INSURER_PHONE.replace(/\s/g, '')}`} variant="secondary" icon={<IconPhone size={18} />}
+                aria-label={`Llamar a ${a.crew.driverName}`}>
+                Llamar
+              </LinkButton>
+            )}
+          </div>
+        ) : (
+          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
+            <dt className="text-ink-2">Proveedor</dt><dd className="font-semibold">{a.providerName}</dd>
+          </dl>
+        )}
         {a.taxi && (
           <p className="mt-3 flex items-start gap-2 rounded-[var(--radius-ui)] bg-soft p-3 text-[15px]">
             <IconCar size={18} className="mt-0.5 shrink-0" />

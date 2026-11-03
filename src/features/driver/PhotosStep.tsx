@@ -91,6 +91,7 @@ export function PhotosStep() {
         Haz fotos solo si es seguro. No te acerques al tráfico para hacerlas: puedes pedir ayuda sin fotos y añadirlas más tarde.
       </Notice>
       <p className="mb-3 text-[15px] text-ink-2">Estas vistas ayudan al gestor. Ninguna es obligatoria.</p>
+      <p className="-mt-1 mb-3 text-[13px] text-ink-2">Las fotos solo las ve el equipo de Mutua Solana que gestiona tu asistencia.</p>
       <ul className="flex flex-col gap-2">
         {SUGGESTED_VIEWS.map((v) => <Slot key={v} view={v} photo={photos.find((p) => p.view === v)} />)}
         {extra.map((p) => <Slot key={p.id} view="otra" photo={p} />)}

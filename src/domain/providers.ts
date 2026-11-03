@@ -1,0 +1,37 @@
+import type { Crew, Provider } from './types';
+
+/**
+ * Tow providers in the insurer's network and their crews. All fictional.
+ * When a provider is assigned, the crew is picked deterministically per case,
+ * so the same case always shows the same driver and truck.
+ */
+export const PROVIDERS: Provider[] = [
+  { id: 'PR-1', name: 'Grúas Norte Madrid', simulated: true },
+  { id: 'PR-2', name: 'Asistencia Centro 24 h', simulated: true },
+  { id: 'PR-3', name: 'Remolques del Sur', simulated: true },
+];
+
+const CREWS: Record<string, Crew[]> = {
+  'PR-1': [
+    { driverName: 'Antonio R.', truckPlate: '7421 KXB', truckType: 'Grúa plataforma' },
+    { driverName: 'Sergio M.', truckPlate: '3308 LGC', truckType: 'Grúa plataforma' },
+  ],
+  'PR-2': [
+    { driverName: 'Lorena P.', truckPlate: '5190 KTD', truckType: 'Vehículo taller' },
+    { driverName: 'Óscar V.', truckPlate: '2264 LFR', truckType: 'Grúa plataforma' },
+  ],
+  'PR-3': [
+    { driverName: 'Manuel G.', truckPlate: '8815 KSN', truckType: 'Grúa plataforma' },
+    { driverName: 'Rocío T.', truckPlate: '4402 LHJ', truckType: 'Grúa de arrastre' },
+  ],
+};
+
+export function crewFor(providerId: string, caseId: string): Crew | undefined {
+  const list = CREWS[providerId];
+  if (!list) return undefined;
+  const n = [...caseId].reduce((s, ch) => s + ch.charCodeAt(0), 0);
+  return list[n % list.length];
+}
+
+/** Calls go through the insurer's line (numbers are masked, as in ride-hailing apps). Fictional, unassigned-looking number. */
+export const INSURER_PHONE = '900 000 000';

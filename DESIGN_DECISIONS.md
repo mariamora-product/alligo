@@ -36,9 +36,10 @@ Lo que queda fuera (multiaseguradora, facturación, siniestros, peritación, cha
 la página «Alcance y limitaciones» y aquí, **sin pantallas vacías** que aparenten amplitud.
 
 ### 3. La seguridad va antes que el formulario
-**Decisión.** Antes de pedir datos, una sola pregunta: «¿Hay alguien herido o en peligro inmediato?». Si la
-respuesta es sí, se interrumpe el formulario y se orienta al 112 con un enlace `tel:` que la persona pulsa.
-No hay llamadas automáticas ni instrucciones médicas. Después se puede volver a pedir asistencia.
+**Decisión.** Antes de pedir datos, una sola pregunta: «¿Hay alguien herido o en peligro inmediato?». La
+respuesta «Sí» **es** la llamada: «Sí · Llamar al 112», un enlace `tel:` que el móvil pide confirmar. Un toque,
+sin leer otra pantalla en el momento de máxima tensión. No hay llamadas automáticas ni instrucciones médicas.
+Al volver a la app se muestra la pantalla de emergencia, desde la que se puede pedir la grúa cuando estén a salvo.
 **Por qué.** En una emergencia, el producto no debe competir con los servicios de emergencia.
 **Coste.** Un paso más para la mayoría, que no está en una emergencia. Lo mantenemos corto y con dos botones grandes.
 La pantalla dice expresamente que la pregunta no es un diagnóstico ni una garantía de seguridad.
@@ -151,6 +152,31 @@ La solicitud pregunta cuántas personas viajan (con un selector de − y +, sin 
 si viajan niños. Si hay niños, o más personas de las que caben en la cabina de la grúa (2), la consola
 sugiere enviar también un taxi y explica por qué. El gestor decide, y la conductora ve que va un taxi.
 La capacidad de la cabina es un supuesto a validar con los proveedores (`src/domain/occupants.ts`).
+
+### 12e. Quién viene: conductor, grúa y matrícula
+Como en las apps de transporte, al asignar se muestra el conductor («Sergio M.»), el tipo de grúa y su
+matrícula, con un botón «Llamar». Las llamadas pasan por la línea de la mutua (número enmascarado), así que
+nunca se expone el teléfono del conductor. Los equipos de cada proveedor son ficticios (`src/domain/providers.ts`).
+
+### 12f. Sin cobertura en carretera
+Si el móvil no tiene datos, una barra lo dice («Sin conexión. Guardamos lo que hagas…») y «Enviar» deja la
+solicitud guardada en el móvil: se envía sola en cuanto vuelve la señal, sin duplicarse (misma clave de
+idempotencia), y mientras tanto ofrece el teléfono de la mutua. Se puede mostrar con «Escenarios → Sin cobertura».
+
+### 12g. Avisos de novedades
+Cuando el gestor cambia el expediente, la conductora recibe un aviso en la app («Tu grúa está en camino…») y,
+si lo ha permitido, una notificación del sistema cuando la app está en segundo plano. **Límite:** sin servidor no
+hay notificaciones push con la app cerrada; en producción se enviarían por push. Los avisos se muestran de uno en
+uno: en el móvil, varios apilados tapan la pantalla.
+
+### 12h. Detalles de app real
+- Textos de privacidad cortos donde se piden datos sensibles (ubicación y fotos) y páginas de Privacidad y
+  Condiciones del servicio, con contenido ilustrativo.
+- «Llamar a Mutua Solana» en el seguimiento: en una urgencia mucha gente prefiere hablar con alguien.
+  El número (900 000 000) es ficticio.
+- Instalable en el móvil: manifiesto, icono con el símbolo «ll», color de la barra y márgenes para la zona
+  segura del iPhone.
+- La consola muestra la ubicación en un mapa, con la grúa cuando está en camino.
 
 ### 13. Tono sin celebraciones
 Tras un accidente no hay confeti ni «¡Genial!». Los mensajes dicen qué ha pasado y qué viene después

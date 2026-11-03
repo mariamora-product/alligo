@@ -16,6 +16,8 @@ export type AnalyticsEvent =
   | 'request_submitted'
   | 'submit_failed'
   | 'submit_retried'
+  | 'submit_queued'
+  | 'notifications_enabled'
   | 'clarification_requested'
   | 'clarification_answered'
   | 'assistance_assigned'

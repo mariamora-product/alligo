@@ -75,6 +75,13 @@ export interface Clarification {
   answeredAt?: string;
 }
 
+/** The tow truck and the person driving it. */
+export interface Crew {
+  driverName: string;
+  truckPlate: string;
+  truckType: string;
+}
+
 export interface Provider {
   id: string;
   name: string;
@@ -90,6 +97,7 @@ export interface Assignment {
   eta?: string;
   /** A taxi also goes, for occupants the tow truck can't carry. */
   taxi?: boolean;
+  crew?: Crew;
 }
 
 export type TimelineKind =

@@ -17,6 +17,8 @@ export interface DriverState {
   myCaseIds: string[];
   /** True once the driver has passed the safety check for the current draft. */
   safetyChecked: boolean;
+  /** Set when she tried to send without coverage: the draft goes out as soon as there is signal. */
+  queuedAt?: string;
 }
 
 export const uid = () =>
@@ -26,7 +28,7 @@ const blankDraft = () => newDraft('BORRADOR', uid(), new Date());
 
 export const driverStore = createStore<DriverState>(() => ({ draft: blankDraft(), myCaseIds: [], safetyChecked: false }), {
   key: 'alligo-driver',
-  version: 2,
+  version: 3,
   pick: (s) => s,
 });
 
@@ -86,10 +88,17 @@ export const driverActions = {
     driverStore.set((s) => ({
       draft: blankDraft(),
       safetyChecked: false,
+      queuedAt: undefined,
       myCaseIds: s.myCaseIds.includes(c.id) ? s.myCaseIds : [c.id, ...s.myCaseIds],
     }));
     track('request_submitted', { photos: c.photos.length, type: c.incident.type });
     return c;
+  },
+
+  /** No coverage: keep the request on the phone and send it when the signal comes back. */
+  queue() {
+    driverStore.set({ queuedAt: new Date().toISOString() });
+    track('submit_queued');
   },
 
   async addCasePhoto(caseId: string, file: File, view: PhotoView) {

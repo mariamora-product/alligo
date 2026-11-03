@@ -1,5 +1,5 @@
 import { applyAction } from './machine';
-import type { Case, CaseAction, CaseLocation, Contact, Incident, Policy, Provider, Role, Vehicle } from './types';
+import type { Case, CaseAction, CaseLocation, Contact, Incident, Policy, Role, Vehicle } from './types';
 
 /**
  * Demo data. Everything here is fictional and labelled as such in the UI:
@@ -14,11 +14,7 @@ export const DEMO_DRIVER = {
   contact: { name: 'María Martín', phone: '648 215 309' } satisfies Contact,
 };
 
-export const PROVIDERS: Provider[] = [
-  { id: 'PR-1', name: 'Grúas Norte Madrid', simulated: true },
-  { id: 'PR-2', name: 'Asistencia Centro 24 h', simulated: true },
-  { id: 'PR-3', name: 'Remolques del Sur', simulated: true },
-];
+export { PROVIDERS } from './providers';
 
 export const EXAMPLE_DRAFT = {
   location: {

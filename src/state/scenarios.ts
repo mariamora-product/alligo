@@ -11,11 +11,11 @@ import { driverStore, uid } from './driver';
  */
 async function quietly<T>(fn: () => Promise<T>): Promise<T> {
   const saved = demoStore.get();
-  demoStore.set({ latencyMs: 0, failNextSubmit: false });
+  demoStore.set({ latencyMs: 0, failNextSubmit: false, offline: false });
   try {
     return await fn();
   } finally {
-    demoStore.set({ latencyMs: saved.latencyMs, failNextSubmit: saved.failNextSubmit });
+    demoStore.set({ latencyMs: saved.latencyMs, failNextSubmit: saved.failNextSubmit, offline: saved.offline });
   }
 }
 
