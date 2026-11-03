@@ -1,69 +1,47 @@
-import { navigate, Link } from '../../lib/router';
-import { driverActions } from '../../state/driver';
-import { IconCar, IconColumns, IconList } from '../../ui/icons';
-import { Button, Logo } from '../../ui/primitives';
+import { IconArrowRight, IconCar, IconColumns, IconList } from '../../ui/icons';
+import { Logo } from '../../ui/primitives';
 
-const PATH = [
-  'La conductora pide asistencia desde el móvil.',
-  'El gestor recibe la solicitud e inicia la revisión.',
-  'El gestor pide una aclaración concreta.',
-  'La conductora responde desde su seguimiento.',
-  'El gestor asigna una grúa.',
-  'La conductora ve el proveedor y el estado actualizado.',
-  'El gestor marca la asistencia en camino y completa la atención.',
-];
-
+/**
+ * Entry of the project: choose which product to open. Each choice opens a
+ * self-contained product (driver app or insurer console); there is no role
+ * switch inside either of them.
+ */
 export function Landing() {
-  const tryExample = () => {
-    driverActions.loadExample();
-    navigate(window.matchMedia('(min-width: 1100px)').matches ? '/dividida' : '/conductor/solicitud/fotos');
-  };
   return (
-    <main className="mx-auto w-full max-w-[960px] px-4 py-10 md:px-8 md:py-14">
-      <Logo className="w-[220px] md:w-[280px]" />
-      <p className="mt-4 text-[20px] font-medium">Right there with you.</p>
-      <h1 className="mt-8 max-w-[680px] text-[32px] font-bold leading-[38px]">
-        Asistencia en carretera que conecta a quien pide ayuda con quien la gestiona.
-      </h1>
-      <p className="mt-3 max-w-[640px] text-[17px] text-ink-2">
-        La conductora pide ayuda desde el móvil y el gestor de su mutua revisa el mismo expediente desde la consola.
-        Cada cambio aparece al momento en la vista del otro.
-      </p>
-
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Button variant="primary" size="lg" onClick={tryExample}>Probar el recorrido</Button>
-      </div>
-
-      <ul className="mt-6 grid gap-3 md:grid-cols-3">
-        {[
-          { to: '/conductor', icon: <IconCar />, title: 'Ver como conductora', body: 'App móvil para pedir ayuda con una mano y seguir el expediente.' },
-          { to: '/gestor', icon: <IconList />, title: 'Ver como gestor', body: 'Bandeja de solicitudes y detalle del expediente con las acciones válidas.' },
-          { to: '/dividida', icon: <IconColumns />, title: 'Vista dividida', body: 'Las dos vistas a la vez, para ver cómo viaja cada cambio.' },
-        ].map((c) => (
-          <li key={c.to}>
-            <Link to={c.to} className="flex h-full flex-col rounded-[var(--radius-ui)] border border-line bg-surface p-5 hover:border-indigo">
-              <span className="flex items-center gap-2 text-[18px] font-bold">{c.icon}{c.title}</span>
-              <span className="mt-1 text-[15px] text-ink-2">{c.body}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-
-      <section aria-labelledby="path-h" className="mt-10 max-w-[680px]">
-        <h2 id="path-h" className="text-[24px] font-bold leading-[30px]">Recorrido</h2>
-        <ol className="mt-3 flex flex-col gap-2">
-          {PATH.map((s, i) => (
-            <li key={s} className="flex gap-3 text-[16px]">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-[6px] bg-soft font-semibold tabular">{i + 1}</span>
-              <span className="pt-0.5">{s}</span>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-4 text-[15px] text-ink-2">
-          También puedes abrir la conductora y el gestor en dos pestañas: se sincronizan. En «Escenarios» puedes
-          provocar un error de envío, empezar un caso sin fotos o reiniciar los datos.
+    <main className="flex min-h-dvh flex-col items-center justify-center bg-canvas px-4 py-12">
+      <div className="w-full max-w-[720px]">
+        <Logo className="mx-auto w-[180px]" />
+        <h1 className="mt-10 text-center text-[32px] font-bold leading-[38px]">¿Qué quieres ver?</h1>
+        <p className="mx-auto mt-2 max-w-[520px] text-center text-[17px] text-ink-2">
+          allígo conecta a quien pide ayuda en carretera con la mutua que la gestiona.
         </p>
-      </section>
+
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+          <li>
+            <a href="./conductor.html" className="group flex h-full flex-col rounded-[var(--radius-ui)] border border-line bg-surface p-6 hover:border-indigo">
+              <IconCar size={28} />
+              <span className="mt-4 text-[22px] font-bold leading-7" style={{ fontFamily: 'var(--font-display)' }}>Soy conductora</span>
+              <span className="mt-1 text-[15px] text-ink-2">Se me ha parado el coche y pido ayuda desde el móvil.</span>
+              <span className="mt-5 inline-flex items-center gap-1.5 font-semibold">Abrir la app <IconArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" /></span>
+            </a>
+          </li>
+          <li>
+            <a href="./index.html#/gestor" className="group flex h-full flex-col rounded-[var(--radius-ui)] border border-line bg-surface p-6 hover:border-indigo">
+              <IconList size={28} />
+              <span className="mt-4 text-[22px] font-bold leading-7" style={{ fontFamily: 'var(--font-display)' }}>Soy gestor</span>
+              <span className="mt-1 text-[15px] text-ink-2">Atiendo las solicitudes de asistencia de la mutua.</span>
+              <span className="mt-5 inline-flex items-center gap-1.5 font-semibold">Abrir la consola <IconArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" /></span>
+            </a>
+          </li>
+        </ul>
+
+        <p className="mt-6 text-center">
+          <a href="./index.html#/dividida" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-ink-2 underline-offset-2 hover:text-ink hover:underline">
+            <IconColumns size={18} /> Ver las dos a la vez
+          </a>
+        </p>
+        <p className="mt-10 text-center font-medium text-ink-2">Right there with you.</p>
+      </div>
     </main>
   );
 }

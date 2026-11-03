@@ -16,6 +16,9 @@ export const IS_DRIVER_APP =
 /** Inside the split view each side is an iframe with ?embed=1 — no outer demo chrome. */
 export const IS_EMBED = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('embed');
 
+/** True when the page was opened with no route, i.e. straight from the link. */
+export const OPENED_WITHOUT_ROUTE = typeof window !== 'undefined' && !window.location.hash.replace(/^#\/?/, '');
+
 const getHash = () => window.location.hash.replace(/^#/, '') || (IS_DRIVER_APP ? '/conductor' : '/');
 
 export function useRoute() {

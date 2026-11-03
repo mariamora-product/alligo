@@ -1,35 +1,35 @@
-import { AppShell } from './app/AppShell';
+import { useEffect } from 'react';
+import { ConsoleShell } from './app/ConsoleShell';
 import { Landing } from './features/demo/Landing';
-import { goDriverFrame, SplitView } from './features/demo/SplitView';
+import { SplitView } from './features/demo/SplitView';
 import { DriverApp } from './features/driver/DriverApp';
+import { Login } from './features/manager/Login';
 import { ManagerApp } from './features/manager/ManagerApp';
-import { IS_DRIVER_APP, IS_EMBED, Link, navigate, useRoute } from './lib/router';
+import { IS_DRIVER_APP, IS_EMBED, useRoute } from './lib/router';
+import { useSession } from './state/session';
 import { Toaster } from './ui/toast';
 
+/**
+ * Two products, two entry points:
+ *  - conductor.html → the driver's mobile app (no sign-in: the insurer's link identifies her)
+ *  - index.html     → project entry (choose), the insurer's console (with sign-in) and the split view
+ */
 export function App() {
-  const { segments } = useRoute();
+  const { segments, path } = useRoute();
   const page = segments[0] ?? '';
+  const user = useSession();
 
-  // conductor.html — the link a mutua would send. Driver only.
+  // Driver screens always live in the driver app's own document.
+  useEffect(() => {
+    if (!IS_DRIVER_APP && page === 'conductor') window.location.replace(`./conductor.html#${path}`);
+  }, [page, path]);
+
   if (IS_DRIVER_APP) return (<><DriverApp /><Toaster /></>);
-  // Split-view panes render without the outer demo chrome.
-  if (IS_EMBED) return (<>{page === 'conductor' ? <DriverApp /> : <ManagerApp />}<Toaster /></>);
-
-  return (
-    <>
-      <AppShell goDriver={page === 'dividida' ? goDriverFrame : (p) => navigate(p)}>
-        {page === '' && <Landing />}
-        {page === 'conductor' && <div className="flex flex-1 bg-soft"><DriverApp /></div>}
-        {page === 'gestor' && <ManagerApp />}
-        {page === 'dividida' && <SplitView />}
-        {!['', 'conductor', 'gestor', 'dividida'].includes(page) && (
-          <main className="mx-auto max-w-[640px] px-4 py-16 text-center">
-            <h1 className="text-[28px] font-bold">Esta página no existe</h1>
-            <Link to="/" className="mt-4 inline-flex min-h-11 items-center font-semibold underline">Volver al inicio de la demo</Link>
-          </main>
-        )}
-      </AppShell>
-      <Toaster />
-    </>
-  );
+  if (page === 'conductor') return null;
+  if (page === 'dividida' && !IS_EMBED) return (<><SplitView /><Toaster /></>);
+  if (page === 'gestor' || IS_EMBED) {
+    if (!user) return <Login />;
+    return (<><ConsoleShell><ManagerApp /></ConsoleShell><Toaster /></>);
+  }
+  return <Landing />;
 }

@@ -1,19 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
+import { navigate } from '../lib/router';
 import { resetDemo } from '../state/reset';
 import { demoStore, useDemo } from '../state/demo';
-import { driverActions, driverStore } from '../state/driver';
-import { IconCamera, IconFlask, IconReset, IconSend, IconX } from '../ui/icons';
+import { incidentInProgress, incomingRequest, requestWithoutPhotos } from '../state/scenarios';
+import { IconCamera, IconColumns, IconFlask, IconReset, IconSend, IconX } from '../ui/icons';
 import { Button } from '../ui/primitives';
 import { toast } from '../ui/toast';
 
+export type Surface = 'console' | 'driver' | 'split';
+
+/** Open a driver screen: in the split view's phone pane, in this tab (driver app), or in a new tab (console). */
+export function openDriver(surface: Surface, path: string, goFrame?: (p: string) => void) {
+  if (surface === 'split' && goFrame) return goFrame(path);
+  if (surface === 'driver') return navigate(path);
+  const url = `./conductor.html#${path}`;
+  const w = window.open(url, '_blank');
+  if (!w) window.location.href = url;
+}
+
 /**
- * Presentation controls. Visually separate from the product (dashed outline,
- * flask icon, own panel) and never placed next to product actions.
- * `goDriver` lets the split view steer the driver iframe.
+ * Presentation tools («Escenarios»), kept out of both products: a discreet
+ * dashed button, its own panel, never next to product actions. Same idea as
+ * SRC's «Test events».
  */
-export function DemoControls({ goDriver, onReset }: { goDriver: (path: string) => void; onReset?: () => void }) {
+export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Surface; tone?: 'dark' | 'light'; goFrame?: (p: string) => void }) {
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const failSubmit = useDemo((s) => s.failNextSubmit);
   const failPhoto = useDemo((s) => s.failNextPhoto);
@@ -33,48 +46,83 @@ export function DemoControls({ goDriver, onReset }: { goDriver: (path: string) =
   }, [open]);
 
   const armed = failSubmit || failPhoto;
+  const close = () => setOpen(false);
+  const run = async (key: string, fn: () => Promise<void>) => {
+    setBusy(key);
+    try { await fn(); } finally { setBusy(null); }
+  };
 
   return (
     <div className="relative">
-      <button ref={trigger} aria-expanded={open} aria-controls="demo-panel" onClick={() => setOpen(!open)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-ui)] border border-dashed border-white/60 px-3 text-[14px] font-medium text-white hover:bg-white/10">
-        <IconFlask size={18} /> Escenarios
-        {armed && <span className="rounded-[4px] bg-white px-1.5 text-[12px] font-semibold text-indigo">Fallo preparado</span>}
+      <button ref={trigger} aria-expanded={open} aria-controls="scenarios-panel" onClick={() => setOpen(!open)}
+        aria-label={armed ? 'Escenarios (fallo preparado)' : 'Escenarios'}
+        className={clsx(
+          'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-dashed px-2.5 text-[14px] font-medium',
+          tone === 'dark' ? 'border-white/50 text-white hover:bg-white/10' : 'border-line-strong text-ink-2 hover:bg-soft',
+        )}>
+        <IconFlask size={18} />
+        <span className={clsx(tone === 'light' && 'sr-only', 'max-md:sr-only')}>Escenarios</span>
+        {armed && <span aria-hidden="true" className={clsx('size-2 rounded-full', tone === 'dark' ? 'bg-white' : 'bg-coral')} />}
       </button>
       {open && (
-        <div id="demo-panel" ref={panel} role="group" aria-label="Escenarios"
-          className="anim-in absolute right-0 top-13 z-50 w-[min(360px,calc(100vw-24px))] rounded-[var(--radius-ui)] border border-dashed border-ink-2 bg-surface p-4 text-ink shadow-[0_12px_32px_-12px_rgb(34_41_79/0.35)]">
+        <div id="scenarios-panel" ref={panel} role="group" aria-label="Escenarios"
+          className="anim-in absolute right-0 top-13 z-50 max-h-[calc(100dvh-80px)] w-[min(360px,calc(100vw-24px))] overflow-y-auto rounded-[var(--radius-ui)] border border-dashed border-ink-2 bg-surface p-4 text-left text-ink shadow-[0_12px_32px_-12px_rgb(34_41_79/0.35)]">
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="font-semibold">Escenarios</p>
               <p className="text-[13px] text-ink-2">Para presentar casos concretos. No forman parte de la app.</p>
             </div>
-            <button aria-label="Cerrar escenarios" onClick={() => setOpen(false)} className="-m-2 flex size-11 items-center justify-center hover:bg-soft">
+            <button aria-label="Cerrar escenarios" onClick={close} className="-m-2 flex size-11 shrink-0 items-center justify-center hover:bg-soft">
               <IconX size={18} />
             </button>
+          </div>
+
+          <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
+            {surface !== 'driver' && (
+              <Button variant="secondary" block loading={busy === 'incoming'} onClick={() => run('incoming', async () => {
+                const c = await incomingRequest();
+                close();
+                toast(`Nueva solicitud ${c.id} en la bandeja`, 'info');
+              })}>
+                Llega una solicitud nueva
+              </Button>
+            )}
+            <Button variant="secondary" block loading={busy === 'progress'} onClick={() => run('progress', async () => {
+              const c = await incidentInProgress();
+              close();
+              toast(`${c.id}: el gestor espera la respuesta de María`, 'info');
+              openDriver(surface, `/conductor/expediente/${c.id}`, goFrame);
+            })}>
+              Incidencia en curso (falta un dato)
+            </Button>
+            <Button variant="secondary" block onClick={() => {
+              requestWithoutPhotos();
+              close();
+              openDriver(surface, '/conductor/solicitud/revisar', goFrame);
+            }}>
+              Solicitud sin fotos lista para enviar
+            </Button>
           </div>
 
           <fieldset className="mt-3 border-t border-line pt-3">
             <legend className="sr-only">Provocar errores</legend>
             <Toggle checked={failSubmit} onChange={(v) => demoStore.set({ failNextSubmit: v })}
               icon={<IconSend size={18} />} label="Fallar el próximo envío"
-              hint="El siguiente «Enviar solicitud» fallará una vez. Al reintentar se envía sin duplicados." />
+              hint="El siguiente envío fallará una vez. Al reintentar se envía sin duplicados." />
             <Toggle checked={failPhoto} onChange={(v) => demoStore.set({ failNextPhoto: v })}
               icon={<IconCamera size={18} />} label="Fallar la próxima foto"
               hint="La siguiente foto no se guardará. El estado de la solicitud no cambia." />
           </fieldset>
 
-          <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
-            <Button variant="secondary" block onClick={() => { driverActions.loadExample(); setOpen(false); goDriver('/conductor/solicitud/fotos'); toast('Caso cargado en la vista de la conductora', 'info'); }}>
-              Cargar un caso de avería
-            </Button>
-            <Button variant="secondary" block onClick={() => {
-              driverActions.loadExample();
-              driverStore.set((s) => ({ draft: { ...s.draft, photos: [] } }));
-              setOpen(false); goDriver('/conductor/solicitud/revisar'); toast('Caso sin fotos listo para enviar', 'info');
-            }}>
-              Iniciar caso sin fotos
-            </Button>
+          <div className="mt-3 flex flex-col gap-1 border-t border-line pt-3">
+            {surface !== 'split' && (
+              <a href="./index.html#/dividida" className="flex min-h-11 items-center gap-2 rounded-[var(--radius-ui)] px-2 font-medium hover:bg-soft">
+                <IconColumns size={18} /> Ver conductora y gestor a la vez
+              </a>
+            )}
+            <a href="./index.html#/" className="flex min-h-11 items-center gap-2 rounded-[var(--radius-ui)] px-2 font-medium hover:bg-soft">
+              <IconReset size={18} className="rotate-0" /> Volver a la pantalla inicial
+            </a>
           </div>
 
           <div className="mt-3 border-t border-line pt-3">
@@ -82,7 +130,13 @@ export function DemoControls({ goDriver, onReset }: { goDriver: (path: string) =
               <div className="flex flex-wrap items-center gap-2">
                 <span className="flex-1 text-[14px]">¿Borrar los cambios y volver a los datos iniciales?</span>
                 <Button variant="secondary" onClick={() => setConfirmReset(false)}>Cancelar</Button>
-                <Button variant="dark" onClick={async () => { await resetDemo(); setConfirmReset(false); setOpen(false); onReset?.(); toast('Datos reiniciados', 'info'); }}>
+                <Button variant="dark" onClick={async () => {
+                  await resetDemo();
+                  setConfirmReset(false);
+                  close();
+                  toast('Datos reiniciados', 'info');
+                  if (surface === 'driver') navigate('/conductor/comprobacion');
+                }}>
                   Reiniciar
                 </Button>
               </div>

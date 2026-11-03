@@ -9,8 +9,9 @@ no comprueba coberturas y no moviliza asistencia. Proveedores y tiempos son simu
 
 ## En vivo
 
-- Demo completa (inicio, selector de rol, vista dividida): https://alligo-demo.netlify.app
-- Enlace que enviaría la mutua (solo conductor, móvil): https://alligo-demo.netlify.app/conductor.html
+- Pantalla inicial («¿Qué quieres ver?»): https://alligo-demo.netlify.app
+- App de la conductora (móvil): https://alligo-demo.netlify.app/conductor.html
+- Consola de la mutua (escritorio, con inicio de sesión): https://alligo-demo.netlify.app/#/gestor
 
 Desplegado en Netlify desde `main` (configuración en `netlify.toml`).
 
@@ -31,8 +32,13 @@ No hace falta ninguna clave ni dato real.
 Conductor envía → gestor recibe → gestor solicita aclaración → conductor responde → gestor asigna →
 conductor ve proveedor y estado actualizado → atención completada.
 
-Para verlo: **Inicio → «Probar caso de ejemplo»** (abre la vista dividida en escritorio), o abre
-`#/conductor` y `#/gestor` en dos pestañas del mismo navegador: se sincronizan.
+Para verlo: en la pantalla inicial, «Ver las dos a la vez» abre la app y la consola lado a lado. También
+puedes abrir `conductor.html` y `#/gestor` en dos pestañas del mismo navegador: se sincronizan.
+
+**Dos productos.** La app de la conductora y la consola de la mutua son productos separados: ninguno tiene
+selector de rol. La conductora entra sin contraseña (la identifica el enlace de su mutua) y arranca en la
+primera pregunta. El gestor entra con su cuenta de trabajo (inicio de sesión simulado, ya rellenado).
+Las herramientas de presentación están en un botón discreto, «Escenarios».
 
 ## Qué funciona hoy
 
@@ -45,8 +51,8 @@ Para verlo: **Inicio → «Probar caso de ejemplo»** (abre la vista dividida en
   antigüedad; detalle con ubicación, contacto, descripción, fotos, aclaraciones y cronología; solo las cinco
   acciones permitidas y únicamente cuando el estado las admite.
 - **Estados:** una máquina de estados única (`src/domain/machine.ts`) valida cada cambio y registra rol y hora.
-- **Controles de demo** (separados del producto): fallar el próximo envío, fallar la próxima foto, caso de
-  ejemplo, caso sin fotos y reinicio.
+- **Escenarios** (separados del producto): llega una solicitud nueva, incidencia en curso con un dato
+  pendiente, solicitud sin fotos, fallar el próximo envío o foto, vista dividida y reinicio.
 - **Persistencia:** expedientes en localStorage, fotos en IndexedDB; sobreviven a la recarga.
 
 ## Estructura
@@ -59,8 +65,8 @@ src/
   state/       repositorio (adaptador local → API), estado del conductor, controles de demo, reinicio
   lib/         store con sincronización entre pestañas, router por hash, fotos (IndexedDB), medición, tiempo
   ui/          primitivas del sistema de diseño, iconos, avisos, miniaturas de fotos
-  app/         shell de la demo, controles de demo
-  features/    driver (conductor), manager (gestor), demo (inicio, vista dividida), about
+  app/         cabecera de la consola, escenarios
+  features/    driver (conductor), manager (gestor, inicio de sesión), demo (pantalla inicial, vista dividida)
 e2e/           recorrido de aceptación, casos de error y auditoría axe
 public/brand/  logotipo y símbolo en SVG (reconstruidos desde la guía; ver scripts/logo-build.py)
 ```

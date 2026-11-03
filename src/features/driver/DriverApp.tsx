@@ -1,4 +1,6 @@
-import { useRoute } from '../../lib/router';
+import { useEffect } from 'react';
+import { navigate, OPENED_WITHOUT_ROUTE, useRoute } from '../../lib/router';
+import { driverStore } from '../../state/driver';
 import { CaseTracking } from './CaseTracking';
 import { DriverHome } from './DriverHome';
 import { DriverFrame } from './layout';
@@ -11,6 +13,14 @@ import { Emergency, SafetyCheck } from './SafetyCheck';
 export function DriverApp() {
   const { segments, path } = useRoute();
   const [, a, b] = segments;
+
+  // «Momento cero»: opening the insurer's link with nothing in progress lands
+  // straight on the first question, as if she had just tapped «Necesito asistencia».
+  useEffect(() => {
+    const { myCaseIds, draft } = driverStore.get();
+    const started = !!(draft.location.address || draft.incident.description || draft.incident.type || draft.photos.length);
+    if (OPENED_WITHOUT_ROUTE && myCaseIds.length === 0 && !started) navigate('/conductor/comprobacion', { replace: true });
+  }, []);
   let screen = <DriverHome />;
   if (a === 'comprobacion') screen = <SafetyCheck />;
   else if (a === 'emergencia') screen = <Emergency />;

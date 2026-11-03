@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { IS_DRIVER_APP, IS_EMBED, Link } from '../../lib/router';
+import { IS_EMBED, Link } from '../../lib/router';
+import { DemoControls } from '../../app/DemoControls';
 import { IconChevronLeft } from '../../ui/icons';
 import { Logo } from '../../ui/primitives';
 
@@ -11,14 +12,13 @@ import { Logo } from '../../ui/primitives';
 export function DriverFrame({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-full w-full max-w-[440px] flex-col bg-canvas">
-      {(IS_DRIVER_APP || IS_EMBED) && (
-        <header className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3">
-          <Link to="/conductor" aria-label="allígo, inicio" className="-my-1 flex min-h-11 items-center">
-            <Logo className="w-[120px]" />
-          </Link>
-          <span className="text-[13px] text-ink-2">Mutua Demo</span>
-        </header>
-      )}
+      <header className="flex items-center gap-3 border-b border-line bg-surface px-4 py-2">
+        <Link to="/conductor" aria-label="allígo, inicio" className="flex min-h-11 items-center">
+          <Logo className="w-[112px]" />
+        </Link>
+        <span className="ml-auto text-[13px] text-ink-2">Mutua Demo</span>
+        {!IS_EMBED && <DemoControls surface="driver" tone="light" />}
+      </header>
       <main className="flex flex-1 flex-col px-4 pb-8 pt-5">{children}</main>
     </div>
   );

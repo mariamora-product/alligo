@@ -13,6 +13,12 @@ async function fresh(page: Page) {
   });
 }
 
+async function signIn(page: Page) {
+  await expect(page.getByRole('heading', { name: 'Consola de asistencia' })).toBeVisible();
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.getByRole('heading', { name: 'Solicitudes' })).toBeVisible();
+}
+
 async function fillRequest(driver: Page, opts: { photo: boolean }) {
   await driver.getByRole('button', { name: 'Necesito asistencia' }).click();
   await driver.getByRole('button', { name: /No, necesito ayuda con el vehículo/ }).click();
@@ -39,7 +45,7 @@ test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', 
   const manager = page;
   await manager.setViewportSize({ width: 1440, height: 900 });
   await manager.goto('/index.html#/gestor');
-  await expect(manager.getByRole('heading', { name: 'Solicitudes' })).toBeVisible();
+  await signIn(manager);
 
   const driver = await context.newPage();
   await driver.setViewportSize(MOBILE);
@@ -98,12 +104,13 @@ test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', 
 
 test('pedir ayuda sin fotos y recuperar un envío fallido sin duplicados', async ({ page }) => {
   await fresh(page);
-  await page.goto('/index.html#/conductor');
+  await page.setViewportSize(MOBILE);
+  await page.goto('/conductor.html#/conductor');
   await page.getByRole('button', { name: 'Escenarios' }).click();
   await page.getByText('Fallar el próximo envío').click();
   await expect(page.getByRole('switch', { name: /Fallar el próximo envío/ })).toBeChecked();
   await page.getByRole('button', { name: 'Cerrar escenarios' }).click();
-  await expect(page.getByRole('button', { name: /Escenarios.*Fallo preparado/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Escenarios (fallo preparado)' })).toBeVisible();
   await fillRequest(page, { photo: false });
   await expect(page.getByText('Sin fotos. Puedes añadirlas después de enviar.')).toBeVisible();
 
@@ -114,7 +121,9 @@ test('pedir ayuda sin fotos y recuperar un envío fallido sin duplicados', async
   await page.getByRole('button', { name: 'Reintentar el envío' }).click();
   await expect(page.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
 
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/index.html#/gestor');
+  await signIn(page);
   await page.getByLabel('Buscar por expediente o matrícula').fill('4821 LKM');
   await expect(page.locator('tbody tr')).toHaveCount(1);
 
@@ -130,7 +139,7 @@ test('ubicación sin geolocalización y datos conservados al retroceder y cambia
   const context = await browser.newContext({ permissions: [], viewport: MOBILE }); // geolocation not granted
   const page = await context.newPage();
   await fresh(page);
-  await page.goto('/index.html#/conductor/comprobacion');
+  await page.goto('/conductor.html#/conductor/comprobacion');
   await page.getByRole('button', { name: /No, necesito ayuda con el vehículo/ }).click();
 
   await page.getByRole('button', { name: 'Continuar' }).click();
@@ -149,7 +158,7 @@ test('ubicación sin geolocalización y datos conservados al retroceder y cambia
 
   // Switch role and come back: the draft is still there.
   await page.goto('/index.html#/gestor');
-  await page.goto('/index.html#/conductor');
+  await page.goto('/conductor.html#/conductor');
   await page.getByRole('button', { name: 'Continuar mi solicitud' }).click();
   await expect(page.getByLabel('Dirección o punto kilométrico')).toHaveValue('Calle de Alcalá 512, Madrid');
   await page.getByRole('button', { name: 'Continuar' }).click();
@@ -185,9 +194,32 @@ test('un fallo al subir una foto no cambia el estado', async ({ context, page })
   void context;
 });
 
+test('pantalla inicial: cada opción abre su producto y la consola pide iniciar sesión', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/index.html');
+  await expect(page.getByRole('heading', { name: '¿Qué quieres ver?' })).toBeVisible();
+  await page.getByRole('link', { name: /Soy gestor/ }).click();
+  await signIn(page);
+  // A request arriving from a presentation scenario shows up in the inbox.
+  await page.getByRole('button', { name: 'Escenarios' }).click();
+  await page.getByRole('button', { name: 'Llega una solicitud nueva' }).click();
+  await expect(page.getByRole('link', { name: 'AG-0141' })).toBeVisible();
+  // Signing out returns to the sign-in screen.
+  await page.getByRole('button', { name: /Javier Navarro/ }).click();
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+  await expect(page.getByRole('heading', { name: 'Consola de asistencia' })).toBeVisible();
+
+  await page.goto('/index.html');
+  await page.getByRole('link', { name: /Soy conductora/ }).click();
+  // «Momento cero»: the driver app opens on the first question.
+  await expect(page.getByRole('heading', { name: 'Antes de empezar' })).toBeVisible();
+});
+
 test.describe('accesibilidad (axe, WCAG 2.1 AA)', () => {
   for (const [name, url, viewport] of [
-    ['inicio demo', '/index.html#/', { width: 1280, height: 900 }],
+    ['pantalla inicial', '/index.html#/', { width: 1280, height: 900 }],
+    ['inicio de sesión consola', '/index.html#/gestor', { width: 1280, height: 900 }],
+    ['conductora comprobación', '/conductor.html#/conductor/comprobacion', { width: 360, height: 740 }],
     ['conductora inicio', '/conductor.html#/conductor', MOBILE],
     ['conductora ubicación', '/conductor.html#/conductor/solicitud/ubicacion', { width: 360, height: 740 }],
     ['conductora detalles', '/conductor.html#/conductor/solicitud/detalles', { width: 360, height: 740 }],
@@ -197,6 +229,7 @@ test.describe('accesibilidad (axe, WCAG 2.1 AA)', () => {
     ['gestor detalle', '/index.html#/gestor/AG-0138', { width: 1280, height: 900 }],
   ] as const) {
     test(name, async ({ page }) => {
+      if (name.startsWith('gestor')) await page.addInitScript(() => localStorage.setItem('alligo-session', JSON.stringify({ v: 1, data: { user: 'Javier Navarro' } })));
       await page.setViewportSize(viewport);
       await page.goto(url);
       await page.waitForTimeout(300);

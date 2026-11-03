@@ -15,6 +15,21 @@ vistas: lo que cambia el gestor es, literalmente, lo que lee el conductor.
 **Por qué.** Es la forma más simple de que el estado sea coherente y de que la cronología sea única.
 **Coste.** Si el expediente creciera (siniestros, peritación), habría que separar vistas por rol.
 
+### 1b. Dos productos y una puerta de entrada
+**Contexto.** La primera versión era una sola app con selector de rol y una portada que explicaba la demo:
+parecía una presentación, no un producto.
+**Decisión.**
+- La app de la conductora (`conductor.html`) y la consola de la mutua (`#/gestor`) son productos separados.
+  Ninguno sabe que existe el otro, salvo por el expediente compartido.
+- La conductora no inicia sesión: la identifica el enlace de su mutua y una contraseña sería una barrera en una urgencia.
+- Al abrir el enlace sin nada en curso, la app arranca en la primera pregunta («momento cero»).
+- El gestor entra con su cuenta de trabajo (pantalla de inicio de sesión simulada, con los datos ya rellenados).
+- La pantalla inicial del proyecto solo pregunta «¿Qué quieres ver?»: conductora o gestor, y un enlace para
+  verlas a la vez. Es la puerta del portfolio, no parte de ninguna de las dos apps.
+- La interfaz no dice «demo» ni «simulado»: eso se explica en este documento y en el README, como en SRC.
+**Coste.** El briefing pedía un selector de rol visible e identificar la app como demostración. Se cubre con la
+pantalla inicial, el botón «Escenarios» y la documentación, a cambio de que la interfaz se lea como un producto real.
+
 ### 2. Alcance deliberado
 Solo se construye el recorrido completo: pedir ayuda → revisar → aclarar → asignar → en camino → completar.
 Lo que queda fuera (multiaseguradora, facturación, siniestros, peritación, chat, analítica) se documenta en
@@ -183,9 +198,11 @@ horizontal, así que no se corta información esencial.
 - Dos entradas: `index.html` (demo y consola) y `conductor.html` (el enlace que mandaría la mutua).
 - **Novedad:** sincronización entre pestañas con el evento `storage` y un adaptador `CaseRepository` para cambiar a una API.
 
-### 21. Controles de demo separados del producto
-Están en un panel propio, con borde discontinuo e icono de matraz, en la barra de la demo y nunca junto a
-las acciones del producto. El selector de rol es una herramienta de presentación, no una autenticación.
+### 21. «Escenarios», separados del producto
+Igual que los «Test events» de SRC: un botón discreto con borde discontinuo e icono de matraz, en la cabecera
+de cada app y nunca junto a las acciones del producto. Permite que llegue una solicitud nueva a la consola,
+preparar una incidencia en curso, una solicitud sin fotos, provocar fallos, abrir la vista dividida, volver a la
+pantalla inicial y reiniciar los datos. Todo pasa por el mismo repositorio y la misma máquina de estados que la app.
 
 ### 22. Pruebas que comprueban comportamiento
 - **Vitest:** transiciones válidas e inválidas, rol, asignación única, aclaración, fotos y estado, datos de demo, idempotencia y carreras entre peticiones.
