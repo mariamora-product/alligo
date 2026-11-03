@@ -32,10 +32,10 @@
   /* Status tags, grouped by what the state means for the manager. Soft fills
      tuned to sit next to indigo; dark text on each fill passes WCAG AA (≥ 7:1).
      Always paired with the state's icon and name — never colour alone. */
-  --color-st-new-bg: #fff1d6;      --color-st-new-fg: #6e4300;      --color-st-new-line: #f0cf8f;
-  --color-st-wait-bg: #e4eefc;     --color-st-wait-fg: #1d4785;     --color-st-wait-line: #b8cff0;
-  --color-st-active-bg: #eceefa;   --color-st-active-fg: #22294f;   --color-st-active-line: #c8cde8;
-  --color-st-done-bg: #e2f3ea;     --color-st-done-fg: #1c5a3b;     --color-st-done-line: #b9dfca;
+  --color-st-new-bg: #ffe1a1;      --color-st-new-fg: #5c3800;      --color-st-new-line: #e9bf62;
+  --color-st-wait-bg: #e9dcfb;     --color-st-wait-fg: #4a2780;     --color-st-wait-line: #c6aaee;
+  --color-st-active-bg: #d8e7ff;   --color-st-active-fg: #163c78;   --color-st-active-line: #a6c4f0;
+  --color-st-done-bg: #d2efde;     --color-st-done-fg: #155034;     --color-st-done-line: #9fd6b6;
 
   /* Spacing in the guide: 4 / 8 / 12 / 16 / 24 / 32 — Tailwind's 4px scale
      (1, 2, 3, 4, 6, 8) maps to it exactly. */

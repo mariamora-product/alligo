@@ -195,7 +195,7 @@ horizontal, así que no se corta información esencial.
 - Coral `#FF4E45`: solo la acción principal de cada pantalla y acentos. Texto sobre coral en `#14182F`.
 - Neutros de la guía para todo lo demás.
 - Los estados se expresan con **icono propio + texto** y un color suave por **significado para el gestor**:
-  ámbar = recibida, nadie la ha mirado; azul = esperando a la conductora; índigo = en curso; verde = completada.
+  ámbar = recibida, nadie la ha mirado; violeta = esperando a la conductora; azul = en curso; verde = completada.
   El briefing retiraba la paleta de estados anterior por su aspecto; esta se ha rehecho para convivir con el
   índigo y el coral, con texto oscuro sobre fondos suaves (contraste ≥ 7:1). El coral sigue reservado a la
   acción principal.
