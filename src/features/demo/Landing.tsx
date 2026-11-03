@@ -13,7 +13,7 @@ export function Landing() {
         <Logo className="mx-auto w-[180px]" />
         <h1 className="mt-10 text-center text-[32px] font-bold leading-[38px]">¿Qué quieres ver?</h1>
         <p className="mx-auto mt-2 max-w-[520px] text-center text-[17px] text-ink-2">
-          allígo conecta a quien pide ayuda en carretera con la mutua que la gestiona.
+          Pide asistencia en carretera desde el móvil y sigue cómo la gestiona tu mutua.
         </p>
 
         <ul className="mt-8 grid gap-4 sm:grid-cols-2">
