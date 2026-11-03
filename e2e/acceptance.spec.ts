@@ -71,7 +71,7 @@ test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', 
   await expect(driver.getByRole('heading', { name: /Estamos revisando tu solicitud/ })).toBeVisible();
 
   await expect(manager.getByText('Sentido Madrid, justo después del puente.').first()).toBeVisible();
-  await manager.getByLabel('Proveedor').selectOption({ label: 'Grúas Demo Norte (simulado)' });
+  await manager.getByLabel('Proveedor').selectOption({ label: 'Grúas Demo Norte' });
   await manager.getByLabel(/Llegada estimada, en minutos/).fill('25');
   const assign = manager.getByRole('button', { name: 'Asignar proveedor' });
   await assign.dblclick(); // a double click must not dispatch twice

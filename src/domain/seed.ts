@@ -9,9 +9,9 @@ import type { Case, CaseAction, CaseLocation, Contact, Incident, Policy, Provide
  */
 
 export const DEMO_DRIVER = {
-  policy: { insurer: 'Mutua Demo', number: 'MD-0000-4821', holder: 'Lucía Martín (demo)' } satisfies Policy,
+  policy: { insurer: 'Mutua Demo', number: 'MD-0000-4821', holder: 'Lucía Martín' } satisfies Policy,
   vehicle: { plate: '4821 DMO', make: 'Seat', model: 'Ibiza', color: 'Gris', year: 2019 } satisfies Vehicle,
-  contact: { name: 'Lucía Martín (demo)', phone: '600 000 482' } satisfies Contact,
+  contact: { name: 'Lucía Martín', phone: '600 000 482' } satisfies Contact,
 };
 
 export const PROVIDERS: Provider[] = [
@@ -46,7 +46,7 @@ interface SeedSpec {
 
 const p = (name: string, plate: string, make: string, model: string, color: string, year: number) => ({
   vehicle: { plate, make, model, color, year },
-  contact: { name: `${name} (demo)`, phone: `600 000 ${plate.slice(0, 3)}` },
+  contact: { name, phone: `600 000 ${plate.slice(0, 3)}` },
 });
 
 const SPECS: SeedSpec[] = [

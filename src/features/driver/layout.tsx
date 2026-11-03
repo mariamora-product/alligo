@@ -1,8 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { IS_DRIVER_APP, Link } from '../../lib/router';
+import { IS_DRIVER_APP, IS_EMBED, Link } from '../../lib/router';
 import { IconChevronLeft } from '../../ui/icons';
-import { DemoTag, Logo } from '../../ui/primitives';
+import { Logo } from '../../ui/primitives';
 
 /**
  * Driver surface: a single column sized for one-handed use (works from 360 px).
@@ -11,18 +11,13 @@ import { DemoTag, Logo } from '../../ui/primitives';
 export function DriverFrame({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-full w-full max-w-[440px] flex-col bg-canvas">
-      <header className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3">
-        <Link to="/conductor" aria-label="allígo, inicio" className="-my-1 flex min-h-11 items-center">
-          <Logo className="w-[120px]" />
-        </Link>
-        <span className="flex items-center gap-2 text-[13px] text-ink-2">
-          Mutua Demo <DemoTag />
-        </span>
-      </header>
-      {IS_DRIVER_APP && (
-        <p className="border-b border-line bg-soft px-4 py-2 text-[13px] text-ink-2">
-          Demostración: no envía solicitudes reales ni moviliza asistencia.
-        </p>
+      {(IS_DRIVER_APP || IS_EMBED) && (
+        <header className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3">
+          <Link to="/conductor" aria-label="allígo, inicio" className="-my-1 flex min-h-11 items-center">
+            <Logo className="w-[120px]" />
+          </Link>
+          <span className="text-[13px] text-ink-2">Mutua Demo</span>
+        </header>
       )}
       <main className="flex flex-1 flex-col px-4 pb-8 pt-5">{children}</main>
     </div>

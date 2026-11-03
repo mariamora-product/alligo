@@ -27,7 +27,7 @@ export function AppShell({ children, goDriver }: { children: ReactNode; goDriver
           <Link to="/" className="flex min-h-11 items-center gap-2 font-medium" aria-label="Inicio de la demostración">
             <img src="./brand/alligo-logo-white.svg" alt="allígo" className="w-[120px]" />
           </Link>
-          <p className="text-[13px] text-white/80">Demostración · no envía solicitudes reales ni moviliza asistencia</p>
+          <p className="text-[13px] text-white/80">Demostración<span className="hidden lg:inline"> · no envía solicitudes reales ni moviliza asistencia</span></p>
           <div className="ml-auto flex flex-wrap items-center gap-3">
             <nav aria-label="Ver como">
               <ul className="flex items-center gap-1 rounded-[var(--radius-ui)] bg-white/10 p-1">

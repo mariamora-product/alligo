@@ -242,14 +242,6 @@ export function StatusTag({ status, audience = 'manager', className }: { status:
   );
 }
 
-export function DemoTag({ children = 'Demo', className }: { children?: ReactNode; className?: string }) {
-  return (
-    <span className={clsx('inline-flex items-center whitespace-nowrap rounded-[4px] border border-dashed border-ink-2 px-1.5 text-[12px] font-semibold uppercase tracking-wide text-ink-2', className)}>
-      {children}
-    </span>
-  );
-}
-
 // ── Dialog ─────────────────────────────────────────────────────────────────
 
 export function Dialog({ open, onClose, title, children, footer, labelledBy }: {

@@ -5,7 +5,7 @@ import { track } from '../../lib/analytics';
 import { Link, navigate } from '../../lib/router';
 import { driverActions, useDriver } from '../../state/driver';
 import { IconEdit, IconSend } from '../../ui/icons';
-import { Button, DemoTag, Notice } from '../../ui/primitives';
+import { Button, Notice } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { ActionBar, PageHeading, Stepper } from './layout';
 
@@ -92,14 +92,11 @@ export function ReviewStep() {
         </Block>
         <Block title="Vehículo y póliza">
           <p>{vehicle.make} {vehicle.model} · <span className="tabular">{vehicle.plate}</span></p>
-          <p className="flex items-center gap-2 text-ink-2">{policy.insurer} · <span className="tabular">{policy.number}</span> <DemoTag /></p>
+          <p className="text-ink-2">{policy.insurer} · <span className="tabular">{policy.number}</span></p>
         </Block>
       </div>
 
 
-      <p className="mt-4 text-[14px] text-ink-2">
-        Demostración: la solicitud no llega a ninguna mutua real ni moviliza asistencia.
-      </p>
 
       <ActionBar>
         {state === 'failed' && (

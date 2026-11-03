@@ -6,7 +6,8 @@ import { useNow } from '../../lib/useNow';
 import { useCases } from '../../state/cases';
 import { useDriver } from '../../state/driver';
 import { IconCar, IconChevronRight, IconShield } from '../../ui/icons';
-import { Button, DemoTag, StatusTag } from '../../ui/primitives';
+import { Button, StatusTag } from '../../ui/primitives';
+import { IS_DRIVER_APP } from '../../lib/router';
 import { PageHeading } from './layout';
 
 export function DriverHome() {
@@ -38,20 +39,16 @@ export function DriverHome() {
       )}
 
       <section aria-labelledby="veh" className="rounded-[var(--radius-ui)] border border-line bg-surface p-4">
-        <div className="flex items-start justify-between gap-3">
-          <h2 id="veh" className="flex items-center gap-2 text-[18px] font-bold"><IconCar /> Tu vehículo</h2>
-          <DemoTag>Demo</DemoTag>
-        </div>
+        <h2 id="veh" className="flex items-center gap-2 text-[18px] font-bold"><IconCar /> Tu vehículo</h2>
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
           <dt className="text-ink-2">Coche</dt><dd>{vehicle.make} {vehicle.model} · {vehicle.color} · {vehicle.year}</dd>
           <dt className="text-ink-2">Matrícula</dt><dd className="tabular">{vehicle.plate}</dd>
           <dt className="text-ink-2">Mutua</dt><dd>{policy.insurer}</dd>
           <dt className="text-ink-2">Póliza</dt><dd className="tabular">{policy.number}</dd>
-          <dt className="sr-only">Origen</dt><dd className="sr-only">Datos de demostración</dd>
         </dl>
         <p className="mt-3 flex items-start gap-2 text-[13px] text-ink-2">
           <IconShield size={16} className="mt-0.5 shrink-0" />
-          La cobertura no se comprueba en esta demostración.
+          Datos de ejemplo. La cobertura no se comprueba.
         </p>
       </section>
 
@@ -89,7 +86,10 @@ export function DriverHome() {
         </section>
       )}
 
-      <p className="mt-auto pt-10 text-center font-medium text-ink-2">Right there with you.</p>
+      <div className="mt-auto pt-10 text-center">
+        <p className="font-medium text-ink-2">Right there with you.</p>
+        {IS_DRIVER_APP && <p className="mt-2 text-[13px] text-ink-2">Demostración: no envía solicitudes reales.</p>}
+      </div>
     </>
   );
 }

@@ -8,7 +8,7 @@ import { fmtDateTime, fmtTime } from '../../lib/time';
 import { repo, useCase } from '../../state/cases';
 import { driverActions, useDriver } from '../../state/driver';
 import { IconCheck, IconPlus, IconQuestion, IconTruck, STATUS_ICON } from '../../ui/icons';
-import { Button, DemoTag, Notice, Spinner, TextArea } from '../../ui/primitives';
+import { Button, Notice, Spinner, TextArea } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
 import { usePicker } from './PhotosStep';
@@ -121,16 +121,13 @@ function AssignmentCard({ c }: { c: Case }) {
   const a = c.assignment!;
   return (
     <section aria-labelledby="asist" className="mt-5 rounded-[var(--radius-ui)] border border-line bg-surface p-4">
-      <div className="flex items-start justify-between gap-2">
-        <h2 id="asist" className="flex items-center gap-2 text-[18px] font-bold"><IconTruck /> Tu asistencia</h2>
-        <DemoTag>Simulado</DemoTag>
-      </div>
+      <h2 id="asist" className="flex items-center gap-2 text-[18px] font-bold"><IconTruck /> Tu asistencia</h2>
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
         <dt className="text-ink-2">Proveedor</dt><dd className="font-semibold">{a.providerName}</dd>
         <dt className="text-ink-2">Llegada estimada</dt>
         <dd className="font-semibold">{c.status === 'completed' ? '—' : a.eta ? `Hacia las ${fmtTime(a.eta)}` : 'Pendiente de confirmar'}</dd>
       </dl>
-      <p className="mt-2 text-[13px] text-ink-2">Proveedor y hora son datos simulados de la demostración.</p>
+      <p className="mt-2 text-[13px] text-ink-2">Proveedor y hora simulados.</p>
     </section>
   );
 }

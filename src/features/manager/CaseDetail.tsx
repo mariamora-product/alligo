@@ -9,7 +9,7 @@ import { fmtAge, fmtDateTime, fmtTime } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { repo, useCase } from '../../state/cases';
 import { IconChevronLeft, IconPhone, IconPin, IconQuestion, IconTruck, STATUS_ICON } from '../../ui/icons';
-import { Button, DemoTag, Dialog, Notice, Select, StatusTag, TextArea, TextField } from '../../ui/primitives';
+import { Button, Dialog, Notice, Select, StatusTag, TextArea, TextField } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
 
@@ -183,9 +183,9 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
       <h3 id="assign-h" className="flex items-center gap-2 font-sans text-[16px] font-semibold"><IconTruck size={18} /> Asignar asistencia</h3>
       {c.photos.length === 0 && <p className="text-[14px] text-ink-2">No hay fotos. No son necesarias para asignar.</p>}
       <Select label="Proveedor" value={provider} onChange={(e) => setProvider(e.target.value)} error={errors.provider}
-        hint="Proveedores ficticios de la demostración.">
+        hint="Proveedores simulados.">
         <option value="">Elige un proveedor</option>
-        {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name} (simulado)</option>)}
+        {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
       </Select>
       <TextField label="Llegada estimada, en minutos" optional inputMode="numeric" value={eta} onChange={(e) => setEta(e.target.value)}
         error={errors.eta} hint="Si lo dejas vacío, en el seguimiento se verá «Pendiente de confirmar»." className="max-w-[340px]" />
@@ -312,13 +312,12 @@ function Details({ c }: { c: Case }) {
       </Panel>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Panel title="Vehículo y póliza" aside={<DemoTag>Demo</DemoTag>}>
+        <Panel title="Vehículo y póliza">
           <p className="font-medium">{c.vehicle.make} {c.vehicle.model} · {c.vehicle.color} · {c.vehicle.year}</p>
           <p className="tabular">{c.vehicle.plate}</p>
           <p className="mt-1 text-[14px] text-ink-2">{c.policy.insurer} · póliza <span className="tabular">{c.policy.number}</span></p>
-          <p className="mt-1 text-[13px] text-ink-2">La cobertura no se comprueba en la demostración.</p>
         </Panel>
-        <Panel title="Asistencia" aside={c.assignment ? <DemoTag>Simulado</DemoTag> : undefined}>
+        <Panel title="Asistencia">
           {c.assignment ? (
             <>
               <p className="font-medium">{c.assignment.providerName}</p>
