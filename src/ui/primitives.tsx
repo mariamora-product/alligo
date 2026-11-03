@@ -105,8 +105,9 @@ function Label({ htmlFor, label, optional }: { htmlFor: string; label: string; o
 const inputCls = (error?: string) =>
   clsx(
     'block w-full rounded-[var(--radius-ui)] border bg-surface px-3.5 text-[16px] text-ink placeholder:text-ink-3',
-    'focus:outline-2 focus:outline-offset-0',
-    error ? 'border-danger shadow-[inset_0_0_0_1px_var(--color-danger)] focus:outline-danger' : 'border-line-strong focus:outline-indigo',
+    'focus:outline-offset-0',
+    // Error: a 1 px red border; on focus it only thickens to 2 px (border + 1 px outline), never a heavy frame.
+    error ? 'border-danger focus:outline-1 focus:outline-danger' : 'border-line-strong focus:outline-2 focus:outline-indigo',
   );
 
 export const TextField = forwardRef<HTMLInputElement, FieldBase & InputHTMLAttributes<HTMLInputElement>>(function TextField(
