@@ -33,7 +33,7 @@ describe('LocalCaseRepository', () => {
   it('two concurrent assignments: only the first wins', async () => {
     const c = await repo.submit(draft());
     await repo.apply(c.id, { type: 'start_review' }, 'gestor');
-    const assign = { type: 'assign' as const, providerId: 'PR-1', providerName: 'Grúas Demo Norte', etaMinutes: 20 };
+    const assign = { type: 'assign' as const, providerId: 'PR-1', providerName: 'Grúas Norte Madrid', etaMinutes: 20 };
     const [r1, r2] = await Promise.all([repo.apply(c.id, assign, 'gestor'), repo.apply(c.id, assign, 'gestor')]);
     expect([r1.ok, r2.ok].filter(Boolean)).toHaveLength(1);
     expect(repo.get(c.id)!.timeline.filter((e) => e.kind === 'assigned')).toHaveLength(1);

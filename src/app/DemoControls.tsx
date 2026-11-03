@@ -38,18 +38,18 @@ export function DemoControls({ goDriver, onReset }: { goDriver: (path: string) =
     <div className="relative">
       <button ref={trigger} aria-expanded={open} aria-controls="demo-panel" onClick={() => setOpen(!open)}
         className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-ui)] border border-dashed border-white/60 px-3 text-[14px] font-medium text-white hover:bg-white/10">
-        <IconFlask size={18} /> Controles de demo
+        <IconFlask size={18} /> Escenarios
         {armed && <span className="rounded-[4px] bg-white px-1.5 text-[12px] font-semibold text-indigo">Fallo preparado</span>}
       </button>
       {open && (
-        <div id="demo-panel" ref={panel} role="group" aria-label="Controles de demo"
+        <div id="demo-panel" ref={panel} role="group" aria-label="Escenarios"
           className="anim-in absolute right-0 top-13 z-50 w-[min(360px,calc(100vw-24px))] rounded-[var(--radius-ui)] border border-dashed border-ink-2 bg-surface p-4 text-ink shadow-[0_12px_32px_-12px_rgb(34_41_79/0.35)]">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="font-semibold">Controles de demo</p>
-              <p className="text-[13px] text-ink-2">Herramientas de presentación. No forman parte del producto.</p>
+              <p className="font-semibold">Escenarios</p>
+              <p className="text-[13px] text-ink-2">Para presentar casos concretos. No forman parte de la app.</p>
             </div>
-            <button aria-label="Cerrar controles de demo" onClick={() => setOpen(false)} className="-m-2 flex size-11 items-center justify-center hover:bg-soft">
+            <button aria-label="Cerrar escenarios" onClick={() => setOpen(false)} className="-m-2 flex size-11 items-center justify-center hover:bg-soft">
               <IconX size={18} />
             </button>
           </div>
@@ -65,8 +65,8 @@ export function DemoControls({ goDriver, onReset }: { goDriver: (path: string) =
           </fieldset>
 
           <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
-            <Button variant="secondary" block onClick={() => { driverActions.loadExample(); setOpen(false); goDriver('/conductor/solicitud/fotos'); toast('Caso de ejemplo cargado en la vista de la conductora', 'info'); }}>
-              Cargar caso de ejemplo
+            <Button variant="secondary" block onClick={() => { driverActions.loadExample(); setOpen(false); goDriver('/conductor/solicitud/fotos'); toast('Caso cargado en la vista de la conductora', 'info'); }}>
+              Cargar un caso de avería
             </Button>
             <Button variant="secondary" block onClick={() => {
               driverActions.loadExample();
@@ -82,12 +82,12 @@ export function DemoControls({ goDriver, onReset }: { goDriver: (path: string) =
               <div className="flex flex-wrap items-center gap-2">
                 <span className="flex-1 text-[14px]">¿Borrar los cambios y volver a los datos iniciales?</span>
                 <Button variant="secondary" onClick={() => setConfirmReset(false)}>Cancelar</Button>
-                <Button variant="dark" onClick={async () => { await resetDemo(); setConfirmReset(false); setOpen(false); onReset?.(); toast('Demo reiniciada', 'info'); }}>
+                <Button variant="dark" onClick={async () => { await resetDemo(); setConfirmReset(false); setOpen(false); onReset?.(); toast('Datos reiniciados', 'info'); }}>
                   Reiniciar
                 </Button>
               </div>
             ) : (
-              <Button variant="ghost" icon={<IconReset size={18} />} onClick={() => setConfirmReset(true)}>Reiniciar demo</Button>
+              <Button variant="ghost" icon={<IconReset size={18} />} onClick={() => setConfirmReset(true)}>Reiniciar datos</Button>
             )}
           </div>
         </div>

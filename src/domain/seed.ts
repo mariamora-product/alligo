@@ -3,28 +3,28 @@ import type { Case, CaseAction, CaseLocation, Contact, Incident, Policy, Provide
 
 /**
  * Demo data. Everything here is fictional and labelled as such in the UI:
- * one insurer («Mutua Demo»), invented people, plates ending in «DMO» and
+ * one insurer («Mutua Demo»), invented people, realistic-looking plates and
  * simulated providers. Seed cases are built by replaying actions through the
  * real state machine, so their timelines obey the same rules as live cases.
  */
 
 export const DEMO_DRIVER = {
-  policy: { insurer: 'Mutua Demo', number: 'MD-0000-4821', holder: 'Lucía Martín' } satisfies Policy,
-  vehicle: { plate: '4821 DMO', make: 'Seat', model: 'Ibiza', color: 'Gris', year: 2019 } satisfies Vehicle,
-  contact: { name: 'Lucía Martín', phone: '600 000 482' } satisfies Contact,
+  policy: { insurer: 'Mutua Demo', number: 'MD-2024-4821', holder: 'Lucía Martín' } satisfies Policy,
+  vehicle: { plate: '4821 LKM', make: 'SEAT', model: 'León', color: 'Gris', year: 2019, photo: 'vehicles/seat-leon.jpg' } satisfies Vehicle,
+  contact: { name: 'Lucía Martín', phone: '648 215 309' } satisfies Contact,
 };
 
 export const PROVIDERS: Provider[] = [
-  { id: 'PR-1', name: 'Grúas Demo Norte', simulated: true },
-  { id: 'PR-2', name: 'Asistencia Ficticia Centro', simulated: true },
-  { id: 'PR-3', name: 'Remolques Ejemplo Sur', simulated: true },
+  { id: 'PR-1', name: 'Grúas Norte Madrid', simulated: true },
+  { id: 'PR-2', name: 'Asistencia Centro 24 h', simulated: true },
+  { id: 'PR-3', name: 'Remolques del Sur', simulated: true },
 ];
 
 export const EXAMPLE_DRAFT = {
   location: {
     address: 'Calle de Alcalá 512, Madrid',
     reference: 'Junto a la gasolinera, en el carril de servicio',
-    source: 'demo',
+    source: 'manual',
   } satisfies CaseLocation,
   incident: {
     type: 'averia',
@@ -46,30 +46,30 @@ interface SeedSpec {
 
 const p = (name: string, plate: string, make: string, model: string, color: string, year: number) => ({
   vehicle: { plate, make, model, color, year },
-  contact: { name, phone: `600 000 ${plate.slice(0, 3)}` },
+  contact: { name, phone: `6${plate.slice(0, 2)} 41${plate.slice(2, 3)} ${plate.slice(0, 3)}` },
 });
 
 const SPECS: SeedSpec[] = [
   {
-    minutesAgo: 6, ...p('Andrés Gil', '7310 DMO', 'Renault', 'Clio', 'Blanco', 2017),
+    minutesAgo: 6, ...p('Andrés Gil', '7310 KTB', 'Renault', 'Clio', 'Blanco', 2017),
     location: { address: 'A-6, km 23, sentido Madrid', reference: 'Arcén derecho, pasado el puente', source: 'manual' },
     incident: { type: 'averia', canContinue: 'no', description: 'Pinchazo en la rueda trasera, no tengo rueda de repuesto.' },
     photos: ['rueda'], steps: [],
   },
   {
-    minutesAgo: 14, ...p('Marta Ruiz', '1187 DMO', 'Toyota', 'Corolla', 'Azul', 2021),
+    minutesAgo: 14, ...p('Marta Ruiz', '1187 JRM', 'Toyota', 'Corolla', 'Azul', 2021),
     location: { address: 'Avenida de la Albufera 210, Madrid', reference: 'Frente al número 210', source: 'manual' },
     incident: { type: 'accidente', canContinue: 'no_se', description: 'Golpe por alcance en un semáforo. Nadie herido.' },
     photos: [], steps: [],
   },
   {
-    minutesAgo: 22, ...p('Jorge Peña', '5562 DMO', 'Volkswagen', 'Golf', 'Negro', 2016),
+    minutesAgo: 22, ...p('Jorge Peña', '5562 HZF', 'Volkswagen', 'Golf', 'Negro', 2016),
     location: { address: 'M-30, salida 7, calzada exterior', reference: '', source: 'manual' },
     incident: { type: 'averia', canContinue: 'no', description: 'Sale humo del capó y huele a quemado.' },
     photos: ['capo'], steps: [[{ type: 'start_review' }, 'gestor', 4]],
   },
   {
-    minutesAgo: 35, ...p('Elena Soto', '9034 DMO', 'Peugeot', '208', 'Rojo', 2020),
+    minutesAgo: 35, ...p('Elena Soto', '9034 LCN', 'Peugeot', '208', 'Rojo', 2020),
     location: { address: 'Calle de Bravo Murillo 300, Madrid', reference: 'Aparcado en doble fila', source: 'manual' },
     incident: { type: 'otro', canContinue: 'si', description: 'Me he dejado las llaves dentro del coche.' },
     photos: [],
@@ -79,38 +79,38 @@ const SPECS: SeedSpec[] = [
     ],
   },
   {
-    minutesAgo: 48, ...p('Raúl Ortega', '2245 DMO', 'Ford', 'Focus', 'Plata', 2015),
+    minutesAgo: 48, ...p('Raúl Ortega', '2245 MPD', 'Ford', 'Focus', 'Plata', 2015),
     location: { address: 'Carretera M-607, km 18', reference: 'Área de descanso', source: 'manual' },
     incident: { type: 'averia', canContinue: 'no', description: 'Batería descargada, no arranca.' },
     photos: ['bateria'],
     steps: [
       [{ type: 'start_review' }, 'gestor', 3],
-      [{ type: 'assign', providerId: 'PR-1', providerName: 'Grúas Demo Norte', etaMinutes: 40 }, 'gestor', 9],
+      [{ type: 'assign', providerId: 'PR-1', providerName: 'Grúas Norte Madrid', etaMinutes: 40 }, 'gestor', 9],
     ],
   },
   {
-    minutesAgo: 63, ...p('Nuria Campos', '6678 DMO', 'Kia', 'Ceed', 'Blanco', 2022),
+    minutesAgo: 63, ...p('Nuria Campos', '6678 KWS', 'Kia', 'Ceed', 'Blanco', 2022),
     location: { address: 'Paseo de la Castellana 95, Madrid', reference: 'Carril bus', source: 'manual' },
     incident: { type: 'accidente', canContinue: 'no', description: 'Choque lateral al incorporarme. El otro conductor tiene parte.' },
     photos: ['lateral', 'frontal'],
     steps: [
       [{ type: 'start_review' }, 'gestor', 4],
-      [{ type: 'assign', providerId: 'PR-2', providerName: 'Asistencia Ficticia Centro' }, 'gestor', 10],
+      [{ type: 'assign', providerId: 'PR-2', providerName: 'Asistencia Centro 24 h' }, 'gestor', 10],
     ],
   },
   {
-    minutesAgo: 81, ...p('Iván Lara', '3391 DMO', 'Dacia', 'Sandero', 'Gris', 2018),
+    minutesAgo: 81, ...p('Iván Lara', '3391 JDX', 'Dacia', 'Sandero', 'Gris', 2018),
     location: { address: 'A-3, km 12, sentido Valencia', reference: '', source: 'manual' },
     incident: { type: 'averia', canContinue: 'no', description: 'El embrague no responde.' },
     photos: [],
     steps: [
       [{ type: 'start_review' }, 'gestor', 6],
-      [{ type: 'assign', providerId: 'PR-3', providerName: 'Remolques Ejemplo Sur', etaMinutes: 35 }, 'gestor', 12],
+      [{ type: 'assign', providerId: 'PR-3', providerName: 'Remolques del Sur', etaMinutes: 35 }, 'gestor', 12],
       [{ type: 'mark_en_route' }, 'gestor', 20],
     ],
   },
   {
-    minutesAgo: 140, ...p('Carmen Vidal', '8120 DMO', 'Hyundai', 'i30', 'Azul', 2019),
+    minutesAgo: 140, ...p('Carmen Vidal', '8120 LBR', 'Hyundai', 'i30', 'Azul', 2019),
     location: { address: 'Calle de Arturo Soria 120, Madrid', reference: 'Garaje comunitario, plaza 14', source: 'manual' },
     incident: { type: 'averia', canContinue: 'no', description: 'Rueda pinchada en el garaje.' },
     photos: ['rueda'],
@@ -118,31 +118,31 @@ const SPECS: SeedSpec[] = [
       [{ type: 'start_review' }, 'gestor', 5],
       [{ type: 'request_information', message: '¿Qué altura máxima tiene la entrada del garaje?' }, 'gestor', 8],
       [{ type: 'answer_information', answer: '1,90 m según el cartel.' }, 'conductor', 15],
-      [{ type: 'assign', providerId: 'PR-2', providerName: 'Asistencia Ficticia Centro', etaMinutes: 30 }, 'gestor', 18],
+      [{ type: 'assign', providerId: 'PR-2', providerName: 'Asistencia Centro 24 h', etaMinutes: 30 }, 'gestor', 18],
       [{ type: 'mark_en_route' }, 'gestor', 25],
       [{ type: 'complete' }, 'gestor', 70],
     ],
   },
   {
-    minutesAgo: 205, ...p('Pablo Herrera', '4456 DMO', 'Opel', 'Corsa', 'Negro', 2014),
+    minutesAgo: 205, ...p('Pablo Herrera', '4456 HVG', 'Opel', 'Corsa', 'Negro', 2014),
     location: { address: 'Carretera de Colmenar M-607, km 31', reference: '', source: 'manual' },
     incident: { type: 'otro', canContinue: 'no', description: 'Me he quedado sin combustible.' },
     photos: [],
     steps: [
       [{ type: 'start_review' }, 'gestor', 3],
-      [{ type: 'assign', providerId: 'PR-1', providerName: 'Grúas Demo Norte', etaMinutes: 45 }, 'gestor', 7],
+      [{ type: 'assign', providerId: 'PR-1', providerName: 'Grúas Norte Madrid', etaMinutes: 45 }, 'gestor', 7],
       [{ type: 'mark_en_route' }, 'gestor', 15],
       [{ type: 'complete' }, 'gestor', 62],
     ],
   },
   {
-    minutesAgo: 290, ...p('Sara Molina', '7702 DMO', 'Citroën', 'C3', 'Verde', 2023),
+    minutesAgo: 290, ...p('Sara Molina', '7702 MFT', 'Citroën', 'C3', 'Verde', 2023),
     location: { address: 'Calle de Embajadores 180, Madrid', reference: '', source: 'manual' },
     incident: { type: 'accidente', canContinue: 'si', description: 'Rozadura con una columna del parking. Solo daños leves.' },
     photos: ['lateral'],
     steps: [
       [{ type: 'start_review' }, 'gestor', 10],
-      [{ type: 'assign', providerId: 'PR-2', providerName: 'Asistencia Ficticia Centro', etaMinutes: 50 }, 'gestor', 16],
+      [{ type: 'assign', providerId: 'PR-2', providerName: 'Asistencia Centro 24 h', etaMinutes: 50 }, 'gestor', 16],
       [{ type: 'mark_en_route' }, 'gestor', 22],
       [{ type: 'complete' }, 'gestor', 80],
     ],
@@ -184,7 +184,7 @@ export function generateSeed(nowMs = Date.now()): Case[] {
     const at = (m: number) => new Date(start + m * 60_000);
     let c = newDraft(id, `seed-${id}`, new Date(start - 3 * 60_000), {
       vehicle: spec.vehicle, contact: spec.contact, location: spec.location, incident: spec.incident,
-      policy: { insurer: 'Mutua Demo', number: `MD-0000-${spec.vehicle.plate.slice(0, 4)}`, holder: spec.contact.name },
+      policy: { insurer: 'Mutua Demo', number: `MD-2024-${spec.vehicle.plate.slice(0, 4)}`, holder: spec.contact.name },
       seeded: true,
       photos: spec.photos.map((k, j) => ({
         id: `${id}-P${j + 1}`, view: PHOTO_SRC[k].view, src: PHOTO_SRC[k].src,

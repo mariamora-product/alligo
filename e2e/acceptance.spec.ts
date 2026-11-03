@@ -71,13 +71,13 @@ test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', 
   await expect(driver.getByRole('heading', { name: /Estamos revisando tu solicitud/ })).toBeVisible();
 
   await expect(manager.getByText('Sentido Madrid, justo después del puente.').first()).toBeVisible();
-  await manager.getByLabel('Proveedor').selectOption({ label: 'Grúas Demo Norte' });
+  await manager.getByLabel('Proveedor').selectOption({ label: 'Grúas Norte Madrid' });
   await manager.getByLabel(/Llegada estimada, en minutos/).fill('25');
   const assign = manager.getByRole('button', { name: 'Asignar proveedor' });
   await assign.dblclick(); // a double click must not dispatch twice
 
   await expect(driver.getByRole('heading', { name: /Asistencia asignada/ })).toBeVisible();
-  await expect(driver.getByText('Grúas Demo Norte')).toBeVisible();
+  await expect(driver.getByText('Grúas Norte Madrid')).toBeVisible();
   await expect(driver.getByText(/Hacia las \d\d:\d\d/)).toBeVisible();
 
   await manager.getByRole('button', { name: 'Marcar asistencia en camino' }).click();
@@ -89,7 +89,7 @@ test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', 
 
   // One assignment only, and every change attributed to a role.
   const timeline = manager.getByRole('region', { name: 'Cronología' }).or(manager.locator('section[aria-labelledby="tl-h"]'));
-  await expect(timeline.getByText(/Asignado a Grúas Demo Norte/)).toHaveCount(1);
+  await expect(timeline.getByText(/Asignado a Grúas Norte Madrid/)).toHaveCount(1);
   await expect(timeline.getByText('Conductor', { exact: true })).toHaveCount(2); // submitted + answered
   // Reopening the case later still shows the follow-up.
   await driver.reload();
@@ -99,11 +99,11 @@ test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', 
 test('pedir ayuda sin fotos y recuperar un envío fallido sin duplicados', async ({ page }) => {
   await fresh(page);
   await page.goto('/index.html#/conductor');
-  await page.getByRole('button', { name: 'Controles de demo' }).click();
+  await page.getByRole('button', { name: 'Escenarios' }).click();
   await page.getByText('Fallar el próximo envío').click();
   await expect(page.getByRole('switch', { name: /Fallar el próximo envío/ })).toBeChecked();
-  await page.getByRole('button', { name: 'Cerrar controles de demo' }).click();
-  await expect(page.getByRole('button', { name: /Controles de demo.*Fallo preparado/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar escenarios' }).click();
+  await expect(page.getByRole('button', { name: /Escenarios.*Fallo preparado/ })).toBeVisible();
   await fillRequest(page, { photo: false });
   await expect(page.getByText('Sin fotos. Puedes añadirlas después de enviar.')).toBeVisible();
 
@@ -115,7 +115,7 @@ test('pedir ayuda sin fotos y recuperar un envío fallido sin duplicados', async
   await expect(page.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
 
   await page.goto('/index.html#/gestor');
-  await page.getByLabel('Buscar por expediente o matrícula').fill('4821 DMO');
+  await page.getByLabel('Buscar por expediente o matrícula').fill('4821 LKM');
   await expect(page.locator('tbody tr')).toHaveCount(1);
 
   // Help can be assigned without photos.

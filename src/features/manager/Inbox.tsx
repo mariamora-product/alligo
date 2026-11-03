@@ -60,7 +60,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
           <label htmlFor="q" className="mb-1.5 block text-[14px] font-semibold">Buscar por expediente o matrícula</label>
           <div className="relative">
             <IconSearch size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
-            <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="AG-0141 o 4821 DMO"
+            <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="AG-0141 o 4821 LKM"
               className="min-h-11 w-full rounded-[var(--radius-ui)] border border-line-strong bg-surface pl-10 pr-3 text-[15px] placeholder:text-ink-3 focus:outline-2 focus:outline-offset-0 focus:outline-indigo" />
           </div>
         </div>

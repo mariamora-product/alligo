@@ -1,5 +1,4 @@
 import { AppShell } from './app/AppShell';
-import { AboutPage } from './features/about/AboutPage';
 import { Landing } from './features/demo/Landing';
 import { goDriverFrame, SplitView } from './features/demo/SplitView';
 import { DriverApp } from './features/driver/DriverApp';
@@ -23,8 +22,7 @@ export function App() {
         {page === 'conductor' && <div className="flex flex-1 bg-soft"><DriverApp /></div>}
         {page === 'gestor' && <ManagerApp />}
         {page === 'dividida' && <SplitView />}
-        {page === 'acerca' && <AboutPage />}
-        {!['', 'conductor', 'gestor', 'dividida', 'acerca'].includes(page) && (
+        {!['', 'conductor', 'gestor', 'dividida'].includes(page) && (
           <main className="mx-auto max-w-[640px] px-4 py-16 text-center">
             <h1 className="text-[28px] font-bold">Esta página no existe</h1>
             <Link to="/" className="mt-4 inline-flex min-h-11 items-center font-semibold underline">Volver al inicio de la demo</Link>

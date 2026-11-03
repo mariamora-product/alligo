@@ -51,7 +51,7 @@ export function CaseDetail({ id, showBack }: { id: string; showBack: boolean }) 
       <div>
         <Link to="/gestor" className="inline-flex min-h-11 items-center gap-1 font-medium"><IconChevronLeft size={18} /> Solicitudes</Link>
         <h1 className="mt-2 text-[24px] font-bold">No encontramos el expediente {id}</h1>
-        <p className="mt-1 text-ink-2">Puede que la demo se haya reiniciado.</p>
+        <p className="mt-1 text-ink-2">Comprueba el identificador o vuelve a la bandeja.</p>
       </div>
     );
   }
@@ -143,7 +143,7 @@ function NextStep({ c }: { c: Case }) {
                 </Button>
               </>
             }>
-            En el seguimiento aparecerá «Atención completada» y el expediente quedará cerrado. No se puede deshacer en esta demo.
+            En el seguimiento aparecerá «Atención completada» y el expediente quedará cerrado. No se puede deshacer.
           </Dialog>
         </>
       )}
@@ -183,7 +183,7 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
       <h3 id="assign-h" className="flex items-center gap-2 font-sans text-[16px] font-semibold"><IconTruck size={18} /> Asignar asistencia</h3>
       {c.photos.length === 0 && <p className="text-[14px] text-ink-2">No hay fotos. No son necesarias para asignar.</p>}
       <Select label="Proveedor" value={provider} onChange={(e) => setProvider(e.target.value)} error={errors.provider}
-        hint="Proveedores simulados.">
+        hint="Proveedores de la red de asistencia de Mutua Demo.">
         <option value="">Elige un proveedor</option>
         {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
       </Select>
@@ -243,7 +243,7 @@ function Panel({ title, children, aside }: { title: string; children: ReactNode;
   );
 }
 
-const SOURCE_LABEL = { manual: 'Escrita en la solicitud', geolocation: 'Posición GPS del móvil', demo: 'Ubicación de ejemplo (simulada)' } as const;
+const SOURCE_LABEL = { manual: 'Escrita en la solicitud', geolocation: 'Posición GPS del móvil', demo: 'Ubicación compartida' } as const;
 
 function Details({ c }: { c: Case }) {
   const [zoom, setZoom] = useState<PhotoRef | null>(null);
@@ -313,6 +313,10 @@ function Details({ c }: { c: Case }) {
 
       <div className="grid gap-4 md:grid-cols-2">
         <Panel title="Vehículo y póliza">
+          {c.vehicle.photo && (
+            <img src={`./${c.vehicle.photo}`} alt={`${c.vehicle.make} ${c.vehicle.model} ${c.vehicle.color.toLowerCase()}`}
+              className="mb-3 aspect-[3/2] w-full max-w-[280px] object-contain" />
+          )}
           <p className="font-medium">{c.vehicle.make} {c.vehicle.model} · {c.vehicle.color} · {c.vehicle.year}</p>
           <p className="tabular">{c.vehicle.plate}</p>
           <p className="mt-1 text-[14px] text-ink-2">{c.policy.insurer} · póliza <span className="tabular">{c.policy.number}</span></p>

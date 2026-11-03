@@ -18,7 +18,7 @@ function run(c: Case, steps: Array<[CaseAction, Role]>): Case {
   }, c);
 }
 
-const assign: CaseAction = { type: 'assign', providerId: 'PR-1', providerName: 'Grúas Demo Norte', etaMinutes: 30 };
+const assign: CaseAction = { type: 'assign', providerId: 'PR-1', providerName: 'Grúas Norte Madrid', etaMinutes: 30 };
 
 describe('state machine', () => {
   it('runs the acceptance path: submit → review → clarification → answer → assign → en route → completed', () => {
@@ -34,7 +34,7 @@ describe('state machine', () => {
     expect(c.status).toBe('completed');
     expect(c.clarifications).toHaveLength(1);
     expect(c.clarifications[0].answer).toBe('No, voy sola.');
-    expect(c.assignment?.providerName).toBe('Grúas Demo Norte');
+    expect(c.assignment?.providerName).toBe('Grúas Norte Madrid');
     // Every change is logged with the role that made it, in order.
     expect(c.timeline.map((e) => [e.role, e.to])).toEqual([
       ['conductor', 'submitted'], ['gestor', 'reviewing'], ['gestor', 'needs_information'],
@@ -122,7 +122,7 @@ describe('seed', () => {
     expect(seed.length).toBeGreaterThanOrEqual(8);
     expect(seed.length).toBeLessThanOrEqual(12);
     expect(seed.every((c) => c.status !== 'draft')).toBe(true);
-    expect(seed.every((c) => c.policy.insurer === 'Mutua Demo' && c.vehicle.plate.endsWith('DMO'))).toBe(true);
+    expect(seed.every((c) => c.policy.insurer === 'Mutua Demo' && /^\d{4} [A-Z]{3}$/.test(c.vehicle.plate))).toBe(true);
     expect(new Set(seed.map((c) => c.id)).size).toBe(seed.length);
     // A spread of states, so the inbox shows real decisions.
     expect(new Set(seed.map((c) => c.status)).size).toBeGreaterThanOrEqual(5);

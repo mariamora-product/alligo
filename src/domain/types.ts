@@ -22,6 +22,8 @@ export interface Vehicle {
   model: string;
   color: string;
   year: number;
+  /** Optional photo of the insured vehicle (static asset path). */
+  photo?: string;
 }
 
 export interface Policy {

@@ -27,7 +27,7 @@ export function CaseTracking({ id }: { id: string }) {
       <>
         <BackLink to="/conductor">Inicio</BackLink>
         <PageHeading>No encontramos esta solicitud</PageHeading>
-        <p>Puede que la demo se haya reiniciado. Vuelve al inicio para pedir asistencia.</p>
+        <p>Comprueba el enlace o vuelve al inicio para pedir asistencia.</p>
       </>
     );
   }
@@ -42,7 +42,7 @@ export function CaseTracking({ id }: { id: string }) {
       <PageHeading eyebrow={<>Solicitud <span className="tabular">{c.id}</span></>}>
         <span className="flex items-start gap-3"><Icon size={30} className="mt-0.5 shrink-0" /> {copy.driver}</span>
       </PageHeading>
-      {!mine && <Notice tone="neutral" className="mb-4">Estás viendo una solicitud de ejemplo creada por otra persona.</Notice>}
+      {!mine && <Notice tone="neutral" className="mb-4">Esta solicitud no se envió desde este dispositivo.</Notice>}
 
       <p className="text-[17px]">{copy.next}</p>
 
@@ -127,7 +127,6 @@ function AssignmentCard({ c }: { c: Case }) {
         <dt className="text-ink-2">Llegada estimada</dt>
         <dd className="font-semibold">{c.status === 'completed' ? '—' : a.eta ? `Hacia las ${fmtTime(a.eta)}` : 'Pendiente de confirmar'}</dd>
       </dl>
-      <p className="mt-2 text-[13px] text-ink-2">Proveedor y hora simulados.</p>
     </section>
   );
 }

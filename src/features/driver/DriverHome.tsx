@@ -5,9 +5,8 @@ import { fmtAge } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { useCases } from '../../state/cases';
 import { useDriver } from '../../state/driver';
-import { IconCar, IconChevronRight, IconShield } from '../../ui/icons';
+import { IconCar, IconChevronRight } from '../../ui/icons';
 import { Button, StatusTag } from '../../ui/primitives';
-import { IS_DRIVER_APP } from '../../lib/router';
 import { PageHeading } from './layout';
 
 export function DriverHome() {
@@ -40,16 +39,16 @@ export function DriverHome() {
 
       <section aria-labelledby="veh" className="rounded-[var(--radius-ui)] border border-line bg-surface p-4">
         <h2 id="veh" className="flex items-center gap-2 text-[18px] font-bold"><IconCar /> Tu vehículo</h2>
+        {vehicle.photo && (
+          <img src={`./${vehicle.photo}`} alt={`${vehicle.make} ${vehicle.model} ${vehicle.color.toLowerCase()}`}
+            className="mx-auto mt-2 aspect-[3/2] w-full max-w-[340px] object-contain" />
+        )}
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
           <dt className="text-ink-2">Coche</dt><dd>{vehicle.make} {vehicle.model} · {vehicle.color} · {vehicle.year}</dd>
           <dt className="text-ink-2">Matrícula</dt><dd className="tabular">{vehicle.plate}</dd>
           <dt className="text-ink-2">Mutua</dt><dd>{policy.insurer}</dd>
           <dt className="text-ink-2">Póliza</dt><dd className="tabular">{policy.number}</dd>
         </dl>
-        <p className="mt-3 flex items-start gap-2 text-[13px] text-ink-2">
-          <IconShield size={16} className="mt-0.5 shrink-0" />
-          Datos de ejemplo. La cobertura no se comprueba.
-        </p>
       </section>
 
       <div className="mt-6 flex flex-col gap-2">
@@ -88,7 +87,6 @@ export function DriverHome() {
 
       <div className="mt-auto pt-10 text-center">
         <p className="font-medium text-ink-2">Right there with you.</p>
-        {IS_DRIVER_APP && <p className="mt-2 text-[13px] text-ink-2">Demostración: no envía solicitudes reales.</p>}
       </div>
     </>
   );
