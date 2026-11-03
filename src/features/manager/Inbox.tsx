@@ -172,7 +172,7 @@ function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: bo
       </td>
       <td className="whitespace-nowrap px-3 py-3 align-top tabular">
         {fmtAge(c.submittedAt ?? c.createdAt, now)}
-        {isOverdue(c, now) && <AlertTag className="mt-1 flex w-fit">Fuera de plazo</AlertTag>}
+        {isOverdue(c, now) && <div className="mt-1"><AlertTag>Fuera de plazo</AlertTag></div>}
       </td>
       {!compact && (
         <td className="px-3 py-3 align-top">
