@@ -4,8 +4,8 @@ import { navigate } from '../lib/router';
 import { resetDemo } from '../state/reset';
 import { demoStore, useDemo } from '../state/demo';
 import { incidentInProgress, incomingRequest, requestWithoutPhotos } from '../state/scenarios';
-import { IconCamera, IconColumns, IconFlask, IconHome, IconReset, IconSend, IconX } from '../ui/icons';
-import { Button } from '../ui/primitives';
+import { IconChevronRight, IconColumns, IconFlask, IconHome, IconReset, IconX } from '../ui/icons';
+import { Button, Spinner } from '../ui/primitives';
 import { toast } from '../ui/toast';
 
 export type Surface = 'console' | 'driver' | 'split';
@@ -66,81 +66,70 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
       </button>
       {open && (
         <div id="scenarios-panel" ref={panel} role="group" aria-label="Escenarios"
-          className="anim-in z-50 overflow-y-auto max-sm:fixed max-sm:inset-x-3 max-sm:top-[68px] max-sm:max-h-[calc(100dvh-80px)] sm:absolute sm:right-0 sm:top-13 sm:max-h-[calc(100dvh-80px)] sm:w-[360px] overflow-y-auto rounded-[var(--radius-ui)] border border-dashed border-ink-2 bg-surface p-4 text-left text-ink shadow-[0_12px_32px_-12px_rgb(34_41_79/0.35)]">
+          className="anim-in z-50 overflow-y-auto max-sm:fixed max-sm:inset-x-3 max-sm:top-[68px] max-sm:max-h-[calc(100dvh-80px)] sm:absolute sm:right-0 sm:top-13 sm:max-h-[calc(100dvh-80px)] sm:w-[380px] rounded-[var(--radius-ui)] border border-dashed border-ink-2 bg-canvas p-4 text-left text-ink shadow-[0_12px_32px_-12px_rgb(34_41_79/0.35)]">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="font-semibold">Escenarios</p>
+              <p className="text-[17px] font-semibold">Escenarios</p>
               <p className="text-[13px] text-ink-2">Atajos para probar situaciones concretas sin recorrer todo el flujo.</p>
             </div>
-            <button aria-label="Cerrar escenarios" onClick={close} className="-m-2 flex size-11 shrink-0 items-center justify-center hover:bg-soft">
+            <button aria-label="Cerrar escenarios" onClick={close} className="-mr-2 -mt-2 flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-ui)] hover:bg-soft">
               <IconX size={18} />
             </button>
           </div>
 
-          <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
+          <Section title="Casos">
             {surface !== 'driver' && (
-              <Button variant="secondary" block loading={busy === 'incoming'} onClick={() => run('incoming', async () => {
-                await incomingRequest(); // the console announces it like any real arrival
-                close();
-              })}>
-                Llega una solicitud nueva
-              </Button>
+              <ActionRow title="Llega una solicitud nueva" hint="Entra en la bandeja como si la enviara un conductor."
+                busy={busy === 'incoming'} onClick={() => run('incoming', async () => { await incomingRequest(); close(); })} />
             )}
-            <Button variant="secondary" block loading={busy === 'progress'} onClick={() => run('progress', async () => {
-              const c = await incidentInProgress();
-              close();
-              toast(`${c.id}: el gestor espera la respuesta de María`, 'info');
-              openDriver(surface, `/conductor/expediente/${c.id}`, goFrame);
-            })}>
-              Incidencia en curso (falta un dato)
-            </Button>
-            <Button variant="secondary" block onClick={() => {
+            <ActionRow title="Incidencia en curso" hint="María ya ha enviado y el gestor le pide un dato."
+              busy={busy === 'progress'} onClick={() => run('progress', async () => {
+                const c = await incidentInProgress();
+                close();
+                toast(`${c.id}: el gestor espera la respuesta de María`, 'info');
+                openDriver(surface, `/conductor/expediente/${c.id}`, goFrame);
+              })} />
+            <ActionRow title="Solicitud sin fotos" hint="Rellenada y lista para enviar." onClick={() => {
               requestWithoutPhotos();
               close();
               openDriver(surface, '/conductor/solicitud/revisar', goFrame);
-            }}>
-              Solicitud sin fotos lista para enviar
-            </Button>
-          </div>
+            }} />
+          </Section>
 
-          <fieldset className="mt-3 border-t border-line pt-3">
-            <legend className="sr-only">Provocar errores</legend>
-            <Toggle checked={failSubmit} onChange={(v) => demoStore.set({ failNextSubmit: v })}
-              icon={<IconSend size={18} />} label="Fallar el próximo envío"
-              hint="El siguiente envío fallará una vez. Al reintentar se envía sin duplicados." />
-            <Toggle checked={failPhoto} onChange={(v) => demoStore.set({ failNextPhoto: v })}
-              icon={<IconCamera size={18} />} label="Fallar la próxima foto"
-              hint="La siguiente foto no se guardará. El estado de la solicitud no cambia." />
-          </fieldset>
+          <Section title="Provocar errores">
+            <SwitchRow checked={failSubmit} onChange={(v) => demoStore.set({ failNextSubmit: v })}
+              title="Fallar el próximo envío" hint="Falla una vez. Al reintentar no se duplica." />
+            <SwitchRow checked={failPhoto} onChange={(v) => demoStore.set({ failNextPhoto: v })}
+              title="Fallar la próxima foto" hint="No se guarda y el estado no cambia." />
+          </Section>
 
-          <div className="mt-3 flex flex-col gap-1 border-t border-line pt-3">
+          <div className="mt-4 flex flex-col">
             {surface !== 'split' && (
-              <a href="./index.html#/dividida" className="hidden min-h-11 items-center gap-2 rounded-[var(--radius-ui)] px-2 font-medium hover:bg-soft lg:flex">
-                <IconColumns size={18} /> Ver conductora y gestor a la vez
+              <a href="./index.html#/dividida" className="hidden min-h-11 items-center gap-3 rounded-[var(--radius-ui)] px-2 text-[15px] font-medium hover:bg-soft lg:flex">
+                <IconColumns size={18} className="shrink-0" /> Ver conductora y gestor a la vez
               </a>
             )}
-            <a href="./index.html#/" className="flex min-h-11 items-center gap-2 rounded-[var(--radius-ui)] px-2 font-medium hover:bg-soft">
-              <IconHome size={18} /> Volver a elegir conductora o gestor
+            <a href="./index.html#/" className="flex min-h-11 items-center gap-3 rounded-[var(--radius-ui)] px-2 text-[15px] font-medium hover:bg-soft">
+              <IconHome size={18} className="shrink-0" /> Volver a elegir conductora o gestor
             </a>
-          </div>
-
-          <div className="mt-3 border-t border-line pt-3">
             {confirmReset ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="flex-1 text-[14px]">¿Borrar los cambios y volver a los datos iniciales?</span>
-                <Button variant="secondary" onClick={() => setConfirmReset(false)}>Cancelar</Button>
-                <Button variant="dark" onClick={async () => {
-                  await resetDemo();
-                  setConfirmReset(false);
-                  close();
-                  toast('Datos reiniciados', 'info');
-                  if (surface === 'driver') navigate('/conductor/comprobacion');
-                }}>
-                  Reiniciar
-                </Button>
+              <div className="mt-1 rounded-[var(--radius-ui)] bg-soft p-3">
+                <p className="text-[14px]">¿Borrar los cambios y volver a los datos iniciales?</p>
+                <div className="mt-2 flex gap-2">
+                  <Button variant="dark" onClick={async () => {
+                    await resetDemo();
+                    setConfirmReset(false);
+                    close();
+                    toast('Datos reiniciados', 'info');
+                    if (surface === 'driver') navigate('/conductor/comprobacion');
+                  }}>Reiniciar</Button>
+                  <Button variant="secondary" onClick={() => setConfirmReset(false)}>Cancelar</Button>
+                </div>
               </div>
             ) : (
-              <Button variant="ghost" icon={<IconReset size={18} />} onClick={() => setConfirmReset(true)}>Reiniciar datos</Button>
+              <button onClick={() => setConfirmReset(true)} className="flex min-h-11 items-center gap-3 rounded-[var(--radius-ui)] px-2 text-left text-[15px] font-medium hover:bg-soft">
+                <IconReset size={18} className="shrink-0" /> Reiniciar datos
+              </button>
             )}
           </div>
         </div>
@@ -149,17 +138,44 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
   );
 }
 
-function Toggle({ checked, onChange, label, hint, icon }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint: string; icon: React.ReactNode }) {
+/** A titled group of rows on a white surface, separated only by hairlines inside the group. */
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-[var(--radius-ui)] py-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-indigo">
-      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
-      <span aria-hidden="true" className={clsx('relative mt-0.5 h-6 w-10 shrink-0 rounded-full border-2 transition-colors', checked ? 'border-indigo bg-indigo' : 'border-line-strong bg-soft')}>
-        <span className={clsx('absolute top-0.5 size-4 rounded-full transition-[left]', checked ? 'left-[18px] bg-white' : 'left-0.5 bg-ink-2')} />
-      </span>
-      <span>
-        <span className="flex items-center gap-1.5 text-[15px] font-medium">{icon}{label}{checked && <span className="text-[13px] font-semibold"> · activado</span>}</span>
-        <span className="block text-[13px] text-ink-2">{hint}</span>
-      </span>
-    </label>
+    <section className="mt-4">
+      <h3 className="mb-1.5 px-1 font-sans text-[12px] font-semibold uppercase tracking-wide text-ink-2">{title}</h3>
+      <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">{children}</ul>
+    </section>
+  );
+}
+
+function ActionRow({ title, hint, onClick, busy }: { title: string; hint: string; onClick: () => void; busy?: boolean }) {
+  return (
+    <li>
+      <button onClick={onClick} disabled={busy} aria-busy={busy || undefined}
+        className="flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-soft disabled:opacity-70">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-medium leading-5">{title}</span>
+          <span className="block text-[13px] leading-[18px] text-ink-2">{hint}</span>
+        </span>
+        {busy ? <Spinner /> : <IconChevronRight size={18} className="shrink-0 text-ink-2" />}
+      </button>
+    </li>
+  );
+}
+
+function SwitchRow({ checked, onChange, title, hint }: { checked: boolean; onChange: (v: boolean) => void; title: string; hint: string }) {
+  return (
+    <li>
+      <label className="flex min-h-14 cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-indigo">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-medium leading-5">{title}</span>
+          <span className="block text-[13px] leading-[18px] text-ink-2">{hint}</span>
+        </span>
+        <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
+        <span aria-hidden="true" className={clsx('relative h-7 w-12 shrink-0 rounded-full transition-colors', checked ? 'bg-indigo' : 'bg-line-strong')}>
+          <span className={clsx('absolute top-0.5 size-6 rounded-full bg-white shadow-[0_1px_2px_rgb(34_41_79/0.3)] transition-[left]', checked ? 'left-[22px]' : 'left-0.5')} />
+        </span>
+      </label>
+    </li>
   );
 }
