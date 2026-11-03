@@ -326,3 +326,6 @@ La app es el camino principal, pero hay personas que en un momento de estrés pr
 
 ## 3b. El 112 llama directamente, sin pantalla intermedia
 La opción «Sí · Llamar al 112» es el enlace de llamada: un toque y el teléfono pide confirmar. Se eliminó la pantalla «Llama a emergencias» que aparecía después; no aportaba nada en el momento de más tensión. Al volver de la llamada sigue en la misma pantalla, con la opción de pedir la grúa a mano. La tarjeta se destaca con borde y tile coral sobre fondo blanco, en lugar de un bloque índigo que resultaba brusco.
+
+## 17d. Errores de formulario
+Borde rojo completo y mensaje justo debajo del campo, en rojo (#C4261D, 5,9:1 sobre blanco), sin icono de alerta. Antes había una franja coral a la izquierda y un triángulo: parecía un fallo visual y el mensaje quedaba lejos del campo. El coral no sirve para texto (no llega a 4,5:1), por eso el error tiene su propio rojo. El mensaje dice qué hacer, así que el color nunca es la única pista.

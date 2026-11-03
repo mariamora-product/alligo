@@ -16,6 +16,7 @@
   --color-coral: #ff4e45;
   --color-coral-hover: #ff6a62; /* lighter on hover: keeps dark text at 6.2:1 (darker would drop to 4.6:1) */
   --color-on-coral: #14182f;
+  --color-danger: #c4261d; /* error text and borders: 5.9:1 on white (coral is too light for text) */
 
   --color-canvas: #fafafa;
   --color-surface: #ffffff;

@@ -76,16 +76,11 @@ export function Spinner({ label }: { label?: string }) {
 
 // ── Form fields ────────────────────────────────────────────────────────────
 // Real <label>s, errors linked with aria-describedby + aria-invalid, shown
-// next to the field. Errors use an icon and text; coral is only the accent.
+// right under the field: red border + red message. The text says what to do, so colour is never the only cue.
 
-export function FieldError({ id, children }: { id: string; children?: ReactNode }) {
+export function FieldError({ id, children, className }: { id: string; children?: ReactNode; className?: string }) {
   if (!children) return null;
-  return (
-    <p id={id} className="mt-2 flex items-start gap-1.5 text-[14px] font-medium text-ink">
-      <IconAlert size={18} className="mt-px shrink-0 text-coral" />
-      <span>{children}</span>
-    </p>
-  );
+  return <p id={id} className={clsx('mt-1.5 text-[14px] font-medium leading-5 text-danger', className)}>{children}</p>;
 }
 
 interface FieldBase { label: string; hint?: ReactNode; error?: string; optional?: boolean }
@@ -110,8 +105,8 @@ function Label({ htmlFor, label, optional }: { htmlFor: string; label: string; o
 const inputCls = (error?: string) =>
   clsx(
     'block w-full rounded-[var(--radius-ui)] border bg-surface px-3.5 text-[16px] text-ink placeholder:text-ink-3',
-    'focus:outline-2 focus:outline-offset-0 focus:outline-indigo',
-    error ? 'border-ink border-l-4 border-l-coral' : 'border-line-strong',
+    'focus:outline-2 focus:outline-offset-0',
+    error ? 'border-danger shadow-[inset_0_0_0_1px_var(--color-danger)] focus:outline-danger' : 'border-line-strong focus:outline-indigo',
   );
 
 export const TextField = forwardRef<HTMLInputElement, FieldBase & InputHTMLAttributes<HTMLInputElement>>(function TextField(
@@ -140,12 +135,14 @@ export const TextArea = forwardRef<HTMLTextAreaElement, FieldBase & TextareaHTML
       {hint && <p id={f.hintId} className="-mt-0.5 mb-2 text-[14px] text-ink-2">{hint}</p>}
       <textarea ref={ref} id={f.id} value={value} aria-invalid={!!error || undefined} aria-describedby={f.describedBy}
         className={clsx(inputCls(error), 'min-h-24 py-3 leading-6')} {...rest} />
-      {counter != null && (
-        <p className={clsx('mt-1 text-right text-[13px] tabular', len > counter ? 'font-semibold text-ink' : 'text-ink-2')} aria-live="polite">
-          {len} / {counter}
-        </p>
-      )}
-      <FieldError id={f.errId}>{error}</FieldError>
+      <div className="flex items-start justify-between gap-3">
+        <FieldError id={f.errId} className="flex-1">{error}</FieldError>
+        {counter != null && (
+          <p className={clsx('ml-auto mt-1.5 shrink-0 text-[13px] tabular', len > counter ? 'font-semibold text-danger' : 'text-ink-2')} aria-live="polite">
+            {len} / {counter}
+          </p>
+        )}
+      </div>
     </div>
   );
 });
@@ -180,8 +177,8 @@ export function ChoiceGroup<T extends string>({ legend, name, value, options, on
             className={clsx(
               'flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ui)] border px-3.5 py-2.5',
               'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo',
-              value === o.value ? 'border-indigo bg-soft shadow-[inset_0_0_0_1px_var(--color-indigo)]' : 'border-line-strong bg-surface hover:bg-soft',
-              error && value !== o.value && 'border-l-4 border-l-coral',
+              value === o.value ? 'border-indigo bg-soft shadow-[inset_0_0_0_1px_var(--color-indigo)]'
+                : clsx('bg-surface hover:bg-soft', error ? 'border-danger' : 'border-line-strong'),
             )}>
             <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)}
               className="size-5 shrink-0 accent-[var(--color-indigo)] focus:outline-none" />
