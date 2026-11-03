@@ -198,7 +198,7 @@ function UpdateTag({ c, className }: { c: Case; className?: string }) {
   if (!pending.length) return null;
   const urgent = pending.some((u) => u.urgent);
   return (
-    <span className={clsx('inline-flex items-center rounded-[4px] px-1.5 text-[12px] font-semibold', urgent ? 'bg-[#f58a1f] text-ink' : 'bg-st-wait-bg text-st-wait-fg', className)}>
+    <span className={clsx('inline-flex items-center rounded-[4px] px-1.5 text-[12px] font-semibold', urgent ? 'bg-[var(--color-alert)] text-ink' : 'bg-st-wait-bg text-st-wait-fg', className)}>
       {urgent ? 'Aviso urgente' : 'Aviso nuevo'}
     </span>
   );

@@ -16,6 +16,11 @@
   --color-coral: #ff4e45;
   --color-coral-hover: #ff6a62; /* lighter on hover: keeps dark text at 6.2:1 (darker would drop to 4.6:1) */
   --color-on-coral: #14182f;
+  /* Alert orange: 112 and urgent notices. Dark ink on it is 8:1. Not the brand coral (actions) nor the error red. */
+  --color-alert: #ff8a00;
+  --color-alert-bg: #fff3e3;
+  --color-alert-bg-hover: #ffe9cc;
+  --color-alert-line: #ffc98a;
   --color-danger: #c4261d; /* error text and borders: 5.9:1 on white (coral is too light for text) */
 
   --color-canvas: #fafafa;

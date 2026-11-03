@@ -102,9 +102,9 @@ function UpdatesNotice({ c }: { c: Case }) {
     <section aria-label={`Avisos de ${name}`} className="flex flex-col gap-2">
       {pending.map((u) => (
         <div key={u.id} role="status"
-          className={clsx('rounded-[var(--radius-ui)] border p-4', u.urgent ? 'border-[#fbcf9f] bg-[#fff5ea]' : 'border-line bg-soft')}>
+          className={clsx('rounded-[var(--radius-ui)] border p-4', u.urgent ? 'border-[var(--color-alert-line)] bg-[var(--color-alert-bg)]' : 'border-line bg-soft')}>
           <p className="flex flex-wrap items-center gap-x-2 text-[14px] font-semibold">
-            {u.urgent && <span className="rounded-[4px] bg-[#f58a1f] px-1.5 text-[12px] text-ink">Urgente · la grúa va de camino</span>}
+            {u.urgent && <span className="rounded-[4px] bg-[var(--color-alert)] px-1.5 text-[12px] text-ink">Urgente · la grúa va de camino</span>}
             <span>{name} ha añadido un aviso · {fmtTime(u.at)}</span>
           </p>
           <p className="mt-1 text-[16px]">«{u.text}»</p>
