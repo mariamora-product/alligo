@@ -17,6 +17,8 @@ export function DriverHome() {
   const cases = useCases();
   const mine = myIds.map((id) => cases.find((c) => c.id === id)).filter((c) => !!c);
   const active = mine.find((c) => c.status !== 'completed');
+  // The request in progress already has its card at the top; the list keeps only the rest.
+  const others = mine.filter((c) => c !== active);
   const draftStarted = !!(draft.location.address || draft.incident.description || draft.incident.type || draft.photos.length);
   const { vehicle, policy } = DEMO_DRIVER;
 
@@ -68,11 +70,11 @@ export function DriverHome() {
         <div className="mt-2 text-center"><InsurerLine /></div>
       </div>
 
-      {mine.length > 0 && (
+      {others.length > 0 && (
         <section aria-labelledby="mine" className="mt-8">
-          <h2 id="mine" className="mb-2 text-[18px] font-bold">Tus solicitudes</h2>
+          <h2 id="mine" className="mb-2 text-[18px] font-bold">{active ? 'Solicitudes anteriores' : 'Tus solicitudes'}</h2>
           <ul className="divide-y divide-line rounded-[var(--radius-ui)] border border-line bg-surface">
-            {mine.map((c) => (
+            {others.map((c) => (
               <li key={c.id}>
                 <Link to={`/conductor/expediente/${c.id}`} className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 hover:bg-soft">
                   <span>

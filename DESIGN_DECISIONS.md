@@ -329,3 +329,6 @@ La opción «Sí · Llamar al 112» es el enlace de llamada: un toque y el telé
 
 ## 17d. Errores de formulario
 Borde rojo completo y mensaje justo debajo del campo, en rojo (#C4261D, 5,9:1 sobre blanco), sin icono de alerta. Antes había una franja coral a la izquierda y un triángulo: parecía un fallo visual y el mensaje quedaba lejos del campo. El coral no sirve para texto (no llega a 4,5:1), por eso el error tiene su propio rojo. El mensaje dice qué hacer, así que el color nunca es la única pista.
+
+## 1c. Cada producto, sus escenarios
+El panel Escenarios de la consola solo ofrece lo que se ve desde la consola: «Llega una solicitud nueva» e «Incidencia en curso», que abre el caso en la propia consola. Los fallos (envío, foto, sin cobertura) y «Solicitud sin fotos» ocurren en el móvil de la conductora, así que solo aparecen en su app y en la vista dividida. Desde la consola nunca se salta a la app de la conductora.

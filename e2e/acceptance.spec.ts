@@ -277,6 +277,17 @@ test('pantalla inicial: cada opción abre su producto y la consola pide iniciar 
   await page.getByRole('link', { name: /María, conductora/ }).click();
   // «Momento cero»: the driver app opens on the first question.
   await expect(page.getByRole('heading', { name: 'Antes de empezar' })).toBeVisible();
+
+  // Back in the console: it only offers its own scenarios and never jumps to the driver app.
+  await page.goto('/index.html#/gestor');
+  await signIn(page);
+  await page.getByRole('button', { name: 'Escenarios' }).click();
+  await expect(page.getByText('Provocar errores')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Solicitud sin fotos/ })).toHaveCount(0);
+  await page.getByRole('button', { name: /Incidencia en curso/ }).click();
+  await expect(page).toHaveURL(/index\.html#\/gestor\/AG-\d+/);
+  await expect(page.getByRole('heading', { name: 'Siguiente paso' })).toBeVisible();
+  await expect(page.getByText(/^Esperando respuesta desde/)).toBeVisible();
 });
 
 test.describe('accesibilidad (axe, WCAG 2.1 AA)', () => {

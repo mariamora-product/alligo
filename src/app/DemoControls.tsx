@@ -46,7 +46,7 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown); };
   }, [open]);
 
-  const armed = failSubmit || failPhoto || offline;
+  const armed = surface !== 'console' && (failSubmit || failPhoto || offline);
   const close = () => setOpen(false);
   const run = async (key: string, fn: () => Promise<void>) => {
     setBusy(key);
@@ -83,28 +83,40 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
               <ActionRow title="Llega una solicitud nueva" hint="Entra en la bandeja como si la enviara un conductor."
                 busy={busy === 'incoming'} onClick={() => run('incoming', async () => { await incomingRequest(); close(); })} />
             )}
-            <ActionRow title="Incidencia en curso" hint="María ya ha enviado y el gestor le pide un dato."
-              busy={busy === 'progress'} onClick={() => run('progress', async () => {
-                const c = await incidentInProgress();
+            {surface === 'console' ? (
+              <ActionRow title="Incidencia en curso" hint="Le has pedido un dato a María y esperas su respuesta."
+                busy={busy === 'progress'} onClick={() => run('progress', async () => {
+                  const c = await incidentInProgress();
+                  close();
+                  navigate(`/gestor/${c.id}`);
+                })} />
+            ) : (
+              <ActionRow title="Incidencia en curso" hint="María ya ha enviado y el gestor le pide un dato."
+                busy={busy === 'progress'} onClick={() => run('progress', async () => {
+                  const c = await incidentInProgress();
+                  close();
+                  toast(`${c.id}: el gestor espera la respuesta de María`, 'info');
+                  openDriver(surface, `/conductor/expediente/${c.id}`, goFrame);
+                })} />
+            )}
+            {surface !== 'console' && (
+              <ActionRow title="Solicitud sin fotos" hint="Rellenada y lista para enviar." onClick={() => {
+                requestWithoutPhotos();
                 close();
-                toast(`${c.id}: el gestor espera la respuesta de María`, 'info');
-                openDriver(surface, `/conductor/expediente/${c.id}`, goFrame);
-              })} />
-            <ActionRow title="Solicitud sin fotos" hint="Rellenada y lista para enviar." onClick={() => {
-              requestWithoutPhotos();
-              close();
-              openDriver(surface, '/conductor/solicitud/revisar', goFrame);
-            }} />
+                openDriver(surface, '/conductor/solicitud/revisar', goFrame);
+              }} />
+            )}
           </Section>
 
-          <Section title="Provocar errores">
+          {/* These errors happen on the driver's phone: the console never shows them, so it never jumps out of it. */}
+          {surface !== 'console' && <Section title="Provocar errores">
             <SwitchRow checked={failSubmit} onChange={(v) => demoStore.set({ failNextSubmit: v })}
               title="Fallar el próximo envío" hint="Falla una vez. Al reintentar no se duplica." />
             <SwitchRow checked={failPhoto} onChange={(v) => demoStore.set({ failNextPhoto: v })}
               title="Fallar la próxima foto" hint="No se guarda y el estado no cambia." />
             <SwitchRow checked={offline} onChange={(v) => demoStore.set({ offline: v })}
               title="Sin cobertura" hint="El móvil se queda sin datos. Al desactivarlo vuelve la señal." />
-          </Section>
+          </Section>}
 
           <div className="mt-4 flex flex-col">
             {surface !== 'split' && (
