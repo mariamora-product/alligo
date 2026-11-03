@@ -5,7 +5,7 @@ import {
 } from 'react';
 import type { CaseStatus } from '../domain/types';
 import { STATUS_COPY } from '../domain/labels';
-import { IconAlert, IconCheck, IconInfo, STATUS_ICON } from './icons';
+import { IconAlert, IconCheck, IconChevronDown, IconInfo, STATUS_ICON } from './icons';
 
 // ── Buttons ────────────────────────────────────────────────────────────────
 // Coral is reserved for the one primary action on a screen; text on coral is
@@ -154,10 +154,14 @@ export function Select({ label, hint, error, optional, className, children, ...r
     <div className={className}>
       <Label htmlFor={f.id} label={label} optional={optional} />
       {hint && <p id={f.hintId} className="-mt-0.5 mb-2 text-[14px] text-ink-2">{hint}</p>}
-      <select id={f.id} aria-invalid={!!error || undefined} aria-describedby={f.describedBy}
-        className={clsx(inputCls(error), 'min-h-11 pr-8')} {...rest}>
-        {children}
-      </select>
+      {/* Native list (best on phones), but drawn like the other fields: same height, border and chevron on every OS. */}
+      <div className="relative">
+        <select id={f.id} aria-invalid={!!error || undefined} aria-describedby={f.describedBy}
+          className={clsx(inputCls(error), 'min-h-12 cursor-pointer appearance-none pr-11')} {...rest}>
+          {children}
+        </select>
+        <IconChevronDown size={18} aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-2" />
+      </div>
       <FieldError id={f.errId}>{error}</FieldError>
     </div>
   );

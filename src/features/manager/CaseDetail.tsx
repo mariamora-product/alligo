@@ -257,7 +257,7 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
         {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
       </Select>
       <TextField label="Llegada estimada, en minutos" optional inputMode="numeric" value={eta} onChange={(e) => setEta(e.target.value)}
-        error={errors.eta} hint="Si lo dejas vacío, en el seguimiento se verá «Pendiente de confirmar»." className="max-w-[340px]" />
+        error={errors.eta} hint="Si lo dejas vacío, en el seguimiento se verá «Pendiente de confirmar»." />
       <div>
         {c.policy.coverage && !policyActive(c.policy) && (
           <p className="mb-2 text-[14px] font-medium text-danger">La póliza venció el {c.policy.validUntil.split('-').reverse().join('/')}. Confirma la cobertura antes de asignar.</p>
