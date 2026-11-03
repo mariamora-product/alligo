@@ -115,7 +115,7 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
 
           <div className="mt-3 flex flex-col gap-1 border-t border-line pt-3">
             {surface !== 'split' && (
-              <a href="./index.html#/dividida" className="flex min-h-11 items-center gap-2 rounded-[var(--radius-ui)] px-2 font-medium hover:bg-soft">
+              <a href="./index.html#/dividida" className="hidden min-h-11 items-center gap-2 rounded-[var(--radius-ui)] px-2 font-medium hover:bg-soft lg:flex">
                 <IconColumns size={18} /> Ver conductora y gestor a la vez
               </a>
             )}
