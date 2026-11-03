@@ -3,13 +3,13 @@ import type { Case, CaseAction, CaseLocation, Contact, Incident, Policy, Provide
 
 /**
  * Demo data. Everything here is fictional and labelled as such in the UI:
- * one insurer («Mutua Demo»), invented people, realistic-looking plates and
+ * one insurer («Mutua Solana»), invented people, realistic-looking plates and
  * simulated providers. Seed cases are built by replaying actions through the
  * real state machine, so their timelines obey the same rules as live cases.
  */
 
 export const DEMO_DRIVER = {
-  policy: { insurer: 'Mutua Demo', number: 'MD-2024-4821', holder: 'María Martín' } satisfies Policy,
+  policy: { insurer: 'Mutua Solana', number: 'MS-2024-4821', holder: 'María Martín' } satisfies Policy,
   vehicle: { plate: '4821 LKM', make: 'SEAT', model: 'León', color: 'Gris', year: 2019, photo: 'vehicles/seat-leon.jpg' } satisfies Vehicle,
   contact: { name: 'María Martín', phone: '648 215 309' } satisfies Contact,
 };
@@ -187,7 +187,7 @@ export function generateSeed(nowMs = Date.now()): Case[] {
     const at = (m: number) => new Date(start + m * 60_000);
     let c = newDraft(id, `seed-${id}`, new Date(start - 3 * 60_000), {
       vehicle: spec.vehicle, contact: spec.contact, location: spec.location, incident: spec.incident,
-      policy: { insurer: 'Mutua Demo', number: `MD-2024-${spec.vehicle.plate.slice(0, 4)}`, holder: spec.contact.name },
+      policy: { insurer: 'Mutua Solana', number: `MS-2024-${spec.vehicle.plate.slice(0, 4)}`, holder: spec.contact.name },
       seeded: true,
       photos: spec.photos.map((k, j) => ({
         id: `${id}-P${j + 1}`, view: PHOTO_SRC[k].view, src: PHOTO_SRC[k].src,

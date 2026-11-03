@@ -52,7 +52,7 @@ La pantalla dice expresamente que la pregunta no es un diagnóstico ni una garan
 - No hay IA que diagnostique daños, calcule costes ni decida la cobertura.
 
 ### 5. Datos de demostración identificados
-Una única «Mutua Demo» con póliza y vehículo precargados, etiquetados «Demo». La cobertura **no** se
+Una única «Mutua Solana» con póliza y vehículo precargados, etiquetados «Demo». La cobertura **no** se
 comprueba, y la interfaz lo dice. Proveedores y horas llevan la etiqueta «Simulado».
 
 ---
@@ -154,7 +154,7 @@ La capacidad de la cabina es un supuesto a validar con los proveedores (`src/dom
 
 ### 13. Tono sin celebraciones
 Tras un accidente no hay confeti ni «¡Genial!». Los mensajes dicen qué ha pasado y qué viene después
-(«Un gestor de Mutua Demo va a revisarla. No hace falta que mantengas esta pantalla abierta.»).
+(«Un gestor de Mutua Solana va a revisarla. No hace falta que mantengas esta pantalla abierta.»).
 
 ---
 
@@ -207,6 +207,11 @@ resultaban extraños y restaban claridad, justo en una app que se usa con nervio
 **Decisión.** DM Sans 700: geométrica, sencilla y neutra, coherente con «geométrico, claro y sobrio».
 La interfaz sigue en Inter. Se compararon también Plus Jakarta Sans, Manrope, Inter Tight y Sora.
 **Coste.** Se aparta de la guía 01/2026; habría que actualizarla si se adopta.
+
+### 17c. «Mutua Solana» en lugar de «Mutua Demo»
+El briefing pedía una mutua ficticia llamada «Mutua Demo». El nombre delataba la demo en cada pantalla, así que
+se usa otro nombre ficticio, «Mutua Solana», comprobado para que no coincida con una aseguradora real.
+No se usa una mutua real para no sugerir un encargo o un respaldo que no existe.
 
 ### 18. Logotipo reconstruido en vector
 **Contexto.** La guía solo traía el logotipo completo como imagen rasterizada sobre fondo gris.

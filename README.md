@@ -4,7 +4,7 @@ Prototipo funcional de una plataforma B2B2C de asistencia al conductor que contr
 Conecta la experiencia móvil de la persona asegurada con una consola de operaciones para el gestor,
 a través de **un mismo expediente**.
 
-Es una **demostración** de portfolio: usa una mutua ficticia («Mutua Demo»), no envía solicitudes reales,
+Es una **demostración** de portfolio: usa una mutua ficticia («Mutua Solana»), no envía solicitudes reales,
 no comprueba coberturas y no moviliza asistencia. Proveedores y tiempos son simulados.
 
 ## En vivo

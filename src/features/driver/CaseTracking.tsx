@@ -113,7 +113,7 @@ function ClarificationAnswer({ c }: { c: Case }) {
 
   return (
     <form onSubmit={send} noValidate className="mt-5 rounded-[var(--radius-ui)] border-2 border-indigo bg-surface p-4">
-      <p className="flex items-center gap-2 text-[14px] font-semibold text-ink-2"><IconQuestion size={18} /> El gestor de Mutua Demo pregunta:</p>
+      <p className="flex items-center gap-2 text-[14px] font-semibold text-ink-2"><IconQuestion size={18} /> El gestor de Mutua Solana pregunta:</p>
       <p className="mt-1 text-[17px] font-medium">{open.message}</p>
       <TextArea className="mt-4" label="Tu respuesta" rows={3} value={answer} counter={MAX_MESSAGE}
         onChange={(e) => { setAnswer(e.target.value); if (error) setError(undefined); }} error={error} />

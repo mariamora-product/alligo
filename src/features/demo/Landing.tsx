@@ -28,7 +28,7 @@ export function Landing() {
           <li>
             <a href="./index.html#/gestor" className="group flex h-full flex-col rounded-[var(--radius-ui)] border border-line bg-surface p-6 hover:border-indigo">
               <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconHeadset size={24} /></span>
-              <span className="mt-4 text-[22px] font-bold leading-7" style={{ fontFamily: 'var(--font-display)' }}>Javier, gestor de Mutua Demo</span>
+              <span className="mt-4 text-[22px] font-bold leading-7" style={{ fontFamily: 'var(--font-display)' }}>Javier, gestor de Mutua Solana</span>
               <span className="mt-1 text-[15px] text-ink-2">Atiende las solicitudes en la consola.</span>
               <span className="mt-1 text-[13px] font-medium text-ink-2 lg:hidden">Mejor en ordenador</span>
               <span className="mt-5 inline-flex items-center gap-1.5 font-semibold">Abrir la consola <IconArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" /></span>

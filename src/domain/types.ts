@@ -27,7 +27,7 @@ export interface Vehicle {
 }
 
 export interface Policy {
-  insurer: 'Mutua Demo';
+  insurer: 'Mutua Solana';
   number: string;
   holder: string;
 }

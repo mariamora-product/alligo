@@ -6,8 +6,8 @@ Todo es ficticio y se identifica como tal en la interfaz (etiquetas «Demo» y �
 
 | Dato | Origen | Dónde |
 |---|---|---|
-| Mutua | «Mutua Demo», única aseguradora | `src/domain/seed.ts` |
-| Conductora | María Martín, póliza MD-2024-4821, SEAT León gris 4821 LKM (foto en `public/vehicles/`) | `DEMO_DRIVER` |
+| Mutua | «Mutua Solana», única aseguradora | `src/domain/seed.ts` |
+| Conductora | María Martín, póliza MS-2024-4821, SEAT León gris 4821 LKM (foto en `public/vehicles/`) | `DEMO_DRIVER` |
 | Expedientes de fondo | 10 casos (AG-0131 … AG-0140) en estados variados, con fechas relativas al momento de cargar la demo | `generateSeed()` |
 | Proveedores | Grúas Demo Norte, Asistencia Ficticia Centro, Remolques Ejemplo Sur | `PROVIDERS` |
 | Fotos de ejemplo | Ilustraciones marcadas «FOTO DE EJEMPLO» | `public/demo-photos/` |

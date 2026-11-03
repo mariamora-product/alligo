@@ -16,7 +16,7 @@ export function DriverFrame({ children }: { children: ReactNode }) {
         <Link to="/conductor" aria-label="allígo, inicio" className="flex min-h-11 items-center">
           <Logo className="w-[112px]" />
         </Link>
-        <span className="ml-auto text-[13px] text-ink-2">Mutua Demo</span>
+        <span className="ml-auto text-[13px] text-ink-2">Mutua Solana</span>
         {!IS_EMBED && <DemoControls surface="driver" tone="light" />}
       </header>
       <main className="flex flex-1 flex-col px-4 pb-8 pt-5">{children}</main>

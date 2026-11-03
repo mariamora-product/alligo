@@ -86,7 +86,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
       ) : (
         <div className="mt-2 overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface scrollbar-thin">
           <table className="w-full border-collapse text-left text-[15px]">
-            <caption className="sr-only">Expedientes de Mutua Demo. Usa la cabecera Antigüedad para cambiar el orden.</caption>
+            <caption className="sr-only">Expedientes de Mutua Solana. Usa la cabecera Antigüedad para cambiar el orden.</caption>
             <thead className="border-b border-line bg-soft text-[13px] text-ink-2">
               <tr>
                 <th scope="col" className="px-3 py-2 font-semibold">Expediente</th>

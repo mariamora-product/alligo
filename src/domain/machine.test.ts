@@ -122,7 +122,7 @@ describe('seed', () => {
     expect(seed.length).toBeGreaterThanOrEqual(8);
     expect(seed.length).toBeLessThanOrEqual(12);
     expect(seed.every((c) => c.status !== 'draft')).toBe(true);
-    expect(seed.every((c) => c.policy.insurer === 'Mutua Demo' && /^\d{4} [A-Z]{3}$/.test(c.vehicle.plate))).toBe(true);
+    expect(seed.every((c) => c.policy.insurer === 'Mutua Solana' && /^\d{4} [A-Z]{3}$/.test(c.vehicle.plate))).toBe(true);
     expect(new Set(seed.map((c) => c.id)).size).toBe(seed.length);
     // A spread of states, so the inbox shows real decisions.
     expect(new Set(seed.map((c) => c.status)).size).toBeGreaterThanOrEqual(5);

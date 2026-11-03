@@ -14,7 +14,7 @@ export const STATUS_COPY: Record<CaseStatus, { driver: string; manager: string; 
   submitted: {
     driver: 'Solicitud recibida',
     manager: 'Recibida',
-    next: 'Un gestor de Mutua Demo va a revisarla. No hace falta que mantengas esta pantalla abierta.',
+    next: 'Un gestor de Mutua Solana va a revisarla. No hace falta que mantengas esta pantalla abierta.',
     icon: 'inbox',
   },
   reviewing: {
@@ -44,7 +44,7 @@ export const STATUS_COPY: Record<CaseStatus, { driver: string; manager: string; 
   completed: {
     driver: 'Atención completada',
     manager: 'Completada',
-    next: 'La asistencia ha terminado. Si necesitas algo más, contacta con Mutua Demo.',
+    next: 'La asistencia ha terminado. Si necesitas algo más, contacta con Mutua Solana.',
     icon: 'done',
   },
 };

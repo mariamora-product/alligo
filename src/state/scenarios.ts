@@ -46,7 +46,7 @@ export function incomingRequest(): Promise<Case> {
   const spec = INCOMING[incomingIdx++ % INCOMING.length];
   const draft = newDraft('BORRADOR', uid(), new Date(), {
     ...spec,
-    policy: { insurer: 'Mutua Demo', number: `MD-2024-${spec.vehicle.plate.slice(0, 4)}`, holder: spec.contact.name },
+    policy: { insurer: 'Mutua Solana', number: `MS-2024-${spec.vehicle.plate.slice(0, 4)}`, holder: spec.contact.name },
   });
   return quietly(() => repo.submit(draft));
 }

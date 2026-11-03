@@ -18,7 +18,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
             <img src="./brand/alligo-logo-white.svg" alt="allígo" className="w-[104px]" />
           </Link>
           <span aria-hidden="true" className="hidden h-6 w-px bg-white/25 sm:block" />
-          <p className="hidden text-[14px] text-white/85 sm:block">Mutua Demo · {CONSOLE_USER.team}</p>
+          <p className="hidden text-[14px] text-white/85 sm:block">Mutua Solana · {CONSOLE_USER.team}</p>
           <div className="ml-auto flex items-center gap-2">
             {!IS_EMBED && <DemoControls surface="console" />}
             <UserMenu />

@@ -5,7 +5,7 @@ import { createStore, useStore } from '../lib/store';
  * sign-in; the driver app has none (the driver arrives through the insurer's
  * link). There is no real authentication: signing in only stores the name.
  */
-export const CONSOLE_USER = { name: 'Javier Navarro', email: 'javier.navarro@mutuademo.es', initials: 'JN', team: 'Centro de asistencia' };
+export const CONSOLE_USER = { name: 'Javier Navarro', email: 'javier.navarro@mutuasolana.es', initials: 'JN', team: 'Centro de asistencia' };
 
 interface SessionState { user: string | null }
 

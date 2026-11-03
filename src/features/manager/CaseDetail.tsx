@@ -210,7 +210,7 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
       <h3 id="assign-h" className="flex items-center gap-2 font-sans text-[16px] font-semibold"><IconTruck size={18} /> Asignar asistencia</h3>
       {c.photos.length === 0 && <p className="text-[14px] text-ink-2">No hay fotos. No son necesarias para asignar.</p>}
       <Select label="Proveedor" value={provider} onChange={(e) => setProvider(e.target.value)} error={errors.provider}
-        hint="Proveedores de la red de asistencia de Mutua Demo.">
+        hint="Proveedores de la red de asistencia de Mutua Solana.">
         <option value="">Elige un proveedor</option>
         {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
       </Select>
