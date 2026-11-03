@@ -14,7 +14,7 @@ import { track } from '../../lib/analytics';
 import { fmtDateTime, fmtTime } from '../../lib/time';
 import { repo, useCase } from '../../state/cases';
 import { driverActions, useDriver } from '../../state/driver';
-import { IconBell, IconCar, IconCheck, IconChevronRight, IconClock, IconPhone, IconPlus, IconQuestion, IconTruck, STATUS_ICON } from '../../ui/icons';
+import { IconBell, IconCar, IconCheck, IconChevronRight, IconClock, IconPhone, IconPlus, IconTruck } from '../../ui/icons';
 import { Button, LinkButton, Notice, Spinner, TextArea } from '../../ui/primitives';
 import { CREW_RELAY_PHONE, INSURER_PHONE, telHref } from '../../domain/providers';
 import { PhotoThumb } from '../../ui/PhotoThumb';
@@ -42,14 +42,13 @@ export function CaseTracking({ id }: { id: string }) {
   }
 
   const copy = STATUS_COPY[c.status];
-  const Icon = STATUS_ICON[copy.icon];
 
   return (
     <>
       <BackLink to="/conductor">Inicio</BackLink>
       <StatusAnnouncer c={c} />
       <PageHeading eyebrow={<>Solicitud <span className="tabular">{c.id}</span></>}>
-        <span className="flex items-start gap-3"><Icon size={30} className="mt-0.5 shrink-0" /> {copy.driver}</span>
+        {copy.driver}
       </PageHeading>
       {!mine && <Notice tone="neutral" className="mb-4">Esta solicitud no se envió desde este dispositivo.</Notice>}
 
@@ -141,7 +140,7 @@ function ClarificationAnswer({ c }: { c: Case }) {
 
   return (
     <form onSubmit={send} noValidate className="mt-5 rounded-[var(--radius-ui)] border-2 border-indigo bg-surface p-4">
-      <p className="flex items-center gap-2 text-[14px] font-semibold text-ink-2"><IconQuestion size={18} /> El gestor de Mutua Solana pregunta:</p>
+      <p className="text-[14px] font-semibold text-ink-2">El gestor de Mutua Solana pregunta:</p>
       <p className="mt-1 text-[17px] font-medium">{open.message}</p>
       <TextArea className="mt-4" label="Tu respuesta" rows={3} value={answer} counter={MAX_MESSAGE}
         onChange={(e) => { setAnswer(e.target.value); if (error) setError(undefined); }} error={error} />
