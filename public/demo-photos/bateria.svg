@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-label="Batería">
-<rect width="640" height="480" fill="#c9ccd8"/><rect y="380" width="640" height="100" fill="#b3b7c6"/>
-<rect x="200" y="180" width="240" height="150" fill="#3a4060"/><rect x="235" y="160" width="40" height="20" fill="#3a4060"/><rect x="365" y="160" width="40" height="20" fill="#3a4060"/><path d="M245 255 h30 M390 240 v30 M375 255 h30" stroke="#d9dce6" stroke-width="10"/>
-<text x="24" y="452" font-family="Inter,Arial,sans-serif" font-size="22" fill="#22294F">Batería</text></svg>

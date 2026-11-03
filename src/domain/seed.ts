@@ -171,7 +171,7 @@ export function newDraft(id: string, idempotencyKey: string, now: Date, over: Pa
 const PHOTO_SRC: Record<string, { src: string; view: 'frontal' | 'lateral_der' | 'detalle' }> = {
   rueda: { src: 'demo-photos/rueda.jpg', view: 'detalle' },
   capo: { src: 'demo-photos/capo.jpg', view: 'frontal' },
-  bateria: { src: 'demo-photos/bateria.svg', view: 'detalle' },
+  bateria: { src: 'demo-photos/bateria.jpg', view: 'detalle' },
   lateral: { src: 'demo-photos/lateral.svg', view: 'lateral_der' },
   frontal: { src: 'demo-photos/frontal.svg', view: 'frontal' },
 };
