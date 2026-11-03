@@ -41,7 +41,8 @@ export const IconArrowRight = (p: P) => base({ ...p, children: <path d="M4 12h15
 export const IconList = (p: P) => base({ ...p, children: <path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1" /> });
 export const IconHeadset = (p: P) => base({ ...p, children: <><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="3" y="13" width="4" height="6" /><rect x="17" y="13" width="4" height="6" /><path d="M19 19v1a2 2 0 0 1-2 2h-4" /></> });
 export const IconHome = (p: P) => base({ ...p, children: <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></> });
-export const IconSignalOff = (p: P) => base({ ...p, children: <><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 4v16" /><path d="M3 3l18 18" /></> });
+/** Wi-Fi with a slash: the most widely recognised "no connection" symbol. */
+export const IconSignalOff = (p: P) => base({ ...p, children: <><path d="M12 20h.01" /><path d="M8.5 16.43a5 5 0 0 1 7 0" /><path d="M5 12.86a10 10 0 0 1 5.17-2.69" /><path d="M19 12.86a10 10 0 0 0-2-1.52" /><path d="M2 8.82a15 15 0 0 1 4.18-2.64" /><path d="M22 8.82a15 15 0 0 0-11.29-3.76" /><path d="m2 2 20 20" /></> });
 export const IconBell = (p: P) => base({ ...p, children: <><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4Z" /><path d="M10 21h4" /></> });
 export const IconCopy = (p: P) => base({ ...p, children: <><rect x="8" y="8" width="12" height="12" /><path d="M4 16V4h12" /></> });
 

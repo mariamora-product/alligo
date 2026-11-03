@@ -35,7 +35,7 @@ function OfflineBar() {
   if (online) return null;
   return (
     <p role="status" className="on-dark flex items-center gap-2 bg-indigo px-4 py-2 text-[14px] font-medium text-white">
-      <IconSignalOff size={18} className="shrink-0" /> Sin conexión. Guardamos lo que hagas y lo enviamos al recuperar la señal.
+      <IconSignalOff size={20} className="mt-0.5 shrink-0" /> Sin conexión. Guardamos lo que hagas y lo enviamos al recuperar la señal.
     </p>
   );
 }
