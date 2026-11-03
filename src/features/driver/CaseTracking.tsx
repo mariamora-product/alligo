@@ -261,13 +261,19 @@ function Progress({ c }: { c: Case }) {
           const isNext = i === idx + 1 && c.status !== 'completed';
           const hint = stepHint(c, s, isNext, now);
           return (
-            <li key={s} className="relative flex gap-3 pb-4 last:pb-0" aria-current={current ? 'step' : undefined}>
+            <li key={s} className="relative flex gap-3 pb-5 last:pb-0" aria-current={current ? 'step' : undefined}>
               {i < DRIVER_PROGRESS.length - 1 && <span aria-hidden="true" className={clsx('absolute left-[11px] top-6 h-full w-0.5', done ? 'bg-indigo' : 'bg-line')} />}
-              <span aria-hidden="true" className={clsx(
-                'relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full border-2',
-                done ? 'border-indigo bg-indigo text-white' : current ? 'border-indigo bg-surface' : 'border-line-strong bg-surface',
-              )}>
-                {done ? <IconCheck size={14} /> : current ? <span className="size-2.5 rounded-full bg-coral" /> : null}
+              {/* Done: check. Now: solid indigo with a white core. Pending: small grey dot. Not a form control. */}
+              <span aria-hidden="true" className="relative z-10 flex size-6 shrink-0 items-center justify-center">
+                {done ? (
+                  <span className="flex size-6 items-center justify-center rounded-full bg-indigo text-white"><IconCheck size={14} /></span>
+                ) : current ? (
+                  <span className="flex size-6 items-center justify-center rounded-full bg-indigo shadow-[0_0_0_4px_var(--color-indigo-soft)]">
+                    <span className="size-2 rounded-full bg-white" />
+                  </span>
+                ) : (
+                  <span className="size-2.5 rounded-full bg-line-strong" />
+                )}
               </span>
               <span className={clsx('text-[15px]', !done && !current && 'text-ink-2')}>
                 <span className={clsx(current && 'font-semibold')}>{label}</span>

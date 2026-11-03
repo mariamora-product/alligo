@@ -36,7 +36,7 @@ async function fillRequest(driver: Page, opts: { photo: boolean; family?: boolea
   await expect(driver.getByRole('heading', { name: 'Fotos del vehículo' })).toBeVisible();
   if (opts.photo) {
     await driver.locator('input[type=file]').first().setInputFiles(PHOTO);
-    await expect(driver.getByRole('button', { name: 'Sustituir foto: Parte delantera' })).toBeVisible();
+    await expect(driver.getByRole('button', { name: 'Sustituir foto: Daño o avería de cerca' })).toBeVisible();
     await driver.getByRole('button', { name: 'Continuar con 1 foto' }).click();
   } else {
     await driver.getByRole('button', { name: 'Añadir más tarde' }).click();

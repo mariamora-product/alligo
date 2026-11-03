@@ -56,7 +56,7 @@ export interface Incident {
   withChildren?: boolean;
 }
 
-export type PhotoView = 'frontal' | 'trasera' | 'lateral_izq' | 'lateral_der' | 'detalle' | 'otra';
+export type PhotoView = 'detalle' | 'general' | 'frontal' | 'trasera' | 'lateral_izq' | 'lateral_der' | 'otra';
 
 export interface PhotoRef {
   id: string;

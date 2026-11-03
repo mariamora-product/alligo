@@ -72,10 +72,12 @@ export const PHOTO_VIEW_LABEL: Record<PhotoView, string> = {
   lateral_izq: 'Lateral izquierdo',
   lateral_der: 'Lateral derecho',
   detalle: 'Daño o avería de cerca',
+  general: 'El coche entero',
   otra: 'Otra foto',
 };
 
-export const SUGGESTED_VIEWS: PhotoView[] = ['frontal', 'trasera', 'lateral_izq', 'lateral_der', 'detalle'];
+/** Only the two photos that help the manager most; any others are optional extras. */
+export const SUGGESTED_VIEWS: PhotoView[] = ['detalle', 'general'];
 
 export const ROLE_LABEL: Record<Role, string> = {
   conductor: 'Conductor',
