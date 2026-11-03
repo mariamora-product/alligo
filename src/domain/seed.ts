@@ -116,7 +116,7 @@ const SPECS: SeedSpec[] = [
     minutesAgo: 140, ...p('Carmen Vidal', '8120 LBR', 'Hyundai', 'i30', 'Azul', 2019),
     location: { address: 'Calle de Arturo Soria 120, Madrid', reference: 'Garaje comunitario, plaza 14', source: 'manual' },
     incident: { type: 'averia', canContinue: 'no', description: 'Rueda pinchada en el garaje.' },
-    photos: ['rueda'],
+    photos: [],
     steps: [
       [{ type: 'start_review' }, 'gestor', 5],
       [{ type: 'request_information', message: '¿Qué altura máxima tiene la entrada del garaje?' }, 'gestor', 8],
@@ -169,7 +169,7 @@ export function newDraft(id: string, idempotencyKey: string, now: Date, over: Pa
 }
 
 const PHOTO_SRC: Record<string, { src: string; view: 'frontal' | 'lateral_der' | 'detalle' }> = {
-  rueda: { src: 'demo-photos/rueda.svg', view: 'detalle' },
+  rueda: { src: 'demo-photos/rueda.jpg', view: 'detalle' },
   capo: { src: 'demo-photos/capo.svg', view: 'frontal' },
   bateria: { src: 'demo-photos/bateria.svg', view: 'detalle' },
   lateral: { src: 'demo-photos/lateral.svg', view: 'lateral_der' },

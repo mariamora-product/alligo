@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-label="Rueda pinchada">
-<rect width="640" height="480" fill="#c9ccd8"/><rect y="380" width="640" height="100" fill="#b3b7c6"/>
-<circle cx="320" cy="250" r="110" fill="#3a4060"/><circle cx="320" cy="250" r="55" fill="#9aa0b4"/><path d="M220 330 q100 40 200 0 v30 h-200z" fill="#2b3150"/>
-<text x="24" y="452" font-family="Inter,Arial,sans-serif" font-size="22" fill="#22294F">Rueda pinchada</text></svg>
