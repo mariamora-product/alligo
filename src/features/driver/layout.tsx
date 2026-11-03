@@ -12,7 +12,7 @@ import { Logo } from '../../ui/primitives';
  */
 export function DriverFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-[440px] flex-col bg-canvas">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col bg-canvas">
       <header className="flex items-center gap-3 border-b border-line bg-surface px-4 pb-2 pt-[max(8px,env(safe-area-inset-top))]">
         <Link to="/conductor" aria-label="allígo, inicio" className="flex min-h-11 items-center">
           <Logo className="w-[112px]" />
@@ -21,7 +21,7 @@ export function DriverFrame({ children }: { children: ReactNode }) {
         {!IS_EMBED && <DemoControls surface="driver" tone="light" />}
       </header>
       <OfflineBar />
-      <main className="flex flex-1 flex-col px-4 pb-8 pt-5">{children}</main>
+      <main className="flex flex-1 flex-col px-4 pb-8 pt-5 has-[.action-bar]:pb-0">{children}</main>
       <footer className="border-t border-line px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 text-center text-[13px] text-ink-2">
         Mutua Solana · <Link to="/conductor/privacidad" className="inline-flex min-h-11 items-center underline underline-offset-2">Privacidad</Link> · <Link to="/conductor/condiciones" className="inline-flex min-h-11 items-center underline underline-offset-2">Condiciones del servicio</Link>
       </footer>

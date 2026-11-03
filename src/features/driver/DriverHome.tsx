@@ -7,7 +7,7 @@ import { useCases } from '../../state/cases';
 import { useDriver } from '../../state/driver';
 import { IconCar, IconChevronRight } from '../../ui/icons';
 import { Button, StatusTag } from '../../ui/primitives';
-import { PageHeading } from './layout';
+import { ActionBar, PageHeading } from './layout';
 import { CoverageSummary } from '../../ui/Coverage';
 import { policyActive } from '../../domain/policy';
 import { InsurerLine } from './CaseTracking';
@@ -42,26 +42,7 @@ export function DriverHome() {
         </Link>
       )}
 
-      {/* The main action comes first. One request at a time: while one is in progress, its card above is the action. */}
-      {!active && (
-        <div className="flex flex-col gap-2">
-          {draftStarted ? (
-            <>
-              <Button variant="primary" size="lg" block onClick={() => navigate('/conductor/solicitud/ubicacion')}>
-                Continuar mi solicitud
-              </Button>
-              <p className="text-center text-[14px] text-ink-2">Tus datos siguen guardados en este dispositivo.</p>
-            </>
-          ) : (
-            <Button variant="primary" size="lg" block onClick={() => navigate('/conductor/comprobacion')}>
-              Necesito asistencia
-            </Button>
-          )}
-        </div>
-      )}
-      <div className="mt-3 text-center"><InsurerLine /></div>
-
-      <section aria-labelledby="veh" className="mt-6 rounded-[var(--radius-ui)] border border-line bg-surface p-4">
+      <section aria-labelledby="veh" className="rounded-[var(--radius-ui)] border border-line bg-surface p-4">
         <h2 id="veh" className="flex items-center gap-2 text-[18px] font-bold"><IconCar /> Tu vehículo</h2>
         <div className="mt-2 flex items-center gap-4">
           {vehicle.photo && (
@@ -89,6 +70,7 @@ export function DriverHome() {
           </div>
         </details>
       </section>
+      <div className="mt-4 text-center"><InsurerLine /></div>
 
       {others.length > 0 && (
         <section aria-labelledby="mine" className="mt-8">
@@ -109,9 +91,27 @@ export function DriverHome() {
         </section>
       )}
 
-      <div className="mt-auto pt-10 text-center">
+      <div className="pb-2 pt-8 text-center">
         <p className="font-medium text-ink-2">Right there with you.</p>
       </div>
+      {/* Sticky at the bottom, like «Continuar» in the rest of the flow: always within thumb reach.
+          One request at a time: while one is in progress, its card at the top is the action. */}
+      {!active && (
+        <ActionBar>
+          {draftStarted ? (
+            <>
+              <Button variant="primary" size="lg" block onClick={() => navigate('/conductor/solicitud/ubicacion')}>
+                Continuar mi solicitud
+              </Button>
+              <p className="text-center text-[13px] text-ink-2">Tus datos siguen guardados en este dispositivo.</p>
+            </>
+          ) : (
+            <Button variant="primary" size="lg" block onClick={() => navigate('/conductor/comprobacion')}>
+              Necesito asistencia
+            </Button>
+          )}
+        </ActionBar>
+      )}
     </>
   );
 }
