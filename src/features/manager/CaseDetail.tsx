@@ -95,7 +95,7 @@ function NextStep({ c }: { c: Case }) {
   return (
     <section aria-labelledby="next-h" className="rounded-[var(--radius-ui)] border-2 border-indigo bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h2 id="next-h" className="flex items-center gap-2 text-[20px] font-bold"><Icon /> Siguiente paso</h2>
+        <h2 id="next-h" className="flex items-center gap-2 text-[20px] font-bold"><Icon size={20} className="shrink-0" /> Siguiente paso</h2>
         <Deadline c={c} />
       </div>
 
@@ -173,8 +173,8 @@ function Deadline({ c }: { c: Case }) {
   if (!d) return null;
   const late = now > d.dueAt;
   return (
-    <p className="flex items-center gap-1.5 text-[14px]">
-      <IconClock size={16} />
+    <p className="flex items-start gap-2 text-[15px] leading-6">
+      <IconClock size={20} className="mt-0.5 shrink-0" />
       {late ? (
         <span className="font-semibold">Fuera de plazo · {DEADLINE_LABEL[d.step]} antes de las {fmtTime(new Date(d.dueAt).toISOString())}</span>
       ) : (
