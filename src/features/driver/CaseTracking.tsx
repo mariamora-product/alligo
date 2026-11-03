@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { canEditPhotos, MAX_MESSAGE, openClarification } from '../../domain/machine';
 import { nextStepDeadline, TARGET_COPY } from '../../domain/sla';
 import { towStatus } from '../../domain/tow';
-import { occupantsLabel } from '../../domain/occupants';
+import { occupantsLabel, seatsNeeded } from '../../domain/occupants';
 import { TowMap } from './TowMap';
 import { askPermission, usePermission } from './notify';
 import { useNow } from '../../lib/useNow';
@@ -206,7 +206,9 @@ function AssignmentCard({ c }: { c: Case }) {
         {a.taxi && (
           <p className="mt-3 flex items-start gap-2 rounded-[var(--radius-ui)] bg-soft p-3 text-[15px]">
             <IconCar size={18} className="mt-0.5 shrink-0" />
-            También va un taxi para llevaros a ti y a tus acompañantes. La grúa se encarga del coche.
+            {seatsNeeded(c) > 0
+              ? `También va un taxi con ${seatsNeeded(c) === 1 ? 'una sillita' : `${seatsNeeded(c)} sillitas`} para llevaros a ti y a tus acompañantes. La grúa se encarga del coche.`
+              : 'También va un taxi para llevaros a ti y a tus acompañantes. La grúa se encarga del coche.'}
           </p>
         )}
       </div>

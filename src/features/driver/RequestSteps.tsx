@@ -112,27 +112,55 @@ export function LocationStep() {
 }
 
 /** People in the car: a stepper (no typing) and one checkbox. Used to decide whether a taxi goes too. */
-function Occupants({ value, kids, onChange }: { value: number; kids: boolean; onChange: (n: number, kids: boolean) => void }) {
-  const set = (n: number) => onChange(Math.min(9, Math.max(1, n)), kids && n > 1);
+function Counter({ value, min, max, unit, less, more, describedBy, onChange }: {
+  value: number; min: number; max: number; unit: [string, string]; less: string; more: string; describedBy?: string; onChange: (n: number) => void;
+}) {
   return (
-    <fieldset>
-      <legend className="mb-1 text-[14px] font-semibold text-ink">¿Cuántas personas vais en el coche?</legend>
-      <p id="occ-hint" className="mb-2 text-[14px] text-ink-2">Contándote a ti. Nos ayuda a saber si hace falta un taxi además de la grúa.</p>
-      <div className="flex items-center gap-3" role="group" aria-describedby="occ-hint">
-        <Button variant="secondary" className="w-12 px-0 text-[22px]" aria-label="Una persona menos" disabled={value <= 1} onClick={() => set(value - 1)}>−</Button>
-        <output aria-live="polite" className="min-w-24 text-center text-[17px] font-semibold tabular">
-          {value} {value === 1 ? 'persona' : 'personas'}
-        </output>
-        <Button variant="secondary" className="w-12 px-0 text-[22px]" aria-label="Una persona más" disabled={value >= 9} onClick={() => set(value + 1)}>+</Button>
+    <div className="flex items-center gap-3" role="group" aria-describedby={describedBy}>
+      <Button variant="secondary" className="w-12 px-0 text-[22px]" aria-label={less} disabled={value <= min} onClick={() => onChange(value - 1)}>−</Button>
+      <output aria-live="polite" className="min-w-24 text-center text-[17px] font-semibold tabular">
+        {value} {value === 1 ? unit[0] : unit[1]}
+      </output>
+      <Button variant="secondary" className="w-12 px-0 text-[22px]" aria-label={more} disabled={value >= max} onClick={() => onChange(value + 1)}>+</Button>
+    </div>
+  );
+}
+
+type People = { occupants: number; children: number; ownSeats: boolean };
+
+function Occupants({ value, onChange }: { value: People; onChange: (p: People) => void }) {
+  const { occupants, children, ownSeats } = value;
+  const setPeople = (n: number) => {
+    const total = Math.min(9, Math.max(1, n));
+    onChange({ occupants: total, children: Math.min(children, total - 1), ownSeats });
+  };
+  return (
+    <fieldset className="flex flex-col gap-4">
+      <div>
+        <legend className="mb-1 text-[14px] font-semibold text-ink">¿Cuántas personas vais en el coche?</legend>
+        <p id="occ-hint" className="mb-2 text-[14px] text-ink-2">Contándote a ti. Nos ayuda a saber si hace falta un taxi además de la grúa.</p>
+        <Counter value={occupants} min={1} max={9} unit={['persona', 'personas']} less="Una persona menos" more="Una persona más"
+          describedBy="occ-hint" onChange={setPeople} />
       </div>
-      {value > 1 && (
-        <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-3.5 py-2.5 hover:bg-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo">
-          <input type="checkbox" checked={kids} onChange={(e) => onChange(value, e.target.checked)} className="size-5 shrink-0 accent-[var(--color-indigo)] focus:outline-none" />
-          <span>
-            <span className="block text-[15px] font-medium leading-5">Viajan niños</span>
-            <span className="block text-[13px] text-ink-2">Necesitarán sillita: la grúa no lleva.</span>
-          </span>
-        </label>
+      {occupants > 1 && (
+        <div className="rounded-[var(--radius-ui)] border border-line bg-surface p-3.5">
+          <p className="text-[14px] font-semibold text-ink">¿Cuántos niños necesitan sillita?</p>
+          <p id="kids-hint" className="mb-2 text-[14px] text-ink-2">
+            Los que miden 135 cm o menos. Fuera de la ciudad tienen que ir en sillita también en taxi, y la grúa no lleva.
+          </p>
+          <Counter value={children} min={0} max={occupants - 1} unit={['niño', 'niños']} less="Un niño menos" more="Un niño más"
+            describedBy="kids-hint" onChange={(k) => onChange({ occupants, children: k, ownSeats: k > 0 && ownSeats })} />
+          {children > 0 && (
+            <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-3.5 py-2.5 hover:bg-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo">
+              <input type="checkbox" checked={ownSeats} onChange={(e) => onChange({ occupants, children, ownSeats: e.target.checked })}
+                className="size-5 shrink-0 accent-[var(--color-indigo)] focus:outline-none" />
+              <span>
+                <span className="block text-[15px] font-medium leading-5">Llevamos nuestras sillitas en el coche</span>
+                <span className="block text-[13px] text-ink-2">Si no, pediremos un taxi que las lleve.</span>
+              </span>
+            </label>
+          )}
+        </div>
       )}
     </fieldset>
   );
@@ -178,9 +206,8 @@ export function DetailsStep() {
           columns={3}
         />
         <Occupants
-          value={incident.occupants ?? 1}
-          kids={!!incident.withChildren}
-          onChange={(occupants, withChildren) => update({ incident: { ...incident, occupants, withChildren } })}
+          value={{ occupants: incident.occupants ?? 1, children: incident.children ?? 0, ownSeats: !!incident.ownSeats }}
+          onChange={(p) => update({ incident: { ...incident, ...p } })}
         />
         <TextArea
           label="Cuéntanos brevemente qué ha pasado"

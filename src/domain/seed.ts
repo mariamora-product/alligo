@@ -1,5 +1,5 @@
 import { applyAction } from './machine';
-import type { Case, CaseAction, CaseLocation, Contact, Incident, Policy, Role, Vehicle } from './types';
+import type { Case, CaseAction, CaseLocation, Contact, Coverage, Incident, Policy, Role, Vehicle } from './types';
 
 /**
  * Demo data. Everything here is fictional and labelled as such in the UI:
@@ -8,8 +8,11 @@ import type { Case, CaseAction, CaseLocation, Contact, Incident, Policy, Role, V
  * real state machine, so their timelines obey the same rules as live cases.
  */
 
+export const STANDARD_COVERAGE: Coverage = { towKm: 150, taxi: true, replacementCarDays: 3, fromKm0: true };
+const BASIC_COVERAGE: Coverage = { towKm: 50, taxi: false, replacementCarDays: 0, fromKm0: false };
+
 export const DEMO_DRIVER = {
-  policy: { insurer: 'Mutua Solana', number: 'MS-2024-4821', holder: 'María Martín' } satisfies Policy,
+  policy: { insurer: 'Mutua Solana', number: 'MS-2024-4821', holder: 'María Martín', validUntil: '2027-03-31', coverage: STANDARD_COVERAGE } satisfies Policy,
   vehicle: { plate: '4821 LKM', make: 'SEAT', model: 'León', color: 'Gris', year: 2019, photo: 'vehicles/seat-leon.jpg' } satisfies Vehicle,
   contact: { name: 'María Martín', phone: '648 215 309' } satisfies Contact,
 };
@@ -28,7 +31,8 @@ export const EXAMPLE_DRAFT = {
     canContinue: 'no',
     description: 'Se ha encendido el testigo del motor y el coche se ha parado. No arranca.',
     occupants: 3,
-    withChildren: true,
+    children: 1,
+    ownSeats: false,
   } satisfies Incident,
 };
 
@@ -58,7 +62,7 @@ const SPECS: SeedSpec[] = [
   {
     minutesAgo: 14, ...p('Marta Ruiz', '1187 JRM', 'Toyota', 'Corolla', 'Azul', 2021),
     location: { address: 'Avenida de la Albufera 210, Madrid', reference: 'Frente al número 210', source: 'manual' },
-    incident: { type: 'accidente', canContinue: 'no_se', description: 'Golpe por alcance en un semáforo. Nadie herido.', occupants: 3, withChildren: true },
+    incident: { type: 'accidente', canContinue: 'no_se', description: 'Golpe por alcance en un semáforo. Nadie herido.', occupants: 3, children: 1, ownSeats: true },
     photos: [], steps: [],
   },
   {
@@ -158,7 +162,7 @@ export function newDraft(id: string, idempotencyKey: string, now: Date, over: Pa
     id, idempotencyKey, status: 'draft', createdAt: at, updatedAt: at,
     policy: DEMO_DRIVER.policy, vehicle: DEMO_DRIVER.vehicle, contact: DEMO_DRIVER.contact,
     location: { address: '', reference: '', source: 'manual' },
-    incident: { type: '', canContinue: '', description: '', occupants: 1, withChildren: false },
+    incident: { type: '', canContinue: '', description: '', occupants: 1, children: 0, ownSeats: false },
     photos: [], clarifications: [], timeline: [],
     ...over,
   };
@@ -183,7 +187,12 @@ export function generateSeed(nowMs = Date.now()): Case[] {
     const at = (m: number) => new Date(start + m * 60_000);
     let c = newDraft(id, `seed-${id}`, new Date(start - 3 * 60_000), {
       vehicle: spec.vehicle, contact: spec.contact, location: spec.location, incident: spec.incident,
-      policy: { insurer: 'Mutua Solana', number: `MS-2024-${spec.vehicle.plate.slice(0, 4)}`, holder: spec.contact.name },
+      policy: {
+        insurer: 'Mutua Solana', number: `MS-2024-${spec.vehicle.plate.slice(0, 4)}`, holder: spec.contact.name,
+        // A couple of seeded policies have basic cover, so the console shows the difference.
+        validUntil: i % 4 === 1 ? '2027-01-15' : '2027-06-30',
+        coverage: i % 5 === 2 ? BASIC_COVERAGE : STANDARD_COVERAGE,
+      },
       seeded: true,
       photos: spec.photos.map((k, j) => ({
         id: `${id}-P${j + 1}`, view: PHOTO_SRC[k].view, src: PHOTO_SRC[k].src,

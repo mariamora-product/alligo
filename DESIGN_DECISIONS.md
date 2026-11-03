@@ -332,3 +332,9 @@ Borde rojo completo y mensaje justo debajo del campo, en rojo (#C4261D, 5,9:1 so
 
 ## 1c. Cada producto, sus escenarios
 El panel Escenarios de la consola solo ofrece lo que se ve desde la consola: «Llega una solicitud nueva» e «Incidencia en curso», que abre el caso en la propia consola. Los fallos (envío, foto, sin cobertura) y «Solicitud sin fotos» ocurren en el móvil de la conductora, así que solo aparecen en su app y en la vista dividida. Desde la consola nunca se salta a la app de la conductora.
+
+## 12j. Niños y sillitas
+En vías interurbanas (autovía incluida), los menores de 135 cm o menos tienen que ir en sistema de retención infantil también en taxi; los taxis no están obligados a llevarlo y la multa recae en los padres. Por eso «Viajan niños» pasó a dos datos: cuántos niños necesitan sillita (contador, con la pista «135 cm o menos», que es lo que marca la norma, mejor que pedir edades) y si la familia lleva las suyas. El gestor ve «Taxi con 2 sillitas» o «Taxi (llevan sus sillitas)», y la conductora, en el seguimiento, que el taxi va con sillitas. Regla a validar con la DGT y con la red de taxis de la mutua.
+
+## 12k. Póliza: solo lo que importa en carretera
+allígo no gestiona la póliza (pagos, renovación, documentos): eso es el área de cliente de la mutua y convertiría una app de emergencia en otra cosa. Sí muestra, en «Tu vehículo», la vigencia y qué incluye la asistencia en cuatro líneas (km de grúa, taxi, coche de sustitución, desde el km 0), que es lo que se pregunta parada en el arcén. El gestor ve lo mismo junto al caso, un aviso si la póliza ha vencido y otro si envía un taxi que la póliza no cubre.

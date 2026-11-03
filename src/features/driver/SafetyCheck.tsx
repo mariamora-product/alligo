@@ -20,11 +20,11 @@ export function SafetyCheck() {
         <a
           href="tel:112"
           onClick={() => track('emergency_call_tapped')}
-          className="flex min-h-16 items-center gap-3 rounded-[var(--radius-ui)] border-2 border-coral bg-surface px-4 py-3.5 shadow-[0_2px_10px_rgba(255,78,69,0.14)] hover:bg-soft"
+          className="flex min-h-16 items-center gap-3 rounded-[var(--radius-ui)] border border-[#ffd2ce] bg-[#fff5f4] px-4 py-3 hover:bg-[#ffecea]"
         >
           <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-coral text-ink"><IconPhone size={22} /></span>
           <span className="flex-1">
-            <span className="block text-[18px] font-semibold">Sí · Llamar al 112</span>
+            <span className="block text-[17px] font-semibold">Sí · Llamar al 112</span>
             <span className="block text-[14px] text-ink-2">Personas heridas, fuego o peligro en la vía</span>
           </span>
         </a>

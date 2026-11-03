@@ -1,4 +1,4 @@
-import { EXAMPLE_DRAFT, newDraft } from '../domain/seed';
+import { EXAMPLE_DRAFT, newDraft, STANDARD_COVERAGE } from '../domain/seed';
 import type { Case } from '../domain/types';
 import { repo } from './cases';
 import { demoStore } from './demo';
@@ -24,7 +24,7 @@ const INCOMING = [
     vehicle: { plate: '5306 LHR', make: 'Toyota', model: 'Yaris', color: 'Blanco', year: 2022 },
     contact: { name: 'Daniel Prieto', phone: '653 410 776' },
     location: { address: 'M-40, km 12, sentido A Coruña', reference: 'Arcén derecho, junto al cartel de salida 12', source: 'manual' as const },
-    incident: { type: 'averia' as const, canContinue: 'no' as const, description: 'Se ha encendido el testigo de temperatura y ha salido humo. He parado en el arcén.' },
+    incident: { type: 'averia' as const, canContinue: 'no' as const, description: 'Se ha encendido el testigo de temperatura y ha salido humo. He parado en el arcén.', occupants: 4, children: 2, ownSeats: false },
   },
   {
     vehicle: { plate: '2719 KZD', make: 'Volkswagen', model: 'Polo', color: 'Azul', year: 2018 },
@@ -46,7 +46,7 @@ export function incomingRequest(): Promise<Case> {
   const spec = INCOMING[incomingIdx++ % INCOMING.length];
   const draft = newDraft('BORRADOR', uid(), new Date(), {
     ...spec,
-    policy: { insurer: 'Mutua Solana', number: `MS-2024-${spec.vehicle.plate.slice(0, 4)}`, holder: spec.contact.name },
+    policy: { insurer: 'Mutua Solana', number: `MS-2024-${spec.vehicle.plate.slice(0, 4)}`, holder: spec.contact.name, validUntil: '2027-05-31', coverage: STANDARD_COVERAGE },
   });
   return quietly(() => repo.submit(draft));
 }

@@ -28,7 +28,7 @@ const blankDraft = () => newDraft('BORRADOR', uid(), new Date());
 
 export const driverStore = createStore<DriverState>(() => ({ draft: blankDraft(), myCaseIds: [], safetyChecked: false }), {
   key: 'alligo-driver',
-  version: 3,
+  version: 4,
   pick: (s) => s,
 });
 

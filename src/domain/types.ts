@@ -26,10 +26,23 @@ export interface Vehicle {
   photo?: string;
 }
 
+/** What the roadside-assistance cover includes. Only what matters at the roadside, not the whole policy. */
+export interface Coverage {
+  /** Maximum tow distance included, in km. */
+  towKm: number;
+  taxi: boolean;
+  /** Days of replacement car included (0 = not included). */
+  replacementCarDays: number;
+  fromKm0: boolean;
+}
+
 export interface Policy {
   insurer: 'Mutua Solana';
   number: string;
   holder: string;
+  /** Last day of cover (YYYY-MM-DD). */
+  validUntil: string;
+  coverage: Coverage;
 }
 
 export interface Contact {
@@ -52,8 +65,10 @@ export interface Incident {
   description: string;
   /** People in the vehicle, driver included. Missing on older records → treated as 1. */
   occupants?: number;
-  /** Children travelling: they need child seats, which tow trucks don't carry. */
-  withChildren?: boolean;
+  /** Children who need a child seat (135 cm or less). By law they need one in a taxi on interurban roads too. */
+  children?: number;
+  /** The family has its own child seats in the car and will take them. */
+  ownSeats?: boolean;
 }
 
 export type PhotoView = 'detalle' | 'general' | 'frontal' | 'trasera' | 'lateral_izq' | 'lateral_der' | 'otra';

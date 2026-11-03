@@ -6,7 +6,9 @@ import type { Case, CaseAction, CaseStatus, PhotoRef } from '../../domain/types'
 import { nextStepDeadline } from '../../domain/sla';
 import { towStatus } from '../../domain/tow';
 import { TowMap } from '../driver/TowMap';
-import { occupantsLabel, taxiSuggested } from '../../domain/occupants';
+import { occupantsLabel, taxiLabel, taxiSuggested } from '../../domain/occupants';
+import { policyActive } from '../../domain/policy';
+import { CoverageSummary } from '../../ui/Coverage';
 import { track, type AnalyticsEvent } from '../../lib/analytics';
 import { Link } from '../../lib/router';
 import { fmtAge, fmtDateTime, fmtTime } from '../../lib/time';
@@ -219,13 +221,19 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
       <TextField label="Llegada estimada, en minutos" optional inputMode="numeric" value={eta} onChange={(e) => setEta(e.target.value)}
         error={errors.eta} hint="Si lo dejas vacío, en el seguimiento se verá «Pendiente de confirmar»." className="max-w-[340px]" />
       <div>
+        {c.policy.coverage && !policyActive(c.policy) && (
+          <p className="mb-2 text-[14px] font-medium text-danger">La póliza venció el {c.policy.validUntil.split('-').reverse().join('/')}. Confirma la cobertura antes de asignar.</p>
+        )}
         {taxiHint.suggested && (
           <p className="mb-2 flex items-start gap-1.5 text-[14px] font-medium"><IconInfo size={16} className="mt-0.5 shrink-0" />{taxiHint.reason}</p>
         )}
         <label className="flex min-h-11 cursor-pointer items-center gap-3">
           <input type="checkbox" checked={taxi} onChange={(e) => setTaxi(e.target.checked)} className="size-5 accent-[var(--color-indigo)]" />
-          <span className="text-[15px]">Enviar también un taxi para los ocupantes</span>
+          <span className="text-[15px]">Enviar también un {taxiLabel(c).replace(/^Taxi/, 'taxi')}</span>
         </label>
+        {c.policy.coverage && taxi && !c.policy.coverage.taxi && (
+          <p className="mt-1 text-[14px] text-ink-2">La póliza de este cliente no incluye taxi: quedará fuera de la cobertura.</p>
+        )}
       </div>
       <Button type="submit" variant="primary" className="self-start" loading={act.pending === 'assign'}>Asignar proveedor</Button>
     </form>
@@ -363,6 +371,7 @@ function Details({ c }: { c: Case }) {
           <p className="font-medium">{c.vehicle.make} {c.vehicle.model} · {c.vehicle.color} · {c.vehicle.year}</p>
           <p className="tabular">{c.vehicle.plate}</p>
           <p className="mt-1 text-[14px] text-ink-2">{c.policy.insurer} · póliza <span className="tabular">{c.policy.number}</span></p>
+          {c.policy.coverage && <div className="mt-3 border-t border-line pt-3"><CoverageSummary policy={c.policy} compact /></div>}
         </Panel>
         <Panel title="Asistencia">
           {c.assignment ? (
@@ -370,7 +379,7 @@ function Details({ c }: { c: Case }) {
               <p className="font-medium">{c.assignment.providerName}</p>
               {c.assignment.crew && <p className="text-[15px]">{c.assignment.crew.driverName} · {c.assignment.crew.truckType} · <span className="tabular">{c.assignment.crew.truckPlate}</span></p>}
               <p className="text-[15px]">Llegada estimada: {c.assignment.eta ? fmtTime(c.assignment.eta) : 'Pendiente de confirmar'}</p>
-              {c.assignment.taxi && <p className="text-[15px]">Con taxi para los ocupantes</p>}
+              {c.assignment.taxi && <p className="text-[15px]">{taxiLabel(c)} para los ocupantes</p>}
               <p className="text-[13px] text-ink-2">Asignado {fmtDateTime(c.assignment.assignedAt)}</p>
             </>
           ) : (

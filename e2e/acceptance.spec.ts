@@ -29,7 +29,9 @@ async function fillRequest(driver: Page, opts: { photo: boolean; family?: boolea
   if (opts.family) {
     await driver.getByRole('button', { name: 'Una persona más' }).click();
     await driver.getByRole('button', { name: 'Una persona más' }).click();
-    await driver.getByRole('checkbox', { name: /Viajan niños/ }).check();
+    await driver.getByRole('button', { name: 'Un niño más' }).click();
+    await driver.getByRole('button', { name: 'Un niño más' }).click();
+    await expect(driver.getByRole('checkbox', { name: /Llevamos nuestras sillitas/ })).not.toBeChecked();
   }
   await driver.getByLabel('Cuéntanos brevemente qué ha pasado').fill('El motor se ha parado y no arranca.');
   await driver.getByRole('button', { name: 'Continuar' }).click();
@@ -56,7 +58,7 @@ test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', 
   await driver.setViewportSize(MOBILE);
   await driver.goto('/conductor.html#/conductor');
   await fillRequest(driver, { photo: true, family: true });
-  await expect(driver.getByText('3 personas, con niños')).toBeVisible();
+  await expect(driver.getByText('3 personas, 2 niños con sillita')).toBeVisible();
 
   // The draft is not in the console before sending.
   await expect(manager.getByRole('link', { name: 'AG-0141' })).toHaveCount(0);
@@ -89,14 +91,16 @@ test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', 
   await manager.getByLabel('Proveedor').selectOption({ label: 'Grúas Norte Madrid' });
   await manager.getByLabel(/Llegada estimada, en minutos/).fill('25');
   // Children on board → the taxi comes pre-selected, with the reason.
-  await expect(manager.getByText('Viajan niños y la grúa no lleva sillas infantiles.')).toBeVisible();
-  await expect(manager.getByRole('checkbox', { name: 'Enviar también un taxi para los ocupantes' })).toBeChecked();
+  await expect(manager.getByText('Viajan 2 niños sin sillita: el taxi tiene que llevar 2 sillitas.')).toBeVisible();
+  await expect(manager.getByRole('checkbox', { name: 'Enviar también un taxi con 2 sillitas' })).toBeChecked();
+  // The policy cover is visible next to the case.
+  await expect(manager.getByText('Grúa hasta 150 km')).toBeVisible();
   const assign = manager.getByRole('button', { name: 'Asignar proveedor' });
   await assign.dblclick(); // a double click must not dispatch twice
 
   await expect(driver.getByRole('heading', { name: /Asistencia asignada/ })).toBeVisible();
   await expect(driver.getByText('Grúas Norte Madrid')).toBeVisible();
-  await expect(driver.getByText(/También va un taxi/)).toBeVisible();
+  await expect(driver.getByText(/También va un taxi con 2 sillitas/)).toBeVisible();
   // The crew is shown like a ride-hailing app: driver, truck and plate, with a call button.
   await expect(driver.getByRole('link', { name: /^Llamar a (?!Mutua)/ })).toBeVisible();
   await expect(driver.getByText(/Grúa (plataforma|de arrastre) · \d{4} [A-Z]{3}/)).toBeVisible();

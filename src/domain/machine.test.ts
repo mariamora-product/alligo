@@ -170,7 +170,17 @@ describe('occupants', () => {
     expect(taxiSuggested(inc({})).suggested).toBe(false);
     expect(taxiSuggested(inc({ occupants: 2 })).suggested).toBe(false);
     expect(taxiSuggested(inc({ occupants: 3 })).suggested).toBe(true);
-    expect(taxiSuggested(inc({ occupants: 2, withChildren: true })).suggested).toBe(true);
+    expect(taxiSuggested(inc({ occupants: 2, children: 1 })).suggested).toBe(true);
+    expect(taxiSuggested(inc({ occupants: 2, children: 1 })).reason).toMatch(/1 sillita/);
+  });
+
+  it('describes the taxi by the child seats it has to bring', async () => {
+    const { taxiLabel, seatsNeeded } = await import('./occupants');
+    const inc = (o: Partial<Case['incident']>) => ({ incident: { type: 'averia' as const, canContinue: 'no' as const, description: 'x', ...o } });
+    expect(taxiLabel(inc({ occupants: 4 }))).toBe('Taxi');
+    expect(taxiLabel(inc({ occupants: 4, children: 2 }))).toBe('Taxi con 2 sillitas');
+    expect(taxiLabel(inc({ occupants: 4, children: 2, ownSeats: true }))).toBe('Taxi (llevan sus sillitas)');
+    expect(seatsNeeded(inc({ children: 2, ownSeats: true }))).toBe(0);
   });
 
   it('records the taxi in the assignment and the timeline', () => {
@@ -180,6 +190,6 @@ describe('occupants', () => {
       [{ type: 'assign', providerId: 'PR-1', providerName: 'Grúas Norte Madrid', taxi: true }, 'gestor'],
     ]);
     expect(c.assignment?.taxi).toBe(true);
-    expect(c.timeline.at(-1)?.text).toMatch(/con taxi/);
+    expect(c.timeline.at(-1)?.text).toMatch(/taxi/);
   });
 });

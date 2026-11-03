@@ -8,6 +8,7 @@ import { useDriver } from '../../state/driver';
 import { IconCar, IconChevronRight } from '../../ui/icons';
 import { Button, StatusTag } from '../../ui/primitives';
 import { PageHeading } from './layout';
+import { CoverageSummary } from '../../ui/Coverage';
 import { InsurerLine } from './CaseTracking';
 
 export function DriverHome() {
@@ -52,6 +53,11 @@ export function DriverHome() {
           <dt className="text-ink-2">Mutua</dt><dd>{policy.insurer}</dd>
           <dt className="text-ink-2">Póliza</dt><dd className="tabular">{policy.number}</dd>
         </dl>
+        <div className="mt-4 border-t border-line pt-4">
+          <h3 className="mb-1 font-sans text-[15px] font-semibold">Tu asistencia en carretera</h3>
+          <CoverageSummary policy={policy} />
+          <p className="mt-3 text-[13px] text-ink-2">Pagos, renovación y el resto de tu póliza, en el área de cliente de Mutua Solana.</p>
+        </div>
       </section>
 
       <div className="mt-6 flex flex-col gap-2">
