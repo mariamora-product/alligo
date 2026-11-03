@@ -26,10 +26,10 @@ export function Login() {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-soft px-4 py-10">
       <div className="w-full max-w-[400px]">
-        <Logo className="w-[140px]" />
+        <Logo className="mx-auto w-[140px]" />
         <div className="mt-6 rounded-[var(--radius-ui)] border border-line bg-surface p-6">
-          <h1 ref={heading} tabIndex={-1} className="text-[24px] font-bold leading-[30px] outline-none">Consola de asistencia</h1>
-          <p className="mt-1 text-[15px] text-ink-2">Mutua Demo · acceso para el equipo de asistencia</p>
+          <h1 ref={heading} tabIndex={-1} className="text-center text-[24px] font-bold leading-[30px] outline-none">Consola de asistencia</h1>
+          <p className="mt-1 text-center text-[15px] text-ink-2">Mutua Demo · acceso para el equipo de asistencia</p>
           <form onSubmit={submit} noValidate className="mt-5 flex flex-col gap-4">
             <TextField label="Correo de trabajo" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
             <TextField label="Contraseña" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />

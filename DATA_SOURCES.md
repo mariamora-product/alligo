@@ -21,8 +21,8 @@ No se simula una comprobación de cobertura. No hay mapas ni integraciones con a
 
 **Ubicación.** «Usar mi ubicación» usa el GPS real del navegador (con permiso) y el geocodificador inverso
 público de OpenStreetMap (Nominatim, © colaboradores de OpenStreetMap) para obtener la dirección. Es la única
-llamada externa de la app. Con «Escenarios → Simular ubicación en Antequera» activado, devuelve una de cinco
-posiciones fijas en la A-45 y la A-92 junto a Antequera (Málaga) (`src/lib/location.ts`).
+llamada externa de la app (`src/lib/location.ts`). Los casos de los escenarios usan un punto fijo de la A-45
+junto a Antequera (Málaga) para que el seguimiento de la grúa tenga mapa.
 
 ## Expedientes: localStorage
 

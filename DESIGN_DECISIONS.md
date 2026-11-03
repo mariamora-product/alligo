@@ -116,8 +116,7 @@ con el geocodificador inverso de OpenStreetMap (Nominatim). La conductora puede 
 la dirección escrita basta para pedir ayuda. Si niega el permiso, se le explica cómo activarlo y se sigue a mano.
 Si falla la búsqueda de la dirección, se guardan las coordenadas y se pide una referencia. El gestor ve de dónde
 salió la dirección (escrita o GPS del móvil) y las coordenadas.
-**Límite:** el visor de artefactos de claude.ai no permite pedir el GPS. Para presentar ahí, «Escenarios →
-Simular ubicación en Antequera» devuelve un punto de la A-45 o la A-92 junto a Antequera (Málaga).
+**Límite:** el visor de artefactos de claude.ai no permite pedir el GPS; allí solo funciona la dirección escrita.
 En producción, el geocodificador debería ser un servicio contratado: Nominatim público tiene límites de uso.
 
 ### 11. Nada se pierde

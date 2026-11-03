@@ -219,7 +219,7 @@ test('un fallo al subir una foto no cambia el estado', async ({ context, page })
   await fillRequest(page, { photo: false });
   await page.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click();
   await expect(page.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
-  await page.evaluate(() => localStorage.setItem('alligo-demo', JSON.stringify({ v: 2, data: { failNextSubmit: false, failNextPhoto: true, latencyMs: 300, simulateLocation: false } })));
+  await page.evaluate(() => localStorage.setItem('alligo-demo', JSON.stringify({ v: 3, data: { failNextSubmit: false, failNextPhoto: true, latencyMs: 300 } })));
   await page.reload();
   await page.locator('input[type=file]').first().setInputFiles(PHOTO);
   await expect(page.getByText(/No se ha podido subir la foto/)).toBeVisible();

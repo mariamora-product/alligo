@@ -1,5 +1,3 @@
-import { demoStore } from '../state/demo';
-
 /**
  * Device position.
  *
@@ -7,11 +5,7 @@ import { demoStore } from '../state/demo';
  * the coordinates are turned into a readable address with OpenStreetMap's
  * Nominatim reverse geocoder. If the address lookup fails, the coordinates
  * are kept and the driver is asked to add a reference.
- *
- * Presentation path: when «Simular ubicación en Antequera» is on in
- * Escenarios (useful where the browser has no GPS, e.g. a sandboxed viewer),
- * a plausible motorway position near Antequera (Málaga) is returned instead.
- */
+  */
 export interface DevicePosition {
   address: string;
   coords: { lat: number; lng: number };
@@ -64,31 +58,9 @@ export async function reverseGeocode(lat: number, lng: number): Promise<string |
   }
 }
 
-// ── Simulated position (presentation only) ──────────────────────────────────
-
-const ANTEQUERA: Array<Omit<DevicePosition, 'readable'>> = [
-  { address: 'A-45, km 147, sentido Málaga · Antequera (Málaga)', coords: { lat: 37.0412, lng: -4.5873 } },
-  { address: 'A-45, km 151, sentido Córdoba · Antequera (Málaga)', coords: { lat: 37.0705, lng: -4.5931 } },
-  { address: 'A-92, km 148, sentido Granada · Antequera (Málaga)', coords: { lat: 37.0538, lng: -4.5262 } },
-  { address: 'A-92, km 143, sentido Sevilla · Antequera (Málaga)', coords: { lat: 37.0461, lng: -4.5874 } },
-  { address: 'A-45, km 144, sentido Málaga · Antequera (Málaga)', coords: { lat: 37.0189, lng: -4.5802 } },
-];
-let last = -1;
-
-async function simulatedPosition(): Promise<DevicePosition> {
-  await new Promise((r) => setTimeout(r, 900));
-  let i = Math.floor(Math.random() * ANTEQUERA.length);
-  if (i === last) i = (i + 1) % ANTEQUERA.length;
-  last = i;
-  const p = ANTEQUERA[i];
-  const j = () => (Math.random() - 0.5) * 0.002;
-  return { ...p, coords: { lat: +(p.coords.lat + j()).toFixed(5), lng: +(p.coords.lng + j()).toFixed(5) }, accuracyM: 12, readable: true };
-}
-
 // ── Entry point ───────────────────────────────────────────────────────────────
 
 export async function getDevicePosition(): Promise<DevicePosition> {
-  if (demoStore.get().simulateLocation) return simulatedPosition();
   const pos = await currentPosition();
   const lat = +pos.coords.latitude.toFixed(5);
   const lng = +pos.coords.longitude.toFixed(5);
