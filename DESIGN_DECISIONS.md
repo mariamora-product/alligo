@@ -354,3 +354,15 @@ Sin iconos: la etiqueta de estado de arriba ya dice en qué punto está el caso.
 
 ## 15c. Bandeja: «Más urgentes» por defecto
 La antigüedad solo se aproxima a la urgencia: una solicitud de hace 5 minutos sin revisar puede apremiar más que una de hace una hora que ya está en camino. El orden por defecto sigue una regla que el gestor puede explicar en una frase: primero los avisos urgentes sin leer (la conductora cambió algo con la grúa en camino), después lo que depende de nosotros por el plazo de su siguiente paso (los vencidos, arriba), luego lo que espera respuesta de la conductora y al final lo cerrado. «Más antiguas» y «Más nuevas» siguen disponibles en el desplegable «Primero» y en la cabecera «Antigüedad».
+
+## 12n. El gestor corrige, la conductora lo ve
+Desde el aviso («Corregir datos») o desde el panel Ubicación («Corregir»), el gestor puede cambiar dirección, referencia, personas y niños con sillita. Solo se guardan los cambios reales; si cambia la dirección se descartan las coordenadas GPS antiguas para que el mapa no señale donde el coche ya no está, y la ubicación pasa a «Corregida por el gestor». El aviso queda resuelto y la conductora lee «Visto por el gestor a las 23:37 · ubicación actualizada». El estado del caso nunca cambia por una corrección.
+
+## 12o. Estimación de cada proveedor
+El desplegable muestra la estimación de cada proveedor («Grúas Norte Madrid · unos 25 min») y, al elegirlo, rellena la llegada estimada. El gestor puede cambiarla o vaciarla («Pendiente de confirmar»). En producción vendría de la API del proveedor; aquí es una estimación estable por caso.
+
+## 12p. Valoración en dos preguntas
+Al completarse, la conductora ve primero «¿Cómo ha ido la asistencia?»: de 1 a 5 y un comentario opcional. Una sola vez; el gestor lo ve en el panel Asistencia y en la cronología. Es el dato de calidad que más le importa a la mutua y cierra el recorrido.
+
+## 17g. Una sola etiqueta de alerta
+«Fuera de plazo» y «Aviso urgente» usan la misma etiqueta naranja en bandeja y detalle. Los metadatos de la bandeja son texto («3 personas, 1 niño con sillita», «2 fotos»), sin iconos. El «112» del seguimiento es un enlace de llamada, como en la primera pantalla.

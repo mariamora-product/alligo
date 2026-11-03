@@ -4,6 +4,7 @@ import { availableActions, MAX_MESSAGE, openClarification } from '../../domain/m
 import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, PHOTO_VIEW_LABEL, ROLE_LABEL } from '../../domain/labels';
 import { PROVIDERS } from '../../domain/seed';
 import { providerEstimate } from '../../domain/providers';
+import { RATING_LABEL } from '../../domain/rating';
 import type { Case, CaseAction, CaseStatus, PhotoRef } from '../../domain/types';
 import { nextStepDeadline } from '../../domain/sla';
 import { towStatus } from '../../domain/tow';
@@ -476,6 +477,12 @@ function Details({ c }: { c: Case }) {
               {c.assignment.crew && <p className="text-[15px]">{c.assignment.crew.driverName} · {c.assignment.crew.truckType} · <span className="tabular">{c.assignment.crew.truckPlate}</span></p>}
               <p className="text-[15px]">Llegada estimada: {c.assignment.eta ? fmtTime(c.assignment.eta) : 'Pendiente de confirmar'}</p>
               {c.assignment.taxi && <p className="text-[15px]">{taxiLabel(c)} para los ocupantes</p>}
+              {c.rating && (
+                <p className="mt-2 border-t border-line pt-2 text-[15px]">
+                  <span className="font-semibold">Valoración:</span> {RATING_LABEL[c.rating.score]} ({c.rating.score}/5)
+                  {c.rating.comment && <span className="block text-ink-2">«{c.rating.comment}»</span>}
+                </p>
+              )}
               <p className="text-[13px] text-ink-2">Asignado {fmtDateTime(c.assignment.assignedAt)}</p>
             </>
           ) : (

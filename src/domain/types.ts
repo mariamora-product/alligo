@@ -125,7 +125,8 @@ export type TimelineKind =
   | 'note'
   | 'driver_update'
   | 'driver_update_seen'
-  | 'corrected';
+  | 'corrected'
+  | 'rated';
 
 export interface TimelineEvent {
   id: string;
@@ -174,6 +175,8 @@ export interface Case {
   assignment?: Assignment;
   /** Things the driver adds or corrects after sending. They never change the case by themselves. */
   updates?: DriverUpdate[];
+  /** How the driver rated the service, once completed. */
+  rating?: { score: 1 | 2 | 3 | 4 | 5; comment?: string; at: string };
   timeline: TimelineEvent[];
   /** Seeded cases are background data for the console; the driver's own case is not. */
   seeded?: boolean;

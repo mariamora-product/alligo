@@ -121,6 +121,14 @@ test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', 
   // Reopening the case later still shows the follow-up.
   await driver.reload();
   await expect(driver.getByRole('heading', { name: /Atención completada/ })).toBeVisible();
+
+  // Two questions to close: score and an optional comment, visible to the manager.
+  await driver.getByText('5', { exact: true }).click();
+  await driver.getByLabel(/Algo que quieras contarnos/).fill('Rápidos y amables');
+  await driver.getByRole('button', { name: 'Enviar valoración' }).click();
+  await expect(driver.getByRole('heading', { name: 'Gracias por tu valoración' })).toBeVisible();
+  await expect(manager.getByText('«Rápidos y amables»').first()).toBeVisible();
+  await expect(manager.getByText(/Valoración: Muy bien \(5\/5\)/).first()).toBeVisible();
 });
 
 test('pedir ayuda sin fotos y recuperar un envío fallido sin duplicados', async ({ page }) => {

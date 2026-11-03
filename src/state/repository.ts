@@ -1,4 +1,5 @@
 import { addDriverUpdate, correctCase, markUpdateSeen } from '../domain/updates';
+import { rateCase } from '../domain/rating';
 import { applyAction, canEditPhotos } from '../domain/machine';
 import { caseNumber, FIRST_LIVE_NUMBER, generateSeed } from '../domain/seed';
 import type { Case, CaseAction, CasePatch, PhotoRef, Result, Role, TimelineEvent } from '../domain/types';
@@ -26,6 +27,7 @@ export interface CaseRepository {
   markUpdateSeen(id: string, updateId: string): Promise<Result<Case>>;
   /** Manager corrections; when made because of a notice, that notice is marked as seen with what changed. */
   correct(id: string, patch: CasePatch, updateId?: string): Promise<Result<Case>>;
+  rate(id: string, score: number, comment?: string): Promise<Result<Case>>;
   reset(): void;
 }
 
@@ -155,6 +157,15 @@ export class LocalCaseRepository implements CaseRepository {
     }
     this.write(next);
     return { ok: true, value: next };
+  }
+
+  async rate(id: string, score: number, comment?: string): Promise<Result<Case>> {
+    await this.latency();
+    const c = this.get(id);
+    if (!c) return { ok: false, error: 'No encontramos ese expediente.' };
+    const r = rateCase(c, score, comment);
+    if (r.ok) this.write(r.value);
+    return r;
   }
 
   reset() {

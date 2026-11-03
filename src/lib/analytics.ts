@@ -21,6 +21,7 @@ export type AnalyticsEvent =
   | 'clarification_requested'
   | 'clarification_answered'
   | 'driver_update_sent'
+  | 'service_rated'
   | 'driver_update_seen'
   | 'assistance_assigned'
   | 'assistance_en_route'

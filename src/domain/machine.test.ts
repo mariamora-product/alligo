@@ -253,3 +253,16 @@ describe('manager corrections', () => {
     expect(correctCase(sent, { address: 'A-6 km 23' }, T0).ok).toBe(false);
   });
 });
+
+describe('rating', () => {
+  it('is allowed once, only after completion', async () => {
+    const { rateCase } = await import('./rating');
+    const sent = run(draft(), [[{ type: 'submit' }, 'conductor']]);
+    expect(rateCase(sent, 5, '', T0).ok).toBe(false);
+    const done = { ...sent, status: 'completed' as const };
+    const r = rateCase(done, 4, 'Rápidos y amables', T0);
+    expect(r.ok && r.value.rating?.score).toBe(4);
+    if (r.ok) expect(rateCase(r.value, 5, '', T0).ok).toBe(false);
+    expect(rateCase(done, 7, '', T0).ok).toBe(false);
+  });
+});

@@ -22,6 +22,7 @@ import { toast } from '../../ui/toast';
 import { usePicker } from './PhotosStep';
 import { BackLink, PageHeading } from './layout';
 import { DriverUpdates } from './DriverUpdates';
+import { RateService } from './RateService';
 
 /**
  * Case follow-up for the driver. It reads the shared case, so it updates when
@@ -56,6 +57,7 @@ export function CaseTracking({ id }: { id: string }) {
 
       {mine && c.status !== 'completed' && <NotifyOptIn />}
       {c.status === 'needs_information' && <ClarificationAnswer c={c} />}
+      <RateService c={c} canWrite={mine} />
       {c.assignment && <AssignmentCard c={c} />}
       <DriverUpdates c={c} canWrite={mine} />
 
@@ -210,7 +212,9 @@ function AssignmentCard({ c }: { c: Case }) {
         {a.taxi && (
           <p className="mt-3 flex items-start gap-2 rounded-[var(--radius-ui)] bg-soft p-3 text-[15px]">
             <IconCar size={18} className="mt-0.5 shrink-0" />
-            {seatsNeeded(c) > 0
+            {c.status === 'completed'
+              ? `También fue un taxi${seatsNeeded(c) > 0 ? ` con ${seatsNeeded(c) === 1 ? 'una sillita' : `${seatsNeeded(c)} sillitas`}` : ''} para ti y tus acompañantes.`
+              : seatsNeeded(c) > 0
               ? `También va un taxi con ${seatsNeeded(c) === 1 ? 'una sillita' : `${seatsNeeded(c)} sillitas`} para llevaros a ti y a tus acompañantes. La grúa se encarga del coche.`
               : 'También va un taxi para llevaros a ti y a tus acompañantes. La grúa se encarga del coche.'}
           </p>
