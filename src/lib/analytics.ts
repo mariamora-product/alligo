@@ -8,7 +8,7 @@
  */
 export type AnalyticsEvent =
   | 'request_started'
-  | 'emergency_branch_shown'
+  | 'emergency_call_tapped'
   | 'step_completed'
   | 'photo_added'
   | 'photo_upload_failed'

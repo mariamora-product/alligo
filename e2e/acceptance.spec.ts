@@ -236,10 +236,8 @@ test('la rama de emergencia orienta al 112 sin llamar automáticamente', async (
   // One tap: the option itself is the call to 112 (the phone asks to confirm; nothing is automatic).
   const call = page.getByRole('link', { name: /Sí · Llamar al 112/ });
   await expect(call).toHaveAttribute('href', 'tel:112');
-  await call.click();
-  await expect(page.getByRole('heading', { name: 'Llama a emergencias' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Llamar al 112' })).toHaveAttribute('href', 'tel:112');
-  await page.getByRole('button', { name: 'Pedir asistencia para el vehículo' }).click();
+  // No intermediate screen: after the call she is still here and can ask for the tow.
+  await page.getByRole('button', { name: /No, necesito ayuda con el vehículo/ }).click();
   await expect(page.getByRole('heading', { name: '¿Dónde estás?' })).toBeVisible();
 });
 

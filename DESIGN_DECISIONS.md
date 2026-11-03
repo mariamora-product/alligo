@@ -323,3 +323,6 @@ Los eventos se registran en `src/lib/analytics.ts`. No salen del navegador y se 
 
 ## 12i. Teléfono de la mutua siempre a mano, pero discreto
 La app es el camino principal, pero hay personas que en un momento de estrés prefieren hablar con alguien. El 900 de Mutua Solana aparece como una línea de texto en el inicio, en el seguimiento y en la revisión, nunca como botón principal. El «Llamar» de la grúa marca otra línea (enmascarada, 900 000 111): hablar con el gruista y hablar con la mutua sirven para cosas distintas y no deben parecer el mismo botón.
+
+## 3b. El 112 llama directamente, sin pantalla intermedia
+La opción «Sí · Llamar al 112» es el enlace de llamada: un toque y el teléfono pide confirmar. Se eliminó la pantalla «Llama a emergencias» que aparecía después; no aportaba nada en el momento de más tensión. Al volver de la llamada sigue en la misma pantalla, con la opción de pedir la grúa a mano. La tarjeta se destaca con borde y tile coral sobre fondo blanco, en lugar de un bloque índigo que resultaba brusco.
