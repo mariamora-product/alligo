@@ -8,6 +8,7 @@ import { useDriver } from '../../state/driver';
 import { IconCar, IconChevronRight } from '../../ui/icons';
 import { Button, StatusTag } from '../../ui/primitives';
 import { PageHeading } from './layout';
+import { InsurerLine } from './CaseTracking';
 
 export function DriverHome() {
   const now = useNow();
@@ -64,6 +65,7 @@ export function DriverHome() {
             Necesito asistencia
           </Button>
         )}
+        <div className="mt-2 text-center"><InsurerLine /></div>
       </div>
 
       {mine.length > 0 && (

@@ -16,7 +16,7 @@ import { repo, useCase } from '../../state/cases';
 import { driverActions, useDriver } from '../../state/driver';
 import { IconBell, IconCar, IconCheck, IconChevronRight, IconClock, IconPhone, IconPlus, IconQuestion, IconTruck, STATUS_ICON } from '../../ui/icons';
 import { Button, LinkButton, Notice, Spinner, TextArea } from '../../ui/primitives';
-import { INSURER_PHONE } from '../../domain/providers';
+import { CREW_RELAY_PHONE, INSURER_PHONE, telHref } from '../../domain/providers';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
 import { usePicker } from './PhotosStep';
@@ -76,12 +76,7 @@ export function CaseTracking({ id }: { id: string }) {
 
       {c.status !== 'completed' && (
         <div className="mt-6 flex flex-col gap-2">
-          {/* Once a crew is assigned, its «Llamar» is the single way to call (same masked line). */}
-          {!c.assignment?.crew && (
-            <LinkButton href={`tel:${INSURER_PHONE.replace(/\s/g, '')}`} variant="secondary" block icon={<IconPhone size={18} />}>
-              Llamar a Mutua Solana · {INSURER_PHONE}
-            </LinkButton>
-          )}
+          <InsurerLine />
           <p className="text-[14px] text-ink-2">Si la situación cambia y hay peligro, llama al 112.</p>
         </div>
       )}
@@ -197,7 +192,7 @@ function AssignmentCard({ c }: { c: Case }) {
               <span className="block text-[13px] text-ink-2">{a.providerName}</span>
             </span>
             {c.status !== 'completed' && (
-              <LinkButton href={`tel:${INSURER_PHONE.replace(/\s/g, '')}`} variant="secondary" icon={<IconPhone size={18} />}
+              <LinkButton href={telHref(CREW_RELAY_PHONE)} variant="secondary" icon={<IconPhone size={18} />}
                 aria-label={`Llamar a ${a.crew.driverName}`}>
                 Llamar
               </LinkButton>
@@ -332,3 +327,14 @@ function PhotosSection({ c }: { c: Case }) {
   );
 }
 
+/** Always-available human channel. Quiet on purpose: the app is the main path, the phone is the fallback. */
+export function InsurerLine() {
+  return (
+    <p className="text-[14px] text-ink-2">
+      ¿Prefieres hablar con una persona? Mutua Solana te atiende 24 h en el{' '}
+      <a className="inline-flex min-h-6 items-center font-semibold text-indigo underline underline-offset-2" href={telHref(INSURER_PHONE)}>
+        {INSURER_PHONE}
+      </a>.
+    </p>
+  );
+}

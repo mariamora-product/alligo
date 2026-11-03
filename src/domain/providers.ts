@@ -35,3 +35,6 @@ export function crewFor(providerId: string, caseId: string): Crew | undefined {
 
 /** Calls go through the insurer's line (numbers are masked, as in ride-hailing apps). Fictional, unassigned-looking number. */
 export const INSURER_PHONE = '900 000 000';
+/** Masked relay line to the assigned crew: the driver never sees the crew's personal number. */
+export const CREW_RELAY_PHONE = '900 000 111';
+export const telHref = (n: string) => `tel:${n.replace(/\s/g, '')}`;

@@ -320,3 +320,6 @@ Los eventos se registran en `src/lib/analytics.ts`. No salen del navegador y se 
 - La hora estimada se calcula a partir de los minutos que indica el gestor. No viene de ningún proveedor.
 - La consola no tiene permisos ni inicio de sesión. Es una demostración.
 - Las fotos de ejemplo son ilustraciones, no fotografías reales.
+
+## 12i. Teléfono de la mutua siempre a mano, pero discreto
+La app es el camino principal, pero hay personas que en un momento de estrés prefieren hablar con alguien. El 900 de Mutua Solana aparece como una línea de texto en el inicio, en el seguimiento y en la revisión, nunca como botón principal. El «Llamar» de la grúa marca otra línea (enmascarada, 900 000 111): hablar con el gruista y hablar con la mutua sirven para cosas distintas y no deben parecer el mismo botón.
