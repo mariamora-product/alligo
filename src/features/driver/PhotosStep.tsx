@@ -9,11 +9,15 @@ import { Button, Notice, Spinner } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { ActionBar, PageHeading, Stepper } from './layout';
 
-/** Hidden file input driven by a real button. `capture` opens the rear camera on phones. */
+/**
+ * Hidden file input driven by a real button. No `capture` attribute: phones then
+ * offer their own menu (photo library, take photo, files), so the driver can use
+ * a photo she already took instead of being forced to the camera.
+ */
 export function usePicker(onFile: (f: File) => void) {
   const ref = useRef<HTMLInputElement>(null);
   const input = (
-    <input ref={ref} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden="true"
+    <input ref={ref} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true"
       onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
   );
   return { input, open: () => ref.current?.click() };
