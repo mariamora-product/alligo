@@ -299,3 +299,12 @@ export function Symbol({ className }: { className?: string }) {
 export function VisuallyHidden({ children }: { children: ReactNode }) {
   return <span className="sr-only">{children}</span>;
 }
+
+/** Small orange tag for things past their time: «Fuera de plazo», «Aviso urgente». One look everywhere. */
+export function AlertTag({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <span className={clsx('inline-flex items-center whitespace-nowrap rounded-[4px] bg-[var(--color-alert)] px-1.5 text-[12px] font-semibold leading-5 text-ink', className)}>
+      {children}
+    </span>
+  );
+}

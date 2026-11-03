@@ -79,3 +79,26 @@ export function requestWithoutPhotos() {
   }));
 }
 
+
+/** María's tow is on its way and she sends an urgent notice: she had to move. */
+export function urgentNotice(): Promise<Case> {
+  return quietly(async () => {
+    const draft = newDraft('BORRADOR', uid(), new Date(Date.now() - 25 * 60_000), {
+      location: { ...EXAMPLE_DRAFT.location },
+      incident: { ...EXAMPLE_DRAFT.incident },
+    });
+    let c = await repo.submit(draft);
+    for (const action of [
+      { type: 'start_review' as const },
+      { type: 'assign' as const, providerId: 'PR-3', providerName: 'Remolques del Sur', etaMinutes: 30, taxi: true },
+      { type: 'mark_en_route' as const },
+    ]) {
+      const r = await repo.apply(c.id, action, 'gestor');
+      if (r.ok) c = r.value;
+    }
+    const r = await repo.addUpdate(c.id, 'Me he movido de sitio: era peligroso y estamos en la salida 148, junto a la gasolinera.');
+    if (r.ok) c = r.value;
+    driverStore.set((s) => ({ myCaseIds: s.myCaseIds.includes(c.id) ? s.myCaseIds : [c.id, ...s.myCaseIds] }));
+    return c;
+  });
+}

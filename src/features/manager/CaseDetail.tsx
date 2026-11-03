@@ -3,13 +3,14 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { availableActions, MAX_MESSAGE, openClarification } from '../../domain/machine';
 import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, PHOTO_VIEW_LABEL, ROLE_LABEL } from '../../domain/labels';
 import { PROVIDERS } from '../../domain/seed';
+import { providerEstimate } from '../../domain/providers';
 import type { Case, CaseAction, CaseStatus, PhotoRef } from '../../domain/types';
 import { nextStepDeadline } from '../../domain/sla';
 import { towStatus } from '../../domain/tow';
 import { TowMap } from '../driver/TowMap';
 import { occupantsLabel, taxiLabel, taxiSuggested } from '../../domain/occupants';
 import { policyActive } from '../../domain/policy';
-import { unseenUpdates } from '../../domain/updates';
+import { canSendUpdate, unseenUpdates } from '../../domain/updates';
 import { CoverageSummary } from '../../ui/Coverage';
 import { track, type AnalyticsEvent } from '../../lib/analytics';
 import { Link } from '../../lib/router';
@@ -17,7 +18,7 @@ import { fmtAge, fmtDateTime, fmtTime } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { repo, useCase } from '../../state/cases';
 import { IconChevronLeft, IconPhone, IconPin, IconTruck } from '../../ui/icons';
-import { Button, Dialog, Notice, Select, StatusTag, TextArea, TextField } from '../../ui/primitives';
+import { AlertTag, Button, Dialog, Notice, Select, StatusTag, TextArea, TextField } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
 
@@ -96,6 +97,7 @@ export function CaseDetail({ id, showBack }: { id: string; showBack: boolean }) 
 function UpdatesNotice({ c }: { c: Case }) {
   const pending = unseenUpdates(c);
   const [busy, setBusy] = useState<string | null>(null);
+  const [fixing, setFixing] = useState<string | null>(null);
   if (!pending.length) return null;
   const name = c.contact.name.split(' ')[0];
   return (
@@ -104,11 +106,11 @@ function UpdatesNotice({ c }: { c: Case }) {
         <div key={u.id} role="status"
           className={clsx('rounded-[var(--radius-ui)] border p-4', u.urgent ? 'border-[var(--color-alert-line)] bg-[var(--color-alert-bg)]' : 'border-line bg-soft')}>
           <p className="flex flex-wrap items-center gap-x-2 text-[14px] font-semibold">
-            {u.urgent && <span className="rounded-[4px] bg-[var(--color-alert)] px-1.5 text-[12px] text-ink">Urgente · la grúa va de camino</span>}
+            {u.urgent && <AlertTag>Urgente · la grúa va de camino</AlertTag>}
             <span>{name} ha añadido un aviso · {fmtTime(u.at)}</span>
           </p>
           <p className="mt-1 text-[16px]">«{u.text}»</p>
-          <p className="mt-1 text-[13px] text-ink-2">Si cambia la ubicación o las personas, avisa al proveedor y llama a {name} si hace falta.</p>
+          <p className="mt-1 text-[13px] text-ink-2">Si cambia la ubicación o las personas, corrige los datos: {name} lo verá en su seguimiento. Avisa también al proveedor si ya está asignado.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button variant="dark" loading={busy === u.id} onClick={async () => {
               setBusy(u.id);
@@ -116,13 +118,60 @@ function UpdatesNotice({ c }: { c: Case }) {
               setBusy(null);
               track('driver_update_seen', { caseId: c.id });
             }}>Marcar como visto</Button>
+            <Button variant="secondary" onClick={() => setFixing(u.id)}>Corregir datos</Button>
             <a href={`tel:${c.contact.phone.replace(/\s/g, '')}`} className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-4 font-medium hover:bg-soft">
               <IconPhone size={18} /> Llamar a {name}
             </a>
           </div>
         </div>
       ))}
+      <CorrectionDialog c={c} open={!!fixing} updateId={fixing ?? undefined} onClose={() => setFixing(null)} />
     </section>
+  );
+}
+
+/** Correct place or people after a notice or a call. Only what changed is saved and shown to the driver. */
+function CorrectionDialog({ c, open, updateId, onClose }: { c: Case; open: boolean; updateId?: string; onClose: () => void }) {
+  const [address, setAddress] = useState(c.location.address);
+  const [reference, setReference] = useState(c.location.reference);
+  const [occupants, setOccupants] = useState(c.incident.occupants ?? 1);
+  const [children, setChildren] = useState(c.incident.children ?? 0);
+  const [error, setError] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    setAddress(c.location.address); setReference(c.location.reference);
+    setOccupants(c.incident.occupants ?? 1); setChildren(c.incident.children ?? 0); setError(undefined);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  const save = async () => {
+    setSaving(true);
+    const r = await repo.correct(c.id, { address, reference, occupants, children: Math.min(children, occupants - 1) }, updateId);
+    setSaving(false);
+    if (!r.ok) return setError(r.error);
+    toast(`${c.id}: datos corregidos`);
+    onClose();
+  };
+  return (
+    <Dialog open={open} onClose={onClose} title={`Corregir datos de ${c.id}`}
+      footer={<>
+        <Button variant="secondary" onClick={onClose}>Cancelar</Button>
+        <Button variant="primary" loading={saving} onClick={save}>Guardar cambios</Button>
+      </>}>
+      <div className="flex flex-col gap-4">
+        <TextField label="Dirección o punto kilométrico" value={address} onChange={(e) => { setAddress(e.target.value); setError(undefined); }} />
+        <TextField label="Referencia" optional value={reference} onChange={(e) => setReference(e.target.value)} />
+        <div className="grid grid-cols-2 gap-3">
+          <Select label="Personas" value={occupants} onChange={(e) => { setOccupants(Number(e.target.value)); setError(undefined); }}>
+            {Array.from({ length: 9 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+          </Select>
+          <Select label="Niños con sillita" value={Math.min(children, occupants - 1)} onChange={(e) => { setChildren(Number(e.target.value)); setError(undefined); }}>
+            {Array.from({ length: occupants }, (_, i) => i).map((n) => <option key={n} value={n}>{n}</option>)}
+          </Select>
+        </div>
+        <p className="text-[13px] text-ink-2">Si cambias la dirección, el mapa deja de mostrar la posición GPS anterior.</p>
+        {error && <p role="alert" className="text-[14px] font-medium text-danger">{error}</p>}
+      </div>
+    </Dialog>
   );
 }
 
@@ -217,7 +266,7 @@ function Deadline({ c }: { c: Case }) {
   const due = fmtTime(new Date(d.dueAt).toISOString());
   return (
     <p className="mt-1 text-[14px] text-ink-2">
-      {late && <span className="mr-2 inline-flex rounded-[4px] bg-[var(--color-alert)] px-1.5 text-[12px] font-semibold text-ink">Fuera de plazo</span>}
+      {late && <AlertTag className="mr-2">Fuera de plazo</AlertTag>}
       {DEADLINE_LABEL[d.step]} antes de las <span className="font-semibold text-ink tabular">{due}</span> · objetivo {d.targetMin} min
     </p>
   );
@@ -248,13 +297,20 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
     <form onSubmit={submit} noValidate aria-labelledby="assign-h" className="flex flex-col gap-3">
       <h3 id="assign-h" className="font-sans text-[16px] font-semibold">Asignar asistencia</h3>
       {c.photos.length === 0 && <p className="text-[14px] text-ink-2">No hay fotos. No son necesarias para asignar.</p>}
-      <Select label="Proveedor" value={provider} onChange={(e) => setProvider(e.target.value)} error={errors.provider}
+      <Select label="Proveedor" value={provider} error={errors.provider}
+        onChange={(e) => {
+          const id = e.target.value;
+          // Prefill the provider's own estimate unless the manager already typed one of their own.
+          const prev = providerEstimate(provider, c.id);
+          if (!eta || (prev != null && eta === String(prev))) setEta(id ? String(providerEstimate(id, c.id) ?? '') : '');
+          setProvider(id);
+        }}
         hint="Proveedores de la red de asistencia de Mutua Solana.">
         <option value="">Elige un proveedor</option>
-        {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name} · unos {providerEstimate(p.id, c.id)} min</option>)}
       </Select>
       <TextField label="Llegada estimada, en minutos" optional inputMode="numeric" value={eta} onChange={(e) => setEta(e.target.value)}
-        error={errors.eta} hint="Si lo dejas vacío, en el seguimiento se verá «Pendiente de confirmar»." />
+        error={errors.eta} hint={provider ? 'Es la estimación del proveedor. Cámbiala si te ha dicho otra cosa.' : 'Al elegir proveedor se rellena con su estimación. Si lo dejas vacío, se verá «Pendiente de confirmar».'} />
       <div>
         {c.policy.coverage && !policyActive(c.policy) && (
           <p className="mb-2 text-[14px] font-medium text-danger">La póliza venció el {c.policy.validUntil.split('-').reverse().join('/')}. Confirma la cobertura antes de asignar.</p>
@@ -324,14 +380,19 @@ function Panel({ title, children, aside }: { title: string; children: ReactNode;
   );
 }
 
-const SOURCE_LABEL = { manual: 'Escrita en la solicitud', geolocation: 'Posición GPS del móvil', demo: 'Ubicación compartida' } as const;
+const SOURCE_LABEL = { manual: 'Escrita en la solicitud', geolocation: 'Posición GPS del móvil', demo: 'Ubicación compartida', gestor: 'Corregida por el gestor' } as const;
 
 function Details({ c }: { c: Case }) {
   const [zoom, setZoom] = useState<PhotoRef | null>(null);
+  const [fixing, setFixing] = useState(false);
   return (
     <>
       <div className="grid gap-4 md:grid-cols-2">
-        <Panel title="Ubicación">
+        <Panel title="Ubicación" aside={canSendUpdate(c) && (
+          <button onClick={() => setFixing(true)} className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-2 text-[14px] font-medium underline underline-offset-2 hover:bg-soft">
+            Corregir
+          </button>
+        )}>
           <p className="flex items-start gap-2 font-medium"><IconPin size={18} className="mt-1 shrink-0" />{c.location.address}</p>
           {c.location.reference && <p className="mt-1 text-[15px]">Referencia: {c.location.reference}</p>}
           <p className="mt-1 text-[13px] text-ink-2">
@@ -422,6 +483,7 @@ function Details({ c }: { c: Case }) {
           )}
         </Panel>
       </div>
+      <CorrectionDialog c={c} open={fixing} onClose={() => setFixing(false)} />
     </>
   );
 }

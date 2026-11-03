@@ -1,7 +1,7 @@
-import { addDriverUpdate, markUpdateSeen } from '../domain/updates';
+import { addDriverUpdate, correctCase, markUpdateSeen } from '../domain/updates';
 import { applyAction, canEditPhotos } from '../domain/machine';
 import { caseNumber, FIRST_LIVE_NUMBER, generateSeed } from '../domain/seed';
-import type { Case, CaseAction, PhotoRef, Result, Role, TimelineEvent } from '../domain/types';
+import type { Case, CaseAction, CasePatch, PhotoRef, Result, Role, TimelineEvent } from '../domain/types';
 import { eventId } from '../domain/machine';
 import { PHOTO_VIEW_LABEL } from '../domain/labels';
 import { createStore, type Store } from '../lib/store';
@@ -24,6 +24,8 @@ export interface CaseRepository {
   removePhoto(id: string, photoId: string, role: Role): Promise<Result<Case>>;
   addUpdate(id: string, text: string): Promise<Result<Case>>;
   markUpdateSeen(id: string, updateId: string): Promise<Result<Case>>;
+  /** Manager corrections; when made because of a notice, that notice is marked as seen with what changed. */
+  correct(id: string, patch: CasePatch, updateId?: string): Promise<Result<Case>>;
   reset(): void;
 }
 
@@ -138,6 +140,21 @@ export class LocalCaseRepository implements CaseRepository {
     const r = markUpdateSeen(c, updateId);
     if (r.ok) this.write(r.value);
     return r;
+  }
+
+  async correct(id: string, patch: CasePatch, updateId?: string): Promise<Result<Case>> {
+    await this.latency();
+    const c = this.get(id);
+    if (!c) return { ok: false, error: 'No encontramos ese expediente.' };
+    const r = correctCase(c, patch);
+    if (!r.ok) return r;
+    let next = r.value.case;
+    if (updateId) {
+      const seen = markUpdateSeen(next, updateId, new Date(), r.value.summary);
+      if (seen.ok) next = seen.value;
+    }
+    this.write(next);
+    return { ok: true, value: next };
   }
 
   reset() {

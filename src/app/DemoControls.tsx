@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { navigate } from '../lib/router';
 import { resetDemo } from '../state/reset';
 import { demoStore, useDemo } from '../state/demo';
-import { incidentInProgress, incomingRequest, requestWithoutPhotos } from '../state/scenarios';
+import { incidentInProgress, incomingRequest, requestWithoutPhotos, urgentNotice } from '../state/scenarios';
 import { IconChevronRight, IconColumns, IconFlask, IconHome, IconReset, IconX } from '../ui/icons';
 import { Button, Spinner } from '../ui/primitives';
 import { toast } from '../ui/toast';
@@ -99,6 +99,13 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
                   openDriver(surface, `/conductor/expediente/${c.id}`, goFrame);
                 })} />
             )}
+            <ActionRow title="Aviso urgente de la conductora" hint="La grúa va de camino y María avisa de que se ha movido."
+              busy={busy === 'notice'} onClick={() => run('notice', async () => {
+                const c = await urgentNotice();
+                close();
+                if (surface === 'console') navigate(`/gestor/${c.id}`);
+                else openDriver(surface, `/conductor/expediente/${c.id}`, goFrame);
+              })} />
             {surface !== 'console' && (
               <ActionRow title="Solicitud sin fotos" hint="Rellenada y lista para enviar." onClick={() => {
                 requestWithoutPhotos();

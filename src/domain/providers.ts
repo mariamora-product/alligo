@@ -38,3 +38,16 @@ export const INSURER_PHONE = '900 000 000';
 /** Masked relay line to the assigned crew: the driver never sees the crew's personal number. */
 export const CREW_RELAY_PHONE = '900 000 111';
 export const telHref = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+
+/**
+ * What each provider answers when asked for an arrival time. In the real product
+ * this comes from the provider's API; here it is a stable estimate per case, so
+ * the same case always shows the same numbers.
+ */
+const BASE_MIN: Record<string, number> = { 'PR-1': 20, 'PR-2': 30, 'PR-3': 40 };
+export function providerEstimate(providerId: string, caseId: string): number | undefined {
+  const base = BASE_MIN[providerId];
+  if (base == null) return undefined;
+  const n = [...`${caseId}${providerId}`].reduce((s, ch) => s + ch.charCodeAt(0), 0);
+  return base + (n % 3) * 5;
+}

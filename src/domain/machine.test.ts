@@ -238,3 +238,18 @@ describe('most urgent first', () => {
     expect(sorted[1]).toBe(oldNew);
   });
 });
+
+describe('manager corrections', () => {
+  it('apply only real changes, drop stale coordinates and keep the status', async () => {
+    const { correctCase } = await import('./updates');
+    const sent = run(draft({ location: { address: 'A-6 km 23', reference: '', source: 'geolocation', coords: { lat: 40, lng: -3 } } }), [[{ type: 'submit' }, 'conductor']]);
+    const r = correctCase(sent, { address: 'A-6 km 24, salida 24', occupants: 5, children: 2 }, T0);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.case.status).toBe('submitted');
+    expect(r.value.case.location.coords).toBeUndefined();
+    expect(r.value.case.incident.occupants).toBe(5);
+    expect(r.value.summary).toBe('Ubicación y personas actualizadas');
+    expect(correctCase(sent, { address: 'A-6 km 23' }, T0).ok).toBe(false);
+  });
+});

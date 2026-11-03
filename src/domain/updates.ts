@@ -1,5 +1,5 @@
 import { eventId, FINAL_STATUSES, MAX_MESSAGE } from './machine';
-import type { Case, DriverUpdate, Result } from './types';
+import type { Case, CasePatch, DriverUpdate, Result } from './types';
 
 /**
  * After sending, the driver can't edit the request: the manager may already
@@ -31,7 +31,7 @@ export function addDriverUpdate(c: Case, text: string, now = new Date()): Result
   };
 }
 
-export function markUpdateSeen(c: Case, updateId: string, now = new Date()): Result<Case> {
+export function markUpdateSeen(c: Case, updateId: string, now = new Date(), resolution?: string): Result<Case> {
   const u = c.updates?.find((x) => x.id === updateId);
   if (!u) return { ok: false, error: 'No encontramos ese aviso.' };
   if (u.seenAt) return { ok: true, value: c };
@@ -40,8 +40,57 @@ export function markUpdateSeen(c: Case, updateId: string, now = new Date()): Res
     ok: true,
     value: {
       ...c, updatedAt: at,
-      updates: c.updates!.map((x) => (x.id === updateId ? { ...x, seenAt: at } : x)),
+      updates: c.updates!.map((x) => (x.id === updateId ? { ...x, seenAt: at, resolution } : x)),
       timeline: [...c.timeline, { id: eventId(at), at, role: 'gestor', kind: 'driver_update_seen', text: 'Aviso revisado' }],
+    },
+  };
+}
+
+/**
+ * The manager corrects the request (new place, more people) after a notice or a call.
+ * Only real changes are applied and listed; the status never moves. A new address
+ * drops the old coordinates: the map must not point to where the car no longer is.
+ */
+export function correctCase(c: Case, patch: CasePatch, now = new Date()): Result<{ case: Case; summary: string }> {
+  if (!canSendUpdate(c)) return { ok: false, error: 'Esta solicitud ya está cerrada.' };
+  const changes: string[] = [];
+  let location = c.location;
+  let incident = c.incident;
+  const address = patch.address?.trim();
+  const reference = patch.reference?.trim();
+  if (address !== undefined && address !== c.location.address) {
+    if (address.length < 3) return { ok: false, error: 'Escribe la nueva dirección o punto kilométrico.' };
+    location = { address, reference: reference ?? c.location.reference, source: 'gestor' };
+    changes.push('ubicación');
+  } else if (reference !== undefined && reference !== c.location.reference) {
+    location = { ...location, reference };
+    changes.push('referencia');
+  }
+  const occupants = patch.occupants ?? c.incident.occupants ?? 1;
+  const children = Math.min(patch.children ?? c.incident.children ?? 0, Math.max(0, occupants - 1));
+  if (occupants !== (c.incident.occupants ?? 1) || children !== (c.incident.children ?? 0)) {
+    if (occupants < 1 || occupants > 9) return { ok: false, error: 'Indica entre 1 y 9 personas.' };
+    incident = { ...incident, occupants, children };
+    changes.push('personas');
+  }
+  if (!changes.length) return { ok: false, error: 'No has cambiado ningún dato.' };
+  const at = now.toISOString();
+  // All three nouns are feminine: «Ubicación actualizada», «Ubicación y personas actualizadas».
+  const list = changes.length > 1 ? `${changes.slice(0, -1).join(', ')} y ${changes.at(-1)}` : changes[0];
+  const summary = `${list.replace(/^./, (m) => m.toUpperCase())} ${changes.length > 1 || changes[0] === 'personas' ? 'actualizadas' : 'actualizada'}`;
+  const parts = [
+    changes.includes('ubicación') && `ubicación: ${location.address}`,
+    changes.includes('referencia') && `referencia: ${location.reference || '—'}`,
+    changes.includes('personas') && `personas: ${occupants}${children ? `, ${children} con sillita` : ''}`,
+  ].filter(Boolean);
+  return {
+    ok: true,
+    value: {
+      summary,
+      case: {
+        ...c, location, incident, updatedAt: at,
+        timeline: [...c.timeline, { id: eventId(at), at, role: 'gestor', kind: 'corrected', text: `Datos corregidos · ${parts.join(' · ')}` }],
+      },
     },
   };
 }

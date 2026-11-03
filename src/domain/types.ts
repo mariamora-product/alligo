@@ -54,7 +54,7 @@ export interface CaseLocation {
   address: string;
   reference: string;
   /** How the address was obtained. Coordinates are never reverse-geocoded in the demo. */
-  source: 'manual' | 'geolocation' | 'demo';
+  source: 'manual' | 'geolocation' | 'demo' | 'gestor';
   coords?: { lat: number; lng: number };
 }
 
@@ -124,7 +124,8 @@ export type TimelineKind =
   | 'photo_removed'
   | 'note'
   | 'driver_update'
-  | 'driver_update_seen';
+  | 'driver_update_seen'
+  | 'corrected';
 
 export interface TimelineEvent {
   id: string;
@@ -143,6 +144,16 @@ export interface DriverUpdate {
   /** Sent while the tow was on its way: the manager sees it as urgent. */
   urgent: boolean;
   seenAt?: string;
+  /** What the manager changed because of it, shown to the driver («Ubicación actualizada»). */
+  resolution?: string;
+}
+
+/** Fields the manager may correct after sending (after a notice or a call). */
+export interface CasePatch {
+  address?: string;
+  reference?: string;
+  occupants?: number;
+  children?: number;
 }
 
 export interface Case {

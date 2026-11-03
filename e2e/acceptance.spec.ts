@@ -87,7 +87,7 @@ test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', 
 
   await expect(manager.getByText('Sentido Madrid, justo después del puente.').first()).toBeVisible();
   await expect(manager.getByText('AG-0141: María ha respondido')).toBeVisible();
-  await manager.getByLabel('Proveedor').selectOption({ label: 'Grúas Norte Madrid' });
+  await manager.getByLabel('Proveedor').selectOption('PR-1');
   await manager.getByLabel(/Llegada estimada, en minutos/).fill('25');
   // Children on board → the taxi comes pre-selected, with the reason.
   await expect(manager.getByText('Viajan 2 niños sin sillita: el taxi tiene que llevar 2 sillitas.')).toBeVisible();
@@ -151,7 +151,10 @@ test('pedir ayuda sin fotos y recuperar un envío fallido sin duplicados', async
   // Help can be assigned without photos.
   await page.getByRole('link', { name: 'AG-0141' }).click();
   await page.getByRole('button', { name: 'Iniciar revisión' }).click();
+  // Choosing a provider fills in its own estimate; emptying it leaves the arrival «pending».
   await page.getByLabel('Proveedor').selectOption({ index: 1 });
+  await expect(page.getByLabel(/Llegada estimada, en minutos/)).toHaveValue(/^\d+$/);
+  await page.getByLabel(/Llegada estimada, en minutos/).fill('');
   await page.getByRole('button', { name: 'Asignar proveedor' }).click();
   await expect(page.getByText('Llegada estimada: Pendiente de confirmar')).toBeVisible();
 });
@@ -244,7 +247,7 @@ test('la rama de emergencia orienta al 112 sin llamar automáticamente', async (
   await expect(page.getByRole('heading', { name: '¿Dónde estás?' })).toBeVisible();
 });
 
-test('después de enviar, la conductora avisa de un cambio y el gestor lo marca como visto', async ({ context, page }) => {
+test('después de enviar, la conductora avisa de un cambio y el gestor corrige los datos', async ({ context, page }) => {
   await fresh(page);
   const driver = page;
   await driver.setViewportSize(MOBILE);
@@ -268,10 +271,14 @@ test('después de enviar, la conductora avisa de un cambio y el gestor lo marca 
   await expect(manager.locator('table').getByText('Aviso nuevo')).toBeVisible();
   await manager.getByRole('link', { name: 'AG-0141' }).first().click();
   await expect(manager.getByRole('status').getByText('«Me he movido de sitio: estoy en la salida 24»')).toBeVisible();
-  await manager.getByRole('button', { name: 'Marcar como visto' }).click();
+  // The manager corrects the place: the notice is resolved and the driver sees what changed.
+  await manager.getByRole('button', { name: 'Corregir datos' }).click();
+  await manager.getByRole('dialog').getByLabel('Dirección o punto kilométrico').fill('A-6, km 24, salida 24');
+  await manager.getByRole('dialog').getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(manager.getByRole('button', { name: 'Marcar como visto' })).toHaveCount(0);
+  await expect(manager.getByText('Corregida por el gestor')).toBeVisible();
 
-  await expect(driver.getByText(/Visto por el gestor a las/)).toBeVisible();
+  await expect(driver.getByText(/Visto por el gestor a las \d\d:\d\d · ubicación actualizada/)).toBeVisible();
 });
 
 test('un fallo al subir una foto no cambia el estado', async ({ context, page }) => {

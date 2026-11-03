@@ -55,7 +55,7 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
                 <p className="text-[15px]">{u.text}</p>
                 <p className={clsx('mt-1 flex items-center gap-1.5 text-[13px]', u.seenAt ? 'text-st-done-fg' : 'text-ink-2')}>
                   {u.seenAt ? <IconCheck size={14} /> : <IconClock size={14} />}
-                  {u.seenAt ? `Visto por el gestor a las ${fmtTime(u.seenAt)}` : `Enviado a las ${fmtTime(u.at)} · pendiente de leer`}
+                  {u.seenAt ? `Visto por el gestor a las ${fmtTime(u.seenAt)}${u.resolution ? ` · ${u.resolution.charAt(0).toLowerCase()}${u.resolution.slice(1)}` : ''}` : `Enviado a las ${fmtTime(u.at)} · pendiente de leer`}
                 </p>
               </li>
             ))}

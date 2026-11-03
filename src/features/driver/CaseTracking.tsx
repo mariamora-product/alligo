@@ -78,7 +78,10 @@ export function CaseTracking({ id }: { id: string }) {
       {c.status !== 'completed' && (
         <div className="mt-6 flex flex-col gap-2">
           <InsurerLine />
-          <p className="text-[14px] text-ink-2">Si la situación cambia y hay peligro, llama al 112.</p>
+          <p className="text-[14px] text-ink-2">
+            Si la situación cambia y hay peligro, llama al{' '}
+            <a href="tel:112" className="inline-flex min-h-6 items-center font-semibold text-ink underline underline-offset-2">112</a>.
+          </p>
         </div>
       )}
     </>

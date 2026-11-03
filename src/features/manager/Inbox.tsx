@@ -7,12 +7,12 @@ import { navigate, Link } from '../../lib/router';
 import { fmtAge } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { useCases } from '../../state/cases';
-import { IconCamera, IconChevronDown, IconClock, IconSearch, IconUser } from '../../ui/icons';
+import { IconChevronDown, IconSearch } from '../../ui/icons';
 import { isOverdue } from '../../domain/sla';
 import { occupantsLabel, taxiSuggested } from '../../domain/occupants';
 import { unseenUpdates } from '../../domain/updates';
 import { byUrgency } from '../../domain/priority';
-import { Button, StatusTag, Select, inputCls } from '../../ui/primitives';
+import { Button, StatusTag, Select, inputCls, AlertTag } from '../../ui/primitives';
 
 type Filter = 'open' | 'all' | CaseStatus;
 const FILTERS: Array<{ value: Filter; label: string }> = [
@@ -146,9 +146,9 @@ function CardRow({ c, now }: { c: Case; now: number }) {
         <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-ink-2">
           <span className="tabular">{fmtAge(c.submittedAt ?? c.createdAt, now)}</span>
           {c.incident.canContinue && <span>{CAN_CONTINUE_LABEL[c.incident.canContinue]}</span>}
-          {taxi && <span className="inline-flex items-center gap-1 font-medium text-ink"><IconUser size={14} />{occupantsLabel(c)}</span>}
-          {c.photos.length > 0 && <span className="inline-flex items-center gap-1"><IconCamera size={14} />{c.photos.length}<span className="sr-only"> fotos</span></span>}
-          {isOverdue(c, now) && <span className="inline-flex items-center gap-1 font-semibold text-ink"><IconClock size={14} />Fuera de plazo</span>}
+          {taxi && <span className="font-medium text-ink">{occupantsLabel(c)}</span>}
+          {c.photos.length > 0 && <span>{c.photos.length === 1 ? '1 foto' : `${c.photos.length} fotos`}</span>}
+          {isOverdue(c, now) && <AlertTag>Fuera de plazo</AlertTag>}
         </span>
       </Link>
     </li>
@@ -172,11 +172,7 @@ function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: bo
       </td>
       <td className="whitespace-nowrap px-3 py-3 align-top tabular">
         {fmtAge(c.submittedAt ?? c.createdAt, now)}
-        {isOverdue(c, now) && (
-          <span className="mt-0.5 flex items-center gap-1 text-[13px] font-semibold text-ink">
-            <IconClock size={14} /> Fuera de plazo
-          </span>
-        )}
+        {isOverdue(c, now) && <AlertTag className="mt-1 flex w-fit">Fuera de plazo</AlertTag>}
       </td>
       {!compact && (
         <td className="px-3 py-3 align-top">
@@ -189,8 +185,8 @@ function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: bo
           <span className="block">{c.incident.type && INCIDENT_LABEL[c.incident.type]}</span>
           <span className="flex items-center gap-2 text-[13px] text-ink-2">
             {c.incident.canContinue && CAN_CONTINUE_LABEL[c.incident.canContinue]}
-            {taxiSuggested(c).suggested && <span className="inline-flex items-center gap-1 font-medium text-ink"><IconUser size={14} />{occupantsLabel(c)}</span>}
-            {c.photos.length > 0 && <span className="inline-flex items-center gap-1"><IconCamera size={14} />{c.photos.length}<span className="sr-only"> fotos</span></span>}
+            {taxiSuggested(c).suggested && <span className="font-medium text-ink">{occupantsLabel(c)}</span>}
+            {c.photos.length > 0 && <span>{c.photos.length === 1 ? '1 foto' : `${c.photos.length} fotos`}</span>}
           </span>
         </td>
       )}
@@ -203,10 +199,10 @@ function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: bo
 function UpdateTag({ c, className }: { c: Case; className?: string }) {
   const pending = unseenUpdates(c);
   if (!pending.length) return null;
-  const urgent = pending.some((u) => u.urgent);
+  if (pending.some((u) => u.urgent)) return <AlertTag className={className}>Aviso urgente</AlertTag>;
   return (
-    <span className={clsx('inline-flex items-center rounded-[4px] px-1.5 text-[12px] font-semibold', urgent ? 'bg-[var(--color-alert)] text-ink' : 'bg-st-wait-bg text-st-wait-fg', className)}>
-      {urgent ? 'Aviso urgente' : 'Aviso nuevo'}
+    <span className={clsx('inline-flex items-center rounded-[4px] bg-st-wait-bg px-1.5 text-[12px] font-semibold leading-5 text-st-wait-fg', className)}>
+      Aviso nuevo
     </span>
   );
 }
