@@ -13,8 +13,8 @@
     "logo": "python3 scripts/logo-build.py"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.0",
     "@fontsource-variable/inter": "^5.1.0",
-    "@fontsource/space-grotesk": "^5.1.0",
     "clsx": "^2.1.1",
     "leaflet": "^1.9.4",
     "react": "^19.0.0",

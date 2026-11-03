@@ -197,9 +197,16 @@ horizontal, así que no se corta información esencial.
 - Los estados se expresan con **icono propio + texto** sobre superficies neutras. La paleta de estados y
   los badges de versiones anteriores no se usan.
 - Los errores llevan icono, texto y un borde: el coral nunca es la única señal.
-- Titulares en Space Grotesk 500/700, interfaz en Inter 400/500/600.
+- Titulares en **DM Sans** 700 (ver 17b), interfaz en Inter 400/500/600.
 - Radio de 8 px y espaciado 4/8/12/16/24/32.
 - El claim «Right there with you.» solo aparece en momentos de marca: inicio de la demo e inicio del conductor.
+
+### 17b. Titulares en DM Sans en lugar de Space Grotesk
+**Contexto.** La guía fija Space Grotesk para titulares. En pantalla, sus rasgos más marcados («y», «g», «a»)
+resultaban extraños y restaban claridad, justo en una app que se usa con nervios.
+**Decisión.** DM Sans 700: geométrica, sencilla y neutra, coherente con «geométrico, claro y sobrio».
+La interfaz sigue en Inter. Se compararon también Plus Jakarta Sans, Manrope, Inter Tight y Sora.
+**Coste.** Se aparta de la guía 01/2026; habría que actualizarla si se adopta.
 
 ### 18. Logotipo reconstruido en vector
 **Contexto.** La guía solo traía el logotipo completo como imagen rasterizada sobre fondo gris.
