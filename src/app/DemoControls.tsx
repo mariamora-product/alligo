@@ -80,9 +80,8 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
           <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
             {surface !== 'driver' && (
               <Button variant="secondary" block loading={busy === 'incoming'} onClick={() => run('incoming', async () => {
-                const c = await incomingRequest();
+                await incomingRequest(); // the console announces it like any real arrival
                 close();
-                toast(`Nueva solicitud ${c.id} en la bandeja`, 'info');
               })}>
                 Llega una solicitud nueva
               </Button>

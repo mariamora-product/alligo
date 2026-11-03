@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useFreshIds } from './activity';
 import clsx from 'clsx';
 import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, STATUS_COPY } from '../../domain/labels';
 import type { Case, CaseStatus } from '../../domain/types';
@@ -45,7 +46,6 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
   }, [all, query, filter, oldestFirst]);
 
   const unreviewed = all.filter((c) => c.status === 'submitted').length;
-  const announce = useNewArrivals(all);
 
   return (
     <section aria-labelledby="inbox-h" className="flex min-h-0 flex-col">
@@ -55,7 +55,6 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
           {unreviewed === 0 ? 'Todas las solicitudes recibidas están en revisión o atendidas.' : `${unreviewed} sin revisar`}
         </p>
       </div>
-      <p className="sr-only" role="status" aria-live="polite">{announce}</p>
 
       <div className={clsx('mt-4 grid gap-3', compact ? 'grid-cols-1' : 'sm:grid-cols-[minmax(0,1fr)_240px]')}>
         <div>
@@ -114,14 +113,16 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
 
 function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: boolean; selected: boolean }) {
   const unreviewed = c.status === 'submitted';
+  const isFresh = useFreshIds().includes(c.id);
   return (
     <tr onClick={() => navigate(`/gestor/${c.id}`)}
-      className={clsx('cursor-pointer border-b border-line last:border-0 hover:bg-soft', selected && 'bg-soft shadow-[inset_4px_0_0_var(--color-indigo)]')}>
+      className={clsx('cursor-pointer border-b border-line last:border-0 hover:bg-soft', selected && 'bg-soft shadow-[inset_4px_0_0_var(--color-indigo)]', isFresh && !selected && 'anim-in bg-soft shadow-[inset_4px_0_0_var(--color-coral)]')}>
       <td className="px-3 py-3 align-top">
         <Link to={`/gestor/${c.id}`} aria-current={selected ? 'page' : undefined} onClick={(e) => e.stopPropagation()}
           className={clsx('tabular underline-offset-2 hover:underline', unreviewed ? 'font-bold' : 'font-semibold')}>
           {c.id}
         </Link>
+        {isFresh && <span className="ml-2 inline-flex items-center gap-1 rounded-[4px] bg-coral px-1.5 text-[12px] font-semibold text-on-coral">Nueva</span>}
         {compact && <span className="block text-[13px] text-ink-2 tabular">{c.vehicle.plate}</span>}
       </td>
       <td className="whitespace-nowrap px-3 py-3 align-top tabular">
@@ -151,16 +152,4 @@ function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: bo
       <td className="px-3 py-3 align-top"><StatusTag status={c.status} /></td>
     </tr>
   );
-}
-
-/** Announces cases that arrive while the console is open (e.g. sent from the driver tab). */
-function useNewArrivals(all: Case[]) {
-  const known = useRef(new Set(all.map((c) => c.id)));
-  const [msg, setMsg] = useState('');
-  useEffect(() => {
-    const fresh = all.filter((c) => !known.current.has(c.id));
-    fresh.forEach((c) => known.current.add(c.id));
-    if (fresh.length) setMsg(`Nueva solicitud ${fresh.map((c) => c.id).join(', ')}`);
-  }, [all]);
-  return msg;
 }

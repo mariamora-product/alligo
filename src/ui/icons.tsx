@@ -30,7 +30,7 @@ export const IconEdit = (p: P) => base({ ...p, children: <path d="M4 20h4L19 9l-
 export const IconSearch = (p: P) => base({ ...p, children: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></> });
 export const IconClock = (p: P) => base({ ...p, children: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></> });
 export const IconUser = (p: P) => base({ ...p, children: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></> });
-export const IconCar = (p: P) => base({ ...p, children: <><path d="M3 16v-4l2-5h14l2 5v4Z" /><path d="M3 12h18" /><circle cx="7.5" cy="16.5" r="1.8" /><circle cx="16.5" cy="16.5" r="1.8" /></> });
+export const IconCar = (p: P) => base({ ...p, children: <><path d="M5 16H2v-4l3-1 3-4h7l4 4h2l1 1v4h-2" /><path d="M9 16h6" /><path d="M9 7.5V11h9" /><circle cx="7" cy="16.5" r="2" /><circle cx="17" cy="16.5" r="2" /></> });
 export const IconFlask = (p: P) => base({ ...p, children: <path d="M9 3h6M10 3v6L4 20h16L14 9V3M7 15h10" /> });
 export const IconReset = (p: P) => base({ ...p, children: <path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5" /> });
 export const IconColumns = (p: P) => base({ ...p, children: <><rect x="3" y="4" width="18" height="16" /><path d="M10 4v16" /></> });

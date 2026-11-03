@@ -176,6 +176,11 @@ Tras un accidente no hay confeti ni «¡Genial!». Los mensajes dicen qué ha pa
 
 **Por qué.** Reduce la carga de decidir qué se puede hacer. La información del caso sigue debajo y la cronología a la derecha.
 
+### 15b. Lo que hace la conductora se nota en la consola
+Con la consola abierta, una solicitud nueva entra en la bandeja sin recargar, marcada «Nueva» (hasta que el
+gestor la abre) y con un aviso. También avisa cuando la conductora responde a una aclaración o añade una foto.
+Al cargar la consola no se anuncia nada: solo los cambios en tiempo real.
+
 ### 16. Pantalla ancha y pantalla estrecha
 En pantallas muy anchas, la bandeja se queda como lista compacta junto al detalle (elegir → actuar → elegir).
 En las más estrechas, se muestra una vista cada vez con «← Solicitudes». La tabla puede desplazarse en

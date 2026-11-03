@@ -67,7 +67,9 @@ test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', 
   await expect(driver.getByText('Asistencia asignada')).toHaveCount(1); // only as a pending step, not as status
   await expect(driver.getByRole('heading', { name: 'Tu asistencia' })).toHaveCount(0);
 
-  // Manager receives it without reloading.
+  // Manager receives it without reloading, marked as new and announced.
+  await expect(manager.getByText(/Nueva solicitud AG-0141/)).toBeVisible();
+  await expect(manager.getByRole('row', { name: /AG-0141/ }).getByText('Nueva', { exact: true })).toBeVisible();
   await manager.getByRole('link', { name: 'AG-0141' }).click();
   await manager.getByRole('button', { name: 'Iniciar revisión' }).click();
   await expect(driver.getByRole('heading', { name: /Estamos revisando tu solicitud/ })).toBeVisible();
@@ -83,6 +85,7 @@ test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', 
   await expect(driver.getByRole('heading', { name: /Estamos revisando tu solicitud/ })).toBeVisible();
 
   await expect(manager.getByText('Sentido Madrid, justo después del puente.').first()).toBeVisible();
+  await expect(manager.getByText('AG-0141: María ha respondido')).toBeVisible();
   await manager.getByLabel('Proveedor').selectOption({ label: 'Grúas Norte Madrid' });
   await manager.getByLabel(/Llegada estimada, en minutos/).fill('25');
   // Children on board → the taxi comes pre-selected, with the reason.
@@ -233,7 +236,7 @@ test('pantalla inicial: cada opción abre su producto y la consola pide iniciar 
   await fresh(page);
   await page.goto('/index.html');
   await expect(page.getByRole('heading', { name: '¿Qué quieres ver?' })).toBeVisible();
-  await page.getByRole('link', { name: /Soy gestor/ }).click();
+  await page.getByRole('link', { name: /Javier, gestor/ }).click();
   await signIn(page);
   // A request arriving from a presentation scenario shows up in the inbox.
   await page.getByRole('button', { name: 'Escenarios' }).click();
@@ -245,7 +248,7 @@ test('pantalla inicial: cada opción abre su producto y la consola pide iniciar 
   await expect(page.getByRole('heading', { name: 'Consola de asistencia' })).toBeVisible();
 
   await page.goto('/index.html');
-  await page.getByRole('link', { name: /Soy conductora/ }).click();
+  await page.getByRole('link', { name: /María, conductora/ }).click();
   // «Momento cero»: the driver app opens on the first question.
   await expect(page.getByRole('heading', { name: 'Antes de empezar' })).toBeVisible();
 });
