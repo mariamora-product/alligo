@@ -70,7 +70,7 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="font-semibold">Escenarios</p>
-              <p className="text-[13px] text-ink-2">Para presentar casos concretos. No forman parte de la app.</p>
+              <p className="text-[13px] text-ink-2">Atajos para probar situaciones concretas sin recorrer todo el flujo.</p>
             </div>
             <button aria-label="Cerrar escenarios" onClick={close} className="-m-2 flex size-11 shrink-0 items-center justify-center hover:bg-soft">
               <IconX size={18} />
