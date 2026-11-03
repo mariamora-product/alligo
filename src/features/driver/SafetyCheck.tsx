@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { navigate } from '../../lib/router';
 import { track } from '../../lib/analytics';
 import { driverActions } from '../../state/driver';
-import { IconAlert, IconCar, IconChevronRight, IconPhone } from '../../ui/icons';
+import { IconCar, IconChevronRight, IconPhone } from '../../ui/icons';
 import { Button, LinkButton, Notice } from '../../ui/primitives';
 import { BackLink, PageHeading } from './layout';
 
@@ -21,7 +21,7 @@ export function SafetyCheck() {
           className="flex min-h-16 items-center gap-3 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-4 py-3 text-left hover:bg-soft"
           onClick={() => navigate('/conductor/emergencia')}
         >
-          <IconAlert className="shrink-0" />
+          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconPhone size={22} /></span>
           <span className="flex-1">
             <span className="block text-[17px] font-semibold">Sí, hay una emergencia</span>
             <span className="block text-[14px] text-ink-2">Personas heridas, fuego o peligro en la vía</span>
@@ -32,7 +32,7 @@ export function SafetyCheck() {
           className="flex min-h-16 items-center gap-3 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-4 py-3 text-left hover:bg-soft"
           onClick={() => { driverActions.passSafetyCheck(); navigate('/conductor/solicitud/ubicacion'); }}
         >
-          <IconCar className="shrink-0" />
+          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-soft text-indigo"><IconCar size={22} /></span>
           <span className="flex-1">
             <span className="block text-[17px] font-semibold">No, necesito ayuda con el vehículo</span>
             <span className="block text-[14px] text-ink-2">Avería, accidente sin heridos u otro problema</span>
