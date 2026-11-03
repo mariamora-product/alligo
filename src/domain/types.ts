@@ -1,0 +1,138 @@
+// Domain model for an allígo assistance case ("expediente").
+// Pure types: no React, no storage. Both roles read and write the same Case.
+
+export type CaseStatus =
+  | 'draft'
+  | 'submitted'
+  | 'reviewing'
+  | 'needs_information'
+  | 'assigned'
+  | 'en_route'
+  | 'completed';
+
+/** Who made a change. `sistema` is used for seed data and automatic events. */
+export type Role = 'conductor' | 'gestor' | 'sistema';
+
+export type IncidentType = 'averia' | 'accidente' | 'otro';
+export type CanContinue = 'si' | 'no' | 'no_se';
+
+export interface Vehicle {
+  plate: string;
+  make: string;
+  model: string;
+  color: string;
+  year: number;
+}
+
+export interface Policy {
+  insurer: 'Mutua Demo';
+  number: string;
+  holder: string;
+}
+
+export interface Contact {
+  name: string;
+  phone: string;
+}
+
+export interface CaseLocation {
+  address: string;
+  reference: string;
+  /** How the address was obtained. Coordinates are never reverse-geocoded in the demo. */
+  source: 'manual' | 'geolocation' | 'demo';
+  coords?: { lat: number; lng: number };
+}
+
+export interface Incident {
+  /** Empty only while the case is a draft: the driver must choose. */
+  type: IncidentType | '';
+  canContinue: CanContinue | '';
+  description: string;
+}
+
+export type PhotoView = 'frontal' | 'trasera' | 'lateral_izq' | 'lateral_der' | 'detalle' | 'otra';
+
+export interface PhotoRef {
+  id: string;
+  view: PhotoView;
+  addedAt: string;
+  addedBy: Role;
+  /** Static URL for seeded demo photos; otherwise the blob lives in IndexedDB under `id`. */
+  src?: string;
+}
+
+export interface Clarification {
+  id: string;
+  message: string;
+  requestedAt: string;
+  answer?: string;
+  answeredAt?: string;
+}
+
+export interface Provider {
+  id: string;
+  name: string;
+  /** Always true in this prototype: providers are fictional. */
+  simulated: true;
+}
+
+export interface Assignment {
+  providerId: string;
+  providerName: string;
+  assignedAt: string;
+  /** Estimated arrival (ISO). Optional: shown as «Pendiente de confirmar» when missing. */
+  eta?: string;
+}
+
+export type TimelineKind =
+  | 'status'
+  | 'clarification_requested'
+  | 'clarification_answered'
+  | 'assigned'
+  | 'photo_added'
+  | 'photo_removed'
+  | 'note';
+
+export interface TimelineEvent {
+  id: string;
+  at: string;
+  role: Role;
+  kind: TimelineKind;
+  text: string;
+  from?: CaseStatus;
+  to?: CaseStatus;
+}
+
+export interface Case {
+  id: string;
+  /** Client-generated key: retries of the same submission never create a second case. */
+  idempotencyKey: string;
+  status: CaseStatus;
+  createdAt: string;
+  submittedAt?: string;
+  updatedAt: string;
+  policy: Policy;
+  vehicle: Vehicle;
+  contact: Contact;
+  location: CaseLocation;
+  incident: Incident;
+  photos: PhotoRef[];
+  clarifications: Clarification[];
+  assignment?: Assignment;
+  timeline: TimelineEvent[];
+  /** Seeded cases are background data for the console; the driver's own case is not. */
+  seeded?: boolean;
+}
+
+export type CaseAction =
+  | { type: 'submit' }
+  | { type: 'start_review' }
+  | { type: 'request_information'; message: string }
+  | { type: 'answer_information'; answer: string }
+  | { type: 'assign'; providerId: string; providerName: string; etaMinutes?: number | null }
+  | { type: 'mark_en_route' }
+  | { type: 'complete' };
+
+export type CaseActionType = CaseAction['type'];
+
+export type Result<T> = { ok: true; value: T } | { ok: false; error: string };

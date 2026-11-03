@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest';
+import { applyAction, availableActions, canApply, canEditPhotos, TRANSITIONS } from './machine';
+import { EXAMPLE_DRAFT, generateSeed, newDraft } from './seed';
+import type { Case, CaseAction, CaseStatus, Role } from './types';
+
+const T0 = new Date('2026-11-03T10:00:00Z');
+const later = (min: number) => new Date(T0.getTime() + min * 60_000);
+
+function draft(over: Partial<Case> = {}): Case {
+  return newDraft('AG-9001', 'key-1', T0, { location: EXAMPLE_DRAFT.location, incident: EXAMPLE_DRAFT.incident, ...over });
+}
+
+function run(c: Case, steps: Array<[CaseAction, Role]>): Case {
+  return steps.reduce((acc, [a, r], i) => {
+    const res = applyAction(acc, a, r, later(i + 1));
+    if (!res.ok) throw new Error(res.error);
+    return res.value;
+  }, c);
+}
+
+const assign: CaseAction = { type: 'assign', providerId: 'PR-1', providerName: 'Grúas Demo Norte', etaMinutes: 30 };
+
+describe('state machine', () => {
+  it('runs the acceptance path: submit → review → clarification → answer → assign → en route → completed', () => {
+    const c = run(draft(), [
+      [{ type: 'submit' }, 'conductor'],
+      [{ type: 'start_review' }, 'gestor'],
+      [{ type: 'request_information', message: '¿Hay más ocupantes en el coche?' }, 'gestor'],
+      [{ type: 'answer_information', answer: 'No, voy sola.' }, 'conductor'],
+      [assign, 'gestor'],
+      [{ type: 'mark_en_route' }, 'gestor'],
+      [{ type: 'complete' }, 'gestor'],
+    ]);
+    expect(c.status).toBe('completed');
+    expect(c.clarifications).toHaveLength(1);
+    expect(c.clarifications[0].answer).toBe('No, voy sola.');
+    expect(c.assignment?.providerName).toBe('Grúas Demo Norte');
+    // Every change is logged with the role that made it, in order.
+    expect(c.timeline.map((e) => [e.role, e.to])).toEqual([
+      ['conductor', 'submitted'], ['gestor', 'reviewing'], ['gestor', 'needs_information'],
+      ['conductor', 'reviewing'], ['gestor', 'assigned'], ['gestor', 'en_route'], ['gestor', 'completed'],
+    ]);
+    expect(new Set(c.timeline.map((e) => e.at)).size).toBe(c.timeline.length);
+  });
+
+  it('cannot complete a draft or skip states', () => {
+    const d = draft();
+    expect(canApply(d, 'complete', 'gestor')).toBe(false);
+    const r = applyAction(d, { type: 'complete' }, 'gestor', T0);
+    expect(r.ok).toBe(false);
+    const submitted = run(d, [[{ type: 'submit' }, 'conductor']]);
+    expect(applyAction(submitted, assign, 'gestor', T0).ok).toBe(false); // must review first
+    expect(applyAction(submitted, { type: 'mark_en_route' }, 'gestor', T0).ok).toBe(false);
+  });
+
+  it('a draft never reaches the console as «submitted» without the driver sending it', () => {
+    const d = draft();
+    expect(d.status).toBe('draft');
+    expect(availableActions(d, 'gestor')).toEqual([]);
+  });
+
+  it('rejects actions from the wrong role', () => {
+    const submitted = run(draft(), [[{ type: 'submit' }, 'conductor']]);
+    expect(applyAction(submitted, { type: 'start_review' }, 'conductor', T0).ok).toBe(false);
+    expect(applyAction(draft(), { type: 'submit' }, 'gestor', T0).ok).toBe(false);
+  });
+
+  it('assigns a provider only once (double click does not dispatch twice)', () => {
+    const reviewing = run(draft(), [[{ type: 'submit' }, 'conductor'], [{ type: 'start_review' }, 'gestor']]);
+    const first = applyAction(reviewing, assign, 'gestor', later(5));
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    const second = applyAction(first.value, { ...assign, providerId: 'PR-2', providerName: 'Otro' }, 'gestor', later(6));
+    expect(second.ok).toBe(false);
+    expect(first.value.timeline.filter((e) => e.kind === 'assigned')).toHaveLength(1);
+  });
+
+  it('allows assigning without an ETA and validates the ETA range', () => {
+    const reviewing = run(draft(), [[{ type: 'submit' }, 'conductor'], [{ type: 'start_review' }, 'gestor']]);
+    const noEta = applyAction(reviewing, { ...assign, etaMinutes: null }, 'gestor', later(3));
+    expect(noEta.ok && noEta.value.assignment?.eta).toBeUndefined();
+    expect(applyAction(reviewing, { ...assign, etaMinutes: 1 }, 'gestor', later(3)).ok).toBe(false);
+    const withEta = applyAction(reviewing, assign, 'gestor', later(3));
+    expect(withEta.ok && withEta.value.assignment?.eta).toBe(later(33).toISOString());
+  });
+
+  it('assigning help does not require photos', () => {
+    const c = run(draft({ photos: [] }), [[{ type: 'submit' }, 'conductor'], [{ type: 'start_review' }, 'gestor'], [assign, 'gestor']]);
+    expect(c.status).toBe('assigned');
+    expect(c.photos).toHaveLength(0);
+  });
+
+  it('requires a concrete clarification message and an answer', () => {
+    const reviewing = run(draft(), [[{ type: 'submit' }, 'conductor'], [{ type: 'start_review' }, 'gestor']]);
+    expect(applyAction(reviewing, { type: 'request_information', message: '  ' }, 'gestor', T0).ok).toBe(false);
+    const asked = run(reviewing, [[{ type: 'request_information', message: '¿En qué sentido circulabas?' }, 'gestor']]);
+    expect(applyAction(asked, { type: 'answer_information', answer: '' }, 'conductor', T0).ok).toBe(false);
+  });
+
+  it('cannot submit an incomplete draft', () => {
+    const empty = newDraft('AG-1', 'k', T0);
+    const r = applyAction(empty, { type: 'submit' }, 'conductor', T0);
+    expect(r.ok).toBe(false);
+  });
+
+  it('photos can be edited until the case is completed', () => {
+    expect(canEditPhotos(draft())).toBe(true);
+    expect(canEditPhotos({ ...draft(), status: 'completed' })).toBe(false);
+  });
+
+  it('every transition target is reachable and completed is final', () => {
+    const targets = new Set(Object.values(TRANSITIONS).map((t) => t.to));
+    const all: CaseStatus[] = ['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route', 'completed'];
+    all.forEach((s) => expect(targets.has(s)).toBe(true));
+    expect(Object.values(TRANSITIONS).some((t) => t.from.includes('completed'))).toBe(false);
+  });
+});
+
+describe('seed', () => {
+  it('has 8–12 fictional, valid cases with no drafts', () => {
+    const seed = generateSeed(T0.getTime());
+    expect(seed.length).toBeGreaterThanOrEqual(8);
+    expect(seed.length).toBeLessThanOrEqual(12);
+    expect(seed.every((c) => c.status !== 'draft')).toBe(true);
+    expect(seed.every((c) => c.policy.insurer === 'Mutua Demo' && c.vehicle.plate.endsWith('DMO'))).toBe(true);
+    expect(new Set(seed.map((c) => c.id)).size).toBe(seed.length);
+    // A spread of states, so the inbox shows real decisions.
+    expect(new Set(seed.map((c) => c.status)).size).toBeGreaterThanOrEqual(5);
+  });
+});

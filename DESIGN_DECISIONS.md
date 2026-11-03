@@ -1,0 +1,232 @@
+# Decisiones de diseño
+
+Registro de decisiones de producto, UX e ingeniería de **allígo**, un MVP de portfolio. Cada entrada sigue el
+formato contexto → decisión → por qué → coste. Las decisiones de producto son **hipótesis de diseño**: no
+salen de una investigación con usuarios ni están validadas.
+
+---
+
+## Producto y alcance
+
+### 1. Dos roles, un expediente
+**Contexto.** El briefing fija la experiencia del conductor y propone una consola mínima para el gestor.
+**Decisión.** Ambos roles leen y escriben el **mismo** objeto `Case`. No hay copias ni mensajes entre
+vistas: lo que cambia el gestor es, literalmente, lo que lee el conductor.
+**Por qué.** Es la forma más simple de que el estado sea coherente y de que la cronología sea única.
+**Coste.** Si el expediente creciera (siniestros, peritación), habría que separar vistas por rol.
+
+### 2. Alcance deliberado
+Solo se construye el recorrido completo: pedir ayuda → revisar → aclarar → asignar → en camino → completar.
+Lo que queda fuera (multiaseguradora, facturación, siniestros, peritación, chat, analítica) se documenta en
+la página «Alcance y limitaciones» y aquí, **sin pantallas vacías** que aparenten amplitud.
+
+### 3. La seguridad va antes que el formulario
+**Decisión.** Antes de pedir datos, una sola pregunta: «¿Hay alguien herido o en peligro inmediato?». Si la
+respuesta es sí, se interrumpe el formulario y se orienta al 112 con un enlace `tel:` que la persona pulsa.
+No hay llamadas automáticas ni instrucciones médicas. Después se puede volver a pedir asistencia.
+**Por qué.** En una emergencia, el producto no debe competir con los servicios de emergencia.
+**Coste.** Un paso más para la mayoría, que no está en una emergencia. Lo mantenemos corto y con dos botones grandes.
+La pantalla dice expresamente que la pregunta no es un diagnóstico ni una garantía de seguridad.
+
+### 4. Las fotos nunca bloquean la ayuda
+- Todas las vistas sugeridas son opcionales. Si no hay fotos, el botón principal es «Añadir más tarde».
+- Se pueden añadir fotos después de enviar, desde el seguimiento.
+- El gestor puede asignar asistencia sin fotos, y la interfaz se lo recuerda.
+- Un fallo al subir una foto no cambia el estado del expediente.
+- El texto avisa de no acercarse al tráfico para hacer fotos.
+- No hay IA que diagnostique daños, calcule costes ni decida la cobertura.
+
+### 5. Datos de demostración identificados
+Una única «Mutua Demo» con póliza y vehículo precargados, etiquetados «Demo». La cobertura **no** se
+comprueba, y la interfaz lo dice. Proveedores y horas llevan la etiqueta «Simulado».
+
+---
+
+## Modelo de estados
+
+### 6. Una máquina de estados con guardas en el dominio
+**Decisión.** `src/domain/machine.ts` define, en una única tabla, cada transición, el rol que puede hacerla y
+lo que necesita. La interfaz pregunta `availableActions()` para decidir qué mostrar. Todo cambio pasa por
+`applyAction()`, que lo rechaza si no es válido.
+
+| Estado | Texto para el conductor | Lo provoca |
+|---|---|---|
+| draft | Solicitud sin enviar | — |
+| submitted | Solicitud recibida | Conductor envía |
+| reviewing | Estamos revisando tu solicitud | Gestor inicia revisión / conductor responde |
+| needs_information | Necesitamos un dato más | Gestor pide aclaración |
+| assigned | Asistencia asignada | Gestor asigna proveedor |
+| en_route | Asistencia en camino | Gestor confirma salida |
+| completed | Atención completada | Gestor completa (con confirmación) |
+
+**Reglas que se cumplen y están testeadas:**
+- No se puede completar un borrador ni saltarse estados.
+- El borrador no existe para la consola: vive solo en el dispositivo del conductor.
+- Un expediente se asigna una sola vez. Un doble clic o dos pestañas a la vez no generan dos proveedores.
+- Cada acción la hace el rol que le corresponde.
+- Las fotos no cambian el estado.
+- Cada evento de la cronología guarda el rol y la hora.
+
+**Por qué.** Una sola fuente de verdad. Si un botón apareciera por error, el dominio seguiría rechazando el cambio.
+
+### 7. Validación contra el estado más reciente
+El repositorio vuelve a leer el expediente **después** de la latencia simulada y valida contra ese estado,
+no contra el que vio el botón. Así se resuelven las carreras entre pestañas: si dos gestores asignan a la
+vez, el segundo recibe «Este expediente ya tiene un proveedor asignado».
+
+### 8. Envío idempotente
+**Contexto.** Tras un fallo de red, el conductor reintenta, y puede pulsar dos veces.
+**Decisión.**
+- El borrador nace con una `idempotencyKey`, y el repositorio devuelve el expediente existente si esa clave ya se envió.
+- El botón queda bloqueado solo mientras hay una petición en curso.
+- El error dice «No se ha enviado. Tus datos siguen guardados.» junto al botón «Reintentar el envío».
+
+**Por qué.** Reintentar debe ser seguro. Duplicar una petición de grúa tiene un coste real.
+
+---
+
+## UX del conductor
+
+### 9. Una mano y atención limitada
+- Una sola columna, a partir de 360 px.
+- La acción principal queda fija abajo, al alcance del pulgar.
+- Zonas táctiles de al menos 44 × 44 px (52 px en la acción principal).
+- Cuatro pasos con indicador «Paso 2 de 4».
+- Pocos campos: ubicación, tipo, si puede circular, descripción corta y teléfono precargado.
+- No hay cuestionario de seguros.
+
+### 10. Ubicación honesta
+«Usar mi ubicación» pide permiso al navegador. Si no se concede, se explica y se sigue con la dirección
+escrita: es suficiente para pedir ayuda. Sin APIs externas no hay geocodificación inversa, así que las
+coordenadas se guardan tal cual y se pide añadir una referencia. El gestor ve de dónde salió la dirección
+(escrita, GPS o ejemplo simulado).
+
+### 11. Nada se pierde
+El borrador se guarda en cada cambio. Retroceder, cambiar de rol o recargar conserva lo escrito. La
+pantalla de inicio ofrece «Continuar mi solicitud».
+
+### 12. El seguimiento no exige mantener nada abierto
+El seguimiento lee el expediente compartido. Se actualiza solo y anuncia los cambios por `aria-live`, y
+funciona al volver a abrirlo desde el inicio. «Asistencia asignada» solo aparece cuando el gestor asigna.
+Sin estimación de llegada se muestra «Pendiente de confirmar».
+
+### 13. Tono sin celebraciones
+Tras un accidente no hay confeti ni «¡Genial!». Los mensajes dicen qué ha pasado y qué viene después
+(«Un gestor de Mutua Demo va a revisarla. No hace falta que mantengas esta pantalla abierta.»).
+
+---
+
+## UX del gestor
+
+### 14. La bandeja sirve para elegir el siguiente caso
+- Muestra identificador, antigüedad, vehículo, tipo y estado.
+- Por defecto: abiertas, las más antiguas primero.
+- Busca por expediente o matrícula, con o sin espacios ni guiones.
+- Las nuevas solicitudes se anuncian sin recargar.
+- No hay gráficos, KPIs, ingresos ni rankings inventados. Solo se cuenta cuántas están sin revisar.
+
+### 15. «Siguiente paso» antes que la información
+**Decisión.**
+- El detalle empieza con un bloque que solo contiene las acciones válidas en ese estado.
+- Cada acción explica qué verá la persona asegurada.
+- Completar pide confirmación.
+- Las preguntas de aclaración ofrecen ejemplos concretos para no reescribir siempre lo mismo.
+
+**Por qué.** Reduce la carga de decidir qué se puede hacer. La información del caso sigue debajo y la cronología a la derecha.
+
+### 16. Pantalla ancha y pantalla estrecha
+En pantallas muy anchas, la bandeja se queda como lista compacta junto al detalle (elegir → actuar → elegir).
+En las más estrechas, se muestra una vista cada vez con «← Solicitudes». La tabla puede desplazarse en
+horizontal, así que no se corta información esencial.
+
+---
+
+## Identidad y accesibilidad
+
+### 17. Marca aplicada como sistema, sin paleta de estados
+- Índigo `#22294F`: base, texto y superficies oscuras.
+- Coral `#FF4E45`: solo la acción principal de cada pantalla y acentos. Texto sobre coral en `#14182F`.
+- Neutros de la guía para todo lo demás.
+- Los estados se expresan con **icono propio + texto** sobre superficies neutras. La paleta de estados y
+  los badges de versiones anteriores no se usan.
+- Los errores llevan icono, texto y un borde: el coral nunca es la única señal.
+- Titulares en Space Grotesk 500/700, interfaz en Inter 400/500/600.
+- Radio de 8 px y espaciado 4/8/12/16/24/32.
+- El claim «Right there with you.» solo aparece en momentos de marca: inicio de la demo e inicio del conductor.
+
+### 18. Logotipo reconstruido en vector
+**Contexto.** La guía solo traía el logotipo completo como imagen rasterizada sobre fondo gris.
+**Decisión.**
+- Se reconstruyó con geometría limpia, ajustando paralelogramos, círculos y elipses a la imagen (coincide en un 98,9 % antes de regularizar).
+- Después se regularizó como indica la guía: la «í» con el mismo grosor que las «ll» y el palo de la «a» con grosor constante.
+- El símbolo usa las «ll» dentro de una caja cuadrada recta.
+- El script está en `scripts/logo-build.py`.
+
+**Coste.** Es una reconstrucción. Para producción convendría el máster vectorial del diseñador.
+
+### 19. Accesibilidad comprobada, no solo declarada
+- Etiquetas reales en los formularios.
+- Errores asociados con `aria-describedby`, y el foco va al primer campo con error.
+- Foco visible y navegación por teclado (los radios son nativos).
+- El foco pasa al titular en cada cambio de pantalla.
+- `aria-live` para los cambios de estado.
+- Respeta `prefers-reduced-motion`.
+- La suite e2e pasa axe (WCAG 2.1 A/AA) en las pantallas principales a 360 px y 1280 px, y comprueba que no hay desbordamiento horizontal.
+
+---
+
+## Ingeniería
+
+### 20. Misma arquitectura que SRC
+- Vite, React 19, TypeScript estricto y Tailwind v4 con tokens en `@theme`.
+- Store propio sobre `useSyncExternalStore` y router por hash para Netlify sin reglas de reescritura.
+- Dos entradas: `index.html` (demo y consola) y `conductor.html` (el enlace que mandaría la mutua).
+- **Novedad:** sincronización entre pestañas con el evento `storage` y un adaptador `CaseRepository` para cambiar a una API.
+
+### 21. Controles de demo separados del producto
+Están en un panel propio, con borde discontinuo e icono de matraz, en la barra de la demo y nunca junto a
+las acciones del producto. El selector de rol es una herramienta de presentación, no una autenticación.
+
+### 22. Pruebas que comprueban comportamiento
+- **Vitest:** transiciones válidas e inválidas, rol, asignación única, aclaración, fotos y estado, datos de demo, idempotencia y carreras entre peticiones.
+- **Playwright:** el recorrido de aceptación completo con dos pestañas sincronizadas (incluye un doble clic al asignar).
+- **Playwright, casos extra:** ayuda sin fotos; error de envío y reintento sin duplicados; ubicación sin geolocalización; datos conservados al retroceder y al cambiar de vista; rama de emergencia; fallo de foto sin cambio de estado; axe.
+
+---
+
+## Medición (propuesta)
+
+Los eventos se registran en `src/lib/analytics.ts`. No salen del navegador y se pueden inspeccionar en
+`window.__alligoEvents`. **No hay resultados**: estas métricas habría que medirlas con uso real.
+
+| Evento | Cuándo |
+|---|---|
+| `request_started` | Pasa la comprobación de seguridad hacia el formulario |
+| `emergency_branch_shown` | Se muestra la orientación al 112 |
+| `step_completed` (step) | Completa ubicación, detalles o fotos |
+| `photos_skipped` / `photo_added` / `photo_upload_failed` | Fotos |
+| `request_submitted` | Envío correcto |
+| `submit_failed` / `submit_retried` | Error de envío y reintento |
+| `clarification_requested` / `clarification_answered` | Aclaraciones |
+| `assistance_assigned` / `assistance_en_route` / `case_completed` | Gestión |
+
+| Métrica futura | Numerador / denominador | Límites |
+|---|---|---|
+| Tasa de finalización | `request_submitted` / `request_started` | Solo cuenta a quien llega al formulario. No ve a quien llamó por teléfono. |
+| Abandono por paso | Sesiones que no emiten `step_completed` de un paso / sesiones que lo iniciaron | Recargar o cambiar de dispositivo puede contarse como abandono. |
+| Solicitudes que requieren aclaración | Expedientes con `clarification_requested` / expedientes enviados | Depende del criterio de cada gestor. Necesita muestra suficiente. |
+| Tiempo hasta asignación | Mediana de `assistance_assigned.at − request_submitted.at` | Mezcla tiempo del gestor y del conductor si hubo aclaración. Conviene medirlo con y sin aclaración. |
+| Recuperación de envíos | Envíos correctos tras `submit_failed` / sesiones con `submit_failed` | El error simulado no representa fallos reales de red. |
+| Emergencias orientadas | `emergency_branch_shown` / `request_started` + `emergency_branch_shown` | No sabemos si la persona llamó al 112. |
+
+---
+
+## Supuestos y limitaciones
+
+- La conductora de la demo y los expedientes de fondo son inventados. Las fechas se generan relativas al momento de cargar la demo.
+- Una sola mutua y un único gestor (sin asignación entre gestores).
+- Sin servidor: dos navegadores distintos no comparten datos. En el mismo navegador, las pestañas sí.
+- Sin geocodificación inversa ni mapas. La ubicación GPS se guarda como coordenadas.
+- La hora estimada se calcula a partir de los minutos que indica el gestor. No viene de ningún proveedor.
+- La consola no tiene permisos ni inicio de sesión. Es una demostración.
+- Las fotos de ejemplo son ilustraciones, no fotografías reales.

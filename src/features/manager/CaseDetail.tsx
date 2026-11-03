@@ -1,0 +1,356 @@
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { availableActions, MAX_MESSAGE, openClarification } from '../../domain/machine';
+import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, PHOTO_VIEW_LABEL, ROLE_LABEL, STATUS_COPY } from '../../domain/labels';
+import { PROVIDERS } from '../../domain/seed';
+import type { Case, CaseAction, PhotoRef } from '../../domain/types';
+import { track, type AnalyticsEvent } from '../../lib/analytics';
+import { Link } from '../../lib/router';
+import { fmtAge, fmtDateTime, fmtTime } from '../../lib/time';
+import { useNow } from '../../lib/useNow';
+import { repo, useCase } from '../../state/cases';
+import { IconChevronLeft, IconPhone, IconPin, IconQuestion, IconTruck, STATUS_ICON } from '../../ui/icons';
+import { Button, DemoTag, Dialog, Notice, Select, StatusTag, TextArea, TextField } from '../../ui/primitives';
+import { PhotoThumb } from '../../ui/PhotoThumb';
+import { toast } from '../../ui/toast';
+
+const QUICK_QUESTIONS = [
+  '¿En qué sentido de la vía estás?',
+  '¿Hay algún punto de referencia cerca (salida, gasolinera, número)?',
+  '¿El coche está en el arcén o en un carril de circulación?',
+  '¿Puedes añadir una foto del daño si es seguro hacerla?',
+];
+
+/** Single place where manager actions are executed: in-flight guard, latest-state validation, feedback. */
+function useCaseAction(c: Case) {
+  const [pending, setPending] = useState<CaseAction['type'] | null>(null);
+  const [error, setError] = useState<string>();
+  const run = async (action: CaseAction, done: string, event?: AnalyticsEvent) => {
+    if (pending) return false; // ignore double clicks while a request is in flight
+    setPending(action.type);
+    setError(undefined);
+    const r = await repo.apply(c.id, action, 'gestor');
+    setPending(null);
+    if (!r.ok) {
+      setError(r.error);
+      return false;
+    }
+    if (event) track(event, { caseId: c.id });
+    toast(done);
+    return true;
+  };
+  return { pending, error, run, clearError: () => setError(undefined) };
+}
+
+export function CaseDetail({ id, showBack }: { id: string; showBack: boolean }) {
+  const c = useCase(id);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { headingRef.current?.focus(); }, [id]);
+
+  if (!c) {
+    return (
+      <div>
+        <Link to="/gestor" className="inline-flex min-h-11 items-center gap-1 font-medium"><IconChevronLeft size={18} /> Solicitudes</Link>
+        <h1 className="mt-2 text-[24px] font-bold">No encontramos el expediente {id}</h1>
+        <p className="mt-1 text-ink-2">Puede que la demo se haya reiniciado.</p>
+      </div>
+    );
+  }
+
+  return (
+    <article aria-labelledby="case-h">
+      {showBack && (
+        <Link to="/gestor" className="-ml-2 mb-1 inline-flex min-h-11 items-center gap-1 rounded-[var(--radius-ui)] px-2 font-medium hover:bg-soft">
+          <IconChevronLeft size={18} /> Solicitudes
+        </Link>
+      )}
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 id="case-h" ref={headingRef} tabIndex={-1} className="text-[28px] font-bold leading-9 tabular outline-none">{c.id}</h1>
+        <StatusTag status={c.status} />
+        <p className="text-[14px] text-ink-2">
+          {c.vehicle.plate} · {c.incident.type && INCIDENT_LABEL[c.incident.type]} · recibida {fmtAge(c.submittedAt ?? c.createdAt)}
+        </p>
+      </header>
+
+      <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <NextStep c={c} />
+          <Details c={c} />
+        </div>
+        <Timeline c={c} />
+      </div>
+    </article>
+  );
+}
+
+// ── Next step: only the actions the state machine allows ────────────────────
+
+function NextStep({ c }: { c: Case }) {
+  const actions = availableActions(c, 'gestor');
+  const act = useCaseAction(c);
+  const [confirmDone, setConfirmDone] = useState(false);
+  const Icon = STATUS_ICON[STATUS_COPY[c.status].icon];
+
+  return (
+    <section aria-labelledby="next-h" className="rounded-[var(--radius-ui)] border-2 border-indigo bg-surface p-5">
+      <h2 id="next-h" className="flex items-center gap-2 text-[20px] font-bold"><Icon /> Siguiente paso</h2>
+
+      {c.status === 'submitted' && (
+        <>
+          <p className="mt-1 text-[15px]">Nadie ha revisado aún esta solicitud. Al iniciar la revisión, en el móvil verán «Estamos revisando tu solicitud».</p>
+          <Button variant="primary" className="mt-3" loading={act.pending === 'start_review'}
+            onClick={() => act.run({ type: 'start_review' }, `Revisión iniciada en ${c.id}`)}>
+            Iniciar revisión
+          </Button>
+        </>
+      )}
+
+      {c.status === 'reviewing' && (
+        <div className="mt-2 grid gap-5 lg:grid-cols-2">
+          <AssignForm c={c} act={act} />
+          <ClarifyForm c={c} act={act} />
+        </div>
+      )}
+
+      {c.status === 'needs_information' && (
+        <div className="mt-1 text-[15px]">
+          <p>Esperando respuesta desde las {fmtTime(openClarification(c)?.requestedAt ?? c.updatedAt)}.</p>
+          <p className="mt-2 rounded-[var(--radius-ui)] bg-soft p-3"><span className="font-semibold">Pregunta enviada:</span> {openClarification(c)?.message}</p>
+          <p className="mt-2 text-ink-2">Cuando responda, el expediente vuelve a «En revisión».</p>
+        </div>
+      )}
+
+      {c.status === 'assigned' && (
+        <>
+          <p className="mt-1 text-[15px]">{c.assignment?.providerName} tiene el servicio. Confirma cuando el proveedor haya salido.</p>
+          <Button variant="primary" className="mt-3" icon={<IconTruck />} loading={act.pending === 'mark_en_route'}
+            onClick={() => act.run({ type: 'mark_en_route' }, `${c.id}: asistencia en camino`, 'assistance_en_route')}>
+            Marcar asistencia en camino
+          </Button>
+        </>
+      )}
+
+      {c.status === 'en_route' && (
+        <>
+          <p className="mt-1 text-[15px]">Cuando el proveedor confirme que ha terminado, cierra el expediente.</p>
+          <Button variant="primary" className="mt-3" onClick={() => setConfirmDone(true)}>Completar la atención</Button>
+          <Dialog open={confirmDone} onClose={() => setConfirmDone(false)} title={`¿Completar ${c.id}?`}
+            footer={
+              <>
+                <Button variant="secondary" onClick={() => setConfirmDone(false)}>Cancelar</Button>
+                <Button variant="primary" loading={act.pending === 'complete'}
+                  onClick={async () => { if (await act.run({ type: 'complete' }, `${c.id} completado`, 'case_completed')) setConfirmDone(false); }}>
+                  Sí, completar
+                </Button>
+              </>
+            }>
+            En el seguimiento aparecerá «Atención completada» y el expediente quedará cerrado. No se puede deshacer en esta demo.
+          </Dialog>
+        </>
+      )}
+
+      {c.status === 'completed' && <p className="mt-1 text-[15px]">Expediente cerrado. No hay más acciones.</p>}
+
+      {actions.length === 0 && c.status !== 'needs_information' && c.status !== 'completed' && (
+        <p className="mt-1 text-ink-2">No hay acciones disponibles en este estado.</p>
+      )}
+
+      {act.error && <Notice tone="error" className="mt-4" title="No se ha aplicado el cambio">{act.error}</Notice>}
+    </section>
+  );
+}
+
+type Act = ReturnType<typeof useCaseAction>;
+
+function AssignForm({ c, act }: { c: Case; act: Act }) {
+  const [provider, setProvider] = useState('');
+  const [eta, setEta] = useState('');
+  const [errors, setErrors] = useState<{ provider?: string; eta?: string }>({});
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const errs: typeof errors = {};
+    if (!provider) errs.provider = 'Elige un proveedor.';
+    const mins = eta.trim() ? Number(eta) : null;
+    if (mins != null && (!Number.isInteger(mins) || mins < 5 || mins > 240)) errs.eta = 'Escribe un número entero entre 5 y 240, o déjalo vacío.';
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+    const p = PROVIDERS.find((x) => x.id === provider)!;
+    await act.run({ type: 'assign', providerId: p.id, providerName: p.name, etaMinutes: mins }, `${c.id} asignado a ${p.name}`, 'assistance_assigned');
+  };
+
+  return (
+    <form onSubmit={submit} noValidate aria-labelledby="assign-h" className="flex flex-col gap-3">
+      <h3 id="assign-h" className="flex items-center gap-2 font-sans text-[16px] font-semibold"><IconTruck size={18} /> Asignar asistencia</h3>
+      {c.photos.length === 0 && <p className="text-[14px] text-ink-2">No hay fotos. No son necesarias para asignar.</p>}
+      <Select label="Proveedor" value={provider} onChange={(e) => setProvider(e.target.value)} error={errors.provider}
+        hint="Proveedores ficticios de la demostración.">
+        <option value="">Elige un proveedor</option>
+        {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name} (simulado)</option>)}
+      </Select>
+      <TextField label="Llegada estimada, en minutos" optional inputMode="numeric" value={eta} onChange={(e) => setEta(e.target.value)}
+        error={errors.eta} hint="Si lo dejas vacío, en el seguimiento se verá «Pendiente de confirmar»." className="max-w-[340px]" />
+      <Button type="submit" variant="primary" className="self-start" loading={act.pending === 'assign'}>Asignar proveedor</Button>
+    </form>
+  );
+}
+
+function ClarifyForm({ c, act }: { c: Case; act: Act }) {
+  const [msg, setMsg] = useState('');
+  const [error, setError] = useState<string>();
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (msg.trim().length < 5) return setError('Escribe qué dato necesitas, de forma concreta.');
+    const ok = await act.run({ type: 'request_information', message: msg }, `Aclaración solicitada en ${c.id}`, 'clarification_requested');
+    if (ok) setMsg('');
+  };
+
+  return (
+    <form onSubmit={submit} noValidate aria-labelledby="clar-h" className="flex flex-col gap-3 lg:border-l lg:border-line lg:pl-5">
+      <h3 id="clar-h" className="flex items-center gap-2 font-sans text-[16px] font-semibold"><IconQuestion size={18} /> ¿Falta algún dato?</h3>
+      <TextArea label="Pregunta" rows={3} value={msg} counter={MAX_MESSAGE} error={error}
+        hint="Una sola pregunta concreta. Aparecerá en el seguimiento del móvil."
+        onChange={(e) => { setMsg(e.target.value); if (error) setError(undefined); }} />
+      <div>
+        <p className="mb-1.5 text-[13px] text-ink-2" id="quick-h">Preguntas frecuentes</p>
+        <ul aria-labelledby="quick-h" className="flex flex-wrap gap-1.5">
+          {QUICK_QUESTIONS.map((q) => (
+            <li key={q}>
+              <button type="button" onClick={() => { setMsg(q); setError(undefined); }}
+                className="min-h-11 rounded-[var(--radius-ui)] border border-line bg-surface px-3 py-1.5 text-left text-[13px] hover:bg-soft">
+                {q}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Button type="submit" variant="secondary" className="self-start" loading={act.pending === 'request_information'}>Solicitar aclaración</Button>
+    </form>
+  );
+}
+
+// ── Case information ─────────────────────────────────────────────────────────
+
+function Panel({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
+  return (
+    <section className="rounded-[var(--radius-ui)] border border-line bg-surface p-5">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 className="text-[18px] font-bold">{title}</h2>
+        {aside}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const SOURCE_LABEL = { manual: 'Escrita en la solicitud', geolocation: 'Posición GPS del móvil', demo: 'Ubicación de ejemplo (simulada)' } as const;
+
+function Details({ c }: { c: Case }) {
+  const [zoom, setZoom] = useState<PhotoRef | null>(null);
+  return (
+    <>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Panel title="Ubicación">
+          <p className="flex items-start gap-2 font-medium"><IconPin size={18} className="mt-1 shrink-0" />{c.location.address}</p>
+          {c.location.reference && <p className="mt-1 text-[15px]">Referencia: {c.location.reference}</p>}
+          <p className="mt-1 text-[13px] text-ink-2">
+            {SOURCE_LABEL[c.location.source]}
+            {c.location.coords && ` · ${c.location.coords.lat.toFixed(5)}, ${c.location.coords.lng.toFixed(5)}`}
+          </p>
+        </Panel>
+        <Panel title="Contacto">
+          <p className="font-medium">{c.contact.name}</p>
+          <a href={`tel:${c.contact.phone.replace(/\s/g, '')}`} className="mt-1 inline-flex min-h-11 items-center gap-2 tabular underline underline-offset-2">
+            <IconPhone size={18} /> {c.contact.phone}
+          </a>
+        </Panel>
+      </div>
+
+      <Panel title="Incidencia">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
+          <dt className="text-ink-2">Tipo</dt><dd className="font-medium">{c.incident.type && INCIDENT_LABEL[c.incident.type]}</dd>
+          <dt className="text-ink-2">¿Puede circular?</dt><dd className="font-medium">{c.incident.canContinue && CAN_CONTINUE_LABEL[c.incident.canContinue]}</dd>
+          <dt className="text-ink-2">Descripción</dt><dd>{c.incident.description}</dd>
+        </dl>
+      </Panel>
+
+      {c.clarifications.length > 0 && (
+        <Panel title="Aclaraciones">
+          <ul className="flex flex-col gap-3">
+            {c.clarifications.map((q) => (
+              <li key={q.id} className="text-[15px]">
+                <p><span className="font-semibold">Gestor ({fmtTime(q.requestedAt)}):</span> {q.message}</p>
+                <p className="mt-0.5">
+                  <span className="font-semibold">Conductor{q.answeredAt && ` (${fmtTime(q.answeredAt)})`}:</span>{' '}
+                  {q.answer ?? <span className="text-ink-2">Sin respuesta todavía</span>}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+
+      <Panel title={`Fotos (${c.photos.length})`}>
+        {c.photos.length ? (
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
+            {c.photos.map((p) => (
+              <li key={p.id}>
+                <button onClick={() => setZoom(p)} className="block w-full text-left" aria-label={`Ampliar foto: ${PHOTO_VIEW_LABEL[p.view]}`}>
+                  <PhotoThumb photo={p} className="aspect-[4/3] w-full rounded-[6px]" />
+                  <span className="mt-1 block text-[13px] text-ink-2">{PHOTO_VIEW_LABEL[p.view]}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-[15px] text-ink-2">No se han aportado fotos. Se puede asignar asistencia igualmente.</p>
+        )}
+        <Dialog open={!!zoom} onClose={() => setZoom(null)} title={zoom ? PHOTO_VIEW_LABEL[zoom.view] : ''}
+          footer={<Button variant="secondary" onClick={() => setZoom(null)}>Cerrar</Button>}>
+          {zoom && <PhotoThumb photo={zoom} className="w-full rounded-[6px]" />}
+        </Dialog>
+      </Panel>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Panel title="Vehículo y póliza" aside={<DemoTag>Demo</DemoTag>}>
+          <p className="font-medium">{c.vehicle.make} {c.vehicle.model} · {c.vehicle.color} · {c.vehicle.year}</p>
+          <p className="tabular">{c.vehicle.plate}</p>
+          <p className="mt-1 text-[14px] text-ink-2">{c.policy.insurer} · póliza <span className="tabular">{c.policy.number}</span></p>
+          <p className="mt-1 text-[13px] text-ink-2">La cobertura no se comprueba en la demostración.</p>
+        </Panel>
+        <Panel title="Asistencia" aside={c.assignment ? <DemoTag>Simulado</DemoTag> : undefined}>
+          {c.assignment ? (
+            <>
+              <p className="font-medium">{c.assignment.providerName}</p>
+              <p className="text-[15px]">Llegada estimada: {c.assignment.eta ? fmtTime(c.assignment.eta) : 'Pendiente de confirmar'}</p>
+              <p className="text-[13px] text-ink-2">Asignado {fmtDateTime(c.assignment.assignedAt)}</p>
+            </>
+          ) : (
+            <p className="text-[15px] text-ink-2">Sin asignar.</p>
+          )}
+        </Panel>
+      </div>
+    </>
+  );
+}
+
+function Timeline({ c }: { c: Case }) {
+  useNow(); // keep relative labels fresh
+  const events = [...c.timeline].reverse();
+  return (
+    <section aria-labelledby="tl-h" className="self-start rounded-[var(--radius-ui)] border border-line bg-surface p-5 xl:sticky xl:top-4">
+      <h2 id="tl-h" className="text-[18px] font-bold">Cronología</h2>
+      <p className="text-[13px] text-ink-2">Quién hizo cada cambio y cuándo. Lo más reciente arriba.</p>
+      <ol className="mt-3 flex flex-col">
+        {events.map((e) => (
+          <li key={e.id} className="border-l-2 border-line py-2 pl-4 first:border-indigo">
+            <p className="text-[13px] text-ink-2">
+              <time dateTime={e.at}>{fmtDateTime(e.at)}</time> · <span className="font-semibold text-ink">{ROLE_LABEL[e.role]}</span>
+            </p>
+            <p className="text-[15px]">{e.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

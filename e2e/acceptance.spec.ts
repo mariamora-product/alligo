@@ -1,0 +1,210 @@
+import { expect, test, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { fileURLToPath } from 'node:url';
+
+const PHOTO = fileURLToPath(new URL('./fixtures/coche.jpg', import.meta.url));
+const MOBILE = { width: 375, height: 812 };
+
+async function fresh(page: Page) {
+  await page.goto('/index.html#/');
+  await page.evaluate(async () => {
+    localStorage.clear();
+    await new Promise((r) => { const q = indexedDB.deleteDatabase('alligo-photos'); q.onsuccess = q.onerror = q.onblocked = () => r(null); });
+  });
+}
+
+async function fillRequest(driver: Page, opts: { photo: boolean }) {
+  await driver.getByRole('button', { name: 'Necesito asistencia' }).click();
+  await driver.getByRole('button', { name: /No, necesito ayuda con el vehículo/ }).click();
+  await driver.getByLabel('Dirección o punto kilométrico').fill('A-6, km 23, sentido Madrid');
+  await driver.getByRole('button', { name: 'Continuar' }).click();
+  await driver.getByRole('radio', { name: /Avería/ }).check();
+  await driver.getByRole('group', { name: '¿El coche puede seguir circulando?' }).getByRole('radio', { name: 'No', exact: true }).check();
+  await driver.getByLabel('Cuéntanos brevemente qué ha pasado').fill('El motor se ha parado y no arranca.');
+  await driver.getByRole('button', { name: 'Continuar' }).click();
+  await expect(driver.getByRole('heading', { name: 'Fotos del vehículo' })).toBeVisible();
+  if (opts.photo) {
+    await driver.locator('input[type=file]').first().setInputFiles(PHOTO);
+    await expect(driver.getByRole('button', { name: 'Sustituir foto: Parte delantera' })).toBeVisible();
+    await driver.getByRole('button', { name: 'Continuar con 1 foto' }).click();
+  } else {
+    await driver.getByRole('button', { name: 'Añadir más tarde' }).click();
+  }
+  await expect(driver.getByRole('heading', { name: 'Revisa y envía' })).toBeVisible();
+}
+
+test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', async ({ context, page }) => {
+  await fresh(page);
+  // Manager tab is open *before* the driver submits: the case must arrive live.
+  const manager = page;
+  await manager.setViewportSize({ width: 1440, height: 900 });
+  await manager.goto('/index.html#/gestor');
+  await expect(manager.getByRole('heading', { name: 'Solicitudes' })).toBeVisible();
+
+  const driver = await context.newPage();
+  await driver.setViewportSize(MOBILE);
+  await driver.goto('/conductor.html#/conductor');
+  await fillRequest(driver, { photo: true });
+
+  // The draft is not in the console before sending.
+  await expect(manager.getByRole('link', { name: 'AG-0141' })).toHaveCount(0);
+
+  await driver.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click();
+  await expect(driver.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
+  await expect(driver.getByText('AG-0141')).toBeVisible();
+  await expect(driver.getByText('Asistencia asignada')).toHaveCount(1); // only as a pending step, not as status
+  await expect(driver.getByRole('heading', { name: 'Tu asistencia' })).toHaveCount(0);
+
+  // Manager receives it without reloading.
+  await manager.getByRole('link', { name: 'AG-0141' }).click();
+  await manager.getByRole('button', { name: 'Iniciar revisión' }).click();
+  await expect(driver.getByRole('heading', { name: /Estamos revisando tu solicitud/ })).toBeVisible();
+
+  await manager.getByLabel('Pregunta', { exact: true }).fill('¿En qué sentido de la vía estás exactamente?');
+  await manager.getByRole('button', { name: 'Solicitar aclaración' }).click();
+  await expect(manager.getByText(/Esperando respuesta desde las/)).toBeVisible();
+
+  await expect(driver.getByRole('heading', { name: /Necesitamos un dato más/ })).toBeVisible();
+  await expect(driver.getByText('¿En qué sentido de la vía estás exactamente?')).toBeVisible();
+  await driver.getByLabel('Tu respuesta').fill('Sentido Madrid, justo después del puente.');
+  await driver.getByRole('button', { name: 'Enviar respuesta' }).click();
+  await expect(driver.getByRole('heading', { name: /Estamos revisando tu solicitud/ })).toBeVisible();
+
+  await expect(manager.getByText('Sentido Madrid, justo después del puente.').first()).toBeVisible();
+  await manager.getByLabel('Proveedor').selectOption({ label: 'Grúas Demo Norte (simulado)' });
+  await manager.getByLabel(/Llegada estimada, en minutos/).fill('25');
+  const assign = manager.getByRole('button', { name: 'Asignar proveedor' });
+  await assign.dblclick(); // a double click must not dispatch twice
+
+  await expect(driver.getByRole('heading', { name: /Asistencia asignada/ })).toBeVisible();
+  await expect(driver.getByText('Grúas Demo Norte')).toBeVisible();
+  await expect(driver.getByText(/Hacia las \d\d:\d\d/)).toBeVisible();
+
+  await manager.getByRole('button', { name: 'Marcar asistencia en camino' }).click();
+  await expect(driver.getByRole('heading', { name: /Asistencia en camino/ })).toBeVisible();
+
+  await manager.getByRole('button', { name: 'Completar la atención' }).click();
+  await manager.getByRole('button', { name: 'Sí, completar' }).click();
+  await expect(driver.getByRole('heading', { name: /Atención completada/ })).toBeVisible();
+
+  // One assignment only, and every change attributed to a role.
+  const timeline = manager.getByRole('region', { name: 'Cronología' }).or(manager.locator('section[aria-labelledby="tl-h"]'));
+  await expect(timeline.getByText(/Asignado a Grúas Demo Norte/)).toHaveCount(1);
+  await expect(timeline.getByText('Conductor', { exact: true })).toHaveCount(2); // submitted + answered
+  // Reopening the case later still shows the follow-up.
+  await driver.reload();
+  await expect(driver.getByRole('heading', { name: /Atención completada/ })).toBeVisible();
+});
+
+test('pedir ayuda sin fotos y recuperar un envío fallido sin duplicados', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/index.html#/conductor');
+  await page.getByRole('button', { name: 'Controles de demo' }).click();
+  await page.getByText('Fallar el próximo envío').click();
+  await expect(page.getByRole('switch', { name: /Fallar el próximo envío/ })).toBeChecked();
+  await page.getByRole('button', { name: 'Cerrar controles de demo' }).click();
+  await expect(page.getByRole('button', { name: /Controles de demo.*Fallo preparado/ })).toBeVisible();
+  await fillRequest(page, { photo: false });
+  await expect(page.getByText('Sin fotos. Puedes añadirlas después de enviar.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click();
+  await expect(page.getByText('No se ha enviado. Tus datos siguen guardados.')).toBeVisible();
+  await expect(page.getByText('A-6, km 23, sentido Madrid')).toBeVisible(); // data kept
+
+  await page.getByRole('button', { name: 'Reintentar el envío' }).click();
+  await expect(page.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
+
+  await page.goto('/index.html#/gestor');
+  await page.getByLabel('Buscar por expediente o matrícula').fill('4821 DMO');
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+
+  // Help can be assigned without photos.
+  await page.getByRole('link', { name: 'AG-0141' }).click();
+  await page.getByRole('button', { name: 'Iniciar revisión' }).click();
+  await page.getByLabel('Proveedor').selectOption({ index: 1 });
+  await page.getByRole('button', { name: 'Asignar proveedor' }).click();
+  await expect(page.getByText('Llegada estimada: Pendiente de confirmar')).toBeVisible();
+});
+
+test('ubicación sin geolocalización y datos conservados al retroceder y cambiar de vista', async ({ browser }) => {
+  const context = await browser.newContext({ permissions: [], viewport: MOBILE }); // geolocation not granted
+  const page = await context.newPage();
+  await fresh(page);
+  await page.goto('/index.html#/conductor/comprobacion');
+  await page.getByRole('button', { name: /No, necesito ayuda con el vehículo/ }).click();
+
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByText('Escribe dónde estás')).toBeVisible(); // inline validation
+  await expect(page.getByLabel('Dirección o punto kilométrico')).toBeFocused();
+
+  await page.getByRole('button', { name: 'Usar mi ubicación' }).click();
+  await expect(page.getByText(/No tenemos permiso para usar tu ubicación|No hemos podido obtener tu posición/)).toBeVisible();
+  await page.getByLabel('Dirección o punto kilométrico').fill('Calle de Alcalá 512, Madrid');
+  await page.getByLabel(/Referencia/).fill('Junto a la gasolinera');
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByLabel('Cuéntanos brevemente qué ha pasado').fill('Pinchazo');
+
+  await page.getByRole('link', { name: 'Atrás' }).click();
+  await expect(page.getByLabel('Dirección o punto kilométrico')).toHaveValue('Calle de Alcalá 512, Madrid');
+
+  // Switch role and come back: the draft is still there.
+  await page.goto('/index.html#/gestor');
+  await page.goto('/index.html#/conductor');
+  await page.getByRole('button', { name: 'Continuar mi solicitud' }).click();
+  await expect(page.getByLabel('Dirección o punto kilométrico')).toHaveValue('Calle de Alcalá 512, Madrid');
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByLabel('Cuéntanos brevemente qué ha pasado')).toHaveValue('Pinchazo');
+  await context.close();
+});
+
+test('la rama de emergencia orienta al 112 sin llamar automáticamente', async ({ page }) => {
+  await page.setViewportSize(MOBILE);
+  await fresh(page);
+  await page.goto('/conductor.html#/conductor/comprobacion');
+  await page.getByRole('button', { name: /Sí, hay una emergencia/ }).click();
+  await expect(page.getByRole('heading', { name: 'Llama a emergencias' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Llamar al 112' })).toHaveAttribute('href', 'tel:112');
+  await page.getByRole('button', { name: 'Pedir asistencia para el vehículo' }).click();
+  await expect(page.getByRole('heading', { name: '¿Dónde estás?' })).toBeVisible();
+});
+
+test('un fallo al subir una foto no cambia el estado', async ({ context, page }) => {
+  await fresh(page);
+  await page.setViewportSize(MOBILE);
+  await page.goto('/conductor.html#/conductor');
+  await fillRequest(page, { photo: false });
+  await page.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click();
+  await expect(page.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('alligo-demo', JSON.stringify({ v: 1, data: { failNextSubmit: false, failNextPhoto: true, latencyMs: 300 } })));
+  await page.reload();
+  await page.locator('input[type=file]').first().setInputFiles(PHOTO);
+  await expect(page.getByText(/No se ha podido subir la foto/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
+  await page.locator('input[type=file]').first().setInputFiles(PHOTO);
+  await expect(page.getByRole('img', { name: 'Foto: Otra foto' })).toBeVisible();
+  void context;
+});
+
+test.describe('accesibilidad (axe, WCAG 2.1 AA)', () => {
+  for (const [name, url, viewport] of [
+    ['inicio demo', '/index.html#/', { width: 1280, height: 900 }],
+    ['conductora inicio', '/conductor.html#/conductor', MOBILE],
+    ['conductora ubicación', '/conductor.html#/conductor/solicitud/ubicacion', { width: 360, height: 740 }],
+    ['conductora detalles', '/conductor.html#/conductor/solicitud/detalles', { width: 360, height: 740 }],
+    ['conductora fotos', '/conductor.html#/conductor/solicitud/fotos', { width: 360, height: 740 }],
+    ['conductora revisar', '/conductor.html#/conductor/solicitud/revisar', { width: 360, height: 740 }],
+    ['gestor bandeja', '/index.html#/gestor', { width: 1280, height: 900 }],
+    ['gestor detalle', '/index.html#/gestor/AG-0138', { width: 1280, height: 900 }],
+  ] as const) {
+    test(name, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto(url);
+      await page.waitForTimeout(300);
+      const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+      // Nothing overflows horizontally at this width.
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+});

@@ -1,0 +1,125 @@
+import { applyAction, canEditPhotos } from '../domain/machine';
+import { caseNumber, FIRST_LIVE_NUMBER, generateSeed } from '../domain/seed';
+import type { Case, CaseAction, PhotoRef, Result, Role, TimelineEvent } from '../domain/types';
+import { eventId } from '../domain/machine';
+import { PHOTO_VIEW_LABEL } from '../domain/labels';
+import { createStore, type Store } from '../lib/store';
+import { consume, demoStore } from './demo';
+
+/**
+ * The contract the UI depends on. Today it is implemented on top of the
+ * browser (LocalCaseRepository); a later `ApiCaseRepository` would implement
+ * the same methods with HTTP calls. Methods are async on purpose, so the UI
+ * already handles latency and failures as it would with a real API.
+ */
+export interface CaseRepository {
+  list(): Case[];
+  get(id: string): Case | undefined;
+  subscribe(fn: () => void): () => void;
+  /** Idempotent: calling twice with the same draft.idempotencyKey returns the same case. */
+  submit(draft: Case): Promise<Case>;
+  apply(id: string, action: CaseAction, role: Role): Promise<Result<Case>>;
+  addPhoto(id: string, photo: PhotoRef, role: Role): Promise<Result<Case>>;
+  removePhoto(id: string, photoId: string, role: Role): Promise<Result<Case>>;
+  reset(): void;
+}
+
+export class SubmitError extends Error {
+  constructor(message = 'No se ha podido enviar la solicitud.') {
+    super(message);
+    this.name = 'SubmitError';
+  }
+}
+
+interface CasesState {
+  cases: Case[];
+  nextNumber: number;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+function fresh(now = Date.now()): CasesState {
+  return { cases: generateSeed(now), nextNumber: FIRST_LIVE_NUMBER };
+}
+
+export class LocalCaseRepository implements CaseRepository {
+  readonly store: Store<CasesState>;
+
+  constructor(opts: { persist?: boolean; now?: () => number } = {}) {
+    const init = () => fresh(opts.now?.() ?? Date.now());
+    this.store = createStore<CasesState>(init, opts.persist === false ? undefined : { key: 'alligo-cases', version: 1, pick: (s) => s });
+  }
+
+  private latency() {
+    return sleep(demoStore.get().latencyMs);
+  }
+
+  list() {
+    return this.store.get().cases;
+  }
+
+  get(id: string) {
+    return this.store.get().cases.find((c) => c.id === id);
+  }
+
+  subscribe(fn: () => void) {
+    return this.store.subscribe(fn);
+  }
+
+  private write(next: Case) {
+    this.store.set((s) => ({ cases: s.cases.map((c) => (c.id === next.id ? next : c)) }));
+  }
+
+  async submit(draft: Case): Promise<Case> {
+    await this.latency();
+    if (consume('failNextSubmit')) throw new SubmitError();
+    // Read the latest state *after* the wait: another tab, or a previous
+    // attempt, may already have stored this submission.
+    const existing = this.store.get().cases.find((c) => c.idempotencyKey === draft.idempotencyKey);
+    if (existing) return existing;
+    const { nextNumber } = this.store.get();
+    const r = applyAction({ ...draft, id: caseNumber(nextNumber) }, { type: 'submit' }, 'conductor');
+    if (!r.ok) throw new SubmitError(r.error);
+    this.store.set((s) => ({ cases: [r.value, ...s.cases], nextNumber: s.nextNumber + 1 }));
+    return r.value;
+  }
+
+  async apply(id: string, action: CaseAction, role: Role): Promise<Result<Case>> {
+    await this.latency();
+    const current = this.get(id); // validated against the latest state, not the one the button saw
+    if (!current) return { ok: false, error: 'No encontramos ese expediente.' };
+    const r = applyAction(current, action, role);
+    if (r.ok) this.write(r.value);
+    return r;
+  }
+
+  async addPhoto(id: string, photo: PhotoRef, role: Role): Promise<Result<Case>> {
+    await this.latency();
+    const c = this.get(id);
+    if (!c) return { ok: false, error: 'No encontramos ese expediente.' };
+    if (!canEditPhotos(c)) return { ok: false, error: 'El expediente está cerrado.' };
+    const at = new Date().toISOString();
+    const ev: TimelineEvent = { id: eventId(at), at, role, kind: 'photo_added', text: `Foto añadida: ${PHOTO_VIEW_LABEL[photo.view]}` };
+    // Status is untouched: photos never move the case forward or back.
+    const next = { ...c, photos: [...c.photos.filter((p) => p.id !== photo.id), photo], timeline: [...c.timeline, ev], updatedAt: at };
+    this.write(next);
+    return { ok: true, value: next };
+  }
+
+  async removePhoto(id: string, photoId: string, role: Role): Promise<Result<Case>> {
+    await this.latency();
+    const c = this.get(id);
+    if (!c) return { ok: false, error: 'No encontramos ese expediente.' };
+    const photo = c.photos.find((p) => p.id === photoId);
+    if (!photo) return { ok: true, value: c };
+    const at = new Date().toISOString();
+    const ev: TimelineEvent = { id: eventId(at), at, role, kind: 'photo_removed', text: `Foto eliminada: ${PHOTO_VIEW_LABEL[photo.view]}` };
+    const next = { ...c, photos: c.photos.filter((p) => p.id !== photoId), timeline: [...c.timeline, ev], updatedAt: at };
+    this.write(next);
+    return { ok: true, value: next };
+  }
+
+  reset() {
+    this.store.replace(fresh());
+  }
+}
