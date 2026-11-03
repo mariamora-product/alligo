@@ -15,7 +15,7 @@ import { Button, StatusTag, Select, inputCls } from '../../ui/primitives';
 
 type Filter = 'open' | 'all' | CaseStatus;
 const FILTERS: Array<{ value: Filter; label: string }> = [
-  { value: 'open', label: 'Abiertas (sin completar)' },
+  { value: 'open', label: 'Abiertas' },
   { value: 'all', label: 'Todas' },
   ...(['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route', 'completed'] as CaseStatus[]).map((s) => ({ value: s, label: STATUS_COPY[s].manager })),
 ];
@@ -57,8 +57,8 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
         </p>
       </div>
 
-      <div className={clsx('mt-4 grid gap-3', compact ? 'grid-cols-1' : 'sm:grid-cols-[minmax(0,1fr)_240px]')}>
-        <div>
+      <div className={clsx('mt-4 grid grid-cols-2 gap-3', !compact && 'sm:grid-cols-[minmax(0,1fr)_240px_240px]')}>
+        <div className={clsx('col-span-2', !compact && 'sm:col-span-1')}>
           <label htmlFor="q" className="mb-1.5 block text-[14px] font-semibold">Buscar por expediente o matrícula</label>
           <div className="relative">
             <IconSearch size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
@@ -69,10 +69,15 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
         <Select label="Estado" value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
           {FILTERS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Select>
+        {/* Also on phones, where there are cards instead of a sortable column. */}
+        <Select label="Primero" value={oldestFirst ? 'old' : 'new'} onChange={(e) => setOldestFirst(e.target.value === 'old')}>
+          <option value="old">Más antiguas</option>
+          <option value="new">Más nuevas</option>
+        </Select>
       </div>
 
       <p className="mt-3 text-[14px] text-ink-2" aria-live="polite">
-        {rows.length} {rows.length === 1 ? 'expediente' : 'expedientes'} · {oldestFirst ? 'las más antiguas primero' : 'las más recientes primero'}
+        {rows.length} {rows.length === 1 ? 'expediente' : 'expedientes'} · {oldestFirst ? 'las más antiguas primero' : 'las más nuevas primero'}
       </p>
 
       {rows.length === 0 ? (
