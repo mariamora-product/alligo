@@ -9,6 +9,7 @@ import { IconCar, IconChevronRight } from '../../ui/icons';
 import { Button, StatusTag } from '../../ui/primitives';
 import { PageHeading } from './layout';
 import { CoverageSummary } from '../../ui/Coverage';
+import { fmtPolicyDate, policyActive } from '../../domain/policy';
 import { InsurerLine } from './CaseTracking';
 
 export function DriverHome() {
@@ -41,41 +42,53 @@ export function DriverHome() {
         </Link>
       )}
 
-      <section aria-labelledby="veh" className="rounded-[var(--radius-ui)] border border-line bg-surface p-4">
-        <h2 id="veh" className="flex items-center gap-2 text-[18px] font-bold"><IconCar /> Tu vehículo</h2>
-        {vehicle.photo && (
-          <img src={`./${vehicle.photo}`} alt={`${vehicle.make} ${vehicle.model} ${vehicle.color.toLowerCase()}`}
-            className="mx-auto mt-2 aspect-[3/2] w-full max-w-[340px] object-contain" />
-        )}
-        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
-          <dt className="text-ink-2">Coche</dt><dd>{vehicle.make} {vehicle.model} · {vehicle.color} · {vehicle.year}</dd>
-          <dt className="text-ink-2">Matrícula</dt><dd className="tabular">{vehicle.plate}</dd>
-          <dt className="text-ink-2">Mutua</dt><dd>{policy.insurer}</dd>
-          <dt className="text-ink-2">Póliza</dt><dd className="tabular">{policy.number}</dd>
-        </dl>
-        <div className="mt-4 border-t border-line pt-4">
-          <h3 className="mb-1 font-sans text-[15px] font-semibold">Tu asistencia en carretera</h3>
-          <CoverageSummary policy={policy} />
-          <p className="mt-3 text-[13px] text-ink-2">Pagos, renovación y el resto de tu póliza, en el área de cliente de Mutua Solana.</p>
-        </div>
-      </section>
-
-      {/* One request at a time: while one is in progress, its card at the top is the main action. */}
-      <div className="mt-6 flex flex-col gap-2">
-        {active ? null : draftStarted ? (
-          <>
-            <Button variant="primary" size="lg" block onClick={() => navigate('/conductor/solicitud/ubicacion')}>
-              Continuar mi solicitud
+      {/* The main action comes first. One request at a time: while one is in progress, its card above is the action. */}
+      {!active && (
+        <div className="flex flex-col gap-2">
+          {draftStarted ? (
+            <>
+              <Button variant="primary" size="lg" block onClick={() => navigate('/conductor/solicitud/ubicacion')}>
+                Continuar mi solicitud
+              </Button>
+              <p className="text-center text-[14px] text-ink-2">Tus datos siguen guardados en este dispositivo.</p>
+            </>
+          ) : (
+            <Button variant="primary" size="lg" block onClick={() => navigate('/conductor/comprobacion')}>
+              Necesito asistencia
             </Button>
-            <p className="text-center text-[14px] text-ink-2">Tus datos siguen guardados en este dispositivo.</p>
-          </>
-        ) : (
-          <Button variant="primary" size="lg" block onClick={() => navigate('/conductor/comprobacion')}>
-            Necesito asistencia
-          </Button>
-        )}
-        <div className="mt-2 text-center"><InsurerLine /></div>
-      </div>
+          )}
+        </div>
+      )}
+      <div className="mt-3 text-center"><InsurerLine /></div>
+
+      <section aria-labelledby="veh" className="mt-6 rounded-[var(--radius-ui)] border border-line bg-surface p-4">
+        <h2 id="veh" className="flex items-center gap-2 text-[18px] font-bold"><IconCar /> Tu vehículo</h2>
+        <div className="mt-2 flex items-center gap-4">
+          {vehicle.photo && (
+            <img src={`./${vehicle.photo}`} alt={`${vehicle.make} ${vehicle.model} ${vehicle.color.toLowerCase()}`}
+              className="aspect-[3/2] w-[132px] shrink-0 object-contain" />
+          )}
+          <dl className="min-w-0 text-[15px]">
+            <dt className="sr-only">Coche</dt><dd className="font-semibold">{vehicle.make} {vehicle.model}</dd>
+            <dt className="sr-only">Color y año</dt><dd className="text-ink-2">{vehicle.color} · {vehicle.year}</dd>
+            <dt className="sr-only">Matrícula</dt><dd className="tabular">{vehicle.plate}</dd>
+            <dt className="sr-only">Póliza</dt><dd className="text-[14px] text-ink-2">{policy.insurer} · <span className="tabular">{policy.number}</span></dd>
+          </dl>
+        </div>
+        <details className="group mt-4 border-t border-line pt-1">
+          <summary className="-mx-1 flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-[var(--radius-ui)] px-1 hover:bg-soft [&::-webkit-details-marker]:hidden">
+            <span>
+              <span className="block text-[15px] font-semibold">Tu asistencia en carretera</span>
+              <span className="block text-[13px] text-ink-2">{policyActive(policy) ? `En vigor hasta el ${fmtPolicyDate(policy.validUntil)}` : 'Póliza vencida'} · ver qué incluye</span>
+            </span>
+            <IconChevronRight size={18} className="shrink-0 transition-transform group-open:rotate-90" />
+          </summary>
+          <div className="pb-1 pt-2">
+            <CoverageSummary policy={policy} hideValidity />
+            <p className="mt-3 text-[13px] text-ink-2">Pagos, renovación y el resto de tu póliza, en el área de cliente de Mutua Solana.</p>
+          </div>
+        </details>
+      </section>
 
       {others.length > 0 && (
         <section aria-labelledby="mine" className="mt-8">

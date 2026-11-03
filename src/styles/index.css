@@ -70,10 +70,14 @@
 }
 
 /* While typing on a phone, the keyboard takes half the screen: the sticky action bar
-   would cover the field being edited. It drops back into the page flow until the field loses focus. */
+   would cover the field being edited. DriverApp sets body.is-typing on focus (more
+   reliable on iOS than :has), and the bar drops back into the page flow, with room above it. */
 @media (max-width: 767px) {
-  body:has(:is(input:not([type="checkbox"], [type="radio"]), textarea, select):focus) .action-bar {
+  body.is-typing .action-bar {
     position: static;
+    margin-top: 24px;
+    border-top-color: transparent;
+    backdrop-filter: none;
   }
 }
 /* Fields scrolled into view (keyboard, error focus) keep clear of the action bar. */

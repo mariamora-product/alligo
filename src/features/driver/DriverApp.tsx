@@ -16,6 +16,18 @@ import { SafetyCheck } from './SafetyCheck';
 /** Routes under #/conductor. Each screen is keyed by path so focus moves to its heading. */
 export function DriverApp() {
   const { segments, path } = useRoute();
+
+  // Typing on a phone: drop the sticky action bar into the flow so it never covers the field (see index.css).
+  useEffect(() => {
+    const isField = (t: EventTarget | null) =>
+      t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement ||
+      (t instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit', 'file'].includes(t.type));
+    const on = (e: FocusEvent) => { if (isField(e.target)) document.body.classList.add('is-typing'); };
+    const off = (e: FocusEvent) => { if (!isField(e.relatedTarget)) document.body.classList.remove('is-typing'); };
+    document.addEventListener('focusin', on);
+    document.addEventListener('focusout', off);
+    return () => { document.removeEventListener('focusin', on); document.removeEventListener('focusout', off); document.body.classList.remove('is-typing'); };
+  }, []);
   const [, a, b] = segments;
 
   // «Momento cero»: opening the insurer's link with nothing in progress lands

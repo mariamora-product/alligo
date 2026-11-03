@@ -20,6 +20,8 @@ export type AnalyticsEvent =
   | 'notifications_enabled'
   | 'clarification_requested'
   | 'clarification_answered'
+  | 'driver_update_sent'
+  | 'driver_update_seen'
   | 'assistance_assigned'
   | 'assistance_en_route'
   | 'case_completed';

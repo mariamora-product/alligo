@@ -31,6 +31,8 @@ export function useDriverActivity() {
       }
       if (old.status === 'needs_information' && c.status === 'reviewing') toast(`${c.id}: ${c.contact.name.split(' ')[0]} ha respondido`, 'info');
       const newPhotos = c.photos.filter((p) => p.addedBy === 'conductor' && !old.photos.some((o) => o.id === p.id)).length;
+      const newUpdates = (c.updates ?? []).filter((u) => !old.updates?.some((o) => o.id === u.id));
+      for (const u of newUpdates) toast(`${c.id}${u.urgent ? ' · urgente' : ''}: ${c.contact.name.split(' ')[0]} avisa «${u.text.length > 60 ? `${u.text.slice(0, 57)}…` : u.text}»`, 'info');
       if (newPhotos) toast(`${c.id}: ${newPhotos === 1 ? 'nueva foto' : `${newPhotos} fotos nuevas`}`, 'info');
     }
   }, [cases]);

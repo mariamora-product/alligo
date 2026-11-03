@@ -4,16 +4,16 @@ import type { Policy } from '../domain/types';
 import { IconCheck, IconX } from './icons';
 
 /** Validity + what the roadside assistance includes. Shared by the driver app and the console. */
-export function CoverageSummary({ policy, compact = false }: { policy: Policy; compact?: boolean }) {
+export function CoverageSummary({ policy, compact = false, hideValidity = false }: { policy: Policy; compact?: boolean; hideValidity?: boolean }) {
   const active = policyActive(policy);
   const lines = coverageLines(policy.coverage);
   const included = coverageIncluded(policy.coverage);
   return (
     <div className={clsx(compact ? 'text-[14px]' : 'text-[15px]')}>
-      <p className={clsx(active ? 'text-ink-2' : 'font-medium text-danger')}>
+      <p hidden={hideValidity} className={clsx(active ? 'text-ink-2' : 'font-medium text-danger')}>
         {active ? `En vigor hasta el ${fmtPolicyDate(policy.validUntil)}` : `Vencida el ${fmtPolicyDate(policy.validUntil)}`}
       </p>
-      <ul className="mt-2 flex flex-col gap-1.5" aria-label="Qué incluye la asistencia">
+      <ul className={clsx(!hideValidity && 'mt-2', 'flex flex-col gap-1.5')} aria-label="Qué incluye la asistencia">
         {lines.map((l, i) => (
           <li key={l} className={clsx('flex items-start gap-2', !included[i] && 'text-ink-2')}>
             {included[i]

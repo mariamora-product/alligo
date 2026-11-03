@@ -21,6 +21,7 @@ import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
 import { usePicker } from './PhotosStep';
 import { BackLink, PageHeading } from './layout';
+import { DriverUpdates } from './DriverUpdates';
 
 /**
  * Case follow-up for the driver. It reads the shared case, so it updates when
@@ -57,6 +58,7 @@ export function CaseTracking({ id }: { id: string }) {
       {mine && c.status !== 'completed' && <NotifyOptIn />}
       {c.status === 'needs_information' && <ClarificationAnswer c={c} />}
       {c.assignment && <AssignmentCard c={c} />}
+      <DriverUpdates c={c} canWrite={mine} />
 
       <Progress c={c} />
       <PhotosSection c={c} />

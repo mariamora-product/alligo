@@ -122,7 +122,9 @@ export type TimelineKind =
   | 'assigned'
   | 'photo_added'
   | 'photo_removed'
-  | 'note';
+  | 'note'
+  | 'driver_update'
+  | 'driver_update_seen';
 
 export interface TimelineEvent {
   id: string;
@@ -132,6 +134,15 @@ export interface TimelineEvent {
   text: string;
   from?: CaseStatus;
   to?: CaseStatus;
+}
+
+export interface DriverUpdate {
+  id: string;
+  at: string;
+  text: string;
+  /** Sent while the tow was on its way: the manager sees it as urgent. */
+  urgent: boolean;
+  seenAt?: string;
 }
 
 export interface Case {
@@ -150,6 +161,8 @@ export interface Case {
   photos: PhotoRef[];
   clarifications: Clarification[];
   assignment?: Assignment;
+  /** Things the driver adds or corrects after sending. They never change the case by themselves. */
+  updates?: DriverUpdate[];
   timeline: TimelineEvent[];
   /** Seeded cases are background data for the console; the driver's own case is not. */
   seeded?: boolean;

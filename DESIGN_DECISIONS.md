@@ -338,3 +338,9 @@ En vías interurbanas (autovía incluida), los menores de 135 cm o menos tienen 
 
 ## 12k. Póliza: solo lo que importa en carretera
 allígo no gestiona la póliza (pagos, renovación, documentos): eso es el área de cliente de la mutua y convertiría una app de emergencia en otra cosa. Sí muestra, en «Tu vehículo», la vigencia y qué incluye la asistencia en cuatro líneas (km de grúa, taxi, coche de sustitución, desde el km 0), que es lo que se pregunta parada en el arcén. El gestor ve lo mismo junto al caso, un aviso si la póliza ha vencido y otro si envía un taxi que la póliza no cubre.
+
+## 12l. Cambios después de enviar: avisos, no edición
+Tras enviar, la conductora no edita la solicitud: el gestor puede haber mandado ya la grúa a esa ubicación y un cambio silencioso sería peligroso. Con «Añadir o corregir algo» envía un aviso corto (con atajos: «Me he movido de sitio», «Somos más personas», «El coche ya arranca»). Al gestor le llega como notificación, etiqueta «Aviso nuevo» en la bandeja y un bloque destacado en el caso con «Marcar como visto» y «Llamar»; si la grúa ya va de camino, llega como urgente (naranja). La conductora ve «pendiente de leer» y luego «Visto por el gestor a las…». El aviso nunca cambia el estado: el gestor decide qué ajustar. Para la mutua no supone carga nueva: es el mismo canal que ya atiende por teléfono, pero por escrito y trazado en el historial.
+
+## 17e. Campos al escribir en el móvil
+Mientras hay un campo con foco, la barra inferior deja de ser fija y pasa al final del formulario, para que el teclado y la barra no tapen el campo. El foco de los campos es de 2 px en total (borde + 1 px), igual que el estado de error.

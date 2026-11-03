@@ -245,6 +245,36 @@ test('la rama de emergencia orienta al 112 sin llamar automáticamente', async (
   await expect(page.getByRole('heading', { name: '¿Dónde estás?' })).toBeVisible();
 });
 
+test('después de enviar, la conductora avisa de un cambio y el gestor lo marca como visto', async ({ context, page }) => {
+  await fresh(page);
+  const driver = page;
+  await driver.setViewportSize(MOBILE);
+  await driver.goto('/conductor.html#/conductor');
+  await fillRequest(driver, { photo: false });
+  await driver.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click();
+  await expect(driver.getByRole('heading', { name: /Solicitud recibida|Estamos revisando/ })).toBeVisible();
+
+  // No editing in place: a short notice to the manager instead.
+  await driver.getByRole('button', { name: 'Añadir o corregir algo' }).click();
+  await driver.getByRole('button', { name: 'Me he movido de sitio' }).click();
+  await driver.getByLabel('Tu aviso').pressSequentially('estoy en la salida 24');
+  await driver.getByRole('button', { name: 'Enviar aviso' }).click();
+  await expect(driver.getByText('Me he movido de sitio: estoy en la salida 24')).toBeVisible();
+  await expect(driver.getByText(/pendiente de leer/)).toBeVisible();
+
+  const manager = await context.newPage();
+  await manager.setViewportSize({ width: 1440, height: 900 });
+  await manager.goto('/index.html#/gestor');
+  await signIn(manager);
+  await expect(manager.locator('table').getByText('Aviso nuevo')).toBeVisible();
+  await manager.getByRole('link', { name: 'AG-0141' }).first().click();
+  await expect(manager.getByText('«Me he movido de sitio: estoy en la salida 24»')).toBeVisible();
+  await manager.getByRole('button', { name: 'Marcar como visto' }).click();
+  await expect(manager.getByRole('button', { name: 'Marcar como visto' })).toHaveCount(0);
+
+  await expect(driver.getByText(/Visto por el gestor a las/)).toBeVisible();
+});
+
 test('un fallo al subir una foto no cambia el estado', async ({ context, page }) => {
   await fresh(page);
   await page.setViewportSize(MOBILE);

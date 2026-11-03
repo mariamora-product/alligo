@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { availableActions, MAX_MESSAGE, openClarification } from '../../domain/machine';
 import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, PHOTO_VIEW_LABEL, ROLE_LABEL, STATUS_COPY } from '../../domain/labels';
@@ -8,6 +9,7 @@ import { towStatus } from '../../domain/tow';
 import { TowMap } from '../driver/TowMap';
 import { occupantsLabel, taxiLabel, taxiSuggested } from '../../domain/occupants';
 import { policyActive } from '../../domain/policy';
+import { unseenUpdates } from '../../domain/updates';
 import { CoverageSummary } from '../../ui/Coverage';
 import { track, type AnalyticsEvent } from '../../lib/analytics';
 import { Link } from '../../lib/router';
@@ -79,12 +81,48 @@ export function CaseDetail({ id, showBack }: { id: string; showBack: boolean }) 
 
       <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
         <div className="flex min-w-0 flex-col gap-4">
+          <UpdatesNotice c={c} />
           <NextStep c={c} />
           <Details c={c} />
         </div>
         <Timeline c={c} />
       </div>
     </article>
+  );
+}
+
+// ── Driver updates sent after the request: the manager reads and acts ───────
+
+function UpdatesNotice({ c }: { c: Case }) {
+  const pending = unseenUpdates(c);
+  const [busy, setBusy] = useState<string | null>(null);
+  if (!pending.length) return null;
+  const name = c.contact.name.split(' ')[0];
+  return (
+    <section aria-label={`Avisos de ${name}`} className="flex flex-col gap-2">
+      {pending.map((u) => (
+        <div key={u.id} role="status"
+          className={clsx('rounded-[var(--radius-ui)] border p-4', u.urgent ? 'border-[#fbcf9f] bg-[#fff5ea]' : 'border-line bg-soft')}>
+          <p className="flex flex-wrap items-center gap-x-2 text-[14px] font-semibold">
+            {u.urgent && <span className="rounded-[4px] bg-[#f58a1f] px-1.5 text-[12px] text-ink">Urgente · la grúa va de camino</span>}
+            <span>{name} ha añadido un aviso · {fmtTime(u.at)}</span>
+          </p>
+          <p className="mt-1 text-[16px]">«{u.text}»</p>
+          <p className="mt-1 text-[13px] text-ink-2">Si cambia la ubicación o las personas, avisa al proveedor y llama a {name} si hace falta.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button variant="dark" loading={busy === u.id} onClick={async () => {
+              setBusy(u.id);
+              await repo.markUpdateSeen(c.id, u.id);
+              setBusy(null);
+              track('driver_update_seen', { caseId: c.id });
+            }}>Marcar como visto</Button>
+            <a href={`tel:${c.contact.phone.replace(/\s/g, '')}`} className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-4 font-medium hover:bg-soft">
+              <IconPhone size={18} /> Llamar a {name}
+            </a>
+          </div>
+        </div>
+      ))}
+    </section>
   );
 }
 

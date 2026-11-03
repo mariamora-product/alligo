@@ -193,3 +193,24 @@ describe('occupants', () => {
     expect(c.timeline.at(-1)?.text).toMatch(/taxi/);
   });
 });
+
+describe('driver updates after sending', () => {
+  it('reach the manager without changing the status, and are urgent once the tow is on its way', async () => {
+    const { addDriverUpdate, markUpdateSeen, unseenUpdates } = await import('./updates');
+    const sent = run(draft(), [[{ type: 'submit' }, 'conductor']]);
+    const r = addDriverUpdate(sent, 'Me he movido de sitio: estoy en la salida 12', T0);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.status).toBe('submitted');
+    expect(r.value.updates?.[0].urgent).toBe(false);
+    expect(unseenUpdates(r.value)).toHaveLength(1);
+    const seen = markUpdateSeen(r.value, r.value.updates![0].id, T0);
+    expect(seen.ok && unseenUpdates(seen.value)).toHaveLength(0);
+
+    const onTheWay = { ...sent, status: 'en_route' as const };
+    const u = addDriverUpdate(onTheWay, 'El coche ya arranca', T0);
+    expect(u.ok && u.value.updates?.[0].urgent).toBe(true);
+    expect(addDriverUpdate({ ...sent, status: 'completed' }, 'algo', T0).ok).toBe(false);
+    expect(addDriverUpdate(sent, ' ', T0).ok).toBe(false);
+  });
+});

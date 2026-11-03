@@ -10,6 +10,7 @@ import { useCases } from '../../state/cases';
 import { IconCamera, IconChevronDown, IconClock, IconSearch, IconUser } from '../../ui/icons';
 import { isOverdue } from '../../domain/sla';
 import { occupantsLabel, taxiSuggested } from '../../domain/occupants';
+import { unseenUpdates } from '../../domain/updates';
 import { Button, StatusTag } from '../../ui/primitives';
 
 type Filter = 'open' | 'all' | CaseStatus;
@@ -128,6 +129,7 @@ function CardRow({ c, now }: { c: Case; now: number }) {
           <span className="flex items-center gap-2">
             <span className={clsx('tabular', c.status === 'submitted' ? 'font-bold' : 'font-semibold')}>{c.id}</span>
             {isFresh && <span className="rounded-[4px] bg-coral px-1.5 text-[12px] font-semibold text-on-coral">Nueva</span>}
+            <UpdateTag c={c} />
           </span>
           <StatusTag status={c.status} />
         </span>
@@ -158,6 +160,7 @@ function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: bo
           {c.id}
         </Link>
         {isFresh && <span className="ml-2 inline-flex items-center gap-1 rounded-[4px] bg-coral px-1.5 text-[12px] font-semibold text-on-coral">Nueva</span>}
+        <UpdateTag c={c} className="ml-2" />
         {compact && <span className="block text-[13px] text-ink-2 tabular">{c.vehicle.plate}</span>}
       </td>
       <td className="whitespace-nowrap px-3 py-3 align-top tabular">
@@ -186,5 +189,17 @@ function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: bo
       )}
       <td className="px-3 py-3 align-top"><StatusTag status={c.status} /></td>
     </tr>
+  );
+}
+
+/** A driver update the manager hasn't read yet. Orange when the tow is already on its way. */
+function UpdateTag({ c, className }: { c: Case; className?: string }) {
+  const pending = unseenUpdates(c);
+  if (!pending.length) return null;
+  const urgent = pending.some((u) => u.urgent);
+  return (
+    <span className={clsx('inline-flex items-center rounded-[4px] px-1.5 text-[12px] font-semibold', urgent ? 'bg-[#f58a1f] text-ink' : 'bg-st-wait-bg text-st-wait-fg', className)}>
+      {urgent ? 'Aviso urgente' : 'Aviso nuevo'}
+    </span>
   );
 }
