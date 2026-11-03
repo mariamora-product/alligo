@@ -351,3 +351,6 @@ Se quitó la pregunta: una decisión menos en un momento de estrés. El taxi va 
 
 ## 17f. «Siguiente paso»: un icono, una columna
 Sin iconos: la etiqueta de estado de arriba ya dice en qué punto está el caso. Plazo, «Asignar asistencia» y «¿Falta algún dato?» cuelgan del título en una sola columna. El plazo es una línea secundaria; si está vencido, una etiqueta naranja «Fuera de plazo». Todos los desplegables usan el mismo componente que los campos (altura, borde, foco, flecha) y ocupan todo el ancho, incluido el filtro de la bandeja.
+
+## 15c. Bandeja: «Más urgentes» por defecto
+La antigüedad solo se aproxima a la urgencia: una solicitud de hace 5 minutos sin revisar puede apremiar más que una de hace una hora que ya está en camino. El orden por defecto sigue una regla que el gestor puede explicar en una frase: primero los avisos urgentes sin leer (la conductora cambió algo con la grúa en camino), después lo que depende de nosotros por el plazo de su siguiente paso (los vencidos, arriba), luego lo que espera respuesta de la conductora y al final lo cerrado. «Más antiguas» y «Más nuevas» siguen disponibles en el desplegable «Primero» y en la cabecera «Antigüedad».

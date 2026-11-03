@@ -214,3 +214,27 @@ describe('driver updates after sending', () => {
     expect(addDriverUpdate(sent, ' ', T0).ok).toBe(false);
   });
 });
+
+describe('most urgent first', () => {
+  it('puts urgent notices first, then overdue and nearest deadlines, then cases waiting on the driver, then closed ones', async () => {
+    const { byUrgency } = await import('./priority');
+    const { addDriverUpdate } = await import('./updates');
+    const at = (m: number) => new Date(T0.getTime() + m * 60_000);
+    const sentAt = (m: number) => {
+      const c = draft();
+      const r = applyAction(c, { type: 'submit' }, 'conductor', at(m));
+      if (!r.ok) throw new Error(r.error);
+      return r.value;
+    };
+    const oldNew = sentAt(0);          // received at 0: review due at 5
+    const freshNew = sentAt(20);       // received at 20: review due at 25
+    const waiting = { ...sentAt(-30), status: 'needs_information' as const };
+    const closed = { ...sentAt(-60), status: 'completed' as const };
+    const enRoute = { ...sentAt(-90), status: 'en_route' as const };
+    const urgent = addDriverUpdate(enRoute, 'Me he movido de sitio', at(30));
+    if (!urgent.ok) throw new Error(urgent.error);
+    const sorted = [closed, waiting, freshNew, urgent.value, oldNew].sort(byUrgency);
+    expect(sorted.map((c) => c.status)).toEqual(['en_route', 'submitted', 'submitted', 'needs_information', 'completed']);
+    expect(sorted[1]).toBe(oldNew);
+  });
+});

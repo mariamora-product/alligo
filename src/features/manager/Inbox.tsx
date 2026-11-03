@@ -11,6 +11,7 @@ import { IconCamera, IconChevronDown, IconClock, IconSearch, IconUser } from '..
 import { isOverdue } from '../../domain/sla';
 import { occupantsLabel, taxiSuggested } from '../../domain/occupants';
 import { unseenUpdates } from '../../domain/updates';
+import { byUrgency } from '../../domain/priority';
 import { Button, StatusTag, Select, inputCls } from '../../ui/primitives';
 
 type Filter = 'open' | 'all' | CaseStatus;
@@ -22,17 +23,20 @@ const FILTERS: Array<{ value: Filter; label: string }> = [
 
 const normalise = (s: string) => s.toLowerCase().replace(/[\s-]/g, '');
 
+export type SortMode = 'urgent' | 'old' | 'new';
+const SORT_SUMMARY: Record<SortMode, string> = { urgent: 'las más urgentes primero', old: 'las más antiguas primero', new: 'las más nuevas primero' };
+
 export function useInboxFilters() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('open');
-  const [oldestFirst, setOldestFirst] = useState(true);
-  return { query, setQuery, filter, setFilter, oldestFirst, setOldestFirst };
+  const [sort, setSort] = useState<SortMode>('urgent');
+  return { query, setQuery, filter, setFilter, sort, setSort };
 }
 
 export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact?: boolean; f: ReturnType<typeof useInboxFilters> }) {
   const all = useCases();
   const now = useNow();
-  const { query, setQuery, filter, setFilter, oldestFirst, setOldestFirst } = f;
+  const { query, setQuery, filter, setFilter, sort, setSort } = f;
 
   const rows = useMemo(() => {
     const q = normalise(query);
@@ -41,10 +45,11 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
       .filter((c) => (filter === 'all' ? true : filter === 'open' ? c.status !== 'completed' : c.status === filter))
       .filter((c) => !q || normalise(c.id).includes(q) || normalise(c.vehicle.plate).includes(q))
       .sort((a, b) => {
+        if (sort === 'urgent') return byUrgency(a, b);
         const d = Date.parse(a.submittedAt ?? a.createdAt) - Date.parse(b.submittedAt ?? b.createdAt);
-        return oldestFirst ? d : -d;
+        return sort === 'old' ? d : -d;
       });
-  }, [all, query, filter, oldestFirst]);
+  }, [all, query, filter, sort, sort === 'urgent' ? Math.floor(now / 60_000) : 0]);
 
   const unreviewed = all.filter((c) => c.status === 'submitted').length;
 
@@ -70,14 +75,15 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
           {FILTERS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Select>
         {/* Also on phones, where there are cards instead of a sortable column. */}
-        <Select label="Primero" value={oldestFirst ? 'old' : 'new'} onChange={(e) => setOldestFirst(e.target.value === 'old')}>
+        <Select label="Primero" value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
+          <option value="urgent">Más urgentes</option>
           <option value="old">Más antiguas</option>
           <option value="new">Más nuevas</option>
         </Select>
       </div>
 
       <p className="mt-3 text-[14px] text-ink-2" aria-live="polite">
-        {rows.length} {rows.length === 1 ? 'expediente' : 'expedientes'} · {oldestFirst ? 'las más antiguas primero' : 'las más nuevas primero'}
+        {rows.length} {rows.length === 1 ? 'expediente' : 'expedientes'} · {SORT_SUMMARY[sort]}
       </p>
 
       {rows.length === 0 ? (
@@ -96,9 +102,9 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
             <thead className="border-b border-line bg-soft text-[13px] text-ink-2">
               <tr>
                 <th scope="col" className="px-3 py-2 font-semibold">Expediente</th>
-                <th scope="col" aria-sort={oldestFirst ? 'descending' : 'ascending'} className="px-1 py-1 font-semibold">
-                  <button onClick={() => setOldestFirst(!oldestFirst)} className="inline-flex min-h-11 items-center gap-1 rounded-[6px] px-2 hover:bg-line">
-                    Antigüedad <IconChevronDown size={16} className={clsx(!oldestFirst && 'rotate-180')} />
+                <th scope="col" aria-sort={sort === 'urgent' ? undefined : sort === 'old' ? 'descending' : 'ascending'} className="px-1 py-1 font-semibold">
+                  <button onClick={() => setSort(sort === 'old' ? 'new' : 'old')} className="inline-flex min-h-11 items-center gap-1 rounded-[6px] px-2 hover:bg-line">
+                    Antigüedad <IconChevronDown size={16} className={clsx(sort === 'urgent' && 'opacity-40', sort === 'new' && 'rotate-180')} />
                     <span className="sr-only">, cambiar orden</span>
                   </button>
                 </th>
