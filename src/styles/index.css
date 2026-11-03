@@ -14,7 +14,7 @@
   --color-indigo-hover: #2e3666;
   --color-indigo-soft: #e6e8f0;
   --color-coral: #ff4e45;
-  --color-coral-hover: #f53a31;
+  --color-coral-hover: #ff6a62; /* lighter on hover: keeps dark text at 6.2:1 (darker would drop to 4.6:1) */
   --color-on-coral: #14182f;
 
   --color-canvas: #fafafa;
