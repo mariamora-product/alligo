@@ -173,7 +173,7 @@ const PHOTO_SRC: Record<string, { src: string; view: 'frontal' | 'lateral_der' |
   capo: { src: 'demo-photos/capo.jpg', view: 'frontal' },
   bateria: { src: 'demo-photos/bateria.jpg', view: 'detalle' },
   lateral: { src: 'demo-photos/lateral.jpg', view: 'lateral_der' },
-  frontal: { src: 'demo-photos/frontal.svg', view: 'frontal' },
+  frontal: { src: 'demo-photos/frontal.jpg', view: 'frontal' },
 };
 
 /** Seed cases, numbered AG-0131 … AG-0140 (oldest first). The driver's next case is AG-0141. */
