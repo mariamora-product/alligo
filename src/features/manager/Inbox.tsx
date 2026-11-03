@@ -6,7 +6,9 @@ import { navigate, Link } from '../../lib/router';
 import { fmtAge } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { useCases } from '../../state/cases';
-import { IconCamera, IconChevronDown, IconSearch } from '../../ui/icons';
+import { IconCamera, IconChevronDown, IconClock, IconSearch, IconUser } from '../../ui/icons';
+import { isOverdue } from '../../domain/sla';
+import { occupantsLabel, taxiSuggested } from '../../domain/occupants';
 import { Button, StatusTag } from '../../ui/primitives';
 
 type Filter = 'open' | 'all' | CaseStatus;
@@ -122,7 +124,14 @@ function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: bo
         </Link>
         {compact && <span className="block text-[13px] text-ink-2 tabular">{c.vehicle.plate}</span>}
       </td>
-      <td className="whitespace-nowrap px-3 py-3 align-top tabular">{fmtAge(c.submittedAt ?? c.createdAt, now)}</td>
+      <td className="whitespace-nowrap px-3 py-3 align-top tabular">
+        {fmtAge(c.submittedAt ?? c.createdAt, now)}
+        {isOverdue(c, now) && (
+          <span className="mt-0.5 flex items-center gap-1 text-[13px] font-semibold text-ink">
+            <IconClock size={14} /> Fuera de plazo
+          </span>
+        )}
+      </td>
       {!compact && (
         <td className="px-3 py-3 align-top">
           <span className="block font-medium tabular">{c.vehicle.plate}</span>
@@ -134,6 +143,7 @@ function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: bo
           <span className="block">{c.incident.type && INCIDENT_LABEL[c.incident.type]}</span>
           <span className="flex items-center gap-2 text-[13px] text-ink-2">
             {c.incident.canContinue && CAN_CONTINUE_LABEL[c.incident.canContinue]}
+            {taxiSuggested(c).suggested && <span className="inline-flex items-center gap-1 font-medium text-ink"><IconUser size={14} />{occupantsLabel(c)}</span>}
             {c.photos.length > 0 && <span className="inline-flex items-center gap-1"><IconCamera size={14} />{c.photos.length}<span className="sr-only"> fotos</span></span>}
           </span>
         </td>

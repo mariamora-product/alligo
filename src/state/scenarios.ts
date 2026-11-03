@@ -55,7 +55,7 @@ export function incomingRequest(): Promise<Case> {
 export function incidentInProgress(): Promise<Case> {
   return quietly(async () => {
     const draft = newDraft('BORRADOR', uid(), new Date(Date.now() - 6 * 60_000), {
-      location: { ...EXAMPLE_DRAFT.location, source: 'manual' },
+      location: { ...EXAMPLE_DRAFT.location },
       incident: { ...EXAMPLE_DRAFT.incident },
     });
     let c = await repo.submit(draft);
@@ -74,7 +74,7 @@ export function incidentInProgress(): Promise<Case> {
 /** María's request, filled in and ready to send, with no photos. */
 export function requestWithoutPhotos() {
   driverStore.set((s) => ({
-    draft: { ...s.draft, location: { ...EXAMPLE_DRAFT.location, source: 'manual' }, incident: { ...EXAMPLE_DRAFT.incident }, photos: [] },
+    draft: { ...s.draft, location: { ...EXAMPLE_DRAFT.location }, incident: { ...EXAMPLE_DRAFT.incident }, photos: [] },
     safetyChecked: true,
   }));
 }

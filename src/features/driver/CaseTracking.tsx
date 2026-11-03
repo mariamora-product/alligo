@@ -1,13 +1,19 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import clsx from 'clsx';
 import { canEditPhotos, MAX_MESSAGE, openClarification } from '../../domain/machine';
+import { nextStepDeadline, TARGET_COPY } from '../../domain/sla';
+import { towStatus } from '../../domain/tow';
+import { occupantsLabel } from '../../domain/occupants';
+import { TowMap } from './TowMap';
+import { useNow } from '../../lib/useNow';
+import type { CaseStatus } from '../../domain/types';
 import { CAN_CONTINUE_LABEL, DRIVER_PROGRESS, INCIDENT_LABEL, PHOTO_VIEW_LABEL, STATUS_COPY } from '../../domain/labels';
 import type { Case } from '../../domain/types';
 import { track } from '../../lib/analytics';
 import { fmtDateTime, fmtTime } from '../../lib/time';
 import { repo, useCase } from '../../state/cases';
 import { driverActions, useDriver } from '../../state/driver';
-import { IconCheck, IconPlus, IconQuestion, IconTruck, STATUS_ICON } from '../../ui/icons';
+import { IconCar, IconCheck, IconClock, IconPlus, IconQuestion, IconTruck, STATUS_ICON } from '../../ui/icons';
 import { Button, Notice, Spinner, TextArea } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
@@ -57,6 +63,7 @@ export function CaseTracking({ id }: { id: string }) {
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t border-line px-4 py-3 text-[15px]">
           <dt className="text-ink-2">Ubicación</dt><dd>{c.location.address}{c.location.reference && <span className="block text-ink-2">{c.location.reference}</span>}</dd>
           <dt className="text-ink-2">Incidencia</dt><dd>{c.incident.type && INCIDENT_LABEL[c.incident.type]}{c.incident.canContinue && ` · ${CAN_CONTINUE_LABEL[c.incident.canContinue]}`}</dd>
+          <dt className="text-ink-2">Personas</dt><dd>{occupantsLabel(c)}</dd>
           <dt className="text-ink-2">Descripción</dt><dd>{c.incident.description}</dd>
           <dt className="text-ink-2">Teléfono</dt><dd className="tabular">{c.contact.phone}</dd>
           <dt className="text-ink-2">Vehículo</dt><dd>{c.vehicle.make} {c.vehicle.model} · <span className="tabular">{c.vehicle.plate}</span></dd>
@@ -119,19 +126,78 @@ function ClarificationAnswer({ c }: { c: Case }) {
 
 function AssignmentCard({ c }: { c: Case }) {
   const a = c.assignment!;
+  const now = useNow(10_000);
+  const t = towStatus(c, now);
+  const showMap = !!t.driver && c.status !== 'completed';
   return (
-    <section aria-labelledby="asist" className="mt-5 rounded-[var(--radius-ui)] border border-line bg-surface p-4">
-      <h2 id="asist" className="flex items-center gap-2 text-[18px] font-bold"><IconTruck /> Tu asistencia</h2>
-      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
-        <dt className="text-ink-2">Proveedor</dt><dd className="font-semibold">{a.providerName}</dd>
-        <dt className="text-ink-2">Llegada estimada</dt>
-        <dd className="font-semibold">{c.status === 'completed' ? '—' : a.eta ? `Hacia las ${fmtTime(a.eta)}` : 'Pendiente de confirmar'}</dd>
-      </dl>
+    <section aria-labelledby="asist" className="mt-5 overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">
+      <div className="p-4">
+        <h2 id="asist" className="flex items-center gap-2 text-[18px] font-bold"><IconTruck /> Tu grúa</h2>
+        {c.status === 'en_route' && (
+          <div className="mt-3">
+            {t.phase === 'arriving' ? (
+              <p className="text-[28px] font-bold leading-8" style={{ fontFamily: 'var(--font-display)' }}>Está llegando</p>
+            ) : t.minutesLeft != null ? (
+              <p className="text-[28px] font-bold leading-8" style={{ fontFamily: 'var(--font-display)' }}>
+                Llega en {t.minutesLeft} min
+              </p>
+            ) : (
+              <p className="text-[22px] font-bold leading-7" style={{ fontFamily: 'var(--font-display)' }}>En camino</p>
+            )}
+            <p className="mt-1 text-[15px] text-ink-2">
+              {a.eta ? `Hacia las ${fmtTime(a.eta)}` : 'Hora de llegada pendiente de confirmar'}
+              {t.kmLeft != null && t.phase !== 'arriving' && ` · a ${t.kmLeft.toLocaleString('es-ES', { maximumFractionDigits: 1 })} km`}
+            </p>
+          </div>
+        )}
+        {c.status === 'assigned' && (
+          <p className="mt-2 text-[15px]">
+            Saldrá en breve. Llegada estimada: <span className="font-semibold">{a.eta ? `hacia las ${fmtTime(a.eta)}` : 'pendiente de confirmar'}</span>
+          </p>
+        )}
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
+          <dt className="text-ink-2">Proveedor</dt><dd className="font-semibold">{a.providerName}</dd>
+        </dl>
+        {a.taxi && (
+          <p className="mt-3 flex items-start gap-2 rounded-[var(--radius-ui)] bg-soft p-3 text-[15px]">
+            <IconCar size={18} className="mt-0.5 shrink-0" />
+            También va un taxi para llevaros a ti y a tus acompañantes. La grúa se encarga del coche.
+          </p>
+        )}
+      </div>
+      {showMap && (
+        <>
+          <TowMap driver={t.driver!} truck={c.status === 'en_route' ? t.truck : undefined} start={t.start} className="h-56 w-full border-t border-line" />
+          <ul className="flex gap-4 border-t border-line px-4 py-2 text-[13px] text-ink-2">
+            <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-full border-2 border-white bg-coral shadow-[0_0_0_1px_var(--color-line)]" /> Tú</li>
+            {c.status === 'en_route' && <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-[3px] bg-indigo" /> Grúa</li>}
+          </ul>
+        </>
+      )}
     </section>
   );
 }
 
+/**
+ * What the driver can expect for a pending step. The next step gets a concrete
+ * time («antes de las 18:52») or, if it is late, a calm acknowledgement; later
+ * steps get the usual time. Arrival always comes from the manager's ETA.
+ */
+function stepHint(c: Case, s: CaseStatus, isNext: boolean, now: number): string | null {
+  const eta = c.assignment?.eta;
+  if (s === 'completed') return eta && c.status !== 'en_route' ? `La grúa llega hacia las ${fmtTime(eta)}` : null;
+  if (s === 'reviewing' && c.status === 'needs_information') return null;
+  if (isNext) {
+    const d = nextStepDeadline(c);
+    if (!d) return TARGET_COPY[s] ?? null;
+    if (now > d.dueAt) return 'Está tardando más de lo habitual. Tu solicitud sigue en curso.';
+    return `${TARGET_COPY[s]} · antes de las ${fmtTime(new Date(d.dueAt).toISOString())}`;
+  }
+  return TARGET_COPY[s] ?? null;
+}
+
 function Progress({ c }: { c: Case }) {
+  const now = useNow(15_000);
   const idx = DRIVER_PROGRESS.indexOf(c.status === 'needs_information' ? 'reviewing' : c.status);
   return (
     <section aria-labelledby="prog" className="mt-6">
@@ -142,6 +208,8 @@ function Progress({ c }: { c: Case }) {
           const current = i === idx && c.status !== 'completed';
           const label = s === 'reviewing' && c.status === 'needs_information' ? STATUS_COPY.needs_information.driver : STATUS_COPY[s].driver;
           const when = [...c.timeline].reverse().find((e) => e.to === s)?.at;
+          const isNext = i === idx + 1 && c.status !== 'completed';
+          const hint = stepHint(c, s, isNext, now);
           return (
             <li key={s} className="relative flex gap-3 pb-4 last:pb-0" aria-current={current ? 'step' : undefined}>
               {i < DRIVER_PROGRESS.length - 1 && <span aria-hidden="true" className={clsx('absolute left-[11px] top-6 h-full w-0.5', done ? 'bg-indigo' : 'bg-line')} />}
@@ -155,6 +223,12 @@ function Progress({ c }: { c: Case }) {
                 <span className={clsx(current && 'font-semibold')}>{label}</span>
                 <span className="sr-only">{done ? ' (hecho)' : current ? ' (ahora)' : ' (pendiente)'}</span>
                 {when && (done || current) && <span className="block text-[13px] text-ink-2">{fmtTime(when)}</span>}
+                {!done && !current && hint && (
+                  <span className={clsx('mt-0.5 flex items-start gap-1 text-[13px]', isNext ? 'font-medium text-ink' : 'text-ink-2')}>
+                    {isNext && <IconClock size={14} className="mt-[3px] shrink-0" />}
+                    <span>{hint}</span>
+                  </span>
+                )}
               </span>
             </li>
           );

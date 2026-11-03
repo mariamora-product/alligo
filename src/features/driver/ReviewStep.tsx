@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, PHOTO_VIEW_LABEL } from '../../domain/labels';
 import { validateDraft } from '../../domain/validation';
+import { occupantsLabel } from '../../domain/occupants';
 import { track } from '../../lib/analytics';
 import { Link, navigate } from '../../lib/router';
 import { driverActions, useDriver } from '../../state/driver';
@@ -74,6 +75,7 @@ export function ReviewStep() {
             {incident.type ? INCIDENT_LABEL[incident.type] : 'Sin indicar'}
             {incident.canContinue && ` · ${CAN_CONTINUE_LABEL[incident.canContinue]}`}
           </p>
+          <p>{occupantsLabel(draft)}</p>
           {incident.description && <p className="text-ink-2">{incident.description}</p>}
         </Block>
         <Block title="Contacto" edit="/conductor/solicitud/detalles">

@@ -26,7 +26,7 @@ export const STATUS_COPY: Record<CaseStatus, { driver: string; manager: string; 
   needs_information: {
     driver: 'Necesitamos un dato más',
     manager: 'Esperando respuesta',
-    next: 'Responde a la pregunta del gestor para que podamos seguir.',
+    next: 'Responde a la pregunta del gestor. En cuanto lo hagas, seguimos con tu solicitud.',
     icon: 'question',
   },
   assigned: {

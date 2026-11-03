@@ -128,3 +128,58 @@ describe('seed', () => {
     expect(new Set(seed.map((c) => c.status)).size).toBeGreaterThanOrEqual(5);
   });
 });
+
+describe('service targets', () => {
+  it('gives the next step a deadline from when the current status started, and none while waiting on the driver', async () => {
+    const { nextStepDeadline, isOverdue } = await import('./sla');
+    const submitted = run(draft(), [[{ type: 'submit' }, 'conductor']]);
+    const d = nextStepDeadline(submitted)!;
+    expect(d.step).toBe('reviewing');
+    expect(d.dueAt).toBe(Date.parse(submitted.submittedAt!) + 5 * 60_000);
+    expect(isOverdue(submitted, d.dueAt - 1)).toBe(false);
+    expect(isOverdue(submitted, d.dueAt + 1)).toBe(true);
+    const asked = run(submitted, [[{ type: 'start_review' }, 'gestor'], [{ type: 'request_information', message: '¿En qué sentido vas?' }, 'gestor']]);
+    expect(nextStepDeadline(asked)).toBeNull();
+  });
+});
+
+describe('tow tracking', () => {
+  it('counts down to the ETA and moves the truck from its base to the driver', async () => {
+    const { towStatus, distanceKm } = await import('./tow');
+    const enRoute = run(draft(), [
+      [{ type: 'submit' }, 'conductor'],
+      [{ type: 'start_review' }, 'gestor'],
+      [{ type: 'assign', providerId: 'PR-1', providerName: 'Grúas Norte Madrid', etaMinutes: 30 }, 'gestor'],
+      [{ type: 'mark_en_route' }, 'gestor'],
+    ]);
+    const left = Date.parse(enRoute.timeline.find((e) => e.to === 'en_route')!.at);
+    const eta = Date.parse(enRoute.assignment!.eta!);
+    const half = towStatus(enRoute, left + (eta - left) / 2);
+    expect(half.phase).toBe('en_route');
+    expect(half.progress).toBeCloseTo(0.5, 2);
+    expect(half.minutesLeft).toBe(Math.ceil((eta - left) / 2 / 60_000));
+    expect(half.kmLeft!).toBeCloseTo(distanceKm(half.start!, half.driver!) / 2, 1);
+    expect(towStatus(enRoute, eta + 1000).phase).toBe('arriving');
+  });
+});
+
+describe('occupants', () => {
+  it('suggests a taxi with children or more people than the tow cab carries', async () => {
+    const { taxiSuggested } = await import('./occupants');
+    const inc = (o: Partial<Case['incident']>) => ({ incident: { type: 'averia' as const, canContinue: 'no' as const, description: 'x', ...o } });
+    expect(taxiSuggested(inc({})).suggested).toBe(false);
+    expect(taxiSuggested(inc({ occupants: 2 })).suggested).toBe(false);
+    expect(taxiSuggested(inc({ occupants: 3 })).suggested).toBe(true);
+    expect(taxiSuggested(inc({ occupants: 2, withChildren: true })).suggested).toBe(true);
+  });
+
+  it('records the taxi in the assignment and the timeline', () => {
+    const c = run(draft(), [
+      [{ type: 'submit' }, 'conductor'],
+      [{ type: 'start_review' }, 'gestor'],
+      [{ type: 'assign', providerId: 'PR-1', providerName: 'Grúas Norte Madrid', taxi: true }, 'gestor'],
+    ]);
+    expect(c.assignment?.taxi).toBe(true);
+    expect(c.timeline.at(-1)?.text).toMatch(/con taxi/);
+  });
+});

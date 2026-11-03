@@ -93,10 +93,10 @@ export function applyAction(c: Case, action: CaseAction, role: Role, now: Date =
         return { ok: false, error: 'La estimación debe estar entre 5 y 240 minutos.' };
       }
       const eta = mins != null ? new Date(now.getTime() + mins * 60_000).toISOString() : undefined;
-      const assignment = { providerId: action.providerId, providerName: action.providerName, assignedAt: at, eta };
+      const assignment = { providerId: action.providerId, providerName: action.providerName, assignedAt: at, eta, taxi: !!action.taxi };
       timeline.push(event(at, role, {
         kind: 'assigned', from: c.status, to: t.to,
-        text: `Asignado a ${action.providerName}${mins != null ? ` · llegada estimada en ${mins} min` : ' · sin estimación'}`,
+        text: `Asignado a ${action.providerName}${mins != null ? ` · llegada estimada en ${mins} min` : ' · sin estimación'}${action.taxi ? ' · con taxi para los ocupantes' : ''}`,
       }));
       return { ok: true, value: { ...base, assignment, timeline } };
     }

@@ -110,6 +110,33 @@ export function LocationStep() {
   );
 }
 
+/** People in the car: a stepper (no typing) and one checkbox. Used to decide whether a taxi goes too. */
+function Occupants({ value, kids, onChange }: { value: number; kids: boolean; onChange: (n: number, kids: boolean) => void }) {
+  const set = (n: number) => onChange(Math.min(9, Math.max(1, n)), kids && n > 1);
+  return (
+    <fieldset>
+      <legend className="mb-1 text-[14px] font-semibold text-ink">¿Cuántas personas vais en el coche?</legend>
+      <p id="occ-hint" className="mb-2 text-[14px] text-ink-2">Contándote a ti. Nos ayuda a saber si hace falta un taxi además de la grúa.</p>
+      <div className="flex items-center gap-3" role="group" aria-describedby="occ-hint">
+        <Button variant="secondary" className="w-12 px-0 text-[22px]" aria-label="Una persona menos" disabled={value <= 1} onClick={() => set(value - 1)}>−</Button>
+        <output aria-live="polite" className="min-w-24 text-center text-[17px] font-semibold tabular">
+          {value} {value === 1 ? 'persona' : 'personas'}
+        </output>
+        <Button variant="secondary" className="w-12 px-0 text-[22px]" aria-label="Una persona más" disabled={value >= 9} onClick={() => set(value + 1)}>+</Button>
+      </div>
+      {value > 1 && (
+        <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-3.5 py-2.5 hover:bg-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo">
+          <input type="checkbox" checked={kids} onChange={(e) => onChange(value, e.target.checked)} className="size-5 shrink-0 accent-[var(--color-indigo)] focus:outline-none" />
+          <span>
+            <span className="block text-[15px] font-medium leading-5">Viajan niños</span>
+            <span className="block text-[13px] text-ink-2">Necesitarán sillita: la grúa no lleva.</span>
+          </span>
+        </label>
+      )}
+    </fieldset>
+  );
+}
+
 export function DetailsStep() {
   const draft = useDriver((s) => s.draft);
   const [errors, setErrors] = useState<DraftErrors>({});
@@ -148,6 +175,11 @@ export function DetailsStep() {
           onChange={(canContinue) => update({ incident: { ...incident, canContinue } })}
           options={(['no', 'si', 'no_se'] as const).map((v) => ({ value: v, label: v === 'si' ? 'Sí' : v === 'no' ? 'No' : 'No lo sé' }))}
           columns={3}
+        />
+        <Occupants
+          value={incident.occupants ?? 1}
+          kids={!!incident.withChildren}
+          onChange={(occupants, withChildren) => update({ incident: { ...incident, occupants, withChildren } })}
         />
         <TextArea
           label="Cuéntanos brevemente qué ha pasado"

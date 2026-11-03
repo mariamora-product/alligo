@@ -19,13 +19,18 @@ async function signIn(page: Page) {
   await expect(page.getByRole('heading', { name: 'Solicitudes' })).toBeVisible();
 }
 
-async function fillRequest(driver: Page, opts: { photo: boolean }) {
+async function fillRequest(driver: Page, opts: { photo: boolean; family?: boolean }) {
   await driver.getByRole('button', { name: 'Necesito asistencia' }).click();
   await driver.getByRole('button', { name: /No, necesito ayuda con el vehículo/ }).click();
   await driver.getByLabel('Dirección o punto kilométrico').fill('A-6, km 23, sentido Madrid');
   await driver.getByRole('button', { name: 'Continuar' }).click();
   await driver.getByRole('radio', { name: /Avería/ }).check();
   await driver.getByRole('group', { name: '¿El coche puede seguir circulando?' }).getByRole('radio', { name: 'No', exact: true }).check();
+  if (opts.family) {
+    await driver.getByRole('button', { name: 'Una persona más' }).click();
+    await driver.getByRole('button', { name: 'Una persona más' }).click();
+    await driver.getByRole('checkbox', { name: /Viajan niños/ }).check();
+  }
   await driver.getByLabel('Cuéntanos brevemente qué ha pasado').fill('El motor se ha parado y no arranca.');
   await driver.getByRole('button', { name: 'Continuar' }).click();
   await expect(driver.getByRole('heading', { name: 'Fotos del vehículo' })).toBeVisible();
@@ -50,7 +55,8 @@ test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', 
   const driver = await context.newPage();
   await driver.setViewportSize(MOBILE);
   await driver.goto('/conductor.html#/conductor');
-  await fillRequest(driver, { photo: true });
+  await fillRequest(driver, { photo: true, family: true });
+  await expect(driver.getByText('3 personas, con niños')).toBeVisible();
 
   // The draft is not in the console before sending.
   await expect(manager.getByRole('link', { name: 'AG-0141' })).toHaveCount(0);
@@ -79,15 +85,20 @@ test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', 
   await expect(manager.getByText('Sentido Madrid, justo después del puente.').first()).toBeVisible();
   await manager.getByLabel('Proveedor').selectOption({ label: 'Grúas Norte Madrid' });
   await manager.getByLabel(/Llegada estimada, en minutos/).fill('25');
+  // Children on board → the taxi comes pre-selected, with the reason.
+  await expect(manager.getByText('Viajan niños y la grúa no lleva sillas infantiles.')).toBeVisible();
+  await expect(manager.getByRole('checkbox', { name: 'Enviar también un taxi para los ocupantes' })).toBeChecked();
   const assign = manager.getByRole('button', { name: 'Asignar proveedor' });
   await assign.dblclick(); // a double click must not dispatch twice
 
   await expect(driver.getByRole('heading', { name: /Asistencia asignada/ })).toBeVisible();
   await expect(driver.getByText('Grúas Norte Madrid')).toBeVisible();
-  await expect(driver.getByText(/Hacia las \d\d:\d\d/)).toBeVisible();
+  await expect(driver.getByText(/También va un taxi/)).toBeVisible();
+  await expect(driver.getByText(/hacia las \d\d:\d\d/i).first()).toBeVisible();
 
   await manager.getByRole('button', { name: 'Marcar asistencia en camino' }).click();
   await expect(driver.getByRole('heading', { name: /Asistencia en camino/ })).toBeVisible();
+  await expect(driver.getByText(/Llega en \d+ min/)).toBeVisible();
 
   await manager.getByRole('button', { name: 'Completar la atención' }).click();
   await manager.getByRole('button', { name: 'Sí, completar' }).click();

@@ -50,6 +50,10 @@ export interface Incident {
   type: IncidentType | '';
   canContinue: CanContinue | '';
   description: string;
+  /** People in the vehicle, driver included. Missing on older records → treated as 1. */
+  occupants?: number;
+  /** Children travelling: they need child seats, which tow trucks don't carry. */
+  withChildren?: boolean;
 }
 
 export type PhotoView = 'frontal' | 'trasera' | 'lateral_izq' | 'lateral_der' | 'detalle' | 'otra';
@@ -84,6 +88,8 @@ export interface Assignment {
   assignedAt: string;
   /** Estimated arrival (ISO). Optional: shown as «Pendiente de confirmar» when missing. */
   eta?: string;
+  /** A taxi also goes, for occupants the tow truck can't carry. */
+  taxi?: boolean;
 }
 
 export type TimelineKind =
@@ -131,7 +137,7 @@ export type CaseAction =
   | { type: 'start_review' }
   | { type: 'request_information'; message: string }
   | { type: 'answer_information'; answer: string }
-  | { type: 'assign'; providerId: string; providerName: string; etaMinutes?: number | null }
+  | { type: 'assign'; providerId: string; providerName: string; etaMinutes?: number | null; taxi?: boolean }
   | { type: 'mark_en_route' }
   | { type: 'complete' };
 

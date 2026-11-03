@@ -24,12 +24,15 @@ export const EXAMPLE_DRAFT = {
   location: {
     address: 'A-45, km 147, sentido Málaga · Antequera (Málaga)',
     reference: 'Arcén derecho, pasada el área de servicio',
-    source: 'manual',
+    source: 'geolocation',
+    coords: { lat: 37.0412, lng: -4.5873 },
   } satisfies CaseLocation,
   incident: {
     type: 'averia',
     canContinue: 'no',
     description: 'Se ha encendido el testigo del motor y el coche se ha parado. No arranca.',
+    occupants: 3,
+    withChildren: true,
   } satisfies Incident,
 };
 
@@ -59,13 +62,13 @@ const SPECS: SeedSpec[] = [
   {
     minutesAgo: 14, ...p('Marta Ruiz', '1187 JRM', 'Toyota', 'Corolla', 'Azul', 2021),
     location: { address: 'Avenida de la Albufera 210, Madrid', reference: 'Frente al número 210', source: 'manual' },
-    incident: { type: 'accidente', canContinue: 'no_se', description: 'Golpe por alcance en un semáforo. Nadie herido.' },
+    incident: { type: 'accidente', canContinue: 'no_se', description: 'Golpe por alcance en un semáforo. Nadie herido.', occupants: 3, withChildren: true },
     photos: [], steps: [],
   },
   {
     minutesAgo: 22, ...p('Jorge Peña', '5562 HZF', 'Volkswagen', 'Golf', 'Negro', 2016),
     location: { address: 'M-30, salida 7, calzada exterior', reference: '', source: 'manual' },
-    incident: { type: 'averia', canContinue: 'no', description: 'Sale humo del capó y huele a quemado.' },
+    incident: { type: 'averia', canContinue: 'no', description: 'Sale humo del capó y huele a quemado.', occupants: 4 },
     photos: ['capo'], steps: [[{ type: 'start_review' }, 'gestor', 4]],
   },
   {
@@ -91,7 +94,7 @@ const SPECS: SeedSpec[] = [
   {
     minutesAgo: 63, ...p('Nuria Campos', '6678 KWS', 'Kia', 'Ceed', 'Blanco', 2022),
     location: { address: 'Paseo de la Castellana 95, Madrid', reference: 'Carril bus', source: 'manual' },
-    incident: { type: 'accidente', canContinue: 'no', description: 'Choque lateral al incorporarme. El otro conductor tiene parte.' },
+    incident: { type: 'accidente', canContinue: 'no', description: 'Choque lateral al incorporarme. El otro conductor tiene parte.', occupants: 2 },
     photos: ['lateral', 'frontal'],
     steps: [
       [{ type: 'start_review' }, 'gestor', 4],
@@ -159,7 +162,7 @@ export function newDraft(id: string, idempotencyKey: string, now: Date, over: Pa
     id, idempotencyKey, status: 'draft', createdAt: at, updatedAt: at,
     policy: DEMO_DRIVER.policy, vehicle: DEMO_DRIVER.vehicle, contact: DEMO_DRIVER.contact,
     location: { address: '', reference: '', source: 'manual' },
-    incident: { type: '', canContinue: '', description: '' },
+    incident: { type: '', canContinue: '', description: '', occupants: 1, withChildren: false },
     photos: [], clarifications: [], timeline: [],
     ...over,
   };

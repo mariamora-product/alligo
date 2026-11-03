@@ -2,13 +2,15 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { availableActions, MAX_MESSAGE, openClarification } from '../../domain/machine';
 import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, PHOTO_VIEW_LABEL, ROLE_LABEL, STATUS_COPY } from '../../domain/labels';
 import { PROVIDERS } from '../../domain/seed';
-import type { Case, CaseAction, PhotoRef } from '../../domain/types';
+import type { Case, CaseAction, CaseStatus, PhotoRef } from '../../domain/types';
+import { nextStepDeadline } from '../../domain/sla';
+import { occupantsLabel, taxiSuggested } from '../../domain/occupants';
 import { track, type AnalyticsEvent } from '../../lib/analytics';
 import { Link } from '../../lib/router';
 import { fmtAge, fmtDateTime, fmtTime } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { repo, useCase } from '../../state/cases';
-import { IconChevronLeft, IconPhone, IconPin, IconQuestion, IconTruck, STATUS_ICON } from '../../ui/icons';
+import { IconChevronLeft, IconClock, IconInfo, IconPhone, IconPin, IconQuestion, IconTruck, STATUS_ICON } from '../../ui/icons';
 import { Button, Dialog, Notice, Select, StatusTag, TextArea, TextField } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
@@ -92,7 +94,10 @@ function NextStep({ c }: { c: Case }) {
 
   return (
     <section aria-labelledby="next-h" className="rounded-[var(--radius-ui)] border-2 border-indigo bg-surface p-5">
-      <h2 id="next-h" className="flex items-center gap-2 text-[20px] font-bold"><Icon /> Siguiente paso</h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <h2 id="next-h" className="flex items-center gap-2 text-[20px] font-bold"><Icon /> Siguiente paso</h2>
+        <Deadline c={c} />
+      </div>
 
       {c.status === 'submitted' && (
         <>
@@ -159,10 +164,32 @@ function NextStep({ c }: { c: Case }) {
   );
 }
 
+const DEADLINE_LABEL: Partial<Record<CaseStatus, string>> = { reviewing: 'Iniciar revisión', assigned: 'Asignar', en_route: 'Salida del proveedor' };
+
+/** Service target for the step this case is waiting on, as the driver also sees it. */
+function Deadline({ c }: { c: Case }) {
+  const now = useNow(15_000);
+  const d = nextStepDeadline(c);
+  if (!d) return null;
+  const late = now > d.dueAt;
+  return (
+    <p className="flex items-center gap-1.5 text-[14px]">
+      <IconClock size={16} />
+      {late ? (
+        <span className="font-semibold">Fuera de plazo · {DEADLINE_LABEL[d.step]} antes de las {fmtTime(new Date(d.dueAt).toISOString())}</span>
+      ) : (
+        <span>{DEADLINE_LABEL[d.step]} antes de las <span className="font-semibold tabular">{fmtTime(new Date(d.dueAt).toISOString())}</span> (objetivo {d.targetMin} min)</span>
+      )}
+    </p>
+  );
+}
+
 type Act = ReturnType<typeof useCaseAction>;
 
 function AssignForm({ c, act }: { c: Case; act: Act }) {
   const [provider, setProvider] = useState('');
+  const taxiHint = taxiSuggested(c);
+  const [taxi, setTaxi] = useState(taxiHint.suggested);
   const [eta, setEta] = useState('');
   const [errors, setErrors] = useState<{ provider?: string; eta?: string }>({});
 
@@ -175,7 +202,7 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
     setErrors(errs);
     if (Object.keys(errs).length) return;
     const p = PROVIDERS.find((x) => x.id === provider)!;
-    await act.run({ type: 'assign', providerId: p.id, providerName: p.name, etaMinutes: mins }, `${c.id} asignado a ${p.name}`, 'assistance_assigned');
+    await act.run({ type: 'assign', providerId: p.id, providerName: p.name, etaMinutes: mins, taxi }, `${c.id} asignado a ${p.name}${taxi ? ' con taxi' : ''}`, 'assistance_assigned');
   };
 
   return (
@@ -189,6 +216,15 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
       </Select>
       <TextField label="Llegada estimada, en minutos" optional inputMode="numeric" value={eta} onChange={(e) => setEta(e.target.value)}
         error={errors.eta} hint="Si lo dejas vacío, en el seguimiento se verá «Pendiente de confirmar»." className="max-w-[340px]" />
+      <div>
+        {taxiHint.suggested && (
+          <p className="mb-2 flex items-start gap-1.5 text-[14px] font-medium"><IconInfo size={16} className="mt-0.5 shrink-0" />{taxiHint.reason}</p>
+        )}
+        <label className="flex min-h-11 cursor-pointer items-center gap-3">
+          <input type="checkbox" checked={taxi} onChange={(e) => setTaxi(e.target.checked)} className="size-5 accent-[var(--color-indigo)]" />
+          <span className="text-[15px]">Enviar también un taxi para los ocupantes</span>
+        </label>
+      </div>
       <Button type="submit" variant="primary" className="self-start" loading={act.pending === 'assign'}>Asignar proveedor</Button>
     </form>
   );
@@ -270,6 +306,7 @@ function Details({ c }: { c: Case }) {
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
           <dt className="text-ink-2">Tipo</dt><dd className="font-medium">{c.incident.type && INCIDENT_LABEL[c.incident.type]}</dd>
           <dt className="text-ink-2">¿Puede circular?</dt><dd className="font-medium">{c.incident.canContinue && CAN_CONTINUE_LABEL[c.incident.canContinue]}</dd>
+          <dt className="text-ink-2">Personas</dt><dd className="font-medium">{occupantsLabel(c)}</dd>
           <dt className="text-ink-2">Descripción</dt><dd>{c.incident.description}</dd>
         </dl>
       </Panel>
@@ -326,6 +363,7 @@ function Details({ c }: { c: Case }) {
             <>
               <p className="font-medium">{c.assignment.providerName}</p>
               <p className="text-[15px]">Llegada estimada: {c.assignment.eta ? fmtTime(c.assignment.eta) : 'Pendiente de confirmar'}</p>
+              {c.assignment.taxi && <p className="text-[15px]">Con taxi para los ocupantes</p>}
               <p className="text-[13px] text-ink-2">Asignado {fmtDateTime(c.assignment.assignedAt)}</p>
             </>
           ) : (

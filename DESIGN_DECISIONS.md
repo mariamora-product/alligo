@@ -129,6 +129,30 @@ El seguimiento lee el expediente compartido. Se actualiza solo y anuncia los cam
 funciona al volver a abrirlo desde el inicio. «Asistencia asignada» solo aparece cuando el gestor asigna.
 Sin estimación de llegada se muestra «Pendiente de confirmar».
 
+### 12b. Tiempos en cada paso
+**Contexto.** Tras una avería, la pregunta que más pesa es «¿cuánto va a tardar?».
+**Decisión.**
+- Cada paso pendiente del seguimiento dice el plazo habitual («Normalmente en menos de 5 min»).
+- El siguiente paso da una hora concreta («antes de las 18:52»). Si se pasa, lo reconoce con calma: «Está
+  tardando más de lo habitual. Tu solicitud sigue en curso».
+- El gestor ve el mismo plazo en el detalle («Asignar antes de las 19:09») y «Fuera de plazo» en la bandeja.
+- Los objetivos (5, 15 y 10 min) están en `src/domain/sla.ts`. **Son supuestos de diseño**, no datos medidos:
+  deben venir de los niveles de servicio reales de la mutua.
+
+### 12c. Dónde está la grúa y cuánto le queda
+Con la grúa en camino, la conductora ve una cuenta atrás («Llega en 12 min»), la hora y la distancia, y un mapa
+con su posición y la de la grúa (OpenStreetMap con Leaflet). **Límite:** no hay conexión con los proveedores,
+así que la posición de la grúa se calcula: sale de una base a unos kilómetros cuando el gestor marca «en
+camino» y avanza en línea recta hasta llegar a la hora estimada (`src/domain/tow.ts`). Una integración real
+sustituiría ese cálculo por el GPS del proveedor. Sin coordenadas de la conductora (dirección escrita a mano),
+se muestran la cuenta atrás y la hora, sin mapa.
+
+### 12d. Personas en el coche y taxi
+La solicitud pregunta cuántas personas viajan (con un selector de − y +, sin teclear) y, si hay más de una,
+si viajan niños. Si hay niños, o más personas de las que caben en la cabina de la grúa (2), la consola
+sugiere enviar también un taxi y explica por qué. El gestor decide, y la conductora ve que va un taxi.
+La capacidad de la cabina es un supuesto a validar con los proveedores (`src/domain/occupants.ts`).
+
 ### 13. Tono sin celebraciones
 Tras un accidente no hay confeti ni «¡Genial!». Los mensajes dicen qué ha pasado y qué viene después
 («Un gestor de Mutua Demo va a revisarla. No hace falta que mantengas esta pantalla abierta.»).
