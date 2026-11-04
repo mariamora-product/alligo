@@ -117,7 +117,7 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
   // One assignment only, and every change attributed to a role.
   const timeline = manager.getByRole('region', { name: 'Timeline' }).or(manager.locator('section[aria-labelledby="tl-h"]'));
   await expect(timeline.getByText(/Assigned to North Madrid Towing/)).toHaveCount(1);
-  await expect(timeline.getByText('Driver', { exact: true })).toHaveCount(2); // submitted + answered
+  await expect(timeline.getByText(/^María · Driver$/)).toHaveCount(2); // submitted + answered
   // Reopening the case later still shows the follow-up.
   await driver.reload();
   await expect(driver.getByRole('heading', { name: /Service completed/ })).toBeVisible();
