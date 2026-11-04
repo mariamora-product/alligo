@@ -44,7 +44,7 @@ await d.getByRole('button', { name: 'I’ve moved' }).click(); await pause(300);
 await d.getByLabel('Your notice').pressSequentially('we’re at exit 24', { delay: 35 }); await pause(400);
 await d.getByRole('button', { name: 'Send notice' }).click(); await pause(1800);
 // Manager corrects
-await m.getByRole('button', { name: 'Correct details' }).click(); await pause(700);
+await m.getByRole('button', { name: 'Edit details' }).click(); await pause(700);
 const addr = m.getByRole('dialog').getByLabel('Address or kilometre point');
 await addr.fill(''); await addr.pressSequentially('A-6, km 24, exit 24', { delay: 35 }); await pause(500);
 await m.getByRole('dialog').getByRole('button', { name: 'Save changes' }).click(); await pause(1800);

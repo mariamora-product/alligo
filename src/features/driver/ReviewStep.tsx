@@ -6,7 +6,7 @@ import { track } from '../../lib/analytics';
 import { Link, navigate } from '../../lib/router';
 import { driverActions, useDriver } from '../../state/driver';
 import { IconEdit, IconSend } from '../../ui/icons';
-import { Button, Notice, Spinner } from '../../ui/primitives';
+import { Button, Notice, Spinner, textActionCls } from '../../ui/primitives';
 import { isOnline } from '../../lib/network';
 import { INSURER_PHONE } from '../../domain/providers';
 import { DEMO_DRIVER } from '../../domain/seed';
@@ -21,7 +21,7 @@ function Block({ title, edit, children }: { title: string; edit?: string; childr
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-[17px] font-bold">{title}</h2>
         {edit && (
-          <Link to={edit} className="-mr-2 inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-ui)] px-2 text-[15px] font-semibold hover:bg-soft"
+          <Link to={edit} className={textActionCls}
             aria-label={`Edit ${title.toLowerCase()}`}>
             <IconEdit size={18} /> Edit
           </Link>

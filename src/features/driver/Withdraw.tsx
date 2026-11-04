@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import type { Case } from '../../domain/types';
 import { track } from '../../lib/analytics';
 import { repo } from '../../state/cases';
-import { Button, Dialog, TextField } from '../../ui/primitives';
+import { Button, Dialog, TextAction, TextField } from '../../ui/primitives';
 
 const REASONS = ['The car starts now', 'Someone has come to pick me up', 'I sorted it out another way'] as const;
 
@@ -28,10 +28,9 @@ export function Withdraw({ c }: { c: Case }) {
 
   return (
     <>
-      <button onClick={() => { setOpen(true); setReason(''); setOther(''); setError(undefined); }}
-        className="inline-flex min-h-11 items-center self-start rounded-[var(--radius-ui)] px-1 text-[15px] font-medium text-ink underline underline-offset-2 hover:bg-soft">
+      <TextAction onClick={() => { setOpen(true); setReason(''); setOther(''); setError(undefined); }}>
         I no longer need help
-      </button>
+      </TextAction>
       <Dialog open={open} onClose={() => setOpen(false)} title="Cancel the request?"
         footer={<>
           <Button variant="secondary" onClick={() => setOpen(false)}>Keep waiting</Button>

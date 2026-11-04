@@ -280,11 +280,11 @@ test('after sending, the driver reports a change and the agent corrects the deta
   await manager.getByRole('link', { name: 'AG-0141' }).first().click();
   await expect(manager.getByRole('status').getByText('“I’ve moved: I’m at exit 24”')).toBeVisible();
   // The manager corrects the place: the notice is resolved and the driver sees what changed.
-  await manager.getByRole('button', { name: 'Correct details' }).click();
+  await manager.getByRole('button', { name: 'Edit details' }).click();
   await manager.getByRole('dialog').getByLabel('Address or kilometre point').fill('A-6, km 24, exit 24');
   await manager.getByRole('dialog').getByRole('button', { name: 'Save changes' }).click();
   await expect(manager.getByRole('button', { name: 'Mark as read' })).toHaveCount(0);
-  await expect(manager.getByText('Corrected by the agent')).toBeVisible();
+  await expect(manager.getByText('Edited by the agent')).toBeVisible();
 
   await expect(driver.getByText(/Read by the agent at \d\d:\d\d · location updated/)).toBeVisible();
 });

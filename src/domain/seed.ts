@@ -98,7 +98,7 @@ const SPECS: SeedSpec[] = [
     photos: ['lateral', 'frontal'],
     steps: [
       [{ type: 'start_review' }, 'gestor', 4],
-      [{ type: 'assign', providerId: 'PR-2', providerName: 'Asistencia Centro 24 h' }, 'gestor', 10],
+      [{ type: 'assign', providerId: 'PR-2', providerName: 'Central 24h Assistance' }, 'gestor', 10],
     ],
   },
   {
@@ -121,7 +121,7 @@ const SPECS: SeedSpec[] = [
       [{ type: 'start_review' }, 'gestor', 5],
       [{ type: 'request_information', message: 'What’s the height limit at the car park entrance?' }, 'gestor', 8],
       [{ type: 'answer_information', answer: '1.90 m according to the sign.' }, 'conductor', 15],
-      [{ type: 'assign', providerId: 'PR-2', providerName: 'Asistencia Centro 24 h', etaMinutes: 30 }, 'gestor', 18],
+      [{ type: 'assign', providerId: 'PR-2', providerName: 'Central 24h Assistance', etaMinutes: 30 }, 'gestor', 18],
       [{ type: 'mark_en_route' }, 'gestor', 25],
       [{ type: 'complete' }, 'gestor', 70],
     ],
@@ -145,7 +145,7 @@ const SPECS: SeedSpec[] = [
     photos: [],
     steps: [
       [{ type: 'start_review' }, 'gestor', 10],
-      [{ type: 'assign', providerId: 'PR-2', providerName: 'Asistencia Centro 24 h', etaMinutes: 50 }, 'gestor', 16],
+      [{ type: 'assign', providerId: 'PR-2', providerName: 'Central 24h Assistance', etaMinutes: 50 }, 'gestor', 16],
       [{ type: 'mark_en_route' }, 'gestor', 22],
       [{ type: 'complete' }, 'gestor', 80],
     ],

@@ -203,7 +203,7 @@ another if they send a taxi the policy does not cover.
 After sending, the driver does not edit the request: the agent may already have sent the tow to that
 location, and a silent change would be dangerous. With "Add or correct something" she sends a short notice
 (with shortcuts: "I've moved", "There are more of us", "The car starts now"). The agent gets it as a
-notification, a line in the inbox and a highlighted block in the case with "Mark as read", "Correct details"
+notification, a line in the inbox and a highlighted block in the case with "Mark as read", "Edit details"
 and "Call"; if the tow is already on its way, it arrives as urgent. The driver sees "waiting to be read" and
 then "Seen by the agent at…". A notice never changes the status: the agent decides what to adjust. For the
 insurer it adds no new load: it is the same channel it already handles by phone, but written and kept in the
@@ -215,10 +215,10 @@ as children indicated; if the family has their own, it does no harm. The model k
 insurer wants it back.
 
 ### 12n. The agent corrects, the driver sees it
-From the notice ("Correct details") or from the Location panel ("Correct"), the agent can change the address,
+From the notice ("Edit details") or from the Location panel ("Edit"), the agent can change the address,
 landmark, people and children needing a seat. Only real changes are saved; if the address changes, the old
 GPS coordinates are dropped so the map does not point where the car no longer is, and the location becomes
-"Corrected by the agent". The notice is resolved and the driver reads "Seen by the agent at 23:37 · location
+"Edited by the agent". The notice is resolved and the driver reads "Seen by the agent at 23:37 · location
 updated". A correction never changes the case status.
 
 ### 12o. Each provider's estimate
@@ -355,6 +355,22 @@ icon.
 In the inbox, each card carries only the status tag. "Overdue" is dark-orange text with a dot, and a notice
 from the driver appears as a line with what it says ("Notice from María: "I've moved…""), which is more
 useful than a tag. Inbox metadata is text ("3 people, 1 child in a child seat", "2 photos"), with no icons.
+
+### 17i. One rule for text actions
+Secondary actions ("Cancel the service", "I no longer need help", "Change arrival time", "No provider available
+right now", "Edit") and back navigation ("‹ Home", "‹ Requests") share one component (`TextAction` /
+`textActionCls`): navy text, semibold, no container and no permanent underline. Hover adds the underline and the
+pointer; pressing dims it; keyboard focus keeps the 2 px outline. The 44 px touch target is invisible padding, so
+nothing shifts. Disabled actions turn light grey, so an available action never looks disabled. Links inside
+sentences (112, the insurer's phone, Privacy, Terms) stay underlined, and large clickable surfaces (inbox rows,
+choice cards) keep their hover fill. Buttons now show the pointer everywhere (Tailwind v4 had dropped it).
+
+In the console's "Next step", the primary action comes first and the secondary ones sit in a single row under a
+thin divider, with the same spacing in every status. "Change arrival time" opens its field in that row with
+"Don't change" to close it; when the tow is actually late it becomes the highlighted block instead.
+
+"Correct" became "Edit" (with a pencil): the information is not wrong, it is editable. The location note reads
+"Edited by the agent".
 
 ### 18. Logo
 The SVG logo was used following the usage rules in the brand styleguide: clear space, minimum size and the

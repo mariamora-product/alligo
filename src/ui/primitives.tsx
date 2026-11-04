@@ -65,6 +65,22 @@ export function LinkButton({ variant = 'secondary', size = 'md', block, classNam
   );
 }
 
+/**
+ * Secondary text action (an action inside the app, or back navigation): navy text, no
+ * container, no permanent underline. Hover adds the underline; pressing dims it; the
+ * 44 px touch target is invisible padding, so nothing changes size or colour behind it.
+ */
+export const textActionCls = clsx(
+  'inline-flex min-h-11 items-center gap-1.5 self-start rounded-[4px] text-[15px] font-semibold text-ink',
+  'decoration-1 underline-offset-4 hover:underline active:opacity-70',
+  'disabled:cursor-not-allowed disabled:text-ink-2/60 disabled:no-underline',
+);
+
+export function TextAction({ icon, className, children, type = 'button', ...rest }:
+  ButtonHTMLAttributes<HTMLButtonElement> & { icon?: ReactNode }) {
+  return <button type={type} className={clsx(textActionCls, className)} {...rest}>{icon}{children}</button>;
+}
+
 export function Spinner({ label }: { label?: string }) {
   return (
     <span className="inline-flex items-center gap-2" role={label ? 'status' : undefined}>

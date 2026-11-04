@@ -19,8 +19,8 @@ import { Link } from '../../lib/router';
 import { fmtAge, fmtDateTime, fmtTime } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { repo, useCase } from '../../state/cases';
-import { IconChevronLeft, IconPhone, IconPin, IconTruck } from '../../ui/icons';
-import { AlertText, Button, Dialog, Notice, Select, StatusTag, TextArea, TextField } from '../../ui/primitives';
+import { IconChevronLeft, IconEdit, IconPhone, IconPin, IconTruck } from '../../ui/icons';
+import { AlertText, Button, Dialog, Notice, Select, StatusTag, TextAction, TextArea, TextField, textActionCls } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
 
@@ -70,7 +70,7 @@ export function CaseDetail({ id, showBack }: { id: string; showBack: boolean }) 
   return (
     <article aria-labelledby="case-h">
       {showBack && (
-        <Link to="/console" className="-ml-2 mb-1 inline-flex min-h-11 items-center gap-1 rounded-[var(--radius-ui)] px-2 font-medium hover:bg-soft">
+        <Link to="/console" className={clsx(textActionCls, 'mb-1 gap-1')}>
           <IconChevronLeft size={18} /> Requests
         </Link>
       )}
@@ -120,7 +120,7 @@ function UpdatesNotice({ c }: { c: Case }) {
               setBusy(null);
               track('driver_update_seen', { caseId: c.id });
             }}>Mark as read</Button>
-            <Button variant="secondary" onClick={() => setFixing(u.id)}>Correct details</Button>
+            <Button variant="secondary" onClick={() => setFixing(u.id)}>Edit details</Button>
             <a href={`tel:${c.contact.phone.replace(/\s/g, '')}`} className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-4 font-medium hover:bg-soft">
               <IconPhone size={18} /> Call {name}
             </a>
@@ -154,7 +154,7 @@ function CorrectionDialog({ c, open, updateId, onClose }: { c: Case; open: boole
     onClose();
   };
   return (
-    <Dialog open={open} onClose={onClose} title={`Correct details of ${c.id}`}
+    <Dialog open={open} onClose={onClose} title={`Edit details of ${c.id}`}
       footer={<>
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
         <Button variant="primary" loading={saving} onClick={save}>Save changes</Button>
@@ -254,7 +254,13 @@ function NextStep({ c }: { c: Case }) {
           {c.cancellation.by === 'conductor' && c.cancellation.afterAssignment && c.assignment && ` Let ${c.assignment.providerName} know so they don’t go.`}
         </p>
       )}
-      {!FINAL_STATUSES.includes(c.status) && <CancelCase c={c} />}
+      {/* Secondary actions: one quiet row under the primary one, same style and spacing in every status. */}
+      {!FINAL_STATUSES.includes(c.status) && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 border-t border-line pt-2">
+          {(c.status === 'assigned' || c.status === 'en_route') && <ReviseEta c={c} inline />}
+          <CancelCase c={c} />
+        </div>
+      )}
 
       {actions.length === 0 && c.status !== 'needs_information' && !FINAL_STATUSES.includes(c.status) && (
         <p className="mt-1 text-ink-2">No actions available in this status.</p>
@@ -391,7 +397,7 @@ function Panel({ title, children, aside }: { title: string; children: ReactNode;
   );
 }
 
-const SOURCE_LABEL = { manual: 'Typed in the request', geolocation: 'Phone GPS position', demo: 'Shared location', gestor: 'Corrected by the agent' } as const;
+const SOURCE_LABEL = { manual: 'Typed in the request', geolocation: 'Phone GPS position', demo: 'Shared location', gestor: 'Edited by the agent' } as const;
 
 function Details({ c }: { c: Case }) {
   const [zoom, setZoom] = useState<PhotoRef | null>(null);
@@ -400,9 +406,9 @@ function Details({ c }: { c: Case }) {
     <>
       <div className="grid gap-4 md:grid-cols-2">
         <Panel title="Location" aside={canSendUpdate(c) && (
-          <button onClick={() => setFixing(true)} className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-2 text-[14px] font-medium underline underline-offset-2 hover:bg-soft">
-            Correct
-          </button>
+          <TextAction icon={<IconEdit size={18} />} onClick={() => setFixing(true)} aria-label="Edit location">
+            Edit
+          </TextAction>
         )}>
           <p className="flex items-start gap-2 font-medium"><IconPin size={18} className="mt-1 shrink-0" />{c.location.address}</p>
           {c.location.reference && <p className="mt-1 text-[15px]">Landmark: {c.location.reference}</p>}

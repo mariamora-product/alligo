@@ -4,7 +4,7 @@ import { IS_EMBED, Link } from '../../lib/router';
 import { DemoControls } from '../../app/DemoControls';
 import { IconChevronLeft, IconSignalOff } from '../../ui/icons';
 import { useOnline } from '../../lib/network';
-import { Logo } from '../../ui/primitives';
+import { Logo, textActionCls } from '../../ui/primitives';
 
 /**
  * Driver surface: a single column sized for one-handed use (works from 360 px).
@@ -56,7 +56,7 @@ export function PageHeading({ children, className, eyebrow }: { children: ReactN
 
 export function BackLink({ to, children = 'Back' }: { to: string; children?: ReactNode }) {
   return (
-    <Link to={to} className="-ml-2 mb-2 inline-flex min-h-11 items-center gap-1 self-start rounded-[var(--radius-ui)] px-2 text-[15px] font-medium text-ink hover:bg-soft">
+    <Link to={to} className={clsx(textActionCls, 'mb-2 gap-1')}>
       <IconChevronLeft size={18} /> {children}
     </Link>
   );

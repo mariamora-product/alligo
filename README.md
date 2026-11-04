@@ -60,7 +60,7 @@ in with a work account (simulated sign-in, pre-filled). Presentation tools live 
 - Inbox with search, status filter and "Most urgent" (default), "Oldest" or "Newest" order; "New",
   notice and "Overdue" cues.
 - Detail: next step with its deadline; assignment with each provider's estimate and a taxi suggestion;
-  clarifications with frequent questions; driver notices with "Mark as read", "Correct details" and "Call";
+  clarifications with frequent questions; driver notices with "Mark as read", "Edit details" and "Call";
   location with a map; policy cover; late-tow and no-provider actions; cancellation; rating; timeline with role and time.
 
 **Underneath**

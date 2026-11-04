@@ -61,6 +61,8 @@
   .tabular { font-variant-numeric: tabular-nums; }
   dialog::backdrop { background: rgb(34 41 79 / 0.45); }
   [hidden] { display: none !important; }
+  /* Tailwind v4 no longer gives buttons a pointer: restore it for anything clickable. */
+  button:not(:disabled), [role="button"], summary, label:has(input:not(:disabled)) { cursor: pointer; }
 }
 
 @utility scrollbar-thin {

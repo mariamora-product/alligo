@@ -6,11 +6,11 @@ import { track } from '../../lib/analytics';
 import { fmtTime } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { repo } from '../../state/cases';
-import { AlertText, Button, Dialog, TextField } from '../../ui/primitives';
+import { AlertText, Button, Dialog, TextAction, TextField } from '../../ui/primitives';
 import { toast } from '../../ui/toast';
 
 /** Tow late or time changed: one field, «new arrival in N min». Prominent only when it's actually late. */
-export function ReviseEta({ c }: { c: Case }) {
+export function ReviseEta({ c, inline = false }: { c: Case; inline?: boolean }) {
   const now = useNow(15_000);
   const late = isTowLate(c, now);
   const [open, setOpen] = useState(false);
@@ -31,13 +31,16 @@ export function ReviseEta({ c }: { c: Case }) {
   };
 
   const form = (
-    <form onSubmit={save} noValidate className="mt-3 flex flex-wrap items-end gap-2">
+    <form onSubmit={save} noValidate className={clsx('flex basis-full flex-wrap items-end gap-x-4 gap-y-2', late ? 'mt-3' : 'my-2')}>
       <TextField className="w-48" label="New arrival, in minutes" inputMode="numeric" value={mins} error={error}
         onChange={(e) => { setMins(e.target.value); setError(undefined); }} />
       <Button type="submit" variant={late ? 'dark' : 'secondary'} loading={saving} className="mb-[1px]">Send new time</Button>
+      {!late && <TextAction className="mb-[1px]" onClick={() => { setOpen(false); setMins(''); setError(undefined); }}>Don’t change</TextAction>}
     </form>
   );
 
+  // Late: a prominent block in the step itself. Otherwise: a quiet text action in the secondary row.
+  if (late !== !inline) return null;
   if (late) {
     return (
       <div className="mt-4 rounded-[var(--radius-ui)] bg-[var(--color-alert-bg)] p-4">
@@ -47,13 +50,7 @@ export function ReviseEta({ c }: { c: Case }) {
       </div>
     );
   }
-  return (
-    <div className="mt-3">
-      {!open
-        ? <button onClick={() => setOpen(true)} className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-1 text-[14px] font-medium underline underline-offset-2 hover:bg-soft">Change arrival time</button>
-        : form}
-    </div>
-  );
+  return !open ? <TextAction onClick={() => setOpen(true)}>Change arrival time</TextAction> : form;
 }
 
 /** No provider nearby: tell the driver now, keep looking, assign when one appears. */
@@ -68,14 +65,14 @@ export function NoProvider({ c }: { c: Case }) {
     );
   }
   return (
-    <button disabled={busy} onClick={async () => {
+    <TextAction disabled={busy} className="mt-2" onClick={async () => {
       setBusy(true);
       const r = await repo.markSearching(c.id, '');
       setBusy(false);
       if (r.ok) { track('no_provider_marked', { caseId: c.id }); toast(`${c.id}: driver told we’re still looking`); }
-    }} className="mt-2 inline-flex min-h-11 items-center self-start rounded-[var(--radius-ui)] px-1 text-[14px] font-medium underline underline-offset-2 hover:bg-soft">
+    }}>
       No provider available right now
-    </button>
+    </TextAction>
   );
 }
 
@@ -101,10 +98,9 @@ export function CancelCase({ c }: { c: Case }) {
   };
   return (
     <>
-      <button onClick={() => { setOpen(true); setReason(''); setOther(''); setError(undefined); }}
-        className="mt-4 inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-1 text-[14px] font-medium text-ink-2 underline underline-offset-2 hover:bg-soft">
+      <TextAction onClick={() => { setOpen(true); setReason(''); setOther(''); setError(undefined); }}>
         Cancel the service
-      </button>
+      </TextAction>
       <Dialog open={open} onClose={() => setOpen(false)} title={`Cancel ${c.id}?`}
         footer={<>
           <Button variant="secondary" onClick={() => setOpen(false)}>Go back</Button>
