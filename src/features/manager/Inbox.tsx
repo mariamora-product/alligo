@@ -12,6 +12,7 @@ import { isOverdue } from '../../domain/sla';
 import { occupantsLabel, taxiSuggested } from '../../domain/occupants';
 import { unseenUpdates } from '../../domain/updates';
 import { byUrgency } from '../../domain/priority';
+import { policyActive } from '../../domain/policy';
 import { Button, StatusTag, Select, inputCls, AlertText } from '../../ui/primitives';
 
 type Filter = 'open' | 'all' | CaseStatus;
@@ -148,6 +149,7 @@ function CardRow({ c, now }: { c: Case; now: number }) {
           {taxi && <span className="font-medium text-ink">{occupantsLabel(c)}</span>}
           {c.photos.length > 0 && <span>{c.photos.length === 1 ? '1 foto' : `${c.photos.length} fotos`}</span>}
           {isOverdue(c, now) && <AlertText>Fuera de plazo</AlertText>}
+          {c.policy.coverage && !policyActive(c.policy) && <AlertText>Póliza vencida</AlertText>}
         </span>
         <UpdateLine c={c} className="mt-2" />
       </Link>
@@ -186,6 +188,7 @@ function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: bo
             {c.incident.canContinue && CAN_CONTINUE_LABEL[c.incident.canContinue]}
             {taxiSuggested(c).suggested && <span className="font-medium text-ink">{occupantsLabel(c)}</span>}
             {c.photos.length > 0 && <span>{c.photos.length === 1 ? '1 foto' : `${c.photos.length} fotos`}</span>}
+            {c.policy.coverage && !policyActive(c.policy) && <AlertText>Póliza vencida</AlertText>}
           </span>
           <UpdateLine c={c} className="mt-1" />
         </td>

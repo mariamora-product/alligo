@@ -289,6 +289,27 @@ test('después de enviar, la conductora avisa de un cambio y el gestor corrige l
   await expect(driver.getByText(/Visto por el gestor a las \d\d:\d\d · ubicación actualizada/)).toBeVisible();
 });
 
+test('con la póliza vencida se avisa y se puede pedir ayuda igualmente', async ({ context, page }) => {
+  await fresh(page);
+  await page.setViewportSize(MOBILE);
+  await page.goto('/conductor.html#/conductor');
+  await page.getByRole('button', { name: 'Escenarios' }).click();
+  await page.getByText('Póliza vencida').click();
+  await page.getByRole('button', { name: 'Cerrar escenarios' }).click();
+  await expect(page.getByText('Tu póliza venció el 31/10/2026')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Llamar a Mutua Solana' })).toHaveAttribute('href', 'tel:900000000');
+  await fillRequest(page, { photo: false });
+  await expect(page.getByText('Tu póliza está vencida')).toBeVisible();
+  await page.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click();
+  await expect(page.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
+
+  const manager = await context.newPage();
+  await manager.setViewportSize({ width: 1440, height: 900 });
+  await manager.goto('/index.html#/gestor');
+  await signIn(manager);
+  await expect(manager.locator('table').getByText('Póliza vencida')).toBeVisible();
+});
+
 test('un fallo al subir una foto no cambia el estado', async ({ context, page }) => {
   await fresh(page);
   await page.setViewportSize(MOBILE);
@@ -296,7 +317,7 @@ test('un fallo al subir una foto no cambia el estado', async ({ context, page })
   await fillRequest(page, { photo: false });
   await page.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click();
   await expect(page.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
-  await page.evaluate(() => localStorage.setItem('alligo-demo', JSON.stringify({ v: 4, data: { failNextSubmit: false, failNextPhoto: true, latencyMs: 300, offline: false } })));
+  await page.evaluate(() => localStorage.setItem('alligo-demo', JSON.stringify({ v: 5, data: { failNextSubmit: false, failNextPhoto: true, latencyMs: 300, offline: false, policyExpired: false } })));
   await page.reload();
   await page.locator('input[type=file]').first().setInputFiles(PHOTO);
   await expect(page.getByText(/No se ha podido subir la foto/)).toBeVisible();

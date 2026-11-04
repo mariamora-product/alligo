@@ -9,6 +9,9 @@ import { IconEdit, IconSend } from '../../ui/icons';
 import { Button, Notice, Spinner } from '../../ui/primitives';
 import { isOnline } from '../../lib/network';
 import { INSURER_PHONE } from '../../domain/providers';
+import { DEMO_DRIVER } from '../../domain/seed';
+import { policyActive } from '../../domain/policy';
+import { useDriverPolicy } from '../../state/demo';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { ActionBar, PageHeading, Stepper } from './layout';
 
@@ -32,6 +35,7 @@ function Block({ title, edit, children }: { title: string; edit?: string; childr
 export function ReviewStep() {
   const draft = useDriver((s) => s.draft);
   const queued = useDriver((s) => !!s.queuedAt);
+  const lapsed = !policyActive(useDriverPolicy(DEMO_DRIVER.policy));
   const [state, setState] = useState<'idle' | 'sending' | 'failed'>('idle');
   const attempts = useRef(0);
   const errors = validateDraft(draft);
@@ -62,6 +66,11 @@ export function ReviewStep() {
       <Stepper current="revisar" />
       <PageHeading>Revisa y envía</PageHeading>
 
+      {lapsed && (
+        <Notice tone="neutral" className="mb-4" title="Tu póliza está vencida">
+          Envía la solicitud igualmente: Mutua Solana te dirá si está cubierta o si tiene coste antes de mandar la grúa.
+        </Notice>
+      )}
       {missing && (
         <Notice tone="error" className="mb-4" title="Falta algún dato">
           <ul className="mt-1 list-disc pl-5">

@@ -374,3 +374,6 @@ Los avisos (error, éxito, información, neutro) son bloques de color claro sin 
 
 ### 17i. Menos etiquetas: la alerta va en el texto
 En la bandeja, cada tarjeta lleva solo la etiqueta de estado. «Fuera de plazo» es texto naranja oscuro con un punto, y un aviso de la conductora aparece como una línea con lo que dice («Aviso urgente de María: «Me he movido…»»), que es más útil que una etiqueta. El bloque del aviso en el detalle es un relleno suave sin borde, como el resto de avisos.
+
+### 12q. Póliza vencida: avisar, nunca bloquear
+Si la póliza de María ha vencido, la app se lo dice al entrar («Tu póliza venció el 31/10/2026») con un botón para llamar a la mutua, pero no le impide pedir ayuda: alguien parado en la carretera no debe quedarse sin asistencia por un trámite. La mutua decide si la cubre o si tiene coste. En la revisión se le recuerda; el caso viaja con la póliza tal como está, y el gestor ve «Póliza vencida» en la bandeja, en la cobertura del caso y al asignar. Se prueba con el escenario «Póliza vencida».

@@ -1,3 +1,5 @@
+import { useDriverPolicy } from '../../state/demo';
+import { INSURER_PHONE, telHref } from '../../domain/providers';
 import { DEMO_DRIVER } from '../../domain/seed';
 import { STATUS_COPY } from '../../domain/labels';
 import { navigate, Link } from '../../lib/router';
@@ -5,8 +7,8 @@ import { fmtAge } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { useCases } from '../../state/cases';
 import { useDriver } from '../../state/driver';
-import { IconCar, IconChevronRight } from '../../ui/icons';
-import { Button, StatusTag } from '../../ui/primitives';
+import { IconCar, IconChevronRight, IconPhone } from '../../ui/icons';
+import { Button, LinkButton, Notice, StatusTag } from '../../ui/primitives';
 import { ActionBar, PageHeading } from './layout';
 import { CoverageSummary } from '../../ui/Coverage';
 import { policyActive } from '../../domain/policy';
@@ -22,11 +24,21 @@ export function DriverHome() {
   // The request in progress already has its card at the top; the list keeps only the rest.
   const others = mine.filter((c) => c !== active);
   const draftStarted = !!(draft.location.address || draft.incident.description || draft.incident.type || draft.photos.length);
-  const { vehicle, policy } = DEMO_DRIVER;
+  const { vehicle } = DEMO_DRIVER;
+  const policy = useDriverPolicy(DEMO_DRIVER.policy);
+  const lapsed = !policyActive(policy);
 
   return (
     <>
       <PageHeading eyebrow="Hola, María">¿En qué te ayudamos?</PageHeading>
+
+      {/* A lapsed policy never blocks asking for help: the insurer decides cover, often with a cost. */}
+      {lapsed && (
+        <Notice tone="error" className="mb-4" title={`Tu póliza venció el ${policy.validUntil.split('-').reverse().join('/')}`}
+          action={<LinkButton href={telHref(INSURER_PHONE)} variant="secondary" icon={<IconPhone size={18} />}>Llamar a Mutua Solana</LinkButton>}>
+          Puedes pedir asistencia igualmente: Mutua Solana te dirá si está cubierta o si tiene coste. Para renovarla, llama o entra en tu área de cliente.
+        </Notice>
+      )}
 
       {active && (
         <Link to={`/conductor/expediente/${active.id}`}
@@ -70,7 +82,7 @@ export function DriverHome() {
           </div>
         </details>
       </section>
-      <div className="mt-4 text-center"><InsurerLine /></div>
+      {!lapsed && <div className="mt-4 text-center"><InsurerLine /></div>}
 
       {others.length > 0 && (
         <section aria-labelledby="mine" className="mt-8">

@@ -31,6 +31,7 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
   const failSubmit = useDemo((s) => s.failNextSubmit);
   const failPhoto = useDemo((s) => s.failNextPhoto);
   const offline = useDemo((s) => s.offline);
+  const policyExpired = useDemo((s) => s.policyExpired);
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 
@@ -123,6 +124,8 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
               title="Fallar la próxima foto" hint="No se guarda y el estado no cambia." />
             <SwitchRow checked={offline} onChange={(v) => demoStore.set({ offline: v })}
               title="Sin cobertura" hint="El móvil se queda sin datos. Al desactivarlo vuelve la señal." />
+            <SwitchRow checked={policyExpired} onChange={(v) => demoStore.set({ policyExpired: v })}
+              title="Póliza vencida" hint="María puede pedir ayuda igualmente; el gestor ve el aviso al asignar." />
           </Section>}
 
           <div className="mt-4 flex flex-col">

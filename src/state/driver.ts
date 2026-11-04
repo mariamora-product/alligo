@@ -1,3 +1,5 @@
+import { DEMO_DRIVER } from '../domain/seed';
+import { driverPolicy } from './demo';
 import { EXAMPLE_DRAFT, newDraft } from '../domain/seed';
 import type { Case, PhotoRef, PhotoView } from '../domain/types';
 import { track } from '../lib/analytics';
@@ -84,7 +86,8 @@ export const driverActions = {
    */
   async submit(): Promise<Case> {
     const { draft } = driverStore.get();
-    const c = await repo.submit(draft);
+    // The case carries the policy as it is at sending time (e.g. lapsed), so the manager sees it.
+    const c = await repo.submit({ ...draft, policy: driverPolicy(DEMO_DRIVER.policy) });
     driverStore.set((s) => ({
       draft: blankDraft(),
       safetyChecked: false,
