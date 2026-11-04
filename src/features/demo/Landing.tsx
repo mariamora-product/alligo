@@ -22,16 +22,18 @@ export function Landing() {
               <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconCar size={24} /></span>
               <span className="mt-4 text-[22px] font-bold leading-7" style={{ fontFamily: 'var(--font-display)' }}>María, driver</span>
               <span className="mt-1 text-[15px] text-ink-2">Her car has broken down and she asks for help from her phone.</span>
-              <span className="mt-5 inline-flex items-center gap-1.5 font-semibold">Open the app <IconArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" /></span>
+              <span className="mt-auto inline-flex items-center gap-1.5 pt-5 font-semibold">Open the app <IconArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" /></span>
             </a>
           </li>
           <li>
             <a href="./index.html#/console" className="group flex h-full flex-col rounded-[var(--radius-ui)] border border-line bg-surface p-6 hover:border-indigo">
-              <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconHeadset size={24} /></span>
+              <span className="flex items-start justify-between gap-3">
+                <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconHeadset size={24} /></span>
+                <span className="rounded-full bg-soft px-2.5 py-1 text-[12px] font-medium text-ink-2 lg:hidden">Best on a computer</span>
+              </span>
               <span className="mt-4 text-[22px] font-bold leading-7" style={{ fontFamily: 'var(--font-display)' }}>Javier, Solana Mutual agent</span>
               <span className="mt-1 text-[15px] text-ink-2">Handles requests in the console.</span>
-              <span className="mt-1 text-[13px] font-medium text-ink-2 lg:hidden">Best on a computer</span>
-              <span className="mt-5 inline-flex items-center gap-1.5 font-semibold">Open the console <IconArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" /></span>
+              <span className="mt-auto inline-flex items-center gap-1.5 pt-5 font-semibold">Open the console <IconArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" /></span>
             </a>
           </li>
         </ul>
