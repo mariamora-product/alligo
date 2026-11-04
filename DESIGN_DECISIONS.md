@@ -174,6 +174,7 @@ a time: on a phone, several stacked ones cover the screen.
 - Short privacy notes where sensitive data is requested (location and photos), plus Privacy and Terms of
   service pages with illustrative content.
 - Installable on the phone: manifest, icon with the "ll" symbol, theme colour and safe-area margins for iPhone.
+- The top bar is indigo with the white logo, the same as the console on every screen size, so both products read as one brand. The "No connection" bar below it uses the light orange alert tone so it doesn't merge with the header.
 - The console shows the location on a map, with the tow when it is en route.
 
 ### 12i. The insurer's phone always at hand, but discreet

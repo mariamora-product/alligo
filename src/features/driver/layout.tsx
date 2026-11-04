@@ -13,12 +13,12 @@ import { Logo } from '../../ui/primitives';
 export function DriverFrame({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col bg-canvas">
-      <header className="flex items-center gap-3 border-b border-line bg-surface px-4 pb-2 pt-[max(8px,env(safe-area-inset-top))]">
+      <header className="on-dark flex items-center gap-3 bg-indigo px-4 pb-2 pt-[max(8px,env(safe-area-inset-top))] text-white">
         <Link to="/driver" aria-label="allígo, home" className="flex min-h-11 items-center">
-          <Logo className="w-[112px]" />
+          <Logo tone="white" className="w-[104px]" />
         </Link>
-        <span className="ml-auto text-[13px] text-ink-2">Solana Mutual</span>
-        {!IS_EMBED && <DemoControls surface="driver" tone="light" />}
+        <span className="ml-auto text-[14px] text-white/85">Solana Mutual</span>
+        {!IS_EMBED && <DemoControls surface="driver" tone="dark" />}
       </header>
       <OfflineBar />
       <main className="flex flex-1 flex-col px-4 pb-8 pt-5 has-[.action-bar]:pb-0">{children}</main>
@@ -34,8 +34,8 @@ function OfflineBar() {
   const online = useOnline();
   if (online) return null;
   return (
-    <p role="status" className="on-dark flex items-center gap-2 bg-indigo px-4 py-2 text-[14px] font-medium text-white">
-      <IconSignalOff size={20} className="mt-0.5 shrink-0" /> No connection. We’ll keep what you do and send it when the signal is back.
+    <p role="status" className="flex items-center gap-2 bg-[var(--color-alert-bg)] px-4 py-2 text-[14px] font-medium text-ink">
+      <IconSignalOff size={20} className="mt-0.5 shrink-0 text-[var(--color-alert-ink)]" /> No connection. We’ll keep what you do and send it when the signal is back.
     </p>
   );
 }
