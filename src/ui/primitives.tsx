@@ -97,7 +97,7 @@ function Label({ htmlFor, label, optional }: { htmlFor: string; label: string; o
   return (
     <label htmlFor={htmlFor} className="mb-1.5 block text-[14px] font-semibold text-ink">
       {label}
-      {optional && <span className="font-normal text-ink-2"> (opcional)</span>}
+      {optional && <span className="font-normal text-ink-2"> (optional)</span>}
     </label>
   );
 }

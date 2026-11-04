@@ -36,6 +36,6 @@ export function PhotoThumb({ photo, className, alt }: { photo: PhotoRef; classNa
   return url ? (
     <img src={url} alt={label} className={clsx('object-cover', className)} />
   ) : (
-    <div className={clsx('bg-soft', className)} aria-label={`Cargando ${label}`} />
+    <div className={clsx('bg-soft', className)} aria-label={`Loading ${label}`} />
   );
 }

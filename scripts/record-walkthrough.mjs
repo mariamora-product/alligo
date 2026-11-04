@@ -16,7 +16,7 @@ if (await m.getByRole('button', { name: 'Sign in' }).count()) await m.getByRole(
 await pause(700);
 // Driver asks for help
 const slowType = async (loc, text) => { await loc.click(); await loc.pressSequentially(text, { delay: 35 }); };
-if (await d.getByRole('button', { name: 'I need help' }).count()) { await d.getByRole('button', { name: 'I need help' }).click(); await pause(700); }
+if (await d.getByRole('button', { name: 'I need help', exact: true }).count()) { await d.getByRole('button', { name: 'I need help', exact: true }).click(); await pause(700); }
 await pause(800);
 await d.getByRole('button', { name: /No, I need help with the car/ }).click(); await pause();
 await slowType(d.getByLabel('Address or kilometre point'), 'A-6, km 23, towards Madrid'); await pause(500);
