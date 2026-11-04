@@ -295,6 +295,11 @@ sentence: first unread urgent notices (the driver changed something with the tow
 depends on us by the deadline of its next step (overdue at the top), then what is waiting on the driver, and
 closed cases last. "Oldest" and "Newest" remain available in the "Show first" dropdown and the "Age" column header.
 
+### 15d. Who did what, at a glance
+Each timeline entry starts with a small avatar using the same icons as the start screen (car for the driver,
+headset for the agent, clock for the system) and the name or role ("María · Driver", "Agent"), so the two sides
+read apart without relying on colour.
+
 ### 16. Wide and narrow screens
 On very wide screens, the inbox stays as a compact list next to the detail (choose → act → choose). On
 narrower ones, one view at a time with "← Requests". The table can scroll horizontally, so no essential

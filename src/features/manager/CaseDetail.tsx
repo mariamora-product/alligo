@@ -19,7 +19,7 @@ import { Link } from '../../lib/router';
 import { fmtAge, fmtDateTime, fmtTime } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { repo, useCase } from '../../state/cases';
-import { IconChevronLeft, IconEdit, IconPhone, IconPin, IconTruck } from '../../ui/icons';
+import { IconCar, IconChevronLeft, IconClock, IconEdit, IconHeadset, IconPhone, IconPin, IconTruck } from '../../ui/icons';
 import { AlertText, Button, Dialog, LinkButton, Notice, Select, StatusTag, TextAction, TextArea, TextField, textActionCls } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
@@ -511,6 +511,12 @@ function Details({ c }: { c: Case }) {
   );
 }
 
+function RoleAvatar({ role }: { role: Case['timeline'][number]['role'] }) {
+  const cls = role === 'gestor' ? 'bg-indigo text-white' : role === 'conductor' ? 'bg-indigo-soft text-indigo' : 'bg-soft text-ink-2';
+  const icon = role === 'gestor' ? <IconHeadset size={15} /> : role === 'conductor' ? <IconCar size={15} /> : <IconClock size={15} />;
+  return <span aria-hidden="true" className={clsx('relative z-[1] flex size-7 shrink-0 items-center justify-center rounded-full', cls)}>{icon}</span>;
+}
+
 function Timeline({ c }: { c: Case }) {
   useNow(); // keep relative labels fresh
   const events = [...c.timeline].reverse();
@@ -518,13 +524,20 @@ function Timeline({ c }: { c: Case }) {
     <section aria-labelledby="tl-h" className="self-start rounded-[var(--radius-ui)] border border-line bg-surface p-5 xl:sticky xl:top-4">
       <h2 id="tl-h" className="text-[18px] font-bold">Timeline</h2>
       <p className="text-[13px] text-ink-2">Who changed what and when. Newest first.</p>
-      <ol className="mt-3 flex flex-col">
-        {events.map((e) => (
-          <li key={e.id} className="border-l-2 border-line py-2 pl-4 first:border-indigo">
-            <p className="text-[13px] text-ink-2">
-              <time dateTime={e.at}>{fmtDateTime(e.at)}</time> · <span className="font-semibold text-ink">{ROLE_LABEL[e.role]}</span>
-            </p>
-            <p className="text-[15px]">{e.text}</p>
+      {/* Each entry carries who did it: an avatar (same icons as the start screen) plus the name or role,
+          so driver and agent read apart at a glance. Colour is never the only cue. */}
+      <ol className="mt-4 flex flex-col">
+        {events.map((e, i) => (
+          <li key={e.id} className="relative flex gap-3 pb-4 last:pb-0">
+            {i < events.length - 1 && <span aria-hidden="true" className="absolute bottom-0 left-[13px] top-7 w-px bg-line" />}
+            <RoleAvatar role={e.role} />
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] text-ink-2">
+                <span className="font-semibold text-ink">{e.role === 'conductor' ? `${c.contact.name.split(' ')[0]} · Driver` : ROLE_LABEL[e.role]}</span>
+                {' · '}<time dateTime={e.at}>{fmtDateTime(e.at)}</time>
+              </p>
+              <p className="text-[15px]">{e.text}</p>
+            </div>
           </li>
         ))}
       </ol>

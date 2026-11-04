@@ -85,7 +85,10 @@ export function CaseTracking({ id }: { id: string }) {
       <PhotosSection c={c} />
 
       <details className="group mt-6 rounded-[var(--radius-ui)] border border-line bg-surface">
-        <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold">Your request summary</summary>
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold [&::-webkit-details-marker]:hidden">
+          Your request summary
+          <IconChevronRight size={18} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-90" />
+        </summary>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t border-line px-4 py-3 text-[15px]">
           <dt className="text-ink-2">Location</dt><dd>{c.location.address}{c.location.reference && <span className="block text-ink-2">{c.location.reference}</span>}</dd>
           <dt className="text-ink-2">Problem</dt><dd>{c.incident.type && INCIDENT_LABEL[c.incident.type]}{c.incident.canContinue && ` · ${CAN_CONTINUE_LABEL[c.incident.canContinue]}`}</dd>
