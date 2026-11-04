@@ -5,7 +5,7 @@ import {
 } from 'react';
 import type { CaseStatus } from '../domain/types';
 import { STATUS_COPY } from '../domain/labels';
-import { IconAlert, IconCheck, IconChevronDown, IconInfo, STATUS_ICON } from './icons';
+import { IconAlertCircle, IconCheck, IconChevronDown, IconInfo, STATUS_ICON } from './icons';
 
 // ── Buttons ────────────────────────────────────────────────────────────────
 // Coral is reserved for the one primary action on a screen; text on coral is
@@ -204,21 +204,25 @@ export function ChoiceGroup<T extends string>({ legend, name, value, options, on
 
 type Tone = 'info' | 'error' | 'success' | 'neutral';
 
+/** Solid, light fills with no stroke; the icon carries the tone's colour, text stays dark for contrast. */
+const NOTICE_TONE: Record<Tone, { box: string; icon: string }> = {
+  error: { box: 'bg-[var(--color-danger-bg)]', icon: 'text-danger' },
+  success: { box: 'bg-st-done-bg', icon: 'text-st-done-fg' },
+  info: { box: 'bg-[var(--color-info-bg)]', icon: 'text-indigo' },
+  neutral: { box: 'bg-soft', icon: 'text-ink-2' },
+};
+
 export function Notice({ tone = 'info', title, children, action, className, live }: {
   tone?: Tone; title?: ReactNode; children?: ReactNode; action?: ReactNode; className?: string; live?: 'polite' | 'assertive';
 }) {
-  const Icon = tone === 'error' ? IconAlert : tone === 'success' ? IconCheck : IconInfo;
+  const Icon = tone === 'error' ? IconAlertCircle : tone === 'success' ? IconCheck : IconInfo;
   return (
     <div
       role={tone === 'error' ? 'alert' : live ? 'status' : undefined}
       aria-live={tone === 'error' ? undefined : live}
-      className={clsx(
-        'flex gap-3 rounded-[var(--radius-ui)] border p-4',
-        tone === 'error' ? 'border-ink border-l-4 border-l-coral bg-surface' : 'border-line bg-soft',
-        className,
-      )}
+      className={clsx('flex gap-3 rounded-[var(--radius-ui)] p-4', NOTICE_TONE[tone].box, className)}
     >
-      <Icon size={20} className={clsx('mt-0.5 shrink-0', tone === 'error' ? 'text-coral' : 'text-ink')} />
+      <Icon size={20} className={clsx('mt-0.5 shrink-0', NOTICE_TONE[tone].icon)} />
       <div className="min-w-0 flex-1 text-[15px]">
         {title && <p className="font-semibold">{title}</p>}
         {children && <div className={clsx(title && 'mt-0.5', 'text-ink')}>{children}</div>}

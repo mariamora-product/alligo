@@ -368,3 +368,6 @@ Al completarse, la conductora ve primero «¿Cómo ha ido la asistencia?»: de 1
 
 ### 17g. Una sola etiqueta de alerta
 «Fuera de plazo» y «Aviso urgente» usan la misma etiqueta naranja en bandeja y detalle. Los metadatos de la bandeja son texto («3 personas, 1 niño con sillita», «2 fotos»), sin iconos. El «112» del seguimiento es un enlace de llamada, como en la primera pantalla.
+
+### 17h. Avisos con relleno suave, sin borde
+Los avisos (error, éxito, información, neutro) son bloques de color claro sin borde; el icono lleva el color del tono y el texto sigue en tinta oscura para el contraste. El error usa un rojo muy claro y un icono de círculo con exclamación, en lugar del triángulo y la franja coral.

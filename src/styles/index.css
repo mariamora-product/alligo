@@ -21,6 +21,8 @@
   --color-alert-bg: #fff3e3;
   --color-alert-bg-hover: #ffe9cc;
   --color-alert-line: #ffc98a;
+  --color-danger-bg: #fdeceb; /* error notice fill */
+  --color-info-bg: #eaf0fb;   /* info notice fill */
   --color-danger: #c4261d; /* error text and borders: 5.9:1 on white (coral is too light for text) */
 
   --color-canvas: #fafafa;

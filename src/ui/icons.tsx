@@ -21,6 +21,7 @@ export const IconTrash = (p: P) => base({ ...p, children: <path d="M4 7h16M10 11
 export const IconReplace = (p: P) => base({ ...p, children: <path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5" /> });
 export const IconCheck = (p: P) => base({ ...p, children: <path d="m5 12.5 4.5 4.5L19 7.5" /> });
 export const IconX = (p: P) => base({ ...p, children: <path d="M6 6l12 12M18 6 6 18" /> });
+export const IconAlertCircle = (p: P) => base({ ...p, children: <><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.5" /></> });
 export const IconAlert = (p: P) => base({ ...p, children: <><path d="M12 3 2 20h20Z" /><path d="M12 10v4M12 17v.5" /></> });
 export const IconInfo = (p: P) => base({ ...p, children: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8v.5" /></> });
 export const IconChevronLeft = (p: P) => base({ ...p, children: <path d="m15 5-7 7 7 7" /> });
