@@ -20,19 +20,19 @@ export function SafetyCheck() {
         <a
           href="tel:112"
           onClick={() => track('emergency_call_tapped')}
-          className="flex min-h-16 items-center gap-3 rounded-[var(--radius-ui)] border border-[var(--color-alert-line)] bg-[var(--color-alert-bg)] px-4 py-3 hover:bg-[var(--color-alert-bg-hover)]"
+          className="flex min-h-20 items-center gap-4 rounded-[var(--radius-ui)] border border-[var(--color-danger)] bg-[var(--color-danger-bg)] px-4 py-3 hover:bg-[var(--color-danger-bg-hover)]"
         >
-          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-[var(--color-alert)] text-ink"><IconPhone size={22} /></span>
+          <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-[var(--color-danger)] text-white"><IconPhone size={24} /></span>
           <span className="flex-1">
             <span className="block text-[17px] font-semibold">Yes · Call 112</span>
             <span className="block text-[14px] text-ink-2">Injuries, fire or danger on the road</span>
           </span>
         </a>
         <button
-          className="flex min-h-16 items-center gap-3 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-4 py-3 text-left hover:bg-soft"
+          className="flex min-h-20 items-center gap-4 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-4 py-3 text-left hover:bg-soft"
           onClick={() => { driverActions.passSafetyCheck(); navigate('/driver/request/location'); }}
         >
-          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-soft text-indigo"><IconCar size={22} /></span>
+          <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconCar size={24} /></span>
           <span className="flex-1">
             <span className="block text-[17px] font-semibold">No, I need help with the car</span>
             <span className="block text-[14px] text-ink-2">Breakdown, accident without injuries or another problem</span>

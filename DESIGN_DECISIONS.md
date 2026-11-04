@@ -259,8 +259,9 @@ After an accident there is no confetti and no "Great!". Messages say what happen
 ### 3b. 112 calls directly, with no screen in between
 "Yes · Call 112" is the call link: one tap and the phone asks for confirmation. The "Call emergency services"
 screen that used to follow was removed; it added nothing at the most stressful moment. Coming back from the
-call, the same screen is still there, with the option to request the tow by hand. The card stands out with a
-vivid orange alert badge on a white background, instead of an indigo block that felt harsh.
+call, the same screen is still there, with the option to request the tow by hand. The card is red (light red
+fill, red border and a red tile with a white phone) because it is the most important option on the screen; the
+car option sits below it in white with an indigo tile.
 
 ---
 
@@ -311,6 +312,7 @@ information is cut off.
   completed. The brief retired the previous status palette for its look; this one was redone to live alongside
   indigo and coral, with dark text on soft backgrounds (contrast ≥ 7:1). Coral stays reserved for the main action.
 - Alerts use orange (`#FF8A00` for the badge, `#9A4600` for text): distinct from the brand coral and from errors.
+- The 112 emergency option is the one place red is used outside errors: it is the most important choice in the app.
 - Headings in **DM Sans** 700 (see 17b), interface in Inter 400/500/600.
 - 8 px radius and 4/8/12/16/24/32 spacing.
 - The tagline "Right there with you." only appears at brand moments: the start of the project and the driver home.

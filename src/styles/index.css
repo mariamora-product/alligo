@@ -23,6 +23,7 @@
   --color-alert-line: #ffc98a;
   --color-alert-ink: #9a4600; /* alert words on white: 6.3:1 */
   --color-danger-bg: #fdeceb; /* error notice fill */
+  --color-danger-bg-hover: #fadad8;
   --color-info-bg: #eaf0fb;   /* info notice fill */
   --color-danger: #c4261d; /* error text and borders: 5.9:1 on white (coral is too light for text) */
 
