@@ -8,7 +8,7 @@ import { fmtAge } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { useCases } from '../../state/cases';
 import { IconChevronDown, IconSearch } from '../../ui/icons';
-import { isOverdue } from '../../domain/sla';
+import { isOverdue, isTowLate } from '../../domain/sla';
 import { occupantsLabel, taxiSuggested } from '../../domain/occupants';
 import { unseenUpdates } from '../../domain/updates';
 import { byUrgency } from '../../domain/priority';
@@ -19,7 +19,7 @@ type Filter = 'open' | 'all' | CaseStatus;
 const FILTERS: Array<{ value: Filter; label: string }> = [
   { value: 'open', label: 'Abiertas' },
   { value: 'all', label: 'Todas' },
-  ...(['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route', 'completed'] as CaseStatus[]).map((s) => ({ value: s, label: STATUS_COPY[s].manager })),
+  ...(['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route', 'completed', 'cancelled'] as CaseStatus[]).map((s) => ({ value: s, label: STATUS_COPY[s].manager })),
 ];
 
 const normalise = (s: string) => s.toLowerCase().replace(/[\s-]/g, '');
@@ -43,7 +43,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
     const q = normalise(query);
     return all
       .filter((c) => c.status !== 'draft')
-      .filter((c) => (filter === 'all' ? true : filter === 'open' ? c.status !== 'completed' : c.status === filter))
+      .filter((c) => (filter === 'all' ? true : filter === 'open' ? c.status !== 'completed' && c.status !== 'cancelled' : c.status === filter))
       .filter((c) => !q || normalise(c.id).includes(q) || normalise(c.vehicle.plate).includes(q))
       .sort((a, b) => {
         if (sort === 'urgent') return byUrgency(a, b);
@@ -148,7 +148,8 @@ function CardRow({ c, now }: { c: Case; now: number }) {
           {c.incident.canContinue && <span>{CAN_CONTINUE_LABEL[c.incident.canContinue]}</span>}
           {taxi && <span className="font-medium text-ink">{occupantsLabel(c)}</span>}
           {c.photos.length > 0 && <span>{c.photos.length === 1 ? '1 foto' : `${c.photos.length} fotos`}</span>}
-          {isOverdue(c, now) && <AlertText>Fuera de plazo</AlertText>}
+          {isOverdue(c, now) && <AlertText>{isTowLate(c, now) ? 'Grúa con retraso' : 'Fuera de plazo'}</AlertText>}
+          {c.searching && c.status === 'reviewing' && <span className="font-medium text-ink">Buscando proveedor</span>}
           {c.policy.coverage && !policyActive(c.policy) && <AlertText>Póliza vencida</AlertText>}
         </span>
         <UpdateLine c={c} className="mt-2" />
@@ -173,7 +174,8 @@ function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: bo
       </td>
       <td className="whitespace-nowrap px-3 py-3 align-top tabular">
         {fmtAge(c.submittedAt ?? c.createdAt, now)}
-        {isOverdue(c, now) && <div className="mt-1 text-[13px]"><AlertText>Fuera de plazo</AlertText></div>}
+        {isOverdue(c, now) && <div className="mt-1 text-[13px]"><AlertText>{isTowLate(c, now) ? 'Grúa con retraso' : 'Fuera de plazo'}</AlertText></div>}
+        {c.searching && c.status === 'reviewing' && <div className="mt-1 text-[13px] font-medium">Buscando proveedor</div>}
       </td>
       {!compact && (
         <td className="px-3 py-3 align-top">

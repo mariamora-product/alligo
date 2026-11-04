@@ -44,7 +44,15 @@ export function nextStepDeadline(c: Case): { step: CaseStatus; dueAt: number; ta
   return { step, dueAt: Date.parse(since) + targetMin * 60_000, targetMin };
 }
 
+/** Minutes after the estimated arrival during which the tow is «arriving», not yet «late». */
+export const LATE_GRACE_MIN = 3;
+
+/** The tow is on its way and its estimated arrival has clearly passed. */
+export function isTowLate(c: Case, now = Date.now()) {
+  return c.status === 'en_route' && !!c.assignment?.eta && now > Date.parse(c.assignment.eta) + LATE_GRACE_MIN * 60_000;
+}
+
 export function isOverdue(c: Case, now = Date.now()) {
   const d = nextStepDeadline(c);
-  return !!d && now > d.dueAt;
+  return (!!d && now > d.dueAt) || isTowLate(c, now);
 }

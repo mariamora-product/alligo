@@ -1,5 +1,5 @@
 import { EXAMPLE_DRAFT, newDraft, STANDARD_COVERAGE } from '../domain/seed';
-import type { Case } from '../domain/types';
+import type { Case, CaseAction } from '../domain/types';
 import { repo } from './cases';
 import { demoStore } from './demo';
 import { driverStore, uid } from './driver';
@@ -100,5 +100,61 @@ export function urgentNotice(): Promise<Case> {
     if (r.ok) c = r.value;
     driverStore.set((s) => ({ myCaseIds: s.myCaseIds.includes(c.id) ? s.myCaseIds : [c.id, ...s.myCaseIds] }));
     return c;
+  });
+}
+
+/** María's request already moving through the console, ready for a scenario to bend it. */
+async function mariasCase(minutesAgo: number, actions: CaseAction[]): Promise<Case> {
+  const draft = newDraft('BORRADOR', uid(), new Date(Date.now() - minutesAgo * 60_000), {
+    location: { ...EXAMPLE_DRAFT.location },
+    incident: { ...EXAMPLE_DRAFT.incident },
+  });
+  let c = await repo.submit(draft);
+  for (const action of actions) {
+    const r = await repo.apply(c.id, action, 'gestor');
+    if (r.ok) c = r.value;
+  }
+  driverStore.set((s) => ({ myCaseIds: s.myCaseIds.includes(c.id) ? s.myCaseIds : [c.id, ...s.myCaseIds] }));
+  return c;
+}
+
+/** The tow left 30 minutes ago, was due 6 minutes ago and hasn't arrived. */
+export function towRunningLate(): Promise<Case> {
+  return quietly(async () => {
+    const c = await mariasCase(40, [
+      { type: 'start_review' },
+      { type: 'assign', providerId: 'PR-2', providerName: 'Asistencia Centro 24 h', etaMinutes: 25, taxi: true },
+      { type: 'mark_en_route' },
+    ]);
+    const ago = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
+    const shift: Record<string, string> = { assigned: ago(32), en_route: ago(30) };
+    const late: Case = {
+      ...c,
+      assignment: { ...c.assignment!, assignedAt: ago(32), eta: ago(6) },
+      timeline: c.timeline.map((e) => (e.to && shift[e.to] ? { ...e, at: shift[e.to] } : e)),
+    };
+    repo.importCase(late);
+    return late;
+  });
+}
+
+/** No provider can take it: the manager has said so and keeps looking. */
+export function noProviderAvailable(): Promise<Case> {
+  return quietly(async () => {
+    const c = await mariasCase(8, [{ type: 'start_review' }]);
+    const r = await repo.markSearching(c.id, '');
+    return r.ok ? r.value : c;
+  });
+}
+
+/** María's tow is assigned, then she says she no longer needs it. */
+export function driverWithdraws(): Promise<Case> {
+  return quietly(async () => {
+    const c = await mariasCase(12, [
+      { type: 'start_review' },
+      { type: 'assign', providerId: 'PR-1', providerName: 'Grúas Norte Madrid', etaMinutes: 20, taxi: true },
+    ]);
+    const r = await repo.apply(c.id, { type: 'withdraw', reason: 'El coche ya arranca' }, 'conductor');
+    return r.ok ? r.value : c;
   });
 }

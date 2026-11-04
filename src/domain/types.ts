@@ -8,7 +8,8 @@ export type CaseStatus =
   | 'needs_information'
   | 'assigned'
   | 'en_route'
-  | 'completed';
+  | 'completed'
+  | 'cancelled';
 
 /** Who made a change. `sistema` is used for seed data and automatic events. */
 export type Role = 'conductor' | 'gestor' | 'sistema';
@@ -113,6 +114,8 @@ export interface Assignment {
   /** A taxi also goes, for occupants the tow truck can't carry. */
   taxi?: boolean;
   crew?: Crew;
+  /** The arrival time was moved later after assignment. */
+  delayed?: boolean;
 }
 
 export type TimelineKind =
@@ -175,6 +178,10 @@ export interface Case {
   assignment?: Assignment;
   /** Things the driver adds or corrects after sending. They never change the case by themselves. */
   updates?: DriverUpdate[];
+  /** Why the request was cancelled and by whom (it never reached «completada»). */
+  cancellation?: { by: Role; reason: string; at: string; afterAssignment: boolean };
+  /** No provider can take it right now: the manager keeps looking. */
+  searching?: { since: string; note?: string };
   /** How the driver rated the service, once completed. */
   rating?: { score: 1 | 2 | 3 | 4 | 5; comment?: string; at: string };
   timeline: TimelineEvent[];
@@ -189,7 +196,9 @@ export type CaseAction =
   | { type: 'answer_information'; answer: string }
   | { type: 'assign'; providerId: string; providerName: string; etaMinutes?: number | null; taxi?: boolean }
   | { type: 'mark_en_route' }
-  | { type: 'complete' };
+  | { type: 'complete' }
+  | { type: 'withdraw'; reason: string }
+  | { type: 'cancel'; reason: string };
 
 export type CaseActionType = CaseAction['type'];
 

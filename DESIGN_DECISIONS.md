@@ -377,3 +377,10 @@ En la bandeja, cada tarjeta lleva solo la etiqueta de estado. «Fuera de plazo»
 
 ### 12q. Póliza vencida: avisar, nunca bloquear
 Si la póliza de María ha vencido, la app se lo dice al entrar («Tu póliza venció el 31/10/2026») con un botón para llamar a la mutua, pero no le impide pedir ayuda: alguien parado en la carretera no debe quedarse sin asistencia por un trámite. La mutua decide si la cubre o si tiene coste. En la revisión se le recuerda; el caso viaja con la póliza tal como está, y el gestor ve «Póliza vencida» en la bandeja, en la cobertura del caso y al asignar. Se prueba con el escenario «Póliza vencida».
+
+### 12r. Cuando algo sale mal
+Tres situaciones que un producto real tiene que contar bien:
+- **La grúa se retrasa.** Tres minutos después de la hora estimada, la cuenta atrás deja paso a «Va con retraso: estaba prevista hacia las 09:30; Mutua Solana está confirmando la nueva hora». En la consola sube arriba como «Grúa con retraso» y el gestor envía la nueva hora en un campo; María la ve marcada como «Con retraso · nueva hora». El mapa no pone la grúa a su lado mientras no ha llegado.
+- **No hay grúa disponible.** El gestor lo indica con un enlace y María pasa a «Seguimos buscando grúa», con qué hacer mientras tanto y el 112 a mano, en lugar de un silencio. No es un estado nuevo: sigue «en revisión» y asignar lo resuelve.
+- **Ya no necesita ayuda.** Nuevo estado final «Cancelada», al que llegan los dos lados con un motivo (de un toque para María). Si la grúa ya estaba asignada, se le dice a María que avisaremos y al gestor que avise al proveedor. Un caso cancelado no se puede reabrir ni valorar.
+Las tres se prueban desde «Escenarios».

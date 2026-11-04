@@ -94,3 +94,38 @@ export function correctCase(c: Case, patch: CasePatch, now = new Date()): Result
     },
   };
 }
+
+/**
+ * The tow is running late: the manager sets a new arrival time. Telling the driver a
+ * real new time is better than a countdown stuck at zero. Status never moves.
+ */
+export function reviseEta(c: Case, minutes: number, now = new Date()): Result<Case> {
+  if (c.status !== 'assigned' && c.status !== 'en_route') return { ok: false, error: 'Solo se puede cambiar la hora con la grúa asignada.' };
+  if (!Number.isInteger(minutes) || minutes < 5 || minutes > 240) return { ok: false, error: 'Escribe un número entero entre 5 y 240.' };
+  const at = now.toISOString();
+  const eta = new Date(now.getTime() + minutes * 60_000).toISOString();
+  const delayed = !c.assignment!.eta || Date.parse(eta) > Date.parse(c.assignment!.eta);
+  return {
+    ok: true,
+    value: {
+      ...c, updatedAt: at,
+      assignment: { ...c.assignment!, eta, delayed: c.assignment!.delayed || delayed },
+      timeline: [...c.timeline, { id: eventId(at), at, role: 'gestor', kind: 'note', text: `Nueva hora estimada: en ${minutes} min${delayed ? ' (retraso)' : ''}` }],
+    },
+  };
+}
+
+/** No provider can take it now: say so to the driver instead of leaving her in silence. */
+export function markSearching(c: Case, note: string, now = new Date()): Result<Case> {
+  if (c.status !== 'reviewing') return { ok: false, error: 'Solo mientras revisas la solicitud.' };
+  if (c.searching) return { ok: true, value: c };
+  const at = now.toISOString();
+  const text = note.trim();
+  return {
+    ok: true,
+    value: {
+      ...c, updatedAt: at, searching: { since: at, note: text || undefined },
+      timeline: [...c.timeline, { id: eventId(at), at, role: 'gestor', kind: 'note', text: `Sin proveedor disponible: seguimos buscando${text ? ` · ${text}` : ''}` }],
+    },
+  };
+}

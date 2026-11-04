@@ -1,3 +1,4 @@
+import { LATE_GRACE_MIN } from './sla';
 import type { Case } from './types';
 
 /**
@@ -49,17 +50,20 @@ export interface TowStatus {
 export function towStatus(c: Case, now = Date.now()): TowStatus {
   const driver = c.location.coords;
   const start = driver ? towStart(c, driver) : undefined;
-  if (c.status === 'completed') return { phase: 'done', progress: 1, driver, truck: driver, start, kmLeft: 0 };
+  if (c.status === 'completed' || c.status === 'cancelled') return { phase: 'done', progress: 1, driver, truck: driver, start, kmLeft: 0 };
   if (c.status !== 'en_route') return { phase: 'waiting', progress: 0, driver, truck: start, start, kmLeft: driver && start ? distanceKm(start, driver) : undefined };
 
   const eta = c.assignment?.eta ? Date.parse(c.assignment.eta) : undefined;
   const left = Date.parse(departedAt(c) ?? c.updatedAt);
   let progress = 0;
   if (eta && eta > left) progress = Math.min(1, Math.max(0, (now - left) / (eta - left)));
+  // Late: the truck has not arrived, so the map must not show it at the driver's side.
+  const late = !!eta && now > eta + LATE_GRACE_MIN * 60_000;
+  if (late) progress = 0.92;
   const truck = driver && start ? { lat: start.lat + (driver.lat - start.lat) * progress, lng: start.lng + (driver.lng - start.lng) * progress } : undefined;
   const minutesLeft = eta ? Math.max(0, Math.ceil((eta - now) / 60_000)) : undefined;
   return {
-    phase: minutesLeft === 0 ? 'arriving' : 'en_route',
+    phase: minutesLeft === 0 && !late ? 'arriving' : 'en_route',
     minutesLeft,
     progress,
     driver,

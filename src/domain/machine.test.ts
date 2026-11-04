@@ -266,3 +266,41 @@ describe('rating', () => {
     expect(rateCase(done, 7, '', T0).ok).toBe(false);
   });
 });
+
+describe('when things go wrong', () => {
+  it('either side can cancel an open request, with a reason; a closed one stays closed', () => {
+    const sent = run(draft(), [[{ type: 'submit' }, 'conductor']]);
+    const w = applyAction(sent, { type: 'withdraw', reason: 'El coche ya arranca' }, 'conductor', T0);
+    expect(w.ok && w.value.status).toBe('cancelled');
+    expect(w.ok && w.value.cancellation?.by).toBe('conductor');
+    expect(applyAction(sent, { type: 'cancel', reason: ' ' }, 'gestor', T0).ok).toBe(false);
+    expect(applyAction(sent, { type: 'withdraw', reason: 'x y' }, 'gestor', T0).ok).toBe(false);
+    if (w.ok) expect(applyAction(w.value, { type: 'cancel', reason: 'Duplicada' }, 'gestor', T0).ok).toBe(false);
+  });
+
+  it('a late tow is flagged after a short grace and a new arrival time marks it as delayed', async () => {
+    const { isTowLate } = await import('./sla');
+    const { reviseEta } = await import('./updates');
+    const enRoute = run(draft(), [
+      [{ type: 'submit' }, 'conductor'], [{ type: 'start_review' }, 'gestor'],
+      [{ type: 'assign', providerId: 'PR-1', providerName: 'Grúas Norte Madrid', etaMinutes: 20 }, 'gestor'],
+      [{ type: 'mark_en_route' }, 'gestor'],
+    ]);
+    const eta = Date.parse(enRoute.assignment!.eta!);
+    expect(isTowLate(enRoute, eta + 60_000)).toBe(false);
+    expect(isTowLate(enRoute, eta + 5 * 60_000)).toBe(true);
+    const r = reviseEta(enRoute, 15, new Date(eta + 5 * 60_000));
+    expect(r.ok && r.value.assignment?.delayed).toBe(true);
+    expect(r.ok && r.value.status).toBe('en_route');
+  });
+
+  it('«still looking» keeps the case in review and assigning clears it', async () => {
+    const { markSearching } = await import('./updates');
+    const reviewing = run(draft(), [[{ type: 'submit' }, 'conductor'], [{ type: 'start_review' }, 'gestor']]);
+    const s = markSearching(reviewing, '', T0);
+    expect(s.ok && s.value.searching).toBeTruthy();
+    if (!s.ok) return;
+    const a = applyAction(s.value, { type: 'assign', providerId: 'PR-1', providerName: 'Grúas Norte Madrid' }, 'gestor', T0);
+    expect(a.ok && a.value.searching).toBeUndefined();
+  });
+});

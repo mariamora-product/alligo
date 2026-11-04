@@ -1,3 +1,4 @@
+import { FINAL_STATUSES } from '../../domain/machine';
 import { useDriverPolicy } from '../../state/demo';
 import { INSURER_PHONE, telHref } from '../../domain/providers';
 import { DEMO_DRIVER } from '../../domain/seed';
@@ -20,7 +21,7 @@ export function DriverHome() {
   const draft = useDriver((s) => s.draft);
   const cases = useCases();
   const mine = myIds.map((id) => cases.find((c) => c.id === id)).filter((c) => !!c);
-  const active = mine.find((c) => c.status !== 'completed');
+  const active = mine.find((c) => !FINAL_STATUSES.includes(c.status));
   // The request in progress already has its card at the top; the list keeps only the rest.
   const others = mine.filter((c) => c !== active);
   const draftStarted = !!(draft.location.address || draft.incident.description || draft.incident.type || draft.photos.length);

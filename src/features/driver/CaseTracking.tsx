@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import clsx from 'clsx';
-import { canEditPhotos, MAX_MESSAGE, openClarification } from '../../domain/machine';
-import { nextStepDeadline, TARGET_COPY } from '../../domain/sla';
+import { canEditPhotos, FINAL_STATUSES, MAX_MESSAGE, openClarification } from '../../domain/machine';
+import { isTowLate, nextStepDeadline, TARGET_COPY } from '../../domain/sla';
 import { towStatus } from '../../domain/tow';
 import { occupantsLabel, seatsNeeded } from '../../domain/occupants';
 import { TowMap } from './TowMap';
@@ -15,13 +15,15 @@ import { fmtDateTime, fmtTime } from '../../lib/time';
 import { repo, useCase } from '../../state/cases';
 import { driverActions, useDriver } from '../../state/driver';
 import { IconBell, IconCar, IconCheck, IconChevronRight, IconClock, IconPhone, IconPlus, IconTruck } from '../../ui/icons';
-import { Button, LinkButton, Notice, Spinner, TextArea } from '../../ui/primitives';
+import { AlertText, Button, LinkButton, Notice, Spinner, TextArea } from '../../ui/primitives';
 import { CREW_RELAY_PHONE, INSURER_PHONE, telHref } from '../../domain/providers';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
 import { usePicker } from './PhotosStep';
 import { BackLink, PageHeading } from './layout';
 import { DriverUpdates } from './DriverUpdates';
+import { Withdraw } from './Withdraw';
+import { navigate } from '../../lib/router';
 import { RateService } from './RateService';
 
 /**
@@ -42,7 +44,12 @@ export function CaseTracking({ id }: { id: string }) {
     );
   }
 
-  const copy = STATUS_COPY[c.status];
+  const closed = FINAL_STATUSES.includes(c.status);
+  // «Still looking for a tow» is not a status of its own: it is «reviewing» with a note, told plainly.
+  const searching = c.status === 'reviewing' && !!c.searching;
+  const copy = searching
+    ? { driver: 'Seguimos buscando grúa', next: 'Ahora mismo no hay ninguna disponible cerca. Te avisamos en cuanto la tengamos; no hace falta que hagas nada.' }
+    : STATUS_COPY[c.status];
 
   return (
     <>
@@ -54,14 +61,27 @@ export function CaseTracking({ id }: { id: string }) {
       {!mine && <Notice tone="neutral" className="mb-4">Esta solicitud no se envió desde este dispositivo.</Notice>}
 
       <p className="text-[17px]">{copy.next}</p>
+      {searching && (
+        <Notice tone="neutral" className="mt-4" title="Mientras tanto">
+          Quédate en un lugar seguro, fuera de la calzada. Si estás en peligro, llama al{' '}
+          <a href="tel:112" className="font-semibold underline underline-offset-2">112</a>.
+        </Notice>
+      )}
+      {c.status === 'cancelled' && c.cancellation && (
+        <Notice tone="neutral" className="mt-4"
+          title={c.cancellation.by === 'conductor' ? 'La cancelaste tú' : 'La ha cancelado Mutua Solana'}
+          action={<Button variant="secondary" onClick={() => navigate('/conductor')}>Volver al inicio</Button>}>
+          Motivo: «{c.cancellation.reason}»{c.cancellation.afterAssignment && c.cancellation.by === 'conductor' ? '. Hemos avisado a la grúa para que no vaya.' : '.'}
+        </Notice>
+      )}
 
-      {mine && c.status !== 'completed' && <NotifyOptIn />}
+      {mine && !closed && <NotifyOptIn />}
       {c.status === 'needs_information' && <ClarificationAnswer c={c} />}
       <RateService c={c} canWrite={mine} />
       {c.assignment && <AssignmentCard c={c} />}
       <DriverUpdates c={c} canWrite={mine} />
 
-      <Progress c={c} />
+      {c.status !== 'cancelled' && <Progress c={c} />}
       <PhotosSection c={c} />
 
       <details className="group mt-6 rounded-[var(--radius-ui)] border border-line bg-surface">
@@ -77,8 +97,9 @@ export function CaseTracking({ id }: { id: string }) {
         </dl>
       </details>
 
-      {c.status !== 'completed' && (
+      {!closed && (
         <div className="mt-6 flex flex-col gap-2">
+          {mine && <Withdraw c={c} />}
           <InsurerLine />
           <p className="text-[14px] text-ink-2">
             Si la situación cambia y hay peligro, llama al{' '}
@@ -160,14 +181,22 @@ function AssignmentCard({ c }: { c: Case }) {
   const a = c.assignment!;
   const now = useNow(10_000);
   const t = towStatus(c, now);
-  const showMap = !!t.driver && c.status !== 'completed';
+  const showMap = !!t.driver && c.status !== 'completed' && c.status !== 'cancelled';
   return (
     <section aria-labelledby="asist" className="mt-5 overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">
       <div className="p-4">
         <h2 id="asist" className="flex items-center gap-2 text-[18px] font-bold"><IconTruck /> Tu grúa</h2>
         {c.status === 'en_route' && (
           <div className="mt-3">
-            {t.phase === 'arriving' ? (
+            {isTowLate(c, now) ? (
+              <>
+                {/* Honest, not a countdown stuck at zero: say it is late and that a new time is coming. */}
+                <p className="text-[28px] font-bold leading-8" style={{ fontFamily: 'var(--font-display)' }}>Va con retraso</p>
+                <p className="mt-1 text-[15px]">
+                  Estaba prevista hacia las {fmtTime(a.eta!)}. Mutua Solana está confirmando la nueva hora{a.crew ? ` con ${a.crew.driverName.split(' ')[0]}` : ''} y te avisará aquí.
+                </p>
+              </>
+            ) : t.phase === 'arriving' ? (
               <p className="text-[28px] font-bold leading-8" style={{ fontFamily: 'var(--font-display)' }}>Está llegando</p>
             ) : t.minutesLeft != null ? (
               <p className="text-[28px] font-bold leading-8" style={{ fontFamily: 'var(--font-display)' }}>
@@ -176,8 +205,9 @@ function AssignmentCard({ c }: { c: Case }) {
             ) : (
               <p className="text-[22px] font-bold leading-7" style={{ fontFamily: 'var(--font-display)' }}>En camino</p>
             )}
-            <p className="mt-1 text-[15px] text-ink-2">
-              {a.eta ? `Hacia las ${fmtTime(a.eta)}` : 'Hora de llegada pendiente de confirmar'}
+            <p className={clsx('mt-1 text-[15px] text-ink-2', isTowLate(c, now) && 'hidden')}>
+              {a.delayed && <AlertText className="mr-1.5">Con retraso ·</AlertText>}
+              {a.eta ? `${a.delayed ? 'nueva hora: ' : 'Hacia las '}${a.delayed ? `hacia las ${fmtTime(a.eta)}` : fmtTime(a.eta)}` : 'Hora de llegada pendiente de confirmar'}
               {t.kmLeft != null && t.phase !== 'arriving' && ` · a ${t.kmLeft.toLocaleString('es-ES', { maximumFractionDigits: 1 })} km`}
             </p>
           </div>
@@ -197,7 +227,7 @@ function AssignmentCard({ c }: { c: Case }) {
               <span className="block text-[14px] text-ink-2">{a.crew.truckType} · <span className="tabular">{a.crew.truckPlate}</span></span>
               <span className="block text-[13px] text-ink-2">{a.providerName}</span>
             </span>
-            {c.status !== 'completed' && (
+            {c.status !== 'completed' && c.status !== 'cancelled' && (
               <LinkButton href={telHref(CREW_RELAY_PHONE)} variant="secondary" icon={<IconPhone size={18} />}
                 aria-label={`Llamar a ${a.crew.driverName}`}>
                 Llamar
@@ -242,6 +272,7 @@ function stepHint(c: Case, s: CaseStatus, isNext: boolean, now: number): string 
   const eta = c.assignment?.eta;
   if (s === 'completed') return eta && c.status !== 'en_route' ? `La grúa llega hacia las ${fmtTime(eta)}` : null;
   if (s === 'reviewing' && c.status === 'needs_information') return null;
+  if (s === 'assigned' && c.searching && c.status === 'reviewing') return 'Buscando una grúa disponible cerca';
   if (isNext) {
     const d = nextStepDeadline(c);
     if (!d) return TARGET_COPY[s] ?? null;

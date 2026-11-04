@@ -1,4 +1,4 @@
-import { addDriverUpdate, correctCase, markUpdateSeen } from '../domain/updates';
+import { addDriverUpdate, correctCase, markSearching, markUpdateSeen, reviseEta } from '../domain/updates';
 import { rateCase } from '../domain/rating';
 import { applyAction, canEditPhotos } from '../domain/machine';
 import { caseNumber, FIRST_LIVE_NUMBER, generateSeed } from '../domain/seed';
@@ -28,6 +28,10 @@ export interface CaseRepository {
   /** Manager corrections; when made because of a notice, that notice is marked as seen with what changed. */
   correct(id: string, patch: CasePatch, updateId?: string): Promise<Result<Case>>;
   rate(id: string, score: number, comment?: string): Promise<Result<Case>>;
+  reviseEta(id: string, minutes: number): Promise<Result<Case>>;
+  markSearching(id: string, note: string): Promise<Result<Case>>;
+  /** Presentation only («Escenarios»): store a case built elsewhere, e.g. with past timestamps. */
+  importCase(c: Case): void;
   reset(): void;
 }
 
@@ -166,6 +170,22 @@ export class LocalCaseRepository implements CaseRepository {
     const r = rateCase(c, score, comment);
     if (r.ok) this.write(r.value);
     return r;
+  }
+
+  private async op(id: string, fn: (c: Case) => Result<Case>): Promise<Result<Case>> {
+    await this.latency();
+    const c = this.get(id);
+    if (!c) return { ok: false, error: 'No encontramos ese expediente.' };
+    const r = fn(c);
+    if (r.ok) this.write(r.value);
+    return r;
+  }
+
+  reviseEta(id: string, minutes: number) { return this.op(id, (c) => reviseEta(c, minutes)); }
+  markSearching(id: string, note: string) { return this.op(id, (c) => markSearching(c, note)); }
+
+  importCase(c: Case) {
+    this.write(c);
   }
 
   reset() {

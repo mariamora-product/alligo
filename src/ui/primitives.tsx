@@ -238,6 +238,7 @@ const TONE = {
   wait: 'border-st-wait-line bg-st-wait-bg text-st-wait-fg',
   active: 'border-st-active-line bg-st-active-bg text-st-active-fg',
   done: 'border-st-done-line bg-st-done-bg text-st-done-fg',
+  closed: 'border-line-strong bg-soft text-ink-2',
 };
 /** New (manager must act) · waiting on the driver · in progress · done. */
 const STATUS_TONE: Record<CaseStatus, string> = {
@@ -248,6 +249,7 @@ const STATUS_TONE: Record<CaseStatus, string> = {
   assigned: TONE.active,
   en_route: TONE.active,
   completed: TONE.done,
+  cancelled: TONE.closed,
 };
 
 export function StatusTag({ status, audience = 'manager', className }: { status: CaseStatus; audience?: 'driver' | 'manager'; className?: string }) {

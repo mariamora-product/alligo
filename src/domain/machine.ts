@@ -18,9 +18,12 @@ export const TRANSITIONS: Record<CaseActionType, { from: CaseStatus[]; to: CaseS
   assign: { from: ['reviewing'], to: 'assigned', role: 'gestor' },
   mark_en_route: { from: ['assigned'], to: 'en_route', role: 'gestor' },
   complete: { from: ['en_route'], to: 'completed', role: 'gestor' },
+  // Either side can stop a request that no longer makes sense; once closed, nothing reopens it.
+  withdraw: { from: ['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route'], to: 'cancelled', role: 'conductor' },
+  cancel: { from: ['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route'], to: 'cancelled', role: 'gestor' },
 };
 
-export const FINAL_STATUSES: CaseStatus[] = ['completed'];
+export const FINAL_STATUSES: CaseStatus[] = ['completed', 'cancelled'];
 
 export const MAX_MESSAGE = 500;
 
@@ -100,7 +103,7 @@ export function applyAction(c: Case, action: CaseAction, role: Role, now: Date =
         kind: 'assigned', from: c.status, to: t.to,
         text: `Asignado a ${action.providerName}${mins != null ? ` · llegada estimada en ${mins} min` : ' · sin estimación'}${action.taxi ? ` · ${taxiLabel(c).toLowerCase()} para los ocupantes` : ''}`,
       }));
-      return { ok: true, value: { ...base, assignment, timeline } };
+      return { ok: true, value: { ...base, assignment, timeline, searching: undefined } };
     }
     case 'mark_en_route': {
       timeline.push(statusEvent(at, role, c.status, t.to, 'Asistencia en camino'));
@@ -109,6 +112,18 @@ export function applyAction(c: Case, action: CaseAction, role: Role, now: Date =
     case 'complete': {
       timeline.push(statusEvent(at, role, c.status, t.to, 'Atención completada'));
       return { ok: true, value: { ...base, timeline } };
+    }
+    case 'withdraw':
+    case 'cancel': {
+      const reason = action.reason.trim();
+      if (reason.length < 2) return { ok: false, error: 'Indica el motivo.' };
+      if (reason.length > MAX_MESSAGE) return { ok: false, error: `Usa como máximo ${MAX_MESSAGE} caracteres.` };
+      const who = action.type === 'withdraw' ? 'La conductora ya no necesita ayuda' : 'Cancelada por el gestor';
+      timeline.push(statusEvent(at, role, c.status, t.to, `${who}: «${reason}»`));
+      return {
+        ok: true,
+        value: { ...base, timeline, searching: undefined, cancellation: { by: role, reason, at, afterAssignment: !!c.assignment } },
+      };
     }
   }
 }

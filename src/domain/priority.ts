@@ -12,10 +12,12 @@ import { unseenUpdates } from './updates';
  */
 export function urgencyKey(c: Case): [number, number] {
   const submitted = Date.parse(c.submittedAt ?? c.createdAt);
-  if (c.status === 'completed') return [3, submitted];
+  if (c.status === 'completed' || c.status === 'cancelled') return [3, submitted];
   if (unseenUpdates(c).some((u) => u.urgent)) return [0, submitted];
   const d = nextStepDeadline(c);
   if (d) return [1, d.dueAt];
+  // On its way: the arrival time is the deadline that matters (a late tow rises to the top).
+  if (c.status === 'en_route' && c.assignment?.eta) return [1, Date.parse(c.assignment.eta)];
   return [2, submitted];
 }
 

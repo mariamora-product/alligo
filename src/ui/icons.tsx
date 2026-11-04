@@ -58,5 +58,5 @@ export const IconDone = (p: P) => base({ ...p, children: <><circle cx="12" cy="1
 
 export const STATUS_ICON: Record<StatusIcon, (p: P) => React.ReactElement> = {
   draft: IconDraft, inbox: IconInbox, review: IconReview, question: IconQuestion,
-  assigned: IconAssigned, truck: IconTruck, done: IconDone,
+  assigned: IconAssigned, truck: IconTruck, done: IconDone, cancelled: IconX,
 };

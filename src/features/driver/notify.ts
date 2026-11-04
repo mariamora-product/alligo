@@ -20,6 +20,7 @@ function message(c: Case): string | null {
     assigned: `Grúa asignada${a?.eta ? `: llega hacia las ${fmtTime(a.eta)}` : ''}.`,
     en_route: a?.crew ? `Tu grúa está en camino: ${a.crew.truckType.toLowerCase()} ${a.crew.truckPlate}.` : 'Tu grúa está en camino.',
     completed: 'Atención completada.',
+    cancelled: 'Mutua Solana ha cancelado tu solicitud.',
   };
   return map[c.status] ?? null;
 }
@@ -64,21 +65,29 @@ function systemNotify(c: Case, body: string) {
   }
 }
 
+type Snap = { status: CaseStatus; eta?: string; searching: boolean };
+const snap = (c: Case): Snap => ({ status: c.status, eta: c.assignment?.eta, searching: !!c.searching });
+
 export function useCaseUpdates() {
   const cases = useCases();
   const mine = useDriver((s) => s.myCaseIds);
-  const prev = useRef<Map<string, CaseStatus> | null>(null);
+  const prev = useRef<Map<string, Snap> | null>(null);
   useEffect(() => {
-    const now = new Map(cases.filter((c) => mine.includes(c.id)).map((c) => [c.id, c.status]));
+    const now = new Map(cases.filter((c) => mine.includes(c.id)).map((c) => [c.id, snap(c)]));
     const before = prev.current;
     prev.current = now;
     if (!before) return;
     for (const c of cases) {
       if (!mine.includes(c.id)) continue;
       const old = before.get(c.id);
-      if (!old || old === c.status) continue;
+      if (!old) continue;
       if (c.timeline.at(-1)?.role !== 'gestor') continue; // only what the manager did
-      const body = message(c);
+      let body: string | null = null;
+      if (old.status !== c.status) body = message(c);
+      else if (c.searching && !old.searching) body = 'Seguimos buscando grúa. Te avisamos en cuanto la tengamos.';
+      else if (c.assignment?.eta && old.eta && c.assignment.eta !== old.eta && c.assignment.delayed) {
+        body = `La grúa va con retraso: nueva llegada hacia las ${fmtTime(c.assignment.eta)}.`;
+      }
       if (!body) continue;
       toast(body, 'info');
       systemNotify(c, body);

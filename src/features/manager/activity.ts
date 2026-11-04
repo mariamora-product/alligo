@@ -29,6 +29,9 @@ export function useDriverActivity() {
         toast(`Nueva solicitud ${c.id} · ${c.incident.type ? INCIDENT_LABEL[c.incident.type] : ''} · ${c.vehicle.plate}`, 'info');
         continue;
       }
+      if (old.status !== 'cancelled' && c.status === 'cancelled' && c.cancellation?.by === 'conductor') {
+        toast(`${c.id}: ${c.contact.name.split(' ')[0]} ya no necesita ayuda${c.assignment ? `. Avisa a ${c.assignment.providerName}` : ''}`, 'info');
+      }
       if (old.status === 'needs_information' && c.status === 'reviewing') toast(`${c.id}: ${c.contact.name.split(' ')[0]} ha respondido`, 'info');
       const newPhotos = c.photos.filter((p) => p.addedBy === 'conductor' && !old.photos.some((o) => o.id === p.id)).length;
       const newUpdates = (c.updates ?? []).filter((u) => !old.updates?.some((o) => o.id === u.id));

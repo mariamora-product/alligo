@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { availableActions, MAX_MESSAGE, openClarification } from '../../domain/machine';
+import { availableActions, FINAL_STATUSES, MAX_MESSAGE, openClarification } from '../../domain/machine';
+import { CancelCase, NoProvider, ReviseEta } from './CaseOps';
 import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, PHOTO_VIEW_LABEL, ROLE_LABEL } from '../../domain/labels';
 import { PROVIDERS } from '../../domain/seed';
 import { providerEstimate } from '../../domain/providers';
@@ -202,7 +203,7 @@ function NextStep({ c }: { c: Case }) {
 
       {c.status === 'reviewing' && (
         <div className="mt-4 grid gap-6 lg:grid-cols-2 lg:gap-8">
-          <AssignForm c={c} act={act} />
+          <div className="flex flex-col"><AssignForm c={c} act={act} /><NoProvider c={c} /></div>
           <div className="border-t border-line pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"><ClarifyForm c={c} act={act} /></div>
         </div>
       )}
@@ -222,12 +223,14 @@ function NextStep({ c }: { c: Case }) {
             onClick={() => act.run({ type: 'mark_en_route' }, `${c.id}: asistencia en camino`, 'assistance_en_route')}>
             Marcar asistencia en camino
           </Button>
+          <ReviseEta c={c} />
         </>
       )}
 
       {c.status === 'en_route' && (
         <>
           <p className="mt-1 text-[15px]">Cuando el proveedor confirme que ha terminado, cierra el expediente.</p>
+          <ReviseEta c={c} />
           <Button variant="primary" className="mt-3" onClick={() => setConfirmDone(true)}>Completar la atención</Button>
           <Dialog open={confirmDone} onClose={() => setConfirmDone(false)} title={`¿Completar ${c.id}?`}
             footer={
@@ -245,8 +248,15 @@ function NextStep({ c }: { c: Case }) {
       )}
 
       {c.status === 'completed' && <p className="mt-1 text-[15px]">Expediente cerrado. No hay más acciones.</p>}
+      {c.status === 'cancelled' && c.cancellation && (
+        <p className="mt-1 text-[15px]">
+          {c.cancellation.by === 'conductor' ? `${c.contact.name.split(' ')[0]} ya no necesita ayuda` : 'Cancelada por el gestor'}: «{c.cancellation.reason}».
+          {c.cancellation.by === 'conductor' && c.cancellation.afterAssignment && c.assignment && ` Avisa a ${c.assignment.providerName} para que no vaya.`}
+        </p>
+      )}
+      {!FINAL_STATUSES.includes(c.status) && <CancelCase c={c} />}
 
-      {actions.length === 0 && c.status !== 'needs_information' && c.status !== 'completed' && (
+      {actions.length === 0 && c.status !== 'needs_information' && !FINAL_STATUSES.includes(c.status) && (
         <p className="mt-1 text-ink-2">No hay acciones disponibles en este estado.</p>
       )}
 

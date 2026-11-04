@@ -47,9 +47,15 @@ export const STATUS_COPY: Record<CaseStatus, { driver: string; manager: string; 
     next: 'La asistencia ha terminado. Si necesitas algo más, contacta con Mutua Solana.',
     icon: 'done',
   },
+  cancelled: {
+    driver: 'Solicitud cancelada',
+    manager: 'Cancelada',
+    next: 'No va a ir ninguna asistencia. Si vuelves a necesitar ayuda, pídela de nuevo desde el inicio.',
+    icon: 'cancelled',
+  },
 };
 
-export type StatusIcon = 'draft' | 'inbox' | 'review' | 'question' | 'assigned' | 'truck' | 'done';
+export type StatusIcon = 'draft' | 'inbox' | 'review' | 'question' | 'assigned' | 'truck' | 'done' | 'cancelled';
 
 /** Order used for the driver's progress indicator. needs_information is a detour of reviewing. */
 export const DRIVER_PROGRESS: CaseStatus[] = ['submitted', 'reviewing', 'assigned', 'en_route', 'completed'];

@@ -98,7 +98,7 @@ test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', 
   await assign.dblclick(); // a double click must not dispatch twice
 
   await expect(driver.getByRole('heading', { name: /Asistencia asignada/ })).toBeVisible();
-  await expect(driver.getByText('Grúas Norte Madrid')).toBeVisible();
+  await expect(driver.getByText('Grúas Norte Madrid').first()).toBeVisible();
   await expect(driver.getByText(/También va un taxi con 2 sillitas/)).toBeVisible();
   // The crew is shown like a ride-hailing app: driver, truck and plate, with a call button.
   await expect(driver.getByRole('link', { name: /^Llamar a (?!Mutua)/ })).toBeVisible();
@@ -308,6 +308,43 @@ test('con la póliza vencida se avisa y se puede pedir ayuda igualmente', async 
   await manager.goto('/index.html#/gestor');
   await signIn(manager);
   await expect(manager.locator('table').getByText('Póliza vencida')).toBeVisible();
+});
+
+test('cuando algo falla: grúa con retraso, sin grúa disponible y cancelación', async ({ context, page }) => {
+  await fresh(page);
+  const driver = page;
+  await driver.setViewportSize(MOBILE);
+  await driver.goto('/conductor.html#/conductor');
+
+  // Late tow: honest message, then the new time the manager sends.
+  await driver.getByRole('button', { name: 'Escenarios' }).click();
+  await driver.getByRole('button', { name: /La grúa se retrasa/ }).click();
+  await expect(driver.getByText('Va con retraso')).toBeVisible();
+  const id = driver.url().split('/').pop()!;
+
+  const manager = await context.newPage();
+  await manager.setViewportSize({ width: 1440, height: 900 });
+  await manager.goto('/index.html#/gestor');
+  await signIn(manager);
+  await manager.goto(`/index.html#/gestor/${id}`);
+  await expect(manager.getByText('La grúa va con retraso')).toBeVisible();
+  await manager.getByLabel('Nueva llegada, en minutos').fill('10');
+  await manager.getByRole('button', { name: 'Enviar nueva hora' }).click();
+  await expect(driver.getByText(/Con retraso ·/)).toBeVisible();
+  await expect(driver.getByText(/nueva hora: hacia las \d\d:\d\d/)).toBeVisible();
+
+  // She no longer needs it: confirm with a reason; the manager is told to stand the tow down.
+  await driver.getByRole('button', { name: 'Ya no necesito ayuda' }).click();
+  await driver.getByRole('dialog').getByText('El coche ya arranca').click();
+  await driver.getByRole('dialog').getByRole('button', { name: 'Sí, cancelar' }).click();
+  await expect(driver.getByRole('heading', { name: 'Solicitud cancelada' })).toBeVisible();
+  await expect(manager.getByText(/María ya no necesita ayuda: «El coche ya arranca»/)).toBeVisible();
+
+  // No provider available: told plainly, not left in silence.
+  await driver.goto('/conductor.html#/conductor');
+  await driver.getByRole('button', { name: 'Escenarios' }).click();
+  await driver.getByRole('button', { name: /Sin grúa disponible/ }).click();
+  await expect(driver.getByRole('heading', { name: 'Seguimos buscando grúa' })).toBeVisible();
 });
 
 test('un fallo al subir una foto no cambia el estado', async ({ context, page }) => {

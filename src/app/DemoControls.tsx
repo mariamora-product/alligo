@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { navigate } from '../lib/router';
 import { resetDemo } from '../state/reset';
 import { demoStore, useDemo } from '../state/demo';
-import { incidentInProgress, incomingRequest, requestWithoutPhotos, urgentNotice } from '../state/scenarios';
+import { driverWithdraws, incidentInProgress, incomingRequest, noProviderAvailable, requestWithoutPhotos, towRunningLate, urgentNotice } from '../state/scenarios';
 import { IconChevronRight, IconColumns, IconFlask, IconHome, IconReset, IconX } from '../ui/icons';
 import { Button, Spinner } from '../ui/primitives';
 import { toast } from '../ui/toast';
@@ -49,6 +49,8 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
 
   const armed = surface !== 'console' && (failSubmit || failPhoto || offline);
   const close = () => setOpen(false);
+  /** Open the case where it makes sense for this surface: the console stays in the console. */
+  const show = (id: string) => (surface === 'console' ? navigate(`/gestor/${id}`) : openDriver(surface, `/conductor/expediente/${id}`, goFrame));
   const run = async (key: string, fn: () => Promise<void>) => {
     setBusy(key);
     try { await fn(); } finally { setBusy(null); }
@@ -107,6 +109,14 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
                 if (surface === 'console') navigate(`/gestor/${c.id}`);
                 else openDriver(surface, `/conductor/expediente/${c.id}`, goFrame);
               })} />
+            <ActionRow title="La grúa se retrasa" hint="Debía llegar hace 6 min y no ha llegado."
+              busy={busy === 'late'} onClick={() => run('late', async () => { const c = await towRunningLate(); close(); show(c.id); })} />
+            <ActionRow title="Sin grúa disponible" hint="Ningún proveedor puede ir ahora: seguimos buscando."
+              busy={busy === 'none'} onClick={() => run('none', async () => { const c = await noProviderAvailable(); close(); show(c.id); })} />
+            {surface !== 'driver' && (
+              <ActionRow title="La conductora ya no necesita ayuda" hint="Cancela con la grúa ya asignada."
+                busy={busy === 'withdraw'} onClick={() => run('withdraw', async () => { const c = await driverWithdraws(); close(); show(c.id); })} />
+            )}
             {surface !== 'console' && (
               <ActionRow title="Solicitud sin fotos" hint="Rellenada y lista para enviar." onClick={() => {
                 requestWithoutPhotos();
