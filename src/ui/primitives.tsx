@@ -304,10 +304,14 @@ export function VisuallyHidden({ children }: { children: ReactNode }) {
   return <span className="sr-only">{children}</span>;
 }
 
-/** Small orange tag for things past their time: «Fuera de plazo», «Aviso urgente». One look everywhere. */
-export function AlertTag({ children, className }: { children: ReactNode; className?: string }) {
+/**
+ * Something that needs attention, said in the text itself rather than as one more tag:
+ * an orange dot + dark-orange words (6:1 on white). Used for «Fuera de plazo» and driver notices.
+ */
+export function AlertText({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className={clsx('inline-flex items-center whitespace-nowrap rounded-[4px] bg-[var(--color-alert)] px-1.5 text-[12px] font-semibold leading-5 text-ink', className)}>
+    <span className={clsx('inline-flex items-baseline gap-1.5 font-semibold text-[var(--color-alert-ink)]', className)}>
+      <span aria-hidden="true" className="size-2 shrink-0 translate-y-[-1px] self-center rounded-full bg-[var(--color-alert)]" />
       {children}
     </span>
   );

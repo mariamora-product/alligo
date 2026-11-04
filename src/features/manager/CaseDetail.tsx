@@ -19,7 +19,7 @@ import { fmtAge, fmtDateTime, fmtTime } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { repo, useCase } from '../../state/cases';
 import { IconChevronLeft, IconPhone, IconPin, IconTruck } from '../../ui/icons';
-import { AlertTag, Button, Dialog, Notice, Select, StatusTag, TextArea, TextField } from '../../ui/primitives';
+import { AlertText, Button, Dialog, Notice, Select, StatusTag, TextArea, TextField } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
 
@@ -105,10 +105,10 @@ function UpdatesNotice({ c }: { c: Case }) {
     <section aria-label={`Avisos de ${name}`} className="flex flex-col gap-2">
       {pending.map((u) => (
         <div key={u.id} role="status"
-          className={clsx('rounded-[var(--radius-ui)] border p-4', u.urgent ? 'border-[var(--color-alert-line)] bg-[var(--color-alert-bg)]' : 'border-line bg-soft')}>
+          className={clsx('rounded-[var(--radius-ui)] p-4', u.urgent ? 'bg-[var(--color-alert-bg)]' : 'bg-[var(--color-info-bg)]')}>
           <p className="flex flex-wrap items-center gap-x-2 text-[14px] font-semibold">
-            {u.urgent && <AlertTag>Urgente · la grúa va de camino</AlertTag>}
-            <span>{name} ha añadido un aviso · {fmtTime(u.at)}</span>
+            {u.urgent ? <AlertText>Aviso urgente · la grúa va de camino</AlertText> : <span>Aviso de {name}</span>}
+            <span className="font-normal text-ink-2">{fmtTime(u.at)}</span>
           </p>
           <p className="mt-1 text-[16px]">«{u.text}»</p>
           <p className="mt-1 text-[13px] text-ink-2">Si cambia la ubicación o las personas, corrige los datos: {name} lo verá en su seguimiento. Avisa también al proveedor si ya está asignado.</p>
@@ -267,7 +267,7 @@ function Deadline({ c }: { c: Case }) {
   const due = fmtTime(new Date(d.dueAt).toISOString());
   return (
     <p className="mt-1 text-[14px] text-ink-2">
-      {late && <AlertTag className="mr-2">Fuera de plazo</AlertTag>}
+      {late && <AlertText className="mr-2">Fuera de plazo ·</AlertText>}
       {DEADLINE_LABEL[d.step]} antes de las <span className="font-semibold text-ink tabular">{due}</span> · objetivo {d.targetMin} min
     </p>
   );

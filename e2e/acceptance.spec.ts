@@ -276,7 +276,7 @@ test('después de enviar, la conductora avisa de un cambio y el gestor corrige l
   await manager.setViewportSize({ width: 1440, height: 900 });
   await manager.goto('/index.html#/gestor');
   await signIn(manager);
-  await expect(manager.locator('table').getByText('Aviso nuevo')).toBeVisible();
+  await expect(manager.locator('table').getByText('Aviso de María:')).toBeVisible();
   await manager.getByRole('link', { name: 'AG-0141' }).first().click();
   await expect(manager.getByRole('status').getByText('«Me he movido de sitio: estoy en la salida 24»')).toBeVisible();
   // The manager corrects the place: the notice is resolved and the driver sees what changed.

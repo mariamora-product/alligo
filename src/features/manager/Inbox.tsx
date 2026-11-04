@@ -12,7 +12,7 @@ import { isOverdue } from '../../domain/sla';
 import { occupantsLabel, taxiSuggested } from '../../domain/occupants';
 import { unseenUpdates } from '../../domain/updates';
 import { byUrgency } from '../../domain/priority';
-import { Button, StatusTag, Select, inputCls, AlertTag } from '../../ui/primitives';
+import { Button, StatusTag, Select, inputCls, AlertText } from '../../ui/primitives';
 
 type Filter = 'open' | 'all' | CaseStatus;
 const FILTERS: Array<{ value: Filter; label: string }> = [
@@ -136,7 +136,6 @@ function CardRow({ c, now }: { c: Case; now: number }) {
           <span className="flex items-center gap-2">
             <span className={clsx('tabular', c.status === 'submitted' ? 'font-bold' : 'font-semibold')}>{c.id}</span>
             {isFresh && <span className="rounded-[4px] bg-coral px-1.5 text-[12px] font-semibold text-on-coral">Nueva</span>}
-            <UpdateTag c={c} />
           </span>
           <StatusTag status={c.status} />
         </span>
@@ -148,8 +147,9 @@ function CardRow({ c, now }: { c: Case; now: number }) {
           {c.incident.canContinue && <span>{CAN_CONTINUE_LABEL[c.incident.canContinue]}</span>}
           {taxi && <span className="font-medium text-ink">{occupantsLabel(c)}</span>}
           {c.photos.length > 0 && <span>{c.photos.length === 1 ? '1 foto' : `${c.photos.length} fotos`}</span>}
-          {isOverdue(c, now) && <AlertTag>Fuera de plazo</AlertTag>}
+          {isOverdue(c, now) && <AlertText>Fuera de plazo</AlertText>}
         </span>
+        <UpdateLine c={c} className="mt-2" />
       </Link>
     </li>
   );
@@ -167,12 +167,11 @@ function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: bo
           {c.id}
         </Link>
         {isFresh && <span className="ml-2 inline-flex items-center gap-1 rounded-[4px] bg-coral px-1.5 text-[12px] font-semibold text-on-coral">Nueva</span>}
-        <UpdateTag c={c} className="ml-2" />
         {compact && <span className="block text-[13px] text-ink-2 tabular">{c.vehicle.plate}</span>}
       </td>
       <td className="whitespace-nowrap px-3 py-3 align-top tabular">
         {fmtAge(c.submittedAt ?? c.createdAt, now)}
-        {isOverdue(c, now) && <div className="mt-1"><AlertTag>Fuera de plazo</AlertTag></div>}
+        {isOverdue(c, now) && <div className="mt-1 text-[13px]"><AlertText>Fuera de plazo</AlertText></div>}
       </td>
       {!compact && (
         <td className="px-3 py-3 align-top">
@@ -188,6 +187,7 @@ function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: bo
             {taxiSuggested(c).suggested && <span className="font-medium text-ink">{occupantsLabel(c)}</span>}
             {c.photos.length > 0 && <span>{c.photos.length === 1 ? '1 foto' : `${c.photos.length} fotos`}</span>}
           </span>
+          <UpdateLine c={c} className="mt-1" />
         </td>
       )}
       <td className="px-3 py-3 align-top"><StatusTag status={c.status} /></td>
@@ -195,14 +195,17 @@ function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: bo
   );
 }
 
-/** A driver update the manager hasn't read yet. Orange when the tow is already on its way. */
-function UpdateTag({ c, className }: { c: Case; className?: string }) {
+/** A driver notice the manager hasn't read yet: what it says, not a tag. Urgent ones in the alert colour. */
+function UpdateLine({ c, className }: { c: Case; className?: string }) {
   const pending = unseenUpdates(c);
   if (!pending.length) return null;
-  if (pending.some((u) => u.urgent)) return <AlertTag className={className}>Aviso urgente</AlertTag>;
+  const last = pending[pending.length - 1];
+  const urgent = pending.some((u) => u.urgent);
+  const text = last.text.length > 70 ? `${last.text.slice(0, 67)}…` : last.text;
+  const label = `${urgent ? 'Aviso urgente' : 'Aviso'} de ${c.contact.name.split(' ')[0]}`;
   return (
-    <span className={clsx('inline-flex items-center rounded-[4px] bg-st-wait-bg px-1.5 text-[12px] font-semibold leading-5 text-st-wait-fg', className)}>
-      Aviso nuevo
+    <span className={clsx('block text-[13px]', className)}>
+      {urgent ? <AlertText>{label}:</AlertText> : <span className="font-semibold text-ink">{label}:</span>} <span className="text-ink">«{text}»</span>
     </span>
   );
 }

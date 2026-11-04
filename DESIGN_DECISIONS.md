@@ -371,3 +371,6 @@ Al completarse, la conductora ve primero «¿Cómo ha ido la asistencia?»: de 1
 
 ### 17h. Avisos con relleno suave, sin borde
 Los avisos (error, éxito, información, neutro) son bloques de color claro sin borde; el icono lleva el color del tono y el texto sigue en tinta oscura para el contraste. El error usa un rojo muy claro y un icono de círculo con exclamación, en lugar del triángulo y la franja coral.
+
+### 17i. Menos etiquetas: la alerta va en el texto
+En la bandeja, cada tarjeta lleva solo la etiqueta de estado. «Fuera de plazo» es texto naranja oscuro con un punto, y un aviso de la conductora aparece como una línea con lo que dice («Aviso urgente de María: «Me he movido…»»), que es más útil que una etiqueta. El bloque del aviso en el detalle es un relleno suave sin borde, como el resto de avisos.
