@@ -11,19 +11,19 @@ export const MAX_DESCRIPTION = 280;
 
 export function validateLocation(c: Pick<Case, 'location'>): DraftErrors {
   const e: DraftErrors = {};
-  if (c.location.address.trim().length < 5) e.address = 'Escribe dónde estás: calle, carretera y kilómetro, o un punto de referencia.';
+  if (c.location.address.trim().length < 5) e.address = 'Tell us where you are: street, road and kilometre, or a landmark.';
   return e;
 }
 
 export function validateDetails(c: Pick<Case, 'incident' | 'contact'>): DraftErrors {
   const e: DraftErrors = {};
-  if (!c.incident.type) e.type = 'Elige qué tipo de incidencia es.';
-  if (!c.incident.canContinue) e.canContinue = 'Indica si el coche puede seguir circulando. Si no lo sabes, elige «No lo sé».';
+  if (!c.incident.type) e.type = 'Choose what kind of problem it is.';
+  if (!c.incident.canContinue) e.canContinue = 'Tell us whether the car can still be driven. If you’re not sure, choose “I don’t know”.';
   const d = c.incident.description.trim();
-  if (d.length < 5) e.description = 'Cuéntanos en pocas palabras qué ha pasado.';
-  else if (d.length > MAX_DESCRIPTION) e.description = `Usa como máximo ${MAX_DESCRIPTION} caracteres.`;
+  if (d.length < 5) e.description = 'Tell us in a few words what happened.';
+  else if (d.length > MAX_DESCRIPTION) e.description = `Use ${MAX_DESCRIPTION} characters at most.`;
   const digits = c.contact.phone.replace(/[^\d]/g, '');
-  if (digits.length < 9 || digits.length > 15) e.phone = 'Escribe un teléfono de al menos 9 cifras para que podamos llamarte.';
+  if (digits.length < 9 || digits.length > 15) e.phone = 'Enter a phone number with at least 9 digits so we can call you.';
   return e;
 }
 

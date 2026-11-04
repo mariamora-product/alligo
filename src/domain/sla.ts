@@ -7,15 +7,15 @@ import type { Case, CaseStatus } from './types';
  * they should come from the insurer's real service levels (see DESIGN_DECISIONS).
  */
 export const STEP_TARGET_MIN: Partial<Record<CaseStatus, number>> = {
-  reviewing: 5,   // from «recibida» until a manager starts reviewing
+  reviewing: 5,   // from «received» until a manager starts reviewing
   assigned: 15,   // from review start until a provider is assigned
   en_route: 10,   // from assignment until the provider leaves
 };
 
 export const TARGET_COPY: Partial<Record<CaseStatus, string>> = {
-  reviewing: 'Normalmente en menos de 5 min',
-  assigned: 'Normalmente en menos de 15 min',
-  en_route: 'Normalmente en menos de 10 min',
+  reviewing: 'Usually within 5 min',
+  assigned: 'Usually within 15 min',
+  en_route: 'Usually within 10 min',
 };
 
 /** When the case entered its current status. */

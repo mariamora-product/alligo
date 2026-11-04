@@ -11,7 +11,7 @@ import { Toaster } from './ui/toast';
 
 /**
  * Two products, two entry points:
- *  - conductor.html → the driver's mobile app (no sign-in: the insurer's link identifies her)
+ *  - driver.html → the driver's mobile app (no sign-in: the insurer's link identifies her)
  *  - index.html     → project entry (choose), the insurer's console (with sign-in) and the split view
  */
 export function App() {
@@ -21,13 +21,13 @@ export function App() {
 
   // Driver screens always live in the driver app's own document.
   useEffect(() => {
-    if (!IS_DRIVER_APP && page === 'conductor') window.location.replace(`./conductor.html#${path}`);
+    if (!IS_DRIVER_APP && page === 'driver') window.location.replace(`./driver.html#${path}`);
   }, [page, path]);
 
   if (IS_DRIVER_APP) return (<><DriverApp /><Toaster /></>);
-  if (page === 'conductor') return null;
-  if (page === 'dividida' && !IS_EMBED) return (<><SplitView /><Toaster /></>);
-  if (page === 'gestor' || IS_EMBED) {
+  if (page === 'driver') return null;
+  if (page === 'split' && !IS_EMBED) return (<><SplitView /><Toaster /></>);
+  if (page === 'console' || IS_EMBED) {
     if (!user) return <Login />;
     return (<><ConsoleShell><ManagerApp /></ConsoleShell><Toaster /></>);
   }

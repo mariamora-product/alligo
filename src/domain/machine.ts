@@ -53,9 +53,9 @@ function statusEvent(at: string, role: Role, from: CaseStatus, to: CaseStatus, t
 /** Pure: returns a new Case or a reason the action is not allowed. */
 export function applyAction(c: Case, action: CaseAction, role: Role, now: Date = new Date()): Result<Case> {
   const t = TRANSITIONS[action.type];
-  if (t.role !== role) return { ok: false, error: `Esta acción no corresponde al rol ${role}.` };
+  if (t.role !== role) return { ok: false, error: `This action doesn’t belong to the ${role} role.` };
   if (!t.from.includes(c.status)) {
-    return { ok: false, error: `No se puede pasar de «${STATUS_COPY[c.status].manager}» a «${STATUS_COPY[t.to].manager}».` };
+    return { ok: false, error: `Can’t go from “${STATUS_COPY[c.status].manager}” to “${STATUS_COPY[t.to].manager}”.` };
   }
 
   const at = now.toISOString();
@@ -64,62 +64,62 @@ export function applyAction(c: Case, action: CaseAction, role: Role, now: Date =
 
   switch (action.type) {
     case 'submit': {
-      if (hasErrors(validateDraft(c))) return { ok: false, error: 'Faltan datos obligatorios en la solicitud.' };
-      timeline.push(statusEvent(at, role, c.status, t.to, 'Solicitud enviada'));
+      if (hasErrors(validateDraft(c))) return { ok: false, error: 'The request is missing required details.' };
+      timeline.push(statusEvent(at, role, c.status, t.to, 'Request sent'));
       return { ok: true, value: { ...base, submittedAt: at, timeline } };
     }
     case 'start_review': {
-      timeline.push(statusEvent(at, role, c.status, t.to, 'Revisión iniciada'));
+      timeline.push(statusEvent(at, role, c.status, t.to, 'Review started'));
       return { ok: true, value: { ...base, timeline } };
     }
     case 'request_information': {
       const message = action.message.trim();
-      if (message.length < 5) return { ok: false, error: 'Escribe qué dato necesitas (mínimo 5 caracteres).' };
+      if (message.length < 5) return { ok: false, error: 'Write what you need to know (5 characters minimum).' };
       if (message.length > MAX_MESSAGE) return { ok: false, error: `El mensaje no puede superar ${MAX_MESSAGE} caracteres.` };
       const clar = { id: `CL-${c.clarifications.length + 1}`, message, requestedAt: at };
-      timeline.push(event(at, role, { kind: 'clarification_requested', text: `Aclaración solicitada: «${message}»`, from: c.status, to: t.to }));
+      timeline.push(event(at, role, { kind: 'clarification_requested', text: `Question sent: “${message}”`, from: c.status, to: t.to }));
       return { ok: true, value: { ...base, clarifications: [...c.clarifications, clar], timeline } };
     }
     case 'answer_information': {
       const answer = action.answer.trim();
-      if (answer.length < 2) return { ok: false, error: 'Escribe una respuesta antes de enviarla.' };
+      if (answer.length < 2) return { ok: false, error: 'Write an answer before sending it.' };
       if (answer.length > MAX_MESSAGE) return { ok: false, error: `La respuesta no puede superar ${MAX_MESSAGE} caracteres.` };
       const open = [...c.clarifications].reverse().find((x) => !x.answeredAt);
-      if (!open) return { ok: false, error: 'No hay ninguna aclaración pendiente.' };
+      if (!open) return { ok: false, error: 'There is no open question.' };
       const clarifications = c.clarifications.map((x) => (x.id === open.id ? { ...x, answer, answeredAt: at } : x));
-      timeline.push(event(at, role, { kind: 'clarification_answered', text: `Respuesta: «${answer}»`, from: c.status, to: t.to }));
+      timeline.push(event(at, role, { kind: 'clarification_answered', text: `Answer: “${answer}”`, from: c.status, to: t.to }));
       return { ok: true, value: { ...base, clarifications, timeline } };
     }
     case 'assign': {
-      if (c.assignment) return { ok: false, error: 'Este expediente ya tiene un proveedor asignado.' };
-      if (!action.providerId) return { ok: false, error: 'Elige un proveedor.' };
+      if (c.assignment) return { ok: false, error: 'This case already has a provider assigned.' };
+      if (!action.providerId) return { ok: false, error: 'Choose a provider.' };
       const mins = action.etaMinutes;
       if (mins != null && (!Number.isFinite(mins) || mins < 5 || mins > 240)) {
-        return { ok: false, error: 'La estimación debe estar entre 5 y 240 minutos.' };
+        return { ok: false, error: 'The estimate must be between 5 and 240 minutes.' };
       }
       const eta = mins != null ? new Date(now.getTime() + mins * 60_000).toISOString() : undefined;
       const assignment = { providerId: action.providerId, providerName: action.providerName, assignedAt: at, eta, taxi: !!action.taxi, crew: crewFor(action.providerId, c.id) };
       timeline.push(event(at, role, {
         kind: 'assigned', from: c.status, to: t.to,
-        text: `Asignado a ${action.providerName}${mins != null ? ` · llegada estimada en ${mins} min` : ' · sin estimación'}${action.taxi ? ` · ${taxiLabel(c).toLowerCase()} para los ocupantes` : ''}`,
+        text: `Assigned to ${action.providerName}${mins != null ? ` · estimated arrival in ${mins} min` : ' · no estimate'}${action.taxi ? ` · ${taxiLabel(c).toLowerCase()} for the passengers` : ''}`,
       }));
       return { ok: true, value: { ...base, assignment, timeline, searching: undefined } };
     }
     case 'mark_en_route': {
-      timeline.push(statusEvent(at, role, c.status, t.to, 'Asistencia en camino'));
+      timeline.push(statusEvent(at, role, c.status, t.to, 'Help on the way'));
       return { ok: true, value: { ...base, timeline } };
     }
     case 'complete': {
-      timeline.push(statusEvent(at, role, c.status, t.to, 'Atención completada'));
+      timeline.push(statusEvent(at, role, c.status, t.to, 'Service completed'));
       return { ok: true, value: { ...base, timeline } };
     }
     case 'withdraw':
     case 'cancel': {
       const reason = action.reason.trim();
-      if (reason.length < 2) return { ok: false, error: 'Indica el motivo.' };
-      if (reason.length > MAX_MESSAGE) return { ok: false, error: `Usa como máximo ${MAX_MESSAGE} caracteres.` };
-      const who = action.type === 'withdraw' ? 'La conductora ya no necesita ayuda' : 'Cancelada por el gestor';
-      timeline.push(statusEvent(at, role, c.status, t.to, `${who}: «${reason}»`));
+      if (reason.length < 2) return { ok: false, error: 'Give a reason.' };
+      if (reason.length > MAX_MESSAGE) return { ok: false, error: `Use ${MAX_MESSAGE} characters at most.` };
+      const who = action.type === 'withdraw' ? 'The driver no longer needs help' : 'Cancelled by the agent';
+      timeline.push(statusEvent(at, role, c.status, t.to, `${who}: “${reason}”`));
       return {
         ok: true,
         value: { ...base, timeline, searching: undefined, cancellation: { by: role, reason, at, afterAssignment: !!c.assignment } },

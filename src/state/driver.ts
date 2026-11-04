@@ -61,7 +61,7 @@ export const driverActions = {
     await new Promise((r) => setTimeout(r, Math.min(400, demoStore.get().latencyMs)));
     if (consume('failNextPhoto')) {
       track('photo_upload_failed', { stage: 'draft' });
-      throw new PhotoError('No se ha podido guardar la foto. Tu solicitud no cambia; puedes intentarlo de nuevo.');
+      throw new PhotoError('We couldn’t save the photo. Your request hasn’t changed; you can try again.');
     }
     const id = `PH-${uid()}`;
     await putPhotoBlob(id, blob);
@@ -108,7 +108,7 @@ export const driverActions = {
     const blob = await downscaleImage(file);
     if (consume('failNextPhoto')) {
       track('photo_upload_failed', { stage: 'case' });
-      throw new PhotoError('No se ha podido subir la foto. El estado de tu solicitud no cambia; puedes intentarlo de nuevo.');
+      throw new PhotoError('We couldn’t upload the photo. Your request hasn’t changed; you can try again.');
     }
     const id = `PH-${uid()}`;
     await putPhotoBlob(id, blob);

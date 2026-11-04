@@ -29,7 +29,7 @@ export function PhotoThumb({ photo, className, alt }: { photo: PhotoRef; classNa
     return (
       <div className={clsx('flex flex-col items-center justify-center gap-1 bg-soft p-2 text-center text-[12px] text-ink-2', className)}>
         <IconCamera size={18} />
-        <span>Imagen no disponible en este navegador</span>
+        <span>Image not available in this browser</span>
       </div>
     );
   }

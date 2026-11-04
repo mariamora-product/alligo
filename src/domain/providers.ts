@@ -6,23 +6,23 @@ import type { Crew, Provider } from './types';
  * so the same case always shows the same driver and truck.
  */
 export const PROVIDERS: Provider[] = [
-  { id: 'PR-1', name: 'Grúas Norte Madrid', simulated: true },
-  { id: 'PR-2', name: 'Asistencia Centro 24 h', simulated: true },
-  { id: 'PR-3', name: 'Remolques del Sur', simulated: true },
+  { id: 'PR-1', name: 'North Madrid Towing', simulated: true },
+  { id: 'PR-2', name: 'Central 24h Assistance', simulated: true },
+  { id: 'PR-3', name: 'South Recovery', simulated: true },
 ];
 
 const CREWS: Record<string, Crew[]> = {
   'PR-1': [
-    { driverName: 'Antonio R.', truckPlate: '7421 KXB', truckType: 'Grúa plataforma' },
-    { driverName: 'Sergio M.', truckPlate: '3308 LGC', truckType: 'Grúa plataforma' },
+    { driverName: 'Antonio R.', truckPlate: '7421 KXB', truckType: 'Flatbed tow truck' },
+    { driverName: 'Sergio M.', truckPlate: '3308 LGC', truckType: 'Flatbed tow truck' },
   ],
   'PR-2': [
-    { driverName: 'Lorena P.', truckPlate: '5190 KTD', truckType: 'Vehículo taller' },
-    { driverName: 'Óscar V.', truckPlate: '2264 LFR', truckType: 'Grúa plataforma' },
+    { driverName: 'Lorena P.', truckPlate: '5190 KTD', truckType: 'Mobile repair van' },
+    { driverName: 'Óscar V.', truckPlate: '2264 LFR', truckType: 'Flatbed tow truck' },
   ],
   'PR-3': [
-    { driverName: 'Manuel G.', truckPlate: '8815 KSN', truckType: 'Grúa plataforma' },
-    { driverName: 'Rocío T.', truckPlate: '4402 LHJ', truckType: 'Grúa de arrastre' },
+    { driverName: 'Manuel G.', truckPlate: '8815 KSN', truckType: 'Flatbed tow truck' },
+    { driverName: 'Rocío T.', truckPlate: '4402 LHJ', truckType: 'Wheel-lift tow truck' },
   ],
 };
 

@@ -4,7 +4,7 @@
  * a demo or in tests. A real product would forward them to an analytics API.
  *
  * Which future metric each event feeds (with its denominator) is documented in
- * DESIGN_DECISIONS.md → «Medición».
+ * DESIGN_DECISIONS.md → «Measurement».
  */
 export type AnalyticsEvent =
   | 'request_started'

@@ -17,15 +17,15 @@ import { Button, StatusTag, Select, inputCls, AlertText } from '../../ui/primiti
 
 type Filter = 'open' | 'all' | CaseStatus;
 const FILTERS: Array<{ value: Filter; label: string }> = [
-  { value: 'open', label: 'Abiertas' },
-  { value: 'all', label: 'Todas' },
+  { value: 'open', label: 'Open' },
+  { value: 'all', label: 'All' },
   ...(['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route', 'completed', 'cancelled'] as CaseStatus[]).map((s) => ({ value: s, label: STATUS_COPY[s].manager })),
 ];
 
 const normalise = (s: string) => s.toLowerCase().replace(/[\s-]/g, '');
 
 export type SortMode = 'urgent' | 'old' | 'new';
-const SORT_SUMMARY: Record<SortMode, string> = { urgent: 'las más urgentes primero', old: 'las más antiguas primero', new: 'las más nuevas primero' };
+const SORT_SUMMARY: Record<SortMode, string> = { urgent: 'most urgent first', old: 'oldest first', new: 'newest first' };
 
 export function useInboxFilters() {
   const [query, setQuery] = useState('');
@@ -57,40 +57,40 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
   return (
     <section aria-labelledby="inbox-h" className="flex min-h-0 flex-col">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-        <h1 id="inbox-h" className="text-[28px] font-bold leading-9">Solicitudes</h1>
+        <h1 id="inbox-h" className="text-[28px] font-bold leading-9">Requests</h1>
         <p className="text-[15px] text-ink-2">
-          {unreviewed === 0 ? 'Todas las solicitudes recibidas están en revisión o atendidas.' : `${unreviewed} sin revisar`}
+          {unreviewed === 0 ? 'Every received request is in review or handled.' : `${unreviewed} not reviewed`}
         </p>
       </div>
 
       <div className={clsx('mt-4 grid grid-cols-2 gap-3', !compact && 'sm:grid-cols-[minmax(0,1fr)_240px_240px]')}>
         <div className={clsx('col-span-2', !compact && 'sm:col-span-1')}>
-          <label htmlFor="q" className="mb-1.5 block text-[14px] font-semibold">Buscar por expediente o matrícula</label>
+          <label htmlFor="q" className="mb-1.5 block text-[14px] font-semibold">Search by case or plate</label>
           <div className="relative">
             <IconSearch size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
-            <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="AG-0141 o 4821 LKM"
+            <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="AG-0141 or 4821 LKM"
               className={clsx(inputCls(), 'min-h-12 pl-10')} />
           </div>
         </div>
-        <Select label="Estado" value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
+        <Select label="Status" value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
           {FILTERS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Select>
         {/* Also on phones, where there are cards instead of a sortable column. */}
-        <Select label="Primero" value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
-          <option value="urgent">Más urgentes</option>
-          <option value="old">Más antiguas</option>
-          <option value="new">Más nuevas</option>
+        <Select label="Show first" value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
+          <option value="urgent">Most urgent</option>
+          <option value="old">Oldest</option>
+          <option value="new">Newest</option>
         </Select>
       </div>
 
       <p className="mt-3 text-[14px] text-ink-2" aria-live="polite">
-        {rows.length} {rows.length === 1 ? 'expediente' : 'expedientes'} · {SORT_SUMMARY[sort]}
+        {rows.length} {rows.length === 1 ? 'case' : 'cases'} · {SORT_SUMMARY[sort]}
       </p>
 
       {rows.length === 0 ? (
         <div className="mt-3 rounded-[var(--radius-ui)] border border-dashed border-line-strong bg-surface p-8 text-center">
-          <p className="font-semibold">{query ? `Ningún expediente coincide con «${query}».` : 'No hay expedientes con este estado.'}</p>
-          <Button variant="secondary" className="mt-3" onClick={() => { setQuery(''); setFilter('open'); }}>Quitar filtros</Button>
+          <p className="font-semibold">{query ? `No case matches “${query}”.` : 'No cases with this status.'}</p>
+          <Button variant="secondary" className="mt-3" onClick={() => { setQuery(''); setFilter('open'); }}>Clear filters</Button>
         </div>
       ) : (
         <>
@@ -99,19 +99,19 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
         </ul>
         <div className={clsx('mt-2 overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface scrollbar-thin', !compact && 'max-md:hidden')}>
           <table className="w-full border-collapse text-left text-[15px]">
-            <caption className="sr-only">Expedientes de Mutua Solana. Usa la cabecera Antigüedad para cambiar el orden.</caption>
+            <caption className="sr-only">Solana Mutual cases. Use the Age header to change the order.</caption>
             <thead className="border-b border-line bg-soft text-[13px] text-ink-2">
               <tr>
-                <th scope="col" className="px-3 py-2 font-semibold">Expediente</th>
+                <th scope="col" className="px-3 py-2 font-semibold">Case</th>
                 <th scope="col" aria-sort={sort === 'urgent' ? undefined : sort === 'old' ? 'descending' : 'ascending'} className="px-1 py-1 font-semibold">
                   <button onClick={() => setSort(sort === 'old' ? 'new' : 'old')} className="inline-flex min-h-11 items-center gap-1 rounded-[6px] px-2 hover:bg-line">
-                    Antigüedad <IconChevronDown size={16} className={clsx(sort === 'urgent' && 'opacity-40', sort === 'new' && 'rotate-180')} />
-                    <span className="sr-only">, cambiar orden</span>
+                    Age <IconChevronDown size={16} className={clsx(sort === 'urgent' && 'opacity-40', sort === 'new' && 'rotate-180')} />
+                    <span className="sr-only">, change order</span>
                   </button>
                 </th>
-                {!compact && <th scope="col" className="px-3 py-2 font-semibold">Vehículo</th>}
-                {!compact && <th scope="col" className="px-3 py-2 font-semibold">Incidencia</th>}
-                <th scope="col" className="px-3 py-2 font-semibold">Estado</th>
+                {!compact && <th scope="col" className="px-3 py-2 font-semibold">Vehicle</th>}
+                {!compact && <th scope="col" className="px-3 py-2 font-semibold">Problem</th>}
+                <th scope="col" className="px-3 py-2 font-semibold">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -131,12 +131,12 @@ function CardRow({ c, now }: { c: Case; now: number }) {
   const taxi = taxiSuggested(c).suggested;
   return (
     <li>
-      <Link to={`/gestor/${c.id}`}
+      <Link to={`/console/${c.id}`}
         className={clsx('block rounded-[var(--radius-ui)] border bg-surface p-4 hover:bg-soft', isFresh ? 'border-coral shadow-[inset_4px_0_0_var(--color-coral)]' : 'border-line')}>
         <span className="flex items-start justify-between gap-3">
           <span className="flex items-center gap-2">
             <span className={clsx('tabular', c.status === 'submitted' ? 'font-bold' : 'font-semibold')}>{c.id}</span>
-            {isFresh && <span className="rounded-[4px] bg-coral px-1.5 text-[12px] font-semibold text-on-coral">Nueva</span>}
+            {isFresh && <span className="rounded-[4px] bg-coral px-1.5 text-[12px] font-semibold text-on-coral">New</span>}
           </span>
           <StatusTag status={c.status} />
         </span>
@@ -147,10 +147,10 @@ function CardRow({ c, now }: { c: Case; now: number }) {
           <span className="tabular">{fmtAge(c.submittedAt ?? c.createdAt, now)}</span>
           {c.incident.canContinue && <span>{CAN_CONTINUE_LABEL[c.incident.canContinue]}</span>}
           {taxi && <span className="font-medium text-ink">{occupantsLabel(c)}</span>}
-          {c.photos.length > 0 && <span>{c.photos.length === 1 ? '1 foto' : `${c.photos.length} fotos`}</span>}
-          {isOverdue(c, now) && <AlertText>{isTowLate(c, now) ? 'Grúa con retraso' : 'Fuera de plazo'}</AlertText>}
-          {c.searching && c.status === 'reviewing' && <span className="font-medium text-ink">Buscando proveedor</span>}
-          {c.policy.coverage && !policyActive(c.policy) && <AlertText>Póliza vencida</AlertText>}
+          {c.photos.length > 0 && <span>{c.photos.length === 1 ? '1 photo' : `${c.photos.length} photos`}</span>}
+          {isOverdue(c, now) && <AlertText>{isTowLate(c, now) ? 'Tow running late' : 'Overdue'}</AlertText>}
+          {c.searching && c.status === 'reviewing' && <span className="font-medium text-ink">Looking for a provider</span>}
+          {c.policy.coverage && !policyActive(c.policy) && <AlertText>Policy expired</AlertText>}
         </span>
         <UpdateLine c={c} className="mt-2" />
       </Link>
@@ -162,20 +162,20 @@ function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: bo
   const unreviewed = c.status === 'submitted';
   const isFresh = useFreshIds().includes(c.id);
   return (
-    <tr onClick={() => navigate(`/gestor/${c.id}`)}
+    <tr onClick={() => navigate(`/console/${c.id}`)}
       className={clsx('cursor-pointer border-b border-line last:border-0 hover:bg-soft', selected && 'bg-soft shadow-[inset_4px_0_0_var(--color-indigo)]', isFresh && !selected && 'anim-in bg-soft shadow-[inset_4px_0_0_var(--color-coral)]')}>
       <td className="px-3 py-3 align-top">
-        <Link to={`/gestor/${c.id}`} aria-current={selected ? 'page' : undefined} onClick={(e) => e.stopPropagation()}
+        <Link to={`/console/${c.id}`} aria-current={selected ? 'page' : undefined} onClick={(e) => e.stopPropagation()}
           className={clsx('tabular underline-offset-2 hover:underline', unreviewed ? 'font-bold' : 'font-semibold')}>
           {c.id}
         </Link>
-        {isFresh && <span className="ml-2 inline-flex items-center gap-1 rounded-[4px] bg-coral px-1.5 text-[12px] font-semibold text-on-coral">Nueva</span>}
+        {isFresh && <span className="ml-2 inline-flex items-center gap-1 rounded-[4px] bg-coral px-1.5 text-[12px] font-semibold text-on-coral">New</span>}
         {compact && <span className="block text-[13px] text-ink-2 tabular">{c.vehicle.plate}</span>}
       </td>
       <td className="whitespace-nowrap px-3 py-3 align-top tabular">
         {fmtAge(c.submittedAt ?? c.createdAt, now)}
-        {isOverdue(c, now) && <div className="mt-1 text-[13px]"><AlertText>{isTowLate(c, now) ? 'Grúa con retraso' : 'Fuera de plazo'}</AlertText></div>}
-        {c.searching && c.status === 'reviewing' && <div className="mt-1 text-[13px] font-medium">Buscando proveedor</div>}
+        {isOverdue(c, now) && <div className="mt-1 text-[13px]"><AlertText>{isTowLate(c, now) ? 'Tow running late' : 'Overdue'}</AlertText></div>}
+        {c.searching && c.status === 'reviewing' && <div className="mt-1 text-[13px] font-medium">Looking for a provider</div>}
       </td>
       {!compact && (
         <td className="px-3 py-3 align-top">
@@ -189,8 +189,8 @@ function Row({ c, now, compact, selected }: { c: Case; now: number; compact?: bo
           <span className="flex items-center gap-2 text-[13px] text-ink-2">
             {c.incident.canContinue && CAN_CONTINUE_LABEL[c.incident.canContinue]}
             {taxiSuggested(c).suggested && <span className="font-medium text-ink">{occupantsLabel(c)}</span>}
-            {c.photos.length > 0 && <span>{c.photos.length === 1 ? '1 foto' : `${c.photos.length} fotos`}</span>}
-            {c.policy.coverage && !policyActive(c.policy) && <AlertText>Póliza vencida</AlertText>}
+            {c.photos.length > 0 && <span>{c.photos.length === 1 ? '1 photo' : `${c.photos.length} photos`}</span>}
+            {c.policy.coverage && !policyActive(c.policy) && <AlertText>Policy expired</AlertText>}
           </span>
           <UpdateLine c={c} className="mt-1" />
         </td>
@@ -207,10 +207,10 @@ function UpdateLine({ c, className }: { c: Case; className?: string }) {
   const last = pending[pending.length - 1];
   const urgent = pending.some((u) => u.urgent);
   const text = last.text.length > 70 ? `${last.text.slice(0, 67)}…` : last.text;
-  const label = `${urgent ? 'Aviso urgente' : 'Aviso'} de ${c.contact.name.split(' ')[0]}`;
+  const label = `${urgent ? 'Urgent notice' : 'Notice'} from ${c.contact.name.split(' ')[0]}`;
   return (
     <span className={clsx('block text-[13px]', className)}>
-      {urgent ? <AlertText>{label}:</AlertText> : <span className="font-semibold text-ink">{label}:</span>} <span className="text-ink">«{text}»</span>
+      {urgent ? <AlertText>{label}:</AlertText> : <span className="font-semibold text-ink">{label}:</span>} <span className="text-ink">“{text}”</span>
     </span>
   );
 }

@@ -308,7 +308,7 @@ export function VisuallyHidden({ children }: { children: ReactNode }) {
 
 /**
  * Something that needs attention, said in the text itself rather than as one more tag:
- * an orange dot + dark-orange words (6:1 on white). Used for «Fuera de plazo» and driver notices.
+ * an orange dot + dark-orange words (6:1 on white). Used for «Overdue» and driver notices.
  */
 export function AlertText({ children, className }: { children: ReactNode; className?: string }) {
   return (

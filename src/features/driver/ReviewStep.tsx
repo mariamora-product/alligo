@@ -22,8 +22,8 @@ function Block({ title, edit, children }: { title: string; edit?: string; childr
         <h2 className="text-[17px] font-bold">{title}</h2>
         {edit && (
           <Link to={edit} className="-mr-2 inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-ui)] px-2 text-[15px] font-semibold hover:bg-soft"
-            aria-label={`Editar ${title.toLowerCase()}`}>
-            <IconEdit size={18} /> Editar
+            aria-label={`Edit ${title.toLowerCase()}`}>
+            <IconEdit size={18} /> Edit
           </Link>
         )}
       </div>
@@ -54,7 +54,7 @@ export function ReviewStep() {
     setState('sending');
     try {
       const c = await driverActions.submit();
-      navigate(`/conductor/expediente/${c.id}`, { replace: true });
+      navigate(`/driver/case/${c.id}`, { replace: true });
     } catch {
       track('submit_failed', { attempt: attempts.current });
       setState('failed');
@@ -63,53 +63,53 @@ export function ReviewStep() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <Stepper current="revisar" />
-      <PageHeading>Revisa y envía</PageHeading>
+      <Stepper current="review" />
+      <PageHeading>Check and send</PageHeading>
 
       {lapsed && (
-        <Notice tone="neutral" className="mb-4" title="Tu póliza está vencida">
-          Envía la solicitud igualmente: Mutua Solana te dirá si está cubierta o si tiene coste antes de mandar la grúa.
+        <Notice tone="neutral" className="mb-4" title="Your policy has expired">
+          Send the request anyway: Solana Mutual will tell you whether it’s covered or has a cost before sending the tow.
         </Notice>
       )}
       {missing && (
-        <Notice tone="error" className="mb-4" title="Falta algún dato">
+        <Notice tone="error" className="mb-4" title="Something is missing">
           <ul className="mt-1 list-disc pl-5">
-            {errors.address && <li><Link to="/conductor/solicitud/ubicacion" className="underline">Añade dónde estás</Link></li>}
+            {errors.address && <li><Link to="/driver/request/location" className="underline">Add where you are</Link></li>}
             {(errors.type || errors.canContinue || errors.description || errors.phone) && (
-              <li><Link to="/conductor/solicitud/detalles" className="underline">Completa qué ha pasado y el teléfono</Link></li>
+              <li><Link to="/driver/request/details" className="underline">Complete what happened and your phone</Link></li>
             )}
           </ul>
         </Notice>
       )}
 
       <div>
-        <Block title="Ubicación" edit="/conductor/solicitud/ubicacion">
-          <p>{location.address || <span className="text-ink-2">Sin indicar</span>}</p>
+        <Block title="Location" edit="/driver/request/location">
+          <p>{location.address || <span className="text-ink-2">Not given</span>}</p>
           {location.reference && <p className="text-ink-2">{location.reference}</p>}
         </Block>
-        <Block title="Qué ha pasado" edit="/conductor/solicitud/detalles">
+        <Block title="What happened" edit="/driver/request/details">
           <p>
-            {incident.type ? INCIDENT_LABEL[incident.type] : 'Sin indicar'}
+            {incident.type ? INCIDENT_LABEL[incident.type] : 'Not given'}
             {incident.canContinue && ` · ${CAN_CONTINUE_LABEL[incident.canContinue]}`}
           </p>
           <p>{occupantsLabel(draft)}</p>
           {incident.description && <p className="text-ink-2">{incident.description}</p>}
         </Block>
-        <Block title="Contacto" edit="/conductor/solicitud/detalles">
+        <Block title="Contact" edit="/driver/request/details">
           <p className="tabular">{contact.phone}</p>
         </Block>
-        <Block title="Fotos" edit="/conductor/solicitud/fotos">
+        <Block title="Photos" edit="/driver/request/photos">
           {photos.length ? (
             <ul className="mt-1 flex flex-wrap gap-2">
               {photos.map((p) => (
-                <li key={p.id}><PhotoThumb photo={p} className="size-16 rounded-[6px]" alt={`Foto: ${PHOTO_VIEW_LABEL[p.view]}`} /></li>
+                <li key={p.id}><PhotoThumb photo={p} className="size-16 rounded-[6px]" alt={`Photo: ${PHOTO_VIEW_LABEL[p.view]}`} /></li>
               ))}
             </ul>
           ) : (
-            <p className="text-ink-2">Sin fotos. Puedes añadirlas después de enviar.</p>
+            <p className="text-ink-2">No photos. You can add them after sending.</p>
           )}
         </Block>
-        <Block title="Vehículo y póliza">
+        <Block title="Car and policy">
           <p>{vehicle.make} {vehicle.model} · <span className="tabular">{vehicle.plate}</span></p>
           <p className="text-ink-2">{policy.insurer} · <span className="tabular">{policy.number}</span></p>
         </Block>
@@ -119,23 +119,23 @@ export function ReviewStep() {
 
       <ActionBar>
         {queued && (
-          <Notice tone="info" live="polite" title="Sin conexión. Tu solicitud está guardada.">
-            Se enviará sola en cuanto el móvil recupere la señal; no hace falta que hagas nada.
-            Si es urgente y puedes llamar, marca el <a className="font-semibold underline" href={`tel:${INSURER_PHONE.replace(/\s/g, '')}`}>{INSURER_PHONE}</a>.
+          <Notice tone="info" live="polite" title="No connection. Your request is saved.">
+            It will send itself as soon as your phone gets a signal back; you don’t need to do anything.
+            If it’s urgent and you can call, dial <a className="font-semibold underline" href={`tel:${INSURER_PHONE.replace(/\s/g, '')}`}>{INSURER_PHONE}</a>.
           </Notice>
         )}
         {state === 'failed' && !queued && (
-          <Notice tone="error" title="No se ha enviado. Tus datos siguen guardados.">
-            Vuelve a intentarlo. No se creará una solicitud duplicada.
+          <Notice tone="error" title="It wasn’t sent. Your details are still saved.">
+            Try again. A duplicate request won’t be created.
           </Notice>
         )}
         {queued ? (
           <Button variant="secondary" size="lg" block disabled>
-            <Spinner /> Esperando señal…
+            <Spinner /> Waiting for signal…
           </Button>
         ) : (
           <Button variant="primary" size="lg" block icon={<IconSend />} loading={state === 'sending'} disabled={missing} onClick={send}>
-            {state === 'sending' ? 'Enviando…' : state === 'failed' ? 'Reintentar el envío' : 'Enviar solicitud de asistencia'}
+            {state === 'sending' ? 'Sending…' : state === 'failed' ? 'Try sending again' : 'Send help request'}
           </Button>
         )}
       </ActionBar>

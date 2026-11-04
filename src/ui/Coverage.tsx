@@ -11,9 +11,9 @@ export function CoverageSummary({ policy, compact = false, hideValidity = false 
   return (
     <div className={clsx(compact ? 'text-[14px]' : 'text-[15px]')}>
       <p hidden={hideValidity} className={clsx(active ? 'text-ink-2' : 'font-medium text-danger')}>
-        {active ? `En vigor hasta el ${fmtPolicyDate(policy.validUntil)}` : `Vencida el ${fmtPolicyDate(policy.validUntil)}`}
+        {active ? `Valid until ${fmtPolicyDate(policy.validUntil)}` : `Expired on ${fmtPolicyDate(policy.validUntil)}`}
       </p>
-      <ul className={clsx(!hideValidity && 'mt-2', 'flex flex-col gap-1.5')} aria-label="Qué incluye la asistencia">
+      <ul className={clsx(!hideValidity && 'mt-2', 'flex flex-col gap-1.5')} aria-label="What your roadside cover includes">
         {lines.map((l, i) => (
           <li key={l} className={clsx('flex items-start gap-2', !included[i] && 'text-ink-2')}>
             {included[i]

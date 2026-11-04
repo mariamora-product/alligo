@@ -7,7 +7,7 @@ import { toast } from '../../ui/toast';
 
 /**
  * What changed on the driver's side while the console is open. New requests
- * stay marked «Nueva» until the manager opens them; answers and photos get a
+ * stay marked «New» until the manager opens them; answers and photos get a
  * short notice. Nothing is announced on first load: only real-time changes.
  */
 const freshStore = createStore<{ ids: string[] }>(() => ({ ids: [] }));
@@ -26,17 +26,17 @@ export function useDriverActivity() {
       if (!old) {
         if (c.status === 'draft') continue;
         freshStore.set((s) => ({ ids: [...s.ids, c.id] }));
-        toast(`Nueva solicitud ${c.id} · ${c.incident.type ? INCIDENT_LABEL[c.incident.type] : ''} · ${c.vehicle.plate}`, 'info');
+        toast(`New request ${c.id} · ${c.incident.type ? INCIDENT_LABEL[c.incident.type] : ''} · ${c.vehicle.plate}`, 'info');
         continue;
       }
       if (old.status !== 'cancelled' && c.status === 'cancelled' && c.cancellation?.by === 'conductor') {
-        toast(`${c.id}: ${c.contact.name.split(' ')[0]} ya no necesita ayuda${c.assignment ? `. Avisa a ${c.assignment.providerName}` : ''}`, 'info');
+        toast(`${c.id}: ${c.contact.name.split(' ')[0]} no longer needs help${c.assignment ? `. Let ${c.assignment.providerName} know` : ''}`, 'info');
       }
-      if (old.status === 'needs_information' && c.status === 'reviewing') toast(`${c.id}: ${c.contact.name.split(' ')[0]} ha respondido`, 'info');
+      if (old.status === 'needs_information' && c.status === 'reviewing') toast(`${c.id}: ${c.contact.name.split(' ')[0]} has replied`, 'info');
       const newPhotos = c.photos.filter((p) => p.addedBy === 'conductor' && !old.photos.some((o) => o.id === p.id)).length;
       const newUpdates = (c.updates ?? []).filter((u) => !old.updates?.some((o) => o.id === u.id));
-      for (const u of newUpdates) toast(`${c.id}${u.urgent ? ' · urgente' : ''}: ${c.contact.name.split(' ')[0]} avisa «${u.text.length > 60 ? `${u.text.slice(0, 57)}…` : u.text}»`, 'info');
-      if (newPhotos) toast(`${c.id}: ${newPhotos === 1 ? 'nueva foto' : `${newPhotos} fotos nuevas`}`, 'info');
+      for (const u of newUpdates) toast(`${c.id}${u.urgent ? ' · urgent' : ''}: ${c.contact.name.split(' ')[0]} says “${u.text.length > 60 ? `${u.text.slice(0, 57)}…` : u.text}”`, 'info');
+      if (newPhotos) toast(`${c.id}: ${newPhotos === 1 ? 'new photo' : `${newPhotos} new photos`}`, 'info');
     }
   }, [cases]);
 }

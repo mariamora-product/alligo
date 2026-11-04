@@ -14,192 +14,192 @@ async function fresh(page: Page) {
 }
 
 async function signIn(page: Page) {
-  await expect(page.getByRole('heading', { name: 'Consola de asistencia' })).toBeVisible();
-  await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page.getByRole('heading', { name: 'Solicitudes' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Assistance console' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('heading', { name: 'Requests' })).toBeVisible();
 }
 
 async function fillRequest(driver: Page, opts: { photo: boolean; family?: boolean }) {
-  await driver.getByRole('button', { name: 'Necesito asistencia' }).click();
-  await driver.getByRole('button', { name: /No, necesito ayuda con el vehículo/ }).click();
-  await driver.getByLabel('Dirección o punto kilométrico').fill('A-6, km 23, sentido Madrid');
-  await driver.getByRole('button', { name: 'Continuar' }).click();
-  await driver.getByRole('radio', { name: /Avería/ }).check();
-  await driver.getByRole('group', { name: '¿El coche puede seguir circulando?' }).getByRole('radio', { name: 'No', exact: true }).check();
+  await driver.getByRole('button', { name: 'I need help' }).click();
+  await driver.getByRole('button', { name: /No, I need help with the car/ }).click();
+  await driver.getByLabel('Address or kilometre point').fill('A-6, km 23, towards Madrid');
+  await driver.getByRole('button', { name: 'Continue' }).click();
+  await driver.getByRole('radio', { name: /Breakdown/ }).check();
+  await driver.getByRole('group', { name: 'Can the car still be driven?' }).getByRole('radio', { name: 'No', exact: true }).check();
   if (opts.family) {
-    await driver.getByRole('button', { name: 'Una persona más' }).click();
-    await driver.getByRole('button', { name: 'Una persona más' }).click();
-    await driver.getByRole('checkbox', { name: /Viajan niños que necesitan sillita/ }).check();
-    await driver.getByRole('button', { name: 'Un niño más' }).click();
+    await driver.getByRole('button', { name: 'One more person' }).click();
+    await driver.getByRole('button', { name: 'One more person' }).click();
+    await driver.getByRole('checkbox', { name: /Children who need a child seat/ }).check();
+    await driver.getByRole('button', { name: 'One more child' }).click();
   }
-  await driver.getByLabel('Cuéntanos brevemente qué ha pasado').fill('El motor se ha parado y no arranca.');
-  await driver.getByRole('button', { name: 'Continuar' }).click();
-  await expect(driver.getByRole('heading', { name: 'Fotos del vehículo' })).toBeVisible();
+  await driver.getByLabel('Briefly tell us what happened').fill('The engine stopped and won’t start.');
+  await driver.getByRole('button', { name: 'Continue' }).click();
+  await expect(driver.getByRole('heading', { name: 'Photos of the car' })).toBeVisible();
   if (opts.photo) {
     await driver.locator('input[type=file]').first().setInputFiles(PHOTO);
-    await expect(driver.getByRole('button', { name: 'Sustituir foto: Daño o avería de cerca' })).toBeVisible();
-    await driver.getByRole('button', { name: 'Continuar con 1 foto' }).click();
+    await expect(driver.getByRole('button', { name: 'Replace photo: Close-up of the damage' })).toBeVisible();
+    await driver.getByRole('button', { name: 'Continue with 1 photo' }).click();
   } else {
-    await driver.getByRole('button', { name: 'Añadir más tarde' }).click();
+    await driver.getByRole('button', { name: 'Add them later' }).click();
   }
-  await expect(driver.getByRole('heading', { name: 'Revisa y envía' })).toBeVisible();
+  await expect(driver.getByRole('heading', { name: 'Check and send' })).toBeVisible();
 }
 
-test('recorrido de aceptación: conductora y gestor sobre el mismo expediente', async ({ context, page }) => {
+test('acceptance path: driver and agent on the same case', async ({ context, page }) => {
   await fresh(page);
   // Manager tab is open *before* the driver submits: the case must arrive live.
   const manager = page;
   await manager.setViewportSize({ width: 1440, height: 900 });
-  await manager.goto('/index.html#/gestor');
+  await manager.goto('/index.html#/console');
   await signIn(manager);
 
   const driver = await context.newPage();
   await driver.setViewportSize(MOBILE);
-  await driver.goto('/conductor.html#/conductor');
+  await driver.goto('/driver.html#/driver');
   await fillRequest(driver, { photo: true, family: true });
-  await expect(driver.getByText('3 personas, 2 niños con sillita')).toBeVisible();
+  await expect(driver.getByText('3 people, 2 children in a child seat')).toBeVisible();
 
   // The draft is not in the console before sending.
   await expect(manager.getByRole('link', { name: 'AG-0141' })).toHaveCount(0);
 
-  await driver.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click();
-  await expect(driver.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
+  await driver.getByRole('button', { name: 'Send help request' }).click();
+  await expect(driver.getByRole('heading', { name: /Request received/ })).toBeVisible();
   await expect(driver.getByText('AG-0141')).toBeVisible();
-  await expect(driver.getByText('Asistencia asignada')).toHaveCount(1); // only as a pending step, not as status
-  await expect(driver.getByRole('heading', { name: 'Tu asistencia' })).toHaveCount(0);
+  await expect(driver.getByText('Help assigned')).toHaveCount(1); // only as a pending step, not as status
+  await expect(driver.getByRole('heading', { name: 'Your tow' })).toHaveCount(0);
 
   // Manager receives it without reloading, marked as new and announced.
-  await expect(manager.getByText(/Nueva solicitud AG-0141/)).toBeVisible();
-  await expect(manager.getByRole('row', { name: /AG-0141/ }).getByText('Nueva', { exact: true })).toBeVisible();
+  await expect(manager.getByText(/New request AG-0141/)).toBeVisible();
+  await expect(manager.getByRole('row', { name: /AG-0141/ }).getByText('New', { exact: true })).toBeVisible();
   await manager.getByRole('link', { name: 'AG-0141' }).click();
-  await manager.getByRole('button', { name: 'Iniciar revisión' }).click();
-  await expect(driver.getByRole('heading', { name: /Estamos revisando tu solicitud/ })).toBeVisible();
+  await manager.getByRole('button', { name: 'Start review' }).click();
+  await expect(driver.getByRole('heading', { name: /We’re reviewing your request/ })).toBeVisible();
 
-  await manager.getByLabel('Pregunta', { exact: true }).fill('¿En qué sentido de la vía estás exactamente?');
-  await manager.getByRole('button', { name: 'Solicitar aclaración' }).click();
-  await expect(manager.getByText(/Esperando respuesta desde las/)).toBeVisible();
+  await manager.getByLabel('Question', { exact: true }).fill('Which direction of the road are you on exactly?');
+  await manager.getByRole('button', { name: 'Ask the question' }).click();
+  await expect(manager.getByText(/Waiting for a reply since/)).toBeVisible();
 
-  await expect(driver.getByRole('heading', { name: /Necesitamos un dato más/ })).toBeVisible();
-  await expect(driver.getByText('¿En qué sentido de la vía estás exactamente?')).toBeVisible();
-  await driver.getByLabel('Tu respuesta').fill('Sentido Madrid, justo después del puente.');
-  await driver.getByRole('button', { name: 'Enviar respuesta' }).click();
-  await expect(driver.getByRole('heading', { name: /Estamos revisando tu solicitud/ })).toBeVisible();
+  await expect(driver.getByRole('heading', { name: /We need one more detail/ })).toBeVisible();
+  await expect(driver.getByText('Which direction of the road are you on exactly?')).toBeVisible();
+  await driver.getByLabel('Your answer').fill('Towards Madrid, just past the bridge.');
+  await driver.getByRole('button', { name: 'Send answer' }).click();
+  await expect(driver.getByRole('heading', { name: /We’re reviewing your request/ })).toBeVisible();
 
-  await expect(manager.getByText('Sentido Madrid, justo después del puente.').first()).toBeVisible();
-  await expect(manager.getByText('AG-0141: María ha respondido')).toBeVisible();
-  await manager.getByLabel('Proveedor').selectOption('PR-1');
-  await manager.getByLabel(/Llegada estimada, en minutos/).fill('25');
+  await expect(manager.getByText('Towards Madrid, just past the bridge.').first()).toBeVisible();
+  await expect(manager.getByText('AG-0141: María has replied')).toBeVisible();
+  await manager.getByLabel('Provider').selectOption('PR-1');
+  await manager.getByLabel(/Estimated arrival, in minutes/).fill('25');
   // Children on board → the taxi comes pre-selected, with the reason.
-  await expect(manager.getByText('Viajan 2 niños sin sillita: el taxi tiene que llevar 2 sillitas.')).toBeVisible();
-  await expect(manager.getByRole('checkbox', { name: 'Enviar también un taxi con 2 sillitas' })).toBeChecked();
+  await expect(manager.getByText('2 children without a child seat: the taxi must bring 2 child seats.')).toBeVisible();
+  await expect(manager.getByRole('checkbox', { name: 'Also send a taxi with 2 child seats' })).toBeChecked();
   // The policy cover is visible next to the case.
-  await expect(manager.getByText('Grúa hasta 150 km')).toBeVisible();
-  const assign = manager.getByRole('button', { name: 'Asignar proveedor' });
+  await expect(manager.getByText('Towing up to 150 km')).toBeVisible();
+  const assign = manager.getByRole('button', { name: 'Assign provider' });
   await assign.dblclick(); // a double click must not dispatch twice
 
-  await expect(driver.getByRole('heading', { name: /Asistencia asignada/ })).toBeVisible();
-  await expect(driver.getByText('Grúas Norte Madrid').first()).toBeVisible();
-  await expect(driver.getByText(/También va un taxi con 2 sillitas/)).toBeVisible();
+  await expect(driver.getByRole('heading', { name: /Help assigned/ })).toBeVisible();
+  await expect(driver.getByText('North Madrid Towing').first()).toBeVisible();
+  await expect(driver.getByText(/A taxi with 2 child seats is also coming/)).toBeVisible();
   // The crew is shown like a ride-hailing app: driver, truck and plate, with a call button.
-  await expect(driver.getByRole('link', { name: /^Llamar a (?!Mutua)/ })).toBeVisible();
-  await expect(driver.getByText(/Grúa (plataforma|de arrastre) · \d{4} [A-Z]{3}/)).toBeVisible();
-  await expect(driver.getByText(/hacia las \d\d:\d\d/i).first()).toBeVisible();
+  await expect(driver.getByRole('link', { name: /^Call (?!Solana)/ })).toBeVisible();
+  await expect(driver.getByText(/(Flatbed|Wheel-lift) tow truck · \d{4} [A-Z]{3}/)).toBeVisible();
+  await expect(driver.getByText(/around \d\d:\d\d/i).first()).toBeVisible();
 
-  await manager.getByRole('button', { name: 'Marcar asistencia en camino' }).click();
-  await expect(driver.getByRole('heading', { name: /Asistencia en camino/ })).toBeVisible();
-  await expect(driver.getByText(/Tu grúa está en camino/)).toBeVisible(); // notice of the manager's change
-  await expect(driver.getByText(/Llega en \d+ min/)).toBeVisible();
+  await manager.getByRole('button', { name: 'Mark help as on the way' }).click();
+  await expect(driver.getByRole('heading', { name: /Help on the way/ })).toBeVisible();
+  await expect(driver.getByText(/Your tow is on its way/)).toBeVisible(); // notice of the manager's change
+  await expect(driver.getByText(/Arriving in \d+ min/)).toBeVisible();
 
-  await manager.getByRole('button', { name: 'Completar la atención' }).click();
-  await manager.getByRole('button', { name: 'Sí, completar' }).click();
-  await expect(driver.getByRole('heading', { name: /Atención completada/ })).toBeVisible();
+  await manager.getByRole('button', { name: 'Complete the service' }).click();
+  await manager.getByRole('button', { name: 'Yes, complete' }).click();
+  await expect(driver.getByRole('heading', { name: /Service completed/ })).toBeVisible();
 
   // One assignment only, and every change attributed to a role.
-  const timeline = manager.getByRole('region', { name: 'Cronología' }).or(manager.locator('section[aria-labelledby="tl-h"]'));
-  await expect(timeline.getByText(/Asignado a Grúas Norte Madrid/)).toHaveCount(1);
-  await expect(timeline.getByText('Conductor', { exact: true })).toHaveCount(2); // submitted + answered
+  const timeline = manager.getByRole('region', { name: 'Timeline' }).or(manager.locator('section[aria-labelledby="tl-h"]'));
+  await expect(timeline.getByText(/Assigned to North Madrid Towing/)).toHaveCount(1);
+  await expect(timeline.getByText('Driver', { exact: true })).toHaveCount(2); // submitted + answered
   // Reopening the case later still shows the follow-up.
   await driver.reload();
-  await expect(driver.getByRole('heading', { name: /Atención completada/ })).toBeVisible();
+  await expect(driver.getByRole('heading', { name: /Service completed/ })).toBeVisible();
 
   // Two questions to close: score and an optional comment, visible to the manager.
   await driver.getByText('5', { exact: true }).click();
-  await driver.getByLabel(/Algo que quieras contarnos/).fill('Rápidos y amables');
-  await driver.getByRole('button', { name: 'Enviar valoración' }).click();
-  await expect(driver.getByRole('heading', { name: 'Gracias por tu valoración' })).toBeVisible();
-  await expect(manager.getByText('«Rápidos y amables»').first()).toBeVisible();
-  await expect(manager.getByText(/Valoración: Muy bien \(5\/5\)/).first()).toBeVisible();
+  await driver.getByLabel(/Anything you’d like to tell us/).fill('Quick and friendly');
+  await driver.getByRole('button', { name: 'Send rating' }).click();
+  await expect(driver.getByRole('heading', { name: 'Thanks for your rating' })).toBeVisible();
+  await expect(manager.getByText('“Quick and friendly”').first()).toBeVisible();
+  await expect(manager.getByText(/Rating: Very good \(5\/5\)/).first()).toBeVisible();
 });
 
-test('pedir ayuda sin fotos y recuperar un envío fallido sin duplicados', async ({ page }) => {
+test('asking for help without photos and recovering a failed send without duplicates', async ({ page }) => {
   await fresh(page);
   await page.setViewportSize(MOBILE);
-  await page.goto('/conductor.html#/conductor');
-  await page.getByRole('button', { name: 'Escenarios' }).click();
-  await page.getByText('Fallar el próximo envío').click();
-  await expect(page.getByRole('switch', { name: /Fallar el próximo envío/ })).toBeChecked();
-  await page.getByRole('button', { name: 'Cerrar escenarios' }).click();
-  await expect(page.getByRole('button', { name: 'Escenarios (fallo preparado)' })).toBeVisible();
+  await page.goto('/driver.html#/driver');
+  await page.getByRole('button', { name: 'Scenarios' }).click();
+  await page.getByText('Fail the next send').click();
+  await expect(page.getByRole('switch', { name: /Fail the next send/ })).toBeChecked();
+  await page.getByRole('button', { name: 'Close scenarios' }).click();
+  await expect(page.getByRole('button', { name: 'Scenarios (failure armed)' })).toBeVisible();
   await fillRequest(page, { photo: false });
-  await expect(page.getByText('Sin fotos. Puedes añadirlas después de enviar.')).toBeVisible();
+  await expect(page.getByText('No photos. You can add them after sending.')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click();
-  await expect(page.getByText('No se ha enviado. Tus datos siguen guardados.')).toBeVisible();
-  await expect(page.getByText('A-6, km 23, sentido Madrid')).toBeVisible(); // data kept
+  await page.getByRole('button', { name: 'Send help request' }).click();
+  await expect(page.getByText('It wasn’t sent. Your details are still saved.')).toBeVisible();
+  await expect(page.getByText('A-6, km 23, towards Madrid')).toBeVisible(); // data kept
 
-  await page.getByRole('button', { name: 'Reintentar el envío' }).click();
-  await expect(page.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Try sending again' }).click();
+  await expect(page.getByRole('heading', { name: /Request received/ })).toBeVisible();
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/index.html#/gestor');
+  await page.goto('/index.html#/console');
   await signIn(page);
-  await page.getByLabel('Buscar por expediente o matrícula').fill('4821 LKM');
+  await page.getByLabel('Search by case or plate').fill('4821 LKM');
   await expect(page.locator('tbody tr')).toHaveCount(1);
 
   // Help can be assigned without photos.
   await page.getByRole('link', { name: 'AG-0141' }).click();
-  await page.getByRole('button', { name: 'Iniciar revisión' }).click();
-  // Choosing a provider fills in its own estimate; emptying it leaves the arrival «pending».
-  await page.getByLabel('Proveedor').selectOption({ index: 1 });
-  await expect(page.getByLabel(/Llegada estimada, en minutos/)).toHaveValue(/^\d+$/);
-  await page.getByLabel(/Llegada estimada, en minutos/).fill('');
-  await page.getByRole('button', { name: 'Asignar proveedor' }).click();
-  await expect(page.getByText('Llegada estimada: Pendiente de confirmar')).toBeVisible();
+  await page.getByRole('button', { name: 'Start review' }).click();
+  // Choosing a provider fills in its own estimate; emptying it leaves the arrival «to be confirmed».
+  await page.getByLabel('Provider').selectOption({ index: 1 });
+  await expect(page.getByLabel(/Estimated arrival, in minutes/)).toHaveValue(/^\d+$/);
+  await page.getByLabel(/Estimated arrival, in minutes/).fill('');
+  await page.getByRole('button', { name: 'Assign provider' }).click();
+  await expect(page.getByText('Estimated arrival: To be confirmed')).toBeVisible();
 });
 
-test('ubicación automática o escrita a mano y datos conservados al retroceder y cambiar de vista', async ({ browser }) => {
+test('automatic or typed location, and details kept when going back and switching view', async ({ browser }) => {
   const context = await browser.newContext({ permissions: [], viewport: MOBILE }); // geolocation not granted
   const page = await context.newPage();
   await fresh(page);
-  await page.goto('/conductor.html#/conductor/comprobacion');
-  await page.getByRole('button', { name: /No, necesito ayuda con el vehículo/ }).click();
+  await page.goto('/driver.html#/driver/check');
+  await page.getByRole('button', { name: /No, I need help with the car/ }).click();
 
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await expect(page.getByText('Escribe dónde estás')).toBeVisible(); // inline validation
-  await expect(page.getByLabel('Dirección o punto kilométrico')).toBeFocused();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText('Tell us where you are')).toBeVisible(); // inline validation
+  await expect(page.getByLabel('Address or kilometre point')).toBeFocused();
 
-  await page.getByRole('button', { name: 'Usar mi ubicación' }).click();
-  await expect(page.getByText(/No tenemos permiso para usar tu ubicación|No hemos podido obtener tu posición/)).toBeVisible();
+  await page.getByRole('button', { name: 'Use my location' }).click();
+  await expect(page.getByText(/We don’t have permission to use your location|We couldn’t get your position/)).toBeVisible();
   // Manual entry is always enough.
-  await page.getByLabel('Dirección o punto kilométrico').fill('Calle de Alcalá 512, Madrid');
-  await page.getByLabel(/Referencia/).fill('Junto a la gasolinera');
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByLabel('Cuéntanos brevemente qué ha pasado').fill('Pinchazo');
+  await page.getByLabel('Address or kilometre point').fill('Calle de Alcalá 512, Madrid');
+  await page.getByLabel(/Landmark/).fill('Next to the petrol station');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByLabel('Briefly tell us what happened').fill('Flat tyre');
 
-  await page.getByRole('link', { name: 'Atrás' }).click();
-  await expect(page.getByLabel('Dirección o punto kilométrico')).toHaveValue('Calle de Alcalá 512, Madrid');
+  await page.getByRole('link', { name: 'Back' }).click();
+  await expect(page.getByLabel('Address or kilometre point')).toHaveValue('Calle de Alcalá 512, Madrid');
 
   // Switch role and come back: the draft is still there.
-  await page.goto('/index.html#/gestor');
-  await page.goto('/conductor.html#/conductor');
-  await page.getByRole('button', { name: 'Continuar mi solicitud' }).click();
-  await expect(page.getByLabel('Dirección o punto kilométrico')).toHaveValue('Calle de Alcalá 512, Madrid');
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await expect(page.getByLabel('Cuéntanos brevemente qué ha pasado')).toHaveValue('Pinchazo');
+  await page.goto('/index.html#/console');
+  await page.goto('/driver.html#/driver');
+  await page.getByRole('button', { name: 'Continue my request' }).click();
+  await expect(page.getByLabel('Address or kilometre point')).toHaveValue('Calle de Alcalá 512, Madrid');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByLabel('Briefly tell us what happened')).toHaveValue('Flat tyre');
   await context.close();
 });
 
-test('«Usar mi ubicación» pide permiso, usa el GPS y convierte la posición en una dirección', async ({ browser }) => {
+test('«Use my location» asks for permission, uses GPS and turns the position into an address', async ({ browser }) => {
   const context = await browser.newContext({ viewport: MOBILE, permissions: ['geolocation'], geolocation: { latitude: 37.0412, longitude: -4.5873, accuracy: 15 } });
   const page = await context.newPage();
   let asked = '';
@@ -208,209 +208,209 @@ test('«Usar mi ubicación» pide permiso, usa el GPS y convierte la posición e
     return route.fulfill({ json: { address: { road: 'Autovía A-45', town: 'Antequera', province: 'Málaga' } } });
   });
   await fresh(page);
-  await page.goto('/conductor.html#/conductor/solicitud/ubicacion');
-  await page.getByRole('button', { name: 'Usar mi ubicación' }).click();
-  await expect(page.getByLabel('Dirección o punto kilométrico')).toHaveValue('Autovía A-45 · Antequera (Málaga)');
+  await page.goto('/driver.html#/driver/request/location');
+  await page.getByRole('button', { name: 'Use my location' }).click();
+  await expect(page.getByLabel('Address or kilometre point')).toHaveValue('Autovía A-45 · Antequera (Málaga)');
   expect(asked).toContain('lat=37.0412');
   // If the address lookup fails, the coordinates are kept and a reference is requested.
   await page.unroute('https://nominatim.openstreetmap.org/**');
   await page.route('https://nominatim.openstreetmap.org/**', (route) => route.abort());
-  await page.getByLabel('Dirección o punto kilométrico').fill('');
-  await page.getByRole('button', { name: 'Usar mi ubicación' }).click();
-  await expect(page.getByLabel('Dirección o punto kilométrico')).toHaveValue(/Posición GPS 37\.04/);
-  await expect(page.getByText(/Tenemos tu posición, pero no la dirección/)).toBeVisible();
+  await page.getByLabel('Address or kilometre point').fill('');
+  await page.getByRole('button', { name: 'Use my location' }).click();
+  await expect(page.getByLabel('Address or kilometre point')).toHaveValue(/GPS position 37\.04/);
+  await expect(page.getByText(/We have your position but not the address/)).toBeVisible();
   await context.close();
 });
 
-test('sin cobertura: la solicitud se guarda y se envía sola al volver la señal', async ({ page }) => {
+test('no signal: the request is saved and sends itself when the signal returns', async ({ page }) => {
   await page.setViewportSize(MOBILE);
   await fresh(page);
-  await page.goto('/conductor.html#/conductor');
+  await page.goto('/driver.html#/driver');
   await fillRequest(page, { photo: false });
-  await page.getByRole('button', { name: 'Escenarios' }).click();
-  await page.getByText('Sin cobertura').click();
-  await page.getByRole('button', { name: 'Cerrar escenarios' }).click();
-  await expect(page.getByText(/Sin conexión\. Guardamos lo que hagas/)).toBeVisible();
-  await page.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click();
-  await expect(page.getByText('Sin conexión. Tu solicitud está guardada.')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Esperando señal/ })).toBeDisabled();
+  await page.getByRole('button', { name: 'Scenarios' }).click();
+  await page.getByText('No signal').click();
+  await page.getByRole('button', { name: 'Close scenarios' }).click();
+  await expect(page.getByText(/No connection\. We’ll keep what you do/)).toBeVisible();
+  await page.getByRole('button', { name: 'Send help request' }).click();
+  await expect(page.getByText('No connection. Your request is saved.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Waiting for signal/ })).toBeDisabled();
   // Signal comes back → sent automatically, no duplicate.
-  await page.getByRole('button', { name: /Escenarios/ }).click();
-  await page.getByText('Sin cobertura').click();
-  await expect(page.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
+  await page.getByRole('button', { name: /Scenarios/ }).click();
+  await page.getByText('No signal').click();
+  await expect(page.getByRole('heading', { name: /Request received/ })).toBeVisible();
   await expect(page.getByText('AG-0141')).toBeVisible();
   const count = await page.evaluate(() => JSON.parse(localStorage.getItem('alligo-cases')!).data.cases.filter((c: { idempotencyKey: string; seeded?: boolean }) => !c.seeded).length);
   expect(count).toBe(1);
 });
 
-test('la rama de emergencia orienta al 112 sin llamar automáticamente', async ({ page }) => {
+test('the emergency branch points to 112 without calling automatically', async ({ page }) => {
   await page.setViewportSize(MOBILE);
   await fresh(page);
-  await page.goto('/conductor.html#/conductor/comprobacion');
+  await page.goto('/driver.html#/driver/check');
   // One tap: the option itself is the call to 112 (the phone asks to confirm; nothing is automatic).
-  const call = page.getByRole('link', { name: /Sí · Llamar al 112/ });
+  const call = page.getByRole('link', { name: /Yes · Call 112/ });
   await expect(call).toHaveAttribute('href', 'tel:112');
   // No intermediate screen: after the call she is still here and can ask for the tow.
-  await page.getByRole('button', { name: /No, necesito ayuda con el vehículo/ }).click();
-  await expect(page.getByRole('heading', { name: '¿Dónde estás?' })).toBeVisible();
+  await page.getByRole('button', { name: /No, I need help with the car/ }).click();
+  await expect(page.getByRole('heading', { name: 'Where are you?' })).toBeVisible();
 });
 
-test('después de enviar, la conductora avisa de un cambio y el gestor corrige los datos', async ({ context, page }) => {
+test('after sending, the driver reports a change and the agent corrects the details', async ({ context, page }) => {
   await fresh(page);
   const driver = page;
   await driver.setViewportSize(MOBILE);
-  await driver.goto('/conductor.html#/conductor');
+  await driver.goto('/driver.html#/driver');
   await fillRequest(driver, { photo: false });
-  await driver.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click();
-  await expect(driver.getByRole('heading', { name: /Solicitud recibida|Estamos revisando/ })).toBeVisible();
+  await driver.getByRole('button', { name: 'Send help request' }).click();
+  await expect(driver.getByRole('heading', { name: /Request received|We’re reviewing/ })).toBeVisible();
 
   // No editing in place: a short notice to the manager instead.
-  await driver.getByRole('button', { name: 'Añadir o corregir algo' }).click();
-  await driver.getByRole('button', { name: 'Me he movido de sitio' }).click();
-  await driver.getByLabel('Tu aviso').pressSequentially('estoy en la salida 24');
-  await driver.getByRole('button', { name: 'Enviar aviso' }).click();
-  await expect(driver.getByText('Me he movido de sitio: estoy en la salida 24')).toBeVisible();
-  await expect(driver.getByText(/pendiente de leer/)).toBeVisible();
+  await driver.getByRole('button', { name: 'Add or correct something' }).click();
+  await driver.getByRole('button', { name: 'I’ve moved' }).click();
+  await driver.getByLabel('Your notice').pressSequentially('I’m at exit 24');
+  await driver.getByRole('button', { name: 'Send notice' }).click();
+  await expect(driver.getByText('I’ve moved: I’m at exit 24')).toBeVisible();
+  await expect(driver.getByText(/not read yet/)).toBeVisible();
 
   const manager = await context.newPage();
   await manager.setViewportSize({ width: 1440, height: 900 });
-  await manager.goto('/index.html#/gestor');
+  await manager.goto('/index.html#/console');
   await signIn(manager);
-  await expect(manager.locator('table').getByText('Aviso de María:')).toBeVisible();
+  await expect(manager.locator('table').getByText('Notice from María:')).toBeVisible();
   await manager.getByRole('link', { name: 'AG-0141' }).first().click();
-  await expect(manager.getByRole('status').getByText('«Me he movido de sitio: estoy en la salida 24»')).toBeVisible();
+  await expect(manager.getByRole('status').getByText('“I’ve moved: I’m at exit 24”')).toBeVisible();
   // The manager corrects the place: the notice is resolved and the driver sees what changed.
-  await manager.getByRole('button', { name: 'Corregir datos' }).click();
-  await manager.getByRole('dialog').getByLabel('Dirección o punto kilométrico').fill('A-6, km 24, salida 24');
-  await manager.getByRole('dialog').getByRole('button', { name: 'Guardar cambios' }).click();
-  await expect(manager.getByRole('button', { name: 'Marcar como visto' })).toHaveCount(0);
-  await expect(manager.getByText('Corregida por el gestor')).toBeVisible();
+  await manager.getByRole('button', { name: 'Correct details' }).click();
+  await manager.getByRole('dialog').getByLabel('Address or kilometre point').fill('A-6, km 24, exit 24');
+  await manager.getByRole('dialog').getByRole('button', { name: 'Save changes' }).click();
+  await expect(manager.getByRole('button', { name: 'Mark as read' })).toHaveCount(0);
+  await expect(manager.getByText('Corrected by the agent')).toBeVisible();
 
-  await expect(driver.getByText(/Visto por el gestor a las \d\d:\d\d · ubicación actualizada/)).toBeVisible();
+  await expect(driver.getByText(/Read by the agent at \d\d:\d\d · location updated/)).toBeVisible();
 });
 
-test('con la póliza vencida se avisa y se puede pedir ayuda igualmente', async ({ context, page }) => {
+test('with an expired policy the driver is warned and can still ask for help', async ({ context, page }) => {
   await fresh(page);
   await page.setViewportSize(MOBILE);
-  await page.goto('/conductor.html#/conductor');
-  await page.getByRole('button', { name: 'Escenarios' }).click();
-  await page.getByText('Póliza vencida').click();
-  await page.getByRole('button', { name: 'Cerrar escenarios' }).click();
-  await expect(page.getByText('Tu póliza venció el 31/10/2026')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Llamar a Mutua Solana' })).toHaveAttribute('href', 'tel:900000000');
+  await page.goto('/driver.html#/driver');
+  await page.getByRole('button', { name: 'Scenarios' }).click();
+  await page.getByText('Expired policy').click();
+  await page.getByRole('button', { name: 'Close scenarios' }).click();
+  await expect(page.getByText('Your policy expired on 31/10/2026')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Call Solana Mutual' })).toHaveAttribute('href', 'tel:900000000');
   await fillRequest(page, { photo: false });
-  await expect(page.getByText('Tu póliza está vencida')).toBeVisible();
-  await page.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click();
-  await expect(page.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
+  await expect(page.getByText('Your policy has expired')).toBeVisible();
+  await page.getByRole('button', { name: 'Send help request' }).click();
+  await expect(page.getByRole('heading', { name: /Request received/ })).toBeVisible();
 
   const manager = await context.newPage();
   await manager.setViewportSize({ width: 1440, height: 900 });
-  await manager.goto('/index.html#/gestor');
+  await manager.goto('/index.html#/console');
   await signIn(manager);
-  await expect(manager.locator('table').getByText('Póliza vencida')).toBeVisible();
+  await expect(manager.locator('table').getByText('Policy expired')).toBeVisible();
 });
 
-test('cuando algo falla: grúa con retraso, sin grúa disponible y cancelación', async ({ context, page }) => {
+test('when things go wrong: late tow, no tow available and cancellation', async ({ context, page }) => {
   await fresh(page);
   const driver = page;
   await driver.setViewportSize(MOBILE);
-  await driver.goto('/conductor.html#/conductor');
+  await driver.goto('/driver.html#/driver');
 
   // Late tow: honest message, then the new time the manager sends.
-  await driver.getByRole('button', { name: 'Escenarios' }).click();
-  await driver.getByRole('button', { name: /La grúa se retrasa/ }).click();
-  await expect(driver.getByText('Va con retraso')).toBeVisible();
+  await driver.getByRole('button', { name: 'Scenarios' }).click();
+  await driver.getByRole('button', { name: /The tow is running late/ }).click();
+  await expect(driver.getByText('Running late', { exact: true })).toBeVisible();
   const id = driver.url().split('/').pop()!;
 
   const manager = await context.newPage();
   await manager.setViewportSize({ width: 1440, height: 900 });
-  await manager.goto('/index.html#/gestor');
+  await manager.goto('/index.html#/console');
   await signIn(manager);
-  await manager.goto(`/index.html#/gestor/${id}`);
-  await expect(manager.getByText('La grúa va con retraso')).toBeVisible();
-  await manager.getByLabel('Nueva llegada, en minutos').fill('10');
-  await manager.getByRole('button', { name: 'Enviar nueva hora' }).click();
-  await expect(driver.getByText(/Con retraso ·/)).toBeVisible();
-  await expect(driver.getByText(/nueva hora: hacia las \d\d:\d\d/)).toBeVisible();
+  await manager.goto(`/index.html#/console/${id}`);
+  await expect(manager.getByText('The tow is running late')).toBeVisible();
+  await manager.getByLabel('New arrival, in minutes').fill('10');
+  await manager.getByRole('button', { name: 'Send new time' }).click();
+  await expect(driver.getByText(/Running late ·/)).toBeVisible();
+  await expect(driver.getByText(/new time: around \d\d:\d\d/)).toBeVisible();
 
   // She no longer needs it: confirm with a reason; the manager is told to stand the tow down.
-  await driver.getByRole('button', { name: 'Ya no necesito ayuda' }).click();
-  await driver.getByRole('dialog').getByText('El coche ya arranca').click();
-  await driver.getByRole('dialog').getByRole('button', { name: 'Sí, cancelar' }).click();
-  await expect(driver.getByRole('heading', { name: 'Solicitud cancelada' })).toBeVisible();
-  await expect(manager.getByText(/María ya no necesita ayuda: «El coche ya arranca»/)).toBeVisible();
+  await driver.getByRole('button', { name: 'I no longer need help' }).click();
+  await driver.getByRole('dialog').getByText('The car starts now').click();
+  await driver.getByRole('dialog').getByRole('button', { name: 'Yes, cancel' }).click();
+  await expect(driver.getByRole('heading', { name: 'Request cancelled' })).toBeVisible();
+  await expect(manager.getByText(/María no longer needs help: “The car starts now”/)).toBeVisible();
 
   // No provider available: told plainly, not left in silence.
-  await driver.goto('/conductor.html#/conductor');
-  await driver.getByRole('button', { name: 'Escenarios' }).click();
-  await driver.getByRole('button', { name: /Sin grúa disponible/ }).click();
-  await expect(driver.getByRole('heading', { name: 'Seguimos buscando grúa' })).toBeVisible();
+  await driver.goto('/driver.html#/driver');
+  await driver.getByRole('button', { name: 'Scenarios' }).click();
+  await driver.getByRole('button', { name: /No tow available/ }).click();
+  await expect(driver.getByRole('heading', { name: 'Still looking for a tow' })).toBeVisible();
 });
 
-test('un fallo al subir una foto no cambia el estado', async ({ context, page }) => {
+test('a failed photo upload doesn’t change the status', async ({ context, page }) => {
   await fresh(page);
   await page.setViewportSize(MOBILE);
-  await page.goto('/conductor.html#/conductor');
+  await page.goto('/driver.html#/driver');
   await fillRequest(page, { photo: false });
-  await page.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click();
-  await expect(page.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Send help request' }).click();
+  await expect(page.getByRole('heading', { name: /Request received/ })).toBeVisible();
   await page.evaluate(() => localStorage.setItem('alligo-demo', JSON.stringify({ v: 5, data: { failNextSubmit: false, failNextPhoto: true, latencyMs: 300, offline: false, policyExpired: false } })));
   await page.reload();
   await page.locator('input[type=file]').first().setInputFiles(PHOTO);
-  await expect(page.getByText(/No se ha podido subir la foto/)).toBeVisible();
-  await expect(page.getByRole('heading', { name: /Solicitud recibida/ })).toBeVisible();
+  await expect(page.getByText(/We couldn’t upload the photo/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Request received/ })).toBeVisible();
   await page.locator('input[type=file]').first().setInputFiles(PHOTO);
-  await expect(page.getByRole('img', { name: 'Foto: Otra foto' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Photo: Other photo' })).toBeVisible();
   void context;
 });
 
-test('pantalla inicial: cada opción abre su producto y la consola pide iniciar sesión', async ({ page }) => {
+test('start screen: each option opens its product and the console asks to sign in', async ({ page }) => {
   await fresh(page);
   await page.goto('/index.html');
-  await expect(page.getByRole('heading', { name: '¿Qué quieres ver?' })).toBeVisible();
-  await page.getByRole('link', { name: /Javier, gestor/ }).click();
+  await expect(page.getByRole('heading', { name: 'What would you like to see?' })).toBeVisible();
+  await page.getByRole('link', { name: /Javier, Solana Mutual agent/ }).click();
   await signIn(page);
   // A request arriving from a presentation scenario shows up in the inbox.
-  await page.getByRole('button', { name: 'Escenarios' }).click();
-  await page.getByRole('button', { name: 'Llega una solicitud nueva' }).click();
+  await page.getByRole('button', { name: 'Scenarios' }).click();
+  await page.getByRole('button', { name: 'A new request arrives' }).click();
   await expect(page.getByRole('link', { name: 'AG-0141' })).toBeVisible();
   // Signing out returns to the sign-in screen.
   await page.getByRole('button', { name: /Javier Navarro/ }).click();
-  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
-  await expect(page.getByRole('heading', { name: 'Consola de asistencia' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Assistance console' })).toBeVisible();
 
   await page.goto('/index.html');
-  await page.getByRole('link', { name: /María, conductora/ }).click();
-  // «Momento cero»: the driver app opens on the first question.
-  await expect(page.getByRole('heading', { name: '¿Hay alguien herido o en peligro inmediato?' })).toBeVisible();
+  await page.getByRole('link', { name: /María, driver/ }).click();
+  // «Moment zero»: the driver app opens on the first question.
+  await expect(page.getByRole('heading', { name: 'Is anyone hurt or in immediate danger?' })).toBeVisible();
 
   // Back in the console: it only offers its own scenarios and never jumps to the driver app.
-  await page.goto('/index.html#/gestor');
+  await page.goto('/index.html#/console');
   await signIn(page);
-  await page.getByRole('button', { name: 'Escenarios' }).click();
-  await expect(page.getByText('Provocar errores')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Solicitud sin fotos/ })).toHaveCount(0);
-  await page.getByRole('button', { name: /Incidencia en curso/ }).click();
-  await expect(page).toHaveURL(/index\.html#\/gestor\/AG-\d+/);
-  await expect(page.getByRole('heading', { name: 'Siguiente paso' })).toBeVisible();
-  await expect(page.getByText(/^Esperando respuesta desde/)).toBeVisible();
+  await page.getByRole('button', { name: 'Scenarios' }).click();
+  await expect(page.getByText('Trigger failures')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Request without photos/ })).toHaveCount(0);
+  await page.getByRole('button', { name: /Case in progress/ }).click();
+  await expect(page).toHaveURL(/index\.html#\/console\/AG-\d+/);
+  await expect(page.getByRole('heading', { name: 'Next step' })).toBeVisible();
+  await expect(page.getByText(/^Waiting for a reply since/)).toBeVisible();
 });
 
-test.describe('accesibilidad (axe, WCAG 2.1 AA)', () => {
+test.describe('accessibility (axe, WCAG 2.1 AA)', () => {
   for (const [name, url, viewport] of [
-    ['pantalla inicial', '/index.html#/', { width: 1280, height: 900 }],
-    ['inicio de sesión consola', '/index.html#/gestor', { width: 1280, height: 900 }],
-    ['conductora comprobación', '/conductor.html#/conductor/comprobacion', { width: 360, height: 740 }],
-    ['conductora inicio', '/conductor.html#/conductor', MOBILE],
-    ['conductora ubicación', '/conductor.html#/conductor/solicitud/ubicacion', { width: 360, height: 740 }],
-    ['conductora detalles', '/conductor.html#/conductor/solicitud/detalles', { width: 360, height: 740 }],
-    ['conductora fotos', '/conductor.html#/conductor/solicitud/fotos', { width: 360, height: 740 }],
-    ['conductora revisar', '/conductor.html#/conductor/solicitud/revisar', { width: 360, height: 740 }],
-    ['gestor bandeja', '/index.html#/gestor', { width: 1280, height: 900 }],
-    ['gestor detalle', '/index.html#/gestor/AG-0138', { width: 1280, height: 900 }],
+    ['start screen', '/index.html#/', { width: 1280, height: 900 }],
+    ['console sign-in', '/index.html#/console', { width: 1280, height: 900 }],
+    ['driver safety check', '/driver.html#/driver/check', { width: 360, height: 740 }],
+    ['driver home', '/driver.html#/driver', MOBILE],
+    ['driver location', '/driver.html#/driver/request/location', { width: 360, height: 740 }],
+    ['driver details', '/driver.html#/driver/request/details', { width: 360, height: 740 }],
+    ['driver photos', '/driver.html#/driver/request/photos', { width: 360, height: 740 }],
+    ['driver review', '/driver.html#/driver/request/review', { width: 360, height: 740 }],
+    ['agent inbox', '/index.html#/console', { width: 1280, height: 900 }],
+    ['agent case', '/index.html#/console/AG-0138', { width: 1280, height: 900 }],
   ] as const) {
     test(name, async ({ page }) => {
-      if (name.startsWith('gestor')) await page.addInitScript(() => localStorage.setItem('alligo-session', JSON.stringify({ v: 1, data: { user: 'Javier Navarro' } })));
+      if (name.startsWith('agent')) await page.addInitScript(() => localStorage.setItem('alligo-session', JSON.stringify({ v: 1, data: { user: 'Javier Navarro' } })));
       await page.setViewportSize(viewport);
       await page.goto(url);
       await page.waitForTimeout(300);

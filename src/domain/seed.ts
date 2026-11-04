@@ -3,7 +3,7 @@ import type { Case, CaseAction, CaseLocation, Contact, Coverage, Incident, Polic
 
 /**
  * Demo data. Everything here is fictional and labelled as such in the UI:
- * one insurer («Mutua Solana»), invented people, realistic-looking plates and
+ * one insurer («Solana Mutual»), invented people, realistic-looking plates and
  * simulated providers. Seed cases are built by replaying actions through the
  * real state machine, so their timelines obey the same rules as live cases.
  */
@@ -12,8 +12,8 @@ export const STANDARD_COVERAGE: Coverage = { towKm: 150, taxi: true, replacement
 const BASIC_COVERAGE: Coverage = { towKm: 50, taxi: false, replacementCarDays: 0, fromKm0: false };
 
 export const DEMO_DRIVER = {
-  policy: { insurer: 'Mutua Solana', number: 'MS-2024-4821', holder: 'María Martín', validUntil: '2027-03-31', coverage: STANDARD_COVERAGE } satisfies Policy,
-  vehicle: { plate: '4821 LKM', make: 'SEAT', model: 'León', color: 'Gris', year: 2019, photo: 'vehicles/seat-leon.jpg' } satisfies Vehicle,
+  policy: { insurer: 'Solana Mutual', number: 'MS-2024-4821', holder: 'María Martín', validUntil: '2027-03-31', coverage: STANDARD_COVERAGE } satisfies Policy,
+  vehicle: { plate: '4821 LKM', make: 'SEAT', model: 'León', color: 'Grey', year: 2019, photo: 'vehicles/seat-leon.jpg' } satisfies Vehicle,
   contact: { name: 'María Martín', phone: '648 215 309' } satisfies Contact,
 };
 
@@ -21,15 +21,15 @@ export { PROVIDERS } from './providers';
 
 export const EXAMPLE_DRAFT = {
   location: {
-    address: 'A-45, km 147, sentido Málaga · Antequera (Málaga)',
-    reference: 'Arcén derecho, pasada el área de servicio',
+    address: 'A-45, km 147, towards Málaga · Antequera (Málaga)',
+    reference: 'Right hard shoulder, past the service area',
     source: 'geolocation',
     coords: { lat: 37.0412, lng: -4.5873 },
   } satisfies CaseLocation,
   incident: {
     type: 'averia',
     canContinue: 'no',
-    description: 'Se ha encendido el testigo del motor y el coche se ha parado. No arranca.',
+    description: 'The engine warning light came on and the car stopped. It won’t start.',
     occupants: 3,
     children: 1,
     ownSeats: false,
@@ -54,47 +54,47 @@ const p = (name: string, plate: string, make: string, model: string, color: stri
 
 const SPECS: SeedSpec[] = [
   {
-    minutesAgo: 6, ...p('Andrés Gil', '7310 KTB', 'Renault', 'Clio', 'Blanco', 2017),
-    location: { address: 'A-6, km 23, sentido Madrid', reference: 'Arcén derecho, pasado el puente', source: 'manual' },
-    incident: { type: 'averia', canContinue: 'no', description: 'Pinchazo en la rueda trasera, no tengo rueda de repuesto.' },
+    minutesAgo: 6, ...p('Andrés Gil', '7310 KTB', 'Renault', 'Clio', 'White', 2017),
+    location: { address: 'A-6, km 23, towards Madrid', reference: 'Right hard shoulder, past the bridge', source: 'manual' },
+    incident: { type: 'averia', canContinue: 'no', description: 'Flat rear tyre and no spare wheel.' },
     photos: ['rueda'], steps: [],
   },
   {
     minutesAgo: 14, ...p('Marta Ruiz', '1187 JRM', 'Toyota', 'Corolla', 'Azul', 2021),
-    location: { address: 'Avenida de la Albufera 210, Madrid', reference: 'Frente al número 210', source: 'manual' },
-    incident: { type: 'accidente', canContinue: 'no_se', description: 'Golpe por alcance en un semáforo. Nadie herido.', occupants: 3, children: 1, ownSeats: false },
+    location: { address: 'Avenida de la Albufera 210, Madrid', reference: 'Opposite number 210', source: 'manual' },
+    incident: { type: 'accidente', canContinue: 'no_se', description: 'Rear-ended at traffic lights. Nobody hurt.', occupants: 3, children: 1, ownSeats: false },
     photos: [], steps: [],
   },
   {
-    minutesAgo: 22, ...p('Jorge Peña', '5562 HZF', 'Volkswagen', 'Golf', 'Negro', 2016),
-    location: { address: 'A-4, km 52, sentido Córdoba', reference: 'Arcén derecho, pasado el cartel de Aranjuez', source: 'manual' },
-    incident: { type: 'averia', canContinue: 'no', description: 'Sale humo del capó y huele a quemado.', occupants: 4 },
+    minutesAgo: 22, ...p('Jorge Peña', '5562 HZF', 'Volkswagen', 'Golf', 'Black', 2016),
+    location: { address: 'A-4, km 52, towards Córdoba', reference: 'Right hard shoulder, past the Aranjuez sign', source: 'manual' },
+    incident: { type: 'averia', canContinue: 'no', description: 'Smoke coming from the bonnet and a burning smell.', occupants: 4 },
     photos: ['capo'], steps: [[{ type: 'start_review' }, 'gestor', 4]],
   },
   {
     minutesAgo: 35, ...p('Elena Soto', '9034 LCN', 'Peugeot', '208', 'Rojo', 2020),
-    location: { address: 'Calle de Bravo Murillo 300, Madrid', reference: 'Aparcado en doble fila', source: 'manual' },
-    incident: { type: 'otro', canContinue: 'si', description: 'Me he dejado las llaves dentro del coche.' },
+    location: { address: 'Calle de Bravo Murillo 300, Madrid', reference: 'Double-parked', source: 'manual' },
+    incident: { type: 'otro', canContinue: 'si', description: 'I’ve locked my keys in the car.' },
     photos: [],
     steps: [
       [{ type: 'start_review' }, 'gestor', 5],
-      [{ type: 'request_information', message: '¿El coche está abierto o cerrado? ¿Tienes una copia de la llave en casa?' }, 'gestor', 7],
+      [{ type: 'request_information', message: 'Is the car locked? Do you have a spare key at home?' }, 'gestor', 7],
     ],
   },
   {
-    minutesAgo: 48, ...p('Raúl Ortega', '2245 MPD', 'Ford', 'Focus', 'Plata', 2015),
-    location: { address: 'Carretera M-607, km 18', reference: 'Área de descanso', source: 'manual' },
-    incident: { type: 'averia', canContinue: 'no', description: 'Batería descargada, no arranca.' },
+    minutesAgo: 48, ...p('Raúl Ortega', '2245 MPD', 'Ford', 'Focus', 'Silver', 2015),
+    location: { address: 'Carretera M-607, km 18', reference: 'Rest area', source: 'manual' },
+    incident: { type: 'averia', canContinue: 'no', description: 'Flat battery, it won’t start.' },
     photos: ['bateria'],
     steps: [
       [{ type: 'start_review' }, 'gestor', 3],
-      [{ type: 'assign', providerId: 'PR-1', providerName: 'Grúas Norte Madrid', etaMinutes: 40 }, 'gestor', 9],
+      [{ type: 'assign', providerId: 'PR-1', providerName: 'North Madrid Towing', etaMinutes: 40 }, 'gestor', 9],
     ],
   },
   {
     minutesAgo: 63, ...p('Nuria Campos', '6678 KWS', 'Kia', 'Ceed', 'Blanco', 2022),
-    location: { address: 'Paseo de la Castellana 95, Madrid', reference: 'Carril bus', source: 'manual' },
-    incident: { type: 'accidente', canContinue: 'no', description: 'Choque lateral al incorporarme. El otro conductor tiene parte.', occupants: 2 },
+    location: { address: 'Paseo de la Castellana 95, Madrid', reference: 'Bus lane', source: 'manual' },
+    incident: { type: 'accidente', canContinue: 'no', description: 'Side collision while merging. The other driver has the claim form.', occupants: 2 },
     photos: ['lateral', 'frontal'],
     steps: [
       [{ type: 'start_review' }, 'gestor', 4],
@@ -102,25 +102,25 @@ const SPECS: SeedSpec[] = [
     ],
   },
   {
-    minutesAgo: 81, ...p('Iván Lara', '3391 JDX', 'Dacia', 'Sandero', 'Gris', 2018),
-    location: { address: 'A-3, km 12, sentido Valencia', reference: '', source: 'manual' },
-    incident: { type: 'averia', canContinue: 'no', description: 'El embrague no responde.' },
+    minutesAgo: 81, ...p('Iván Lara', '3391 JDX', 'Dacia', 'Sandero', 'Grey', 2018),
+    location: { address: 'A-3, km 12, towards Valencia', reference: '', source: 'manual' },
+    incident: { type: 'averia', canContinue: 'no', description: 'The clutch isn’t responding.' },
     photos: [],
     steps: [
       [{ type: 'start_review' }, 'gestor', 6],
-      [{ type: 'assign', providerId: 'PR-3', providerName: 'Remolques del Sur', etaMinutes: 35 }, 'gestor', 12],
+      [{ type: 'assign', providerId: 'PR-3', providerName: 'South Recovery', etaMinutes: 35 }, 'gestor', 12],
       [{ type: 'mark_en_route' }, 'gestor', 20],
     ],
   },
   {
     minutesAgo: 140, ...p('Carmen Vidal', '8120 LBR', 'Hyundai', 'i30', 'Azul', 2019),
-    location: { address: 'Calle de Arturo Soria 120, Madrid', reference: 'Garaje comunitario, plaza 14', source: 'manual' },
-    incident: { type: 'averia', canContinue: 'no', description: 'Rueda pinchada en el garaje.' },
+    location: { address: 'Calle de Arturo Soria 120, Madrid', reference: 'Residents’ car park, space 14', source: 'manual' },
+    incident: { type: 'averia', canContinue: 'no', description: 'Flat tyre in the car park.' },
     photos: [],
     steps: [
       [{ type: 'start_review' }, 'gestor', 5],
-      [{ type: 'request_information', message: '¿Qué altura máxima tiene la entrada del garaje?' }, 'gestor', 8],
-      [{ type: 'answer_information', answer: '1,90 m según el cartel.' }, 'conductor', 15],
+      [{ type: 'request_information', message: 'What’s the height limit at the car park entrance?' }, 'gestor', 8],
+      [{ type: 'answer_information', answer: '1.90 m according to the sign.' }, 'conductor', 15],
       [{ type: 'assign', providerId: 'PR-2', providerName: 'Asistencia Centro 24 h', etaMinutes: 30 }, 'gestor', 18],
       [{ type: 'mark_en_route' }, 'gestor', 25],
       [{ type: 'complete' }, 'gestor', 70],
@@ -129,11 +129,11 @@ const SPECS: SeedSpec[] = [
   {
     minutesAgo: 205, ...p('Pablo Herrera', '4456 HVG', 'Opel', 'Corsa', 'Negro', 2014),
     location: { address: 'Carretera de Colmenar M-607, km 31', reference: '', source: 'manual' },
-    incident: { type: 'otro', canContinue: 'no', description: 'Me he quedado sin combustible.' },
+    incident: { type: 'otro', canContinue: 'no', description: 'I’ve run out of fuel.' },
     photos: [],
     steps: [
       [{ type: 'start_review' }, 'gestor', 3],
-      [{ type: 'assign', providerId: 'PR-1', providerName: 'Grúas Norte Madrid', etaMinutes: 45 }, 'gestor', 7],
+      [{ type: 'assign', providerId: 'PR-1', providerName: 'North Madrid Towing', etaMinutes: 45 }, 'gestor', 7],
       [{ type: 'mark_en_route' }, 'gestor', 15],
       [{ type: 'complete' }, 'gestor', 62],
     ],
@@ -141,7 +141,7 @@ const SPECS: SeedSpec[] = [
   {
     minutesAgo: 290, ...p('Sara Molina', '7702 MFT', 'Citroën', 'C3', 'Verde', 2023),
     location: { address: 'Calle de Embajadores 180, Madrid', reference: '', source: 'manual' },
-    incident: { type: 'accidente', canContinue: 'si', description: 'Rozadura con una columna del parking. Solo daños leves.' },
+    incident: { type: 'accidente', canContinue: 'si', description: 'Scraped a pillar in the car park. Only minor damage.' },
     photos: [],
     steps: [
       [{ type: 'start_review' }, 'gestor', 10],
@@ -188,7 +188,7 @@ export function generateSeed(nowMs = Date.now()): Case[] {
     let c = newDraft(id, `seed-${id}`, new Date(start - 3 * 60_000), {
       vehicle: spec.vehicle, contact: spec.contact, location: spec.location, incident: spec.incident,
       policy: {
-        insurer: 'Mutua Solana', number: `MS-2024-${spec.vehicle.plate.slice(0, 4)}`, holder: spec.contact.name,
+        insurer: 'Solana Mutual', number: `MS-2024-${spec.vehicle.plate.slice(0, 4)}`, holder: spec.contact.name,
         // A couple of seeded policies have basic cover, so the console shows the difference.
         validUntil: i % 4 === 1 ? '2027-01-15' : '2027-06-30',
         coverage: i % 5 === 2 ? BASIC_COVERAGE : STANDARD_COVERAGE,

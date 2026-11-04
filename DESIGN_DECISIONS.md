@@ -1,386 +1,430 @@
-# Decisiones de diseño
+# Design decisions
 
-Registro de decisiones de producto, UX e ingeniería de **allígo**, un MVP de portfolio. Cada entrada sigue el
-formato contexto → decisión → por qué → coste. Las decisiones de producto son **hipótesis de diseño**: no
-salen de una investigación con usuarios ni están validadas.
-
----
-
-## Producto y alcance
-
-### 1. Dos roles, un expediente
-**Contexto.** El briefing fija la experiencia del conductor y propone una consola mínima para el gestor.
-**Decisión.** Ambos roles leen y escriben el **mismo** objeto `Case`. No hay copias ni mensajes entre
-vistas: lo que cambia el gestor es, literalmente, lo que lee el conductor.
-**Por qué.** Es la forma más simple de que el estado sea coherente y de que la cronología sea única.
-**Coste.** Si el expediente creciera (siniestros, peritación), habría que separar vistas por rol.
-
-### 1b. Dos productos y una puerta de entrada
-**Contexto.** La primera versión era una sola app con selector de rol y una portada que explicaba la demo:
-parecía una presentación, no un producto.
-**Decisión.**
-- La app de la conductora (`conductor.html`) y la consola de la mutua (`#/gestor`) son productos separados.
-  Ninguno sabe que existe el otro, salvo por el expediente compartido.
-- La conductora no inicia sesión: la identifica el enlace de su mutua y una contraseña sería una barrera en una urgencia.
-- Al abrir el enlace sin nada en curso, la app arranca en la primera pregunta («momento cero»).
-- El gestor entra con su cuenta de trabajo (pantalla de inicio de sesión simulada, con los datos ya rellenados).
-- La pantalla inicial del proyecto solo pregunta «¿Qué quieres ver?»: conductora o gestor, y un enlace para
-  verlas a la vez. Es la puerta del portfolio, no parte de ninguna de las dos apps.
-- La interfaz no dice «demo» ni «simulado»: eso se explica en este documento y en el README, como en SRC.
-**Coste.** El briefing pedía un selector de rol visible e identificar la app como demostración. Se cubre con la
-pantalla inicial, el botón «Escenarios» y la documentación, a cambio de que la interfaz se lea como un producto real.
-
-### 2. Alcance deliberado
-Solo se construye el recorrido completo: pedir ayuda → revisar → aclarar → asignar → en camino → completar.
-Lo que queda fuera (multiaseguradora, facturación, siniestros, peritación, chat, analítica) se documenta en
-la página «Alcance y limitaciones» y aquí, **sin pantallas vacías** que aparenten amplitud.
-
-### 3. La seguridad va antes que el formulario
-**Decisión.** Antes de pedir datos, una sola pregunta: «¿Hay alguien herido o en peligro inmediato?». La
-respuesta «Sí» **es** la llamada: «Sí · Llamar al 112», un enlace `tel:` que el móvil pide confirmar. Un toque,
-sin leer otra pantalla en el momento de máxima tensión. No hay llamadas automáticas ni instrucciones médicas.
-Al volver a la app se muestra la pantalla de emergencia, desde la que se puede pedir la grúa cuando estén a salvo.
-**Por qué.** En una emergencia, el producto no debe competir con los servicios de emergencia.
-**Coste.** Un paso más para la mayoría, que no está en una emergencia. Lo mantenemos corto y con dos botones grandes.
-La pantalla dice expresamente que la pregunta no es un diagnóstico ni una garantía de seguridad.
-
-### 4. Las fotos nunca bloquean la ayuda
-- Todas las vistas sugeridas son opcionales. Si no hay fotos, el botón principal es «Añadir más tarde».
-- Se pueden añadir fotos después de enviar, desde el seguimiento.
-- El gestor puede asignar asistencia sin fotos, y la interfaz se lo recuerda.
-- Un fallo al subir una foto no cambia el estado del expediente.
-- El texto avisa de no acercarse al tráfico para hacer fotos.
-- No hay IA que diagnostique daños, calcule costes ni decida la cobertura.
-
-### 5. Datos de demostración identificados
-Una única «Mutua Solana» con póliza y vehículo precargados, etiquetados «Demo». La cobertura **no** se
-comprueba, y la interfaz lo dice. Proveedores y horas llevan la etiqueta «Simulado».
+A record of the product, UX and engineering decisions behind **allígo**, a portfolio MVP. Each entry follows
+context → decision → why → cost. Product decisions are **design hypotheses**: they do not come from user
+research and have not been validated.
 
 ---
 
-## Modelo de estados
+## Product and scope
 
-### 6. Una máquina de estados con guardas en el dominio
-**Decisión.** `src/domain/machine.ts` define, en una única tabla, cada transición, el rol que puede hacerla y
-lo que necesita. La interfaz pregunta `availableActions()` para decidir qué mostrar. Todo cambio pasa por
-`applyAction()`, que lo rechaza si no es válido.
+### 1. Two roles, one case
+**Context.** The brief defines the driver experience and suggests a minimal console for the agent.
+**Decision.** Both roles read and write the **same** `Case` object. There are no copies and no messages
+between views: what the agent changes is, literally, what the driver reads.
+**Why.** It is the simplest way to keep state consistent and the timeline single.
+**Cost.** If the case grew (claims, loss adjustment), views would need to be split by role.
 
-| Estado | Texto para el conductor | Lo provoca |
+### 1b. Two products and one front door
+**Context.** The first version was a single app with a role switcher and a landing page explaining the demo:
+it looked like a presentation, not a product.
+**Decision.**
+- The driver app (`driver.html`) and the insurer console (`#/console`) are separate products. Neither knows
+  the other exists, apart from the shared case.
+- The driver does not sign in: the link from her insurer identifies her, and a password would be a barrier in an emergency.
+- Opening the link with nothing in progress starts on the first question ("moment zero").
+- The agent signs in with a work account (simulated sign-in screen, details pre-filled).
+- The project's first screen only asks "What would you like to see?": driver or agent, plus a link to see
+  both at once. It is the portfolio's front door, not part of either app.
+- The interface never says "demo" or "simulated": that is explained in this document and the README, as in SRC.
+**Cost.** The brief asked for a visible role switcher and for the app to be identified as a demo. That is
+covered by the first screen, the "Scenarios" button and the documentation, in exchange for an interface that
+reads like a real product.
+
+### 2. Deliberate scope
+Only the complete journey is built: request help → review → clarify → assign → en route → complete.
+What is left out (multiple insurers, billing, claims, loss adjustment, chat, analytics) is documented here,
+**with no empty screens** pretending to be breadth.
+
+### 3. Safety comes before the form
+**Decision.** Before asking for any details, one question: "Is anyone hurt or in immediate danger?". The
+"Yes" answer **is** the call: "Yes · Call 112", a `tel:` link the phone asks to confirm. One tap, no other
+screen to read at the moment of greatest stress (see 3b). No automatic calls and no medical instructions.
+**Why.** In an emergency, the product must not compete with the emergency services.
+**Cost.** One extra step for most people, who are not in an emergency. It is kept short, with two large buttons,
+and the screen states that the question is not a diagnosis or a guarantee of safety.
+
+### 4. Photos never block help
+- Every suggested view is optional. With no photos, the main button is "Add later".
+- Photos can be added after sending, from the tracking screen.
+- The agent can assign help without photos, and the interface reminds them of that.
+- A failed photo upload never changes the case status.
+- The copy warns people not to approach traffic to take photos.
+- There is no AI diagnosing damage, estimating costs or deciding cover.
+
+### 5. Fictional data
+A single insurer, "Solana Mutual", with a preloaded policy and vehicle. Providers, crews, cover and times are
+invented. Sources are listed in `DATA_SOURCES.md`; the interface does not label them (see 1b).
+
+---
+
+## State model
+
+### 6. A state machine with guards in the domain
+**Decision.** `src/domain/machine.ts` defines, in a single table, every transition, the role allowed to make
+it and what it requires. The interface asks `availableActions()` what to show. Every change goes through
+`applyAction()`, which rejects it if it is not valid.
+
+| Status | Copy for the driver | Triggered by |
 |---|---|---|
-| draft | Solicitud sin enviar | — |
-| submitted | Solicitud recibida | Conductor envía |
-| reviewing | Estamos revisando tu solicitud | Gestor inicia revisión / conductor responde |
-| needs_information | Necesitamos un dato más | Gestor pide aclaración |
-| assigned | Asistencia asignada | Gestor asigna proveedor |
-| en_route | Asistencia en camino | Gestor confirma salida |
-| completed | Atención completada | Gestor completa (con confirmación) |
+| draft | Request not sent | — |
+| submitted | Request received | Driver sends |
+| reviewing | We're reviewing your request | Agent starts review / driver answers |
+| needs_information | We need one more detail | Agent asks a question |
+| assigned | Help assigned | Agent assigns a provider |
+| en_route | Help on the way | Agent confirms departure |
+| completed | Assistance completed | Agent completes (with confirmation) |
+| cancelled | Request cancelled | Driver or agent cancels, with a reason (see 12r) |
 
-**Reglas que se cumplen y están testeadas:**
-- No se puede completar un borrador ni saltarse estados.
-- El borrador no existe para la consola: vive solo en el dispositivo del conductor.
-- Un expediente se asigna una sola vez. Un doble clic o dos pestañas a la vez no generan dos proveedores.
-- Cada acción la hace el rol que le corresponde.
-- Las fotos no cambian el estado.
-- Cada evento de la cronología guarda el rol y la hora.
+**Rules that hold and are tested:**
+- A draft cannot be completed and statuses cannot be skipped.
+- Drafts do not exist for the console: they live only on the driver's device.
+- A case is assigned once. A double click or two tabs at once never create two providers.
+- Each action is performed by the role it belongs to.
+- Photos do not change the status.
+- Every timeline event stores the role and the time.
 
-**Por qué.** Una sola fuente de verdad. Si un botón apareciera por error, el dominio seguiría rechazando el cambio.
+**Why.** One source of truth. If a button appeared by mistake, the domain would still reject the change.
 
-### 7. Validación contra el estado más reciente
-El repositorio vuelve a leer el expediente **después** de la latencia simulada y valida contra ese estado,
-no contra el que vio el botón. Así se resuelven las carreras entre pestañas: si dos gestores asignan a la
-vez, el segundo recibe «Este expediente ya tiene un proveedor asignado».
+### 7. Validation against the latest state
+The repository re-reads the case **after** the simulated latency and validates against that state, not
+against the one the button saw. This resolves races between tabs: if two agents assign at once, the second
+gets "This case already has a provider assigned".
 
-### 8. Envío idempotente
-**Contexto.** Tras un fallo de red, el conductor reintenta, y puede pulsar dos veces.
-**Decisión.**
-- El borrador nace con una `idempotencyKey`, y el repositorio devuelve el expediente existente si esa clave ya se envió.
-- El botón queda bloqueado solo mientras hay una petición en curso.
-- El error dice «No se ha enviado. Tus datos siguen guardados.» junto al botón «Reintentar el envío».
+### 8. Idempotent submission
+**Context.** After a network error the driver retries, and may tap twice.
+**Decision.**
+- The draft is born with an `idempotencyKey`, and the repository returns the existing case if that key was already sent.
+- The button is disabled only while a request is in flight.
+- The error says "It wasn’t sent. Your details are still saved." next to a "Try sending again" button.
 
-**Por qué.** Reintentar debe ser seguro. Duplicar una petición de grúa tiene un coste real.
-
----
-
-## UX del conductor
-
-### 9. Una mano y atención limitada
-- Una sola columna, a partir de 360 px.
-- La acción principal queda fija abajo, al alcance del pulgar.
-- Zonas táctiles de al menos 44 × 44 px (52 px en la acción principal).
-- Cuatro pasos con indicador «Paso 2 de 4».
-- Pocos campos: ubicación, tipo, si puede circular, descripción corta y teléfono precargado.
-- No hay cuestionario de seguros.
-
-### 10. Ubicación: GPS real y siempre editable
-«Usar mi ubicación» pide permiso al navegador, toma la posición del GPS y la convierte en una dirección legible
-con el geocodificador inverso de OpenStreetMap (Nominatim). La conductora puede corregirla o escribirla a mano:
-la dirección escrita basta para pedir ayuda. Si niega el permiso, se le explica cómo activarlo y se sigue a mano.
-Si falla la búsqueda de la dirección, se guardan las coordenadas y se pide una referencia. El gestor ve de dónde
-salió la dirección (escrita o GPS del móvil) y las coordenadas.
-**Límite:** el visor de artefactos de claude.ai no permite pedir el GPS; allí solo funciona la dirección escrita.
-En producción, el geocodificador debería ser un servicio contratado: Nominatim público tiene límites de uso.
-
-### 11. Nada se pierde
-El borrador se guarda en cada cambio. Retroceder, cambiar de rol o recargar conserva lo escrito. La
-pantalla de inicio ofrece «Continuar mi solicitud».
-
-### 12. El seguimiento no exige mantener nada abierto
-El seguimiento lee el expediente compartido. Se actualiza solo y anuncia los cambios por `aria-live`, y
-funciona al volver a abrirlo desde el inicio. «Asistencia asignada» solo aparece cuando el gestor asigna.
-Sin estimación de llegada se muestra «Pendiente de confirmar».
-
-### 12b. Tiempos en cada paso
-**Contexto.** Tras una avería, la pregunta que más pesa es «¿cuánto va a tardar?».
-**Decisión.**
-- Cada paso pendiente del seguimiento dice el plazo habitual («Normalmente en menos de 5 min»).
-- El siguiente paso da una hora concreta («antes de las 18:52»). Si se pasa, lo reconoce con calma: «Está
-  tardando más de lo habitual. Tu solicitud sigue en curso».
-- El gestor ve el mismo plazo en el detalle («Asignar antes de las 19:09») y «Fuera de plazo» en la bandeja.
-- Los objetivos (5, 15 y 10 min) están en `src/domain/sla.ts`. **Son supuestos de diseño**, no datos medidos:
-  deben venir de los niveles de servicio reales de la mutua.
-
-### 12c. Dónde está la grúa y cuánto le queda
-Con la grúa en camino, la conductora ve una cuenta atrás («Llega en 12 min»), la hora y la distancia, y un mapa
-con su posición y la de la grúa (OpenStreetMap con Leaflet). **Límite:** no hay conexión con los proveedores,
-así que la posición de la grúa se calcula: sale de una base a unos kilómetros cuando el gestor marca «en
-camino» y avanza en línea recta hasta llegar a la hora estimada (`src/domain/tow.ts`). Una integración real
-sustituiría ese cálculo por el GPS del proveedor. Sin coordenadas de la conductora (dirección escrita a mano),
-se muestran la cuenta atrás y la hora, sin mapa.
-
-### 12d. Personas en el coche y taxi
-La solicitud pregunta cuántas personas viajan (con un selector de − y +, sin teclear) y, si hay más de una,
-si viajan niños. Si hay niños, o más personas de las que caben en la cabina de la grúa (2), la consola
-sugiere enviar también un taxi y explica por qué. El gestor decide, y la conductora ve que va un taxi.
-La capacidad de la cabina es un supuesto a validar con los proveedores (`src/domain/occupants.ts`).
-
-### 12e. Quién viene: conductor, grúa y matrícula
-Como en las apps de transporte, al asignar se muestra el conductor («Sergio M.»), el tipo de grúa y su
-matrícula, con un botón «Llamar». Las llamadas pasan por la línea de la mutua (número enmascarado), así que
-nunca se expone el teléfono del conductor. Los equipos de cada proveedor son ficticios (`src/domain/providers.ts`).
-
-### 12f. Sin cobertura en carretera
-Si el móvil no tiene datos, una barra lo dice («Sin conexión. Guardamos lo que hagas…») y «Enviar» deja la
-solicitud guardada en el móvil: se envía sola en cuanto vuelve la señal, sin duplicarse (misma clave de
-idempotencia), y mientras tanto ofrece el teléfono de la mutua. Se puede mostrar con «Escenarios → Sin cobertura».
-
-### 12g. Avisos de novedades
-Cuando el gestor cambia el expediente, la conductora recibe un aviso en la app («Tu grúa está en camino…») y,
-si lo ha permitido, una notificación del sistema cuando la app está en segundo plano. **Límite:** sin servidor no
-hay notificaciones push con la app cerrada; en producción se enviarían por push. Los avisos se muestran de uno en
-uno: en el móvil, varios apilados tapan la pantalla.
-
-### 12h. Detalles de app real
-- Textos de privacidad cortos donde se piden datos sensibles (ubicación y fotos) y páginas de Privacidad y
-  Condiciones del servicio, con contenido ilustrativo.
-- «Llamar a Mutua Solana» en el seguimiento: en una urgencia mucha gente prefiere hablar con alguien.
-  El número (900 000 000) es ficticio.
-- Instalable en el móvil: manifiesto, icono con el símbolo «ll», color de la barra y márgenes para la zona
-  segura del iPhone.
-- La consola muestra la ubicación en un mapa, con la grúa cuando está en camino.
-
-### 13. Tono sin celebraciones
-Tras un accidente no hay confeti ni «¡Genial!». Los mensajes dicen qué ha pasado y qué viene después
-(«Un gestor de Mutua Solana va a revisarla. No hace falta que mantengas esta pantalla abierta.»).
+**Why.** Retrying must be safe. A duplicated tow request has a real cost.
 
 ---
 
-## UX del gestor
+## Driver UX
 
-### 14. La bandeja sirve para elegir el siguiente caso
-- Muestra identificador, antigüedad, vehículo, tipo y estado.
-- Por defecto: abiertas, las más antiguas primero.
-- Busca por expediente o matrícula, con o sin espacios ni guiones.
-- Las nuevas solicitudes se anuncian sin recargar.
-- No hay gráficos, KPIs, ingresos ni rankings inventados. Solo se cuenta cuántas están sin revisar.
+### 9. One hand and limited attention
+- A single column, from 360 px.
+- The main action is fixed at the bottom, within thumb reach.
+- Touch targets of at least 44 × 44 px (52 px for the main action).
+- Four steps with a "Step 2 of 4" indicator.
+- Few fields: location, type, whether the car can be driven, a short description and a prefilled phone number.
+- No insurance questionnaire.
 
-### 15. «Siguiente paso» antes que la información
-**Decisión.**
-- El detalle empieza con un bloque que solo contiene las acciones válidas en ese estado.
-- Cada acción explica qué verá la persona asegurada.
-- Completar pide confirmación.
-- Las preguntas de aclaración ofrecen ejemplos concretos para no reescribir siempre lo mismo.
+### 10. Location: real GPS, always editable
+"Use my location" asks the browser for permission, takes the GPS position and turns it into a readable
+address with OpenStreetMap's reverse geocoder (Nominatim). The driver can correct it or type it by hand:
+a typed address is enough to request help. If permission is denied, the app explains how to enable it and
+carries on manually. If the address lookup fails, the coordinates are kept and a landmark is requested. The
+agent sees where the address came from (typed or phone GPS) and the coordinates.
+**Limit:** the claude.ai artifact viewer does not allow GPS requests; only the typed address works there.
+In production the geocoder should be a contracted service: public Nominatim has usage limits.
 
-**Por qué.** Reduce la carga de decidir qué se puede hacer. La información del caso sigue debajo y la cronología a la derecha.
+### 11. Nothing gets lost
+The draft is saved on every change. Going back, switching views or reloading keeps what was typed. The home
+screen offers "Continue my request".
 
-### 15b. Lo que hace la conductora se nota en la consola
-Con la consola abierta, una solicitud nueva entra en la bandeja sin recargar, marcada «Nueva» (hasta que el
-gestor la abre) y con un aviso. También avisa cuando la conductora responde a una aclaración o añade una foto.
-Al cargar la consola no se anuncia nada: solo los cambios en tiempo real.
+### 12. Tracking does not need anything kept open
+Tracking reads the shared case. It updates by itself, announces changes through `aria-live`, and works when
+reopened from the home screen. "Help assigned" only appears once the agent assigns. Without an arrival
+estimate it shows "To be confirmed".
 
-### 16. Pantalla ancha y pantalla estrecha
-En pantallas muy anchas, la bandeja se queda como lista compacta junto al detalle (elegir → actuar → elegir).
-En las más estrechas, se muestra una vista cada vez con «← Solicitudes». La tabla puede desplazarse en
-horizontal, así que no se corta información esencial.
+### 12b. Times at every step
+**Context.** After a breakdown, the question that weighs most is "how long will it take?".
+**Decision.**
+- Every pending tracking step states the usual time ("Usually within 5 min").
+- The next step gives a specific time ("before 18:52"). If it passes, the app acknowledges it calmly: "This
+  is taking longer than usual. Your request is still in progress".
+- The agent sees the same deadline in the detail ("Assign before 19:09") and "Overdue" in the inbox.
+- The targets (5, 15 and 10 min) live in `src/domain/sla.ts`. **They are design assumptions**, not measured
+  data: they should come from the insurer's real service levels.
+
+### 12c. Where the tow is and how long it has left
+With the tow on its way, the driver sees a countdown ("Arriving in 12 min"), the time and the distance, and a
+map with her position and the tow's (OpenStreetMap with Leaflet). **Limit:** there is no connection to the
+providers, so the tow's position is calculated: it leaves from a base a few kilometres away when the agent
+marks it "en route" and moves in a straight line until it arrives at the estimated time (`src/domain/tow.ts`).
+A real integration would replace that calculation with the provider's GPS. Without the driver's coordinates
+(address typed by hand), the countdown and time are shown without a map.
+
+### 12d. People in the car and a taxi
+The request asks how many people are travelling (a − / + stepper, no typing) and, if more than one, whether
+children are travelling. If there are children, or more people than fit in the tow truck's cab (2), the
+console suggests sending a taxi too and explains why. The agent decides, and the driver sees that a taxi is
+coming. Cab capacity is an assumption to validate with providers (`src/domain/occupants.ts`).
+
+### 12e. Who is coming: driver, truck and plate
+As in ride-hailing apps, assignment shows the tow driver ("Sergio M."), the truck type and its plate, with a
+"Call" button. Calls go through a relay line (masked number), so the tow driver's phone is never exposed.
+Each provider's crews are fictional (`src/domain/providers.ts`).
+
+### 12f. No signal on the road
+If the phone has no data, a bar says so ("No connection. We'll keep what you do…") and "Send" keeps the
+request on the phone: it sends itself as soon as the signal returns, without duplicating (same idempotency
+key), and offers the insurer's phone number in the meantime. Shown via "Scenarios → No signal".
+
+### 12g. Update notifications
+When the agent changes the case, the driver gets an in-app notice ("Your tow is on its way…") and, if she
+allowed it, a system notification while the app is in the background. **Limit:** without a server there are
+no push notifications with the app closed; in production they would be sent by push. Notices appear one at
+a time: on a phone, several stacked ones cover the screen.
+
+### 12h. Real-app details
+- Short privacy notes where sensitive data is requested (location and photos), plus Privacy and Terms of
+  service pages with illustrative content.
+- Installable on the phone: manifest, icon with the "ll" symbol, theme colour and safe-area margins for iPhone.
+- The console shows the location on a map, with the tow when it is en route.
+
+### 12i. The insurer's phone always at hand, but discreet
+The app is the main path, but some people under stress prefer to talk to someone. Solana Mutual's 900 number
+(fictional: 900 000 000) appears as a line of text on the home, tracking and review screens, never as a main
+button. The tow's "Call" dials a different line (masked, 900 000 111): talking to the tow driver and talking
+to the insurer serve different purposes and must not look like the same button.
+
+### 12j. Children and child seats
+On interurban roads (motorways included), children 135 cm tall or under must travel in a child restraint
+system, in a taxi too; taxis are not obliged to carry one and the fine falls on the parents. So "Children
+travelling" leads to a counter of how many children need a child seat, with the hint "135 cm or under"
+(what the rule actually uses, better than asking for ages). It only appears once children are ticked. The
+agent sees "Taxi with 2 child seats" and the driver, in tracking, that the taxi comes with seats. Rule to be
+validated with the DGT and the insurer's taxi network.
+
+### 12k. Policy: only what matters on the road
+allígo does not manage the policy (payments, renewal, documents): that belongs to the insurer's customer area
+and would turn an emergency app into something else. In "Your car" it does show the validity date and what
+the roadside cover includes in four lines (tow distance, taxi, replacement car, from km 0), which is what
+people ask stopped on the hard shoulder. The block is collapsed by default so it does not push the main
+button down on a phone. The agent sees the same next to the case, a warning if the policy has expired and
+another if they send a taxi the policy does not cover.
+
+### 12l. Changes after sending: notices, not editing
+After sending, the driver does not edit the request: the agent may already have sent the tow to that
+location, and a silent change would be dangerous. With "Add or correct something" she sends a short notice
+(with shortcuts: "I've moved", "There are more of us", "The car starts now"). The agent gets it as a
+notification, a line in the inbox and a highlighted block in the case with "Mark as read", "Correct details"
+and "Call"; if the tow is already on its way, it arrives as urgent. The driver sees "waiting to be read" and
+then "Seen by the agent at…". A notice never changes the status: the agent decides what to adjust. For the
+insurer it adds no new load: it is the same channel it already handles by phone, but written and kept in the
+timeline.
+
+### 12m. No "we have our own child seats"
+The question was removed: one decision fewer at a stressful moment. The taxi always comes with as many seats
+as children indicated; if the family has their own, it does no harm. The model keeps the field in case the
+insurer wants it back.
+
+### 12n. The agent corrects, the driver sees it
+From the notice ("Correct details") or from the Location panel ("Correct"), the agent can change the address,
+landmark, people and children needing a seat. Only real changes are saved; if the address changes, the old
+GPS coordinates are dropped so the map does not point where the car no longer is, and the location becomes
+"Corrected by the agent". The notice is resolved and the driver reads "Seen by the agent at 23:37 · location
+updated". A correction never changes the case status.
+
+### 12o. Each provider's estimate
+The dropdown shows each provider's estimate ("North Madrid Towing · about 25 min") and, when one is chosen,
+fills in the estimated arrival. The agent can change it or clear it ("To be confirmed"). In production it
+would come from the provider's API; here it is a stable estimate per case.
+
+### 12p. Rating in two questions
+On completion, the driver first sees "How did it go?": 1 to 5 and an optional comment. Once only; the agent
+sees it in the Assistance panel and the timeline. It is the quality signal the insurer cares about most, and
+it closes the journey.
+
+### 12q. Expired policy: warn, never block
+If María's policy has expired, the app says so on opening ("Your policy expired on 31/10/2026") with a button
+to call the insurer, but does not stop her requesting help: someone stuck on the road must not be left
+without assistance over paperwork. The insurer decides whether to cover it or charge for it. She is reminded
+at review; the case travels with the policy as it is, and the agent sees "Policy expired" in the inbox, in
+the case's cover and when assigning. Tested with the "Expired policy" scenario.
+
+### 12r. When something goes wrong
+Three situations a real product has to communicate well:
+- **The tow is running late.** Three minutes after the estimated time, the countdown gives way to "Running
+  late: it was expected around 09:30; Solana Mutual is confirming the new time". In the console it rises to
+  the top as "Tow running late" and the agent sends the new time in one field; María sees it marked "Running
+  late · new time". The map does not put the tow next to her while it has not arrived.
+- **No tow available.** The agent flags it with a link and María moves to "Still looking for a tow", with
+  what to do meanwhile and 112 at hand, instead of silence. It is not a new status: it stays "reviewing" and
+  assigning resolves it.
+- **No longer needs help.** A new final status, "Cancelled", reachable from both sides with a reason (one tap
+  for María). If the tow was already assigned, María is told we will let them know and the agent is reminded
+  to inform the provider. A cancelled case cannot be reopened or rated.
+
+All three can be triggered from "Scenarios".
+
+### 13. A tone without celebrations
+After an accident there is no confetti and no "Great!". Messages say what happened and what comes next
+("A Solana Mutual agent will review it. You don't need to keep this screen open.").
+
+### 3b. 112 calls directly, with no screen in between
+"Yes · Call 112" is the call link: one tap and the phone asks for confirmation. The "Call emergency services"
+screen that used to follow was removed; it added nothing at the most stressful moment. Coming back from the
+call, the same screen is still there, with the option to request the tow by hand. The card stands out with a
+vivid orange alert badge on a white background, instead of an indigo block that felt harsh.
 
 ---
 
-## Identidad y accesibilidad
+## Agent UX
 
-### 17. Marca aplicada como sistema, sin paleta de estados
-- Índigo `#22294F`: base, texto y superficies oscuras.
-- Coral `#FF4E45`: solo la acción principal de cada pantalla y acentos. Texto sobre coral en `#14182F`.
-- Neutros de la guía para todo lo demás.
-- Los estados se expresan con **icono propio + texto** y un color suave por **significado para el gestor**:
-  ámbar = recibida, nadie la ha mirado; violeta = esperando a la conductora; azul = en curso; verde = completada.
-  El briefing retiraba la paleta de estados anterior por su aspecto; esta se ha rehecho para convivir con el
-  índigo y el coral, con texto oscuro sobre fondos suaves (contraste ≥ 7:1). El coral sigue reservado a la
-  acción principal.
-- Los errores llevan icono, texto y un borde: el coral nunca es la única señal.
-- Titulares en **DM Sans** 700 (ver 17b), interfaz en Inter 400/500/600.
-- Radio de 8 px y espaciado 4/8/12/16/24/32.
-- El claim «Right there with you.» solo aparece en momentos de marca: inicio de la demo e inicio del conductor.
+### 14. The inbox is for choosing the next case
+- It shows ID, age, vehicle, problem and status.
+- Searches by case ID or plate, with or without spaces or hyphens.
+- New requests are announced without reloading.
+- No charts, KPIs, revenue or invented rankings. It only counts how many are not yet reviewed.
 
-### 17b. Titulares en DM Sans en lugar de Space Grotesk
-**Contexto.** La guía fija Space Grotesk para titulares. En pantalla, sus rasgos más marcados («y», «g», «a»)
-resultaban extraños y restaban claridad, justo en una app que se usa con nervios.
-**Decisión.** DM Sans 700: geométrica, sencilla y neutra, coherente con «geométrico, claro y sobrio».
-La interfaz sigue en Inter. Se compararon también Plus Jakarta Sans, Manrope, Inter Tight y Sora.
-**Coste.** Se aparta de la guía 01/2026; habría que actualizarla si se adopta.
+### 15. "Next step" before information
+**Decision.**
+- The detail starts with a block containing only the actions valid in that status.
+- Each action explains what the insured person will see.
+- Completing asks for confirmation.
+- Clarification questions offer concrete examples so the same thing does not have to be typed every time.
 
-### 17c. «Mutua Solana» en lugar de «Mutua Demo»
-El briefing pedía una mutua ficticia llamada «Mutua Demo». El nombre delataba la demo en cada pantalla, así que
-se usa otro nombre ficticio, «Mutua Solana», comprobado para que no coincida con una aseguradora real.
-No se usa una mutua real para no sugerir un encargo o un respaldo que no existe.
+**Why.** It reduces the load of deciding what can be done. Case information stays below and the timeline on the right.
 
-### 18. Logotipo reconstruido en vector
-**Contexto.** La guía solo traía el logotipo completo como imagen rasterizada sobre fondo gris.
-**Decisión.**
-- Se reconstruyó con geometría limpia, ajustando paralelogramos, círculos y elipses a la imagen (coincide en un 98,9 % antes de regularizar).
-- Después se regularizó como indica la guía: la «í» con el mismo grosor que las «ll» y el palo de la «a» con grosor constante.
-- El símbolo usa las «ll» dentro de una caja cuadrada recta.
-- El script está en `scripts/logo-build.py`.
+### 15b. What the driver does shows up in the console
+With the console open, a new request enters the inbox without reloading, marked "New" (until the agent opens
+it) and with a notification. It also notifies when the driver answers a question or adds a photo. Loading the
+console announces nothing: only real-time changes.
 
-**Coste.** Es una reconstrucción. Para producción convendría el máster vectorial del diseñador.
+### 15c. Inbox: "Most urgent" by default
+Age only approximates urgency: a 5-minute-old request nobody has looked at may be more pressing than an
+hour-old one that is already en route. The default order follows a rule the agent can explain in one
+sentence: first unread urgent notices (the driver changed something with the tow on its way), then what
+depends on us by the deadline of its next step (overdue at the top), then what is waiting on the driver, and
+closed cases last. "Oldest" and "Newest" remain available in the "Show first" dropdown and the "Age" column header.
 
-### 19. Accesibilidad comprobada, no solo declarada
-- Etiquetas reales en los formularios.
-- Errores asociados con `aria-describedby`, y el foco va al primer campo con error.
-- Foco visible y navegación por teclado (los radios son nativos).
-- El foco pasa al titular en cada cambio de pantalla.
-- `aria-live` para los cambios de estado.
-- Respeta `prefers-reduced-motion`.
-- La suite e2e pasa axe (WCAG 2.1 A/AA) en las pantallas principales a 360 px y 1280 px, y comprueba que no hay desbordamiento horizontal.
+### 16. Wide and narrow screens
+On very wide screens, the inbox stays as a compact list next to the detail (choose → act → choose). On
+narrower ones, one view at a time with "← Requests". The table can scroll horizontally, so no essential
+information is cut off.
 
 ---
 
-## Ingeniería
+## Identity and accessibility
 
-### 20. Misma arquitectura que SRC
-- Vite, React 19, TypeScript estricto y Tailwind v4 con tokens en `@theme`.
-- Store propio sobre `useSyncExternalStore` y router por hash para Netlify sin reglas de reescritura.
-- Dos entradas: `index.html` (demo y consola) y `conductor.html` (el enlace que mandaría la mutua).
-- **Novedad:** sincronización entre pestañas con el evento `storage` y un adaptador `CaseRepository` para cambiar a una API.
+### 17. The brand applied as a system, with no status palette
+- Indigo `#22294F`: base, text and dark surfaces.
+- Coral `#FF4E45`: only the main action on each screen and accents. Text on coral in `#14182F`.
+- The guide's neutrals for everything else.
+- Statuses are expressed with **their own icon + text** and a soft colour by **meaning for the agent**:
+  amber = received, nobody has looked at it; violet = waiting on the driver; blue = in progress; green =
+  completed. The brief retired the previous status palette for its look; this one was redone to live alongside
+  indigo and coral, with dark text on soft backgrounds (contrast ≥ 7:1). Coral stays reserved for the main action.
+- Alerts use orange (`#FF8A00` for the badge, `#9A4600` for text): distinct from the brand coral and from errors.
+- Headings in **DM Sans** 700 (see 17b), interface in Inter 400/500/600.
+- 8 px radius and 4/8/12/16/24/32 spacing.
+- The tagline "Right there with you." only appears at brand moments: the start of the project and the driver home.
 
-### 21. «Escenarios», separados del producto
-Igual que los «Test events» de SRC: un botón discreto con borde discontinuo e icono de matraz, en la cabecera
-de cada app y nunca junto a las acciones del producto. Permite que llegue una solicitud nueva a la consola,
-preparar una incidencia en curso, una solicitud sin fotos, provocar fallos, abrir la vista dividida, volver a la
-pantalla inicial y reiniciar los datos. Todo pasa por el mismo repositorio y la misma máquina de estados que la app.
+### 17b. Headings in DM Sans instead of Space Grotesk
+**Context.** The guide specifies Space Grotesk for headings. On screen, its more distinctive shapes ("y",
+"g", "a") felt odd and reduced clarity, precisely in an app used under stress.
+**Decision.** DM Sans 700: geometric, simple and neutral, consistent with "geometric, clear and sober".
+The interface stays in Inter. Plus Jakarta Sans, Manrope, Inter Tight and Sora were also compared.
+**Cost.** It departs from the 01/2026 guide; the guide would need updating if adopted.
 
-### 22. Pruebas que comprueban comportamiento
-- **Vitest:** transiciones válidas e inválidas, rol, asignación única, aclaración, fotos y estado, datos de demo, idempotencia y carreras entre peticiones.
-- **Playwright:** el recorrido de aceptación completo con dos pestañas sincronizadas (incluye un doble clic al asignar).
-- **Playwright, casos extra:** ayuda sin fotos; error de envío y reintento sin duplicados; ubicación sin geolocalización; datos conservados al retroceder y al cambiar de vista; rama de emergencia; fallo de foto sin cambio de estado; axe.
+### 17c. "Solana Mutual" instead of "Demo Mutual"
+The brief asked for a fictional insurer called "Demo Mutual". The name gave the demo away on every screen, so
+another fictional name is used, "Solana Mutual", checked so that it does not match a real insurer. No real
+insurer is used, so as not to suggest a commission or endorsement that does not exist.
+
+### 17d. Form errors
+A full red border and the message right below the field, in red (`#C4261D`, 5.9:1 on white). The border is
+1 px, the same as a normal field, so the error does not look heavier or make the field jump. Coral does not work for
+text (it does not reach 4.5:1), so errors have their own red. The message says what to do, so colour is never
+the only cue.
+
+### 17e. Fields while typing on a phone
+While a field has focus, the bottom bar stops being fixed and moves to the end of the form, so the keyboard and
+the bar do not cover the field.
+
+### 17f. "Next step": no icons, one column
+No icons: the status tag at the top already says where the case stands. Deadline, "Assign help" and "Missing a
+detail?" hang from the heading in a single column. The deadline is a secondary line; if overdue, orange alert
+text "Overdue". Every dropdown uses the same component as the fields (height, border, focus, chevron) and
+takes the full width, including the inbox filter.
+
+### 17g. Notices with a soft fill, no border
+Notices (error, success, info, neutral) are light-coloured blocks with no border; the icon carries the tone's
+colour and the text stays in dark ink for contrast. Errors use a very light red and a circled exclamation
+icon.
+
+### 17h. Fewer tags: the alert lives in the text
+In the inbox, each card carries only the status tag. "Overdue" is dark-orange text with a dot, and a notice
+from the driver appears as a line with what it says ("Notice from María: "I've moved…""), which is more
+useful than a tag. Inbox metadata is text ("3 people, 1 child in a child seat", "2 photos"), with no icons.
+
+### 18. Logo
+The SVG logo was used following the usage rules in the brand styleguide: clear space, minimum size and the
+approved colour versions (indigo, white and single-ink). The "ll" symbol is used for the app icon.
+
+### 19. Accessibility checked, not just declared
+- Real labels on forms.
+- Errors linked with `aria-describedby`, and focus moves to the first field with an error.
+- Visible focus and keyboard navigation (radios are native).
+- Focus moves to the heading on every screen change.
+- `aria-live` for status changes.
+- Respects `prefers-reduced-motion`.
+- The e2e suite runs axe (WCAG 2.1 A/AA) on the main screens at 360 px and 1280 px, and checks there is no horizontal overflow.
 
 ---
 
-## Medición (propuesta)
+## Engineering
 
-Los eventos se registran en `src/lib/analytics.ts`. No salen del navegador y se pueden inspeccionar en
-`window.__alligoEvents`. **No hay resultados**: estas métricas habría que medirlas con uso real.
+### 20. Same architecture as SRC
+- Vite, React 19, strict TypeScript and Tailwind v4 with tokens in `@theme`.
+- A custom store on `useSyncExternalStore` and a hash router, so Netlify needs no rewrite rules.
+- Two entries: `index.html` (front door and console) and `driver.html` (the link the insurer would send).
+- **New:** cross-tab sync with the `storage` event and a `CaseRepository` adapter so it can be swapped for an API.
 
-| Evento | Cuándo |
+### 21. "Scenarios", kept apart from the product
+Like SRC's "Test events": a discreet button with a dashed border and a flask icon in each app's header, never
+next to product actions. Each product only offers what can be seen from it: the console gets "A new request
+arrives", "Case in progress" (opened in the console itself), "Urgent notice from the driver", "The tow is
+running late" and "No tow available"; the driver app also gets "The driver no longer needs help", "Request
+without photos" and the failures (send, photo, no signal, expired policy). The console never jumps to the driver app. Everything goes through the same repository and state
+machine as the app.
+
+### 22. Tests that check behaviour
+- **Vitest (29):** valid and invalid transitions, role, single assignment, clarification, photos and status,
+  seed data, idempotency, races between requests, notices, corrections, rating, cancellation and late tows.
+- **Playwright (21):** the full acceptance journey with two synced tabs (including a double click on assign),
+  plus help without photos; send error and retry without duplicates; location without geolocation; data kept
+  when going back and switching views; the emergency branch; photo failure without a status change; and axe.
+
+---
+
+## Measurement (proposal)
+
+Events are logged in `src/lib/analytics.ts`. They never leave the browser and can be inspected in
+`window.__alligoEvents`. **There are no results**: these metrics would need real usage.
+
+| Event | When |
 |---|---|
-| `request_started` | Pasa la comprobación de seguridad hacia el formulario |
-| `emergency_branch_shown` | Se muestra la orientación al 112 |
-| `step_completed` (step) | Completa ubicación, detalles o fotos |
-| `photos_skipped` / `photo_added` / `photo_upload_failed` | Fotos |
-| `request_submitted` | Envío correcto |
-| `submit_failed` / `submit_retried` | Error de envío y reintento |
-| `clarification_requested` / `clarification_answered` | Aclaraciones |
-| `assistance_assigned` / `assistance_en_route` / `case_completed` | Gestión |
+| `request_started` | Passes the safety check into the form |
+| `emergency_branch_shown` | The 112 guidance is shown |
+| `step_completed` (step) | Completes location, details or photos |
+| `photos_skipped` / `photo_added` / `photo_upload_failed` | Photos |
+| `request_submitted` | Successful send |
+| `submit_failed` / `submit_retried` | Send error and retry |
+| `clarification_requested` / `clarification_answered` | Clarifications |
+| `assistance_assigned` / `assistance_en_route` / `case_completed` | Case handling |
 
-| Métrica futura | Numerador / denominador | Límites |
+| Future metric | Numerator / denominator | Limits |
 |---|---|---|
-| Tasa de finalización | `request_submitted` / `request_started` | Solo cuenta a quien llega al formulario. No ve a quien llamó por teléfono. |
-| Abandono por paso | Sesiones que no emiten `step_completed` de un paso / sesiones que lo iniciaron | Recargar o cambiar de dispositivo puede contarse como abandono. |
-| Solicitudes que requieren aclaración | Expedientes con `clarification_requested` / expedientes enviados | Depende del criterio de cada gestor. Necesita muestra suficiente. |
-| Tiempo hasta asignación | Mediana de `assistance_assigned.at − request_submitted.at` | Mezcla tiempo del gestor y del conductor si hubo aclaración. Conviene medirlo con y sin aclaración. |
-| Recuperación de envíos | Envíos correctos tras `submit_failed` / sesiones con `submit_failed` | El error simulado no representa fallos reales de red. |
-| Emergencias orientadas | `emergency_branch_shown` / `request_started` + `emergency_branch_shown` | No sabemos si la persona llamó al 112. |
+| Completion rate | `request_submitted` / `request_started` | Only counts people who reach the form. Misses those who phoned. |
+| Drop-off per step | Sessions without `step_completed` for a step / sessions that started it | Reloading or switching device may count as drop-off. |
+| Requests needing clarification | Cases with `clarification_requested` / cases sent | Depends on each agent's judgement. Needs a sufficient sample. |
+| Time to assignment | Median of `assistance_assigned.at − request_submitted.at` | Mixes agent and driver time when there was a clarification. Measure with and without. |
+| Send recovery | Successful sends after `submit_failed` / sessions with `submit_failed` | The simulated error does not represent real network failures. |
+| Emergencies guided | `emergency_branch_shown` / `request_started` + `emergency_branch_shown` | We don't know whether the person called 112. |
 
 ---
 
-## Supuestos y limitaciones
+## Assumptions and limitations
 
-- La conductora de la demo y los expedientes de fondo son inventados. Las fechas se generan relativas al momento de cargar la demo.
-- Una sola mutua y un único gestor (sin asignación entre gestores).
-- Sin servidor: dos navegadores distintos no comparten datos. En el mismo navegador, las pestañas sí.
-- Sin geocodificación inversa ni mapas. La ubicación GPS se guarda como coordenadas.
-- La hora estimada se calcula a partir de los minutos que indica el gestor. No viene de ningún proveedor.
-- La consola no tiene permisos ni inicio de sesión. Es una demostración.
-- Las fotos de ejemplo son ilustraciones, no fotografías reales.
-
-## Añadidos tras la revisión
-
-### 12i. Teléfono de la mutua siempre a mano, pero discreto
-La app es el camino principal, pero hay personas que en un momento de estrés prefieren hablar con alguien. El 900 de Mutua Solana aparece como una línea de texto en el inicio, en el seguimiento y en la revisión, nunca como botón principal. El «Llamar» de la grúa marca otra línea (enmascarada, 900 000 111): hablar con el gruista y hablar con la mutua sirven para cosas distintas y no deben parecer el mismo botón.
-
-### 3b. El 112 llama directamente, sin pantalla intermedia
-La opción «Sí · Llamar al 112» es el enlace de llamada: un toque y el teléfono pide confirmar. Se eliminó la pantalla «Llama a emergencias» que aparecía después; no aportaba nada en el momento de más tensión. Al volver de la llamada sigue en la misma pantalla, con la opción de pedir la grúa a mano. La tarjeta se destaca con borde y tile coral sobre fondo blanco, en lugar de un bloque índigo que resultaba brusco.
-
-### 17d. Errores de formulario
-Borde rojo completo y mensaje justo debajo del campo, en rojo (#C4261D, 5,9:1 sobre blanco), sin icono de alerta. Antes había una franja coral a la izquierda y un triángulo: parecía un fallo visual y el mensaje quedaba lejos del campo. El coral no sirve para texto (no llega a 4,5:1), por eso el error tiene su propio rojo. El mensaje dice qué hacer, así que el color nunca es la única pista.
-
-### 1c. Cada producto, sus escenarios
-El panel Escenarios de la consola solo ofrece lo que se ve desde la consola: «Llega una solicitud nueva» e «Incidencia en curso», que abre el caso en la propia consola. Los fallos (envío, foto, sin cobertura) y «Solicitud sin fotos» ocurren en el móvil de la conductora, así que solo aparecen en su app y en la vista dividida. Desde la consola nunca se salta a la app de la conductora.
-
-### 12j. Niños y sillitas
-En vías interurbanas (autovía incluida), los menores de 135 cm o menos tienen que ir en sistema de retención infantil también en taxi; los taxis no están obligados a llevarlo y la multa recae en los padres. Por eso «Viajan niños» pasó a dos datos: cuántos niños necesitan sillita (contador, con la pista «135 cm o menos», que es lo que marca la norma, mejor que pedir edades) y si la familia lleva las suyas. El gestor ve «Taxi con 2 sillitas» o «Taxi (llevan sus sillitas)», y la conductora, en el seguimiento, que el taxi va con sillitas. Regla a validar con la DGT y con la red de taxis de la mutua.
-
-### 12k. Póliza: solo lo que importa en carretera
-allígo no gestiona la póliza (pagos, renovación, documentos): eso es el área de cliente de la mutua y convertiría una app de emergencia en otra cosa. Sí muestra, en «Tu vehículo», la vigencia y qué incluye la asistencia en cuatro líneas (km de grúa, taxi, coche de sustitución, desde el km 0), que es lo que se pregunta parada en el arcén. El gestor ve lo mismo junto al caso, un aviso si la póliza ha vencido y otro si envía un taxi que la póliza no cubre.
-
-### 12l. Cambios después de enviar: avisos, no edición
-Tras enviar, la conductora no edita la solicitud: el gestor puede haber mandado ya la grúa a esa ubicación y un cambio silencioso sería peligroso. Con «Añadir o corregir algo» envía un aviso corto (con atajos: «Me he movido de sitio», «Somos más personas», «El coche ya arranca»). Al gestor le llega como notificación, etiqueta «Aviso nuevo» en la bandeja y un bloque destacado en el caso con «Marcar como visto» y «Llamar»; si la grúa ya va de camino, llega como urgente (naranja). La conductora ve «pendiente de leer» y luego «Visto por el gestor a las…». El aviso nunca cambia el estado: el gestor decide qué ajustar. Para la mutua no supone carga nueva: es el mismo canal que ya atiende por teléfono, pero por escrito y trazado en el historial.
-
-### 17e. Campos al escribir en el móvil
-Mientras hay un campo con foco, la barra inferior deja de ser fija y pasa al final del formulario, para que el teclado y la barra no tapen el campo. El foco de los campos es de 2 px en total (borde + 1 px), igual que el estado de error.
-
-
-### 12m. Sin «llevamos nuestras sillitas»
-Se quitó la pregunta: una decisión menos en un momento de estrés. El taxi va siempre con tantas sillitas como niños se indiquen; si la familia lleva las suyas, no estorba. El modelo conserva el campo por si la mutua quiere recuperarlo.
-
-### 17f. «Siguiente paso»: un icono, una columna
-Sin iconos: la etiqueta de estado de arriba ya dice en qué punto está el caso. Plazo, «Asignar asistencia» y «¿Falta algún dato?» cuelgan del título en una sola columna. El plazo es una línea secundaria; si está vencido, una etiqueta naranja «Fuera de plazo». Todos los desplegables usan el mismo componente que los campos (altura, borde, foco, flecha) y ocupan todo el ancho, incluido el filtro de la bandeja.
-
-### 15c. Bandeja: «Más urgentes» por defecto
-La antigüedad solo se aproxima a la urgencia: una solicitud de hace 5 minutos sin revisar puede apremiar más que una de hace una hora que ya está en camino. El orden por defecto sigue una regla que el gestor puede explicar en una frase: primero los avisos urgentes sin leer (la conductora cambió algo con la grúa en camino), después lo que depende de nosotros por el plazo de su siguiente paso (los vencidos, arriba), luego lo que espera respuesta de la conductora y al final lo cerrado. «Más antiguas» y «Más nuevas» siguen disponibles en el desplegable «Primero» y en la cabecera «Antigüedad».
-
-### 12n. El gestor corrige, la conductora lo ve
-Desde el aviso («Corregir datos») o desde el panel Ubicación («Corregir»), el gestor puede cambiar dirección, referencia, personas y niños con sillita. Solo se guardan los cambios reales; si cambia la dirección se descartan las coordenadas GPS antiguas para que el mapa no señale donde el coche ya no está, y la ubicación pasa a «Corregida por el gestor». El aviso queda resuelto y la conductora lee «Visto por el gestor a las 23:37 · ubicación actualizada». El estado del caso nunca cambia por una corrección.
-
-### 12o. Estimación de cada proveedor
-El desplegable muestra la estimación de cada proveedor («Grúas Norte Madrid · unos 25 min») y, al elegirlo, rellena la llegada estimada. El gestor puede cambiarla o vaciarla («Pendiente de confirmar»). En producción vendría de la API del proveedor; aquí es una estimación estable por caso.
-
-### 12p. Valoración en dos preguntas
-Al completarse, la conductora ve primero «¿Cómo ha ido la asistencia?»: de 1 a 5 y un comentario opcional. Una sola vez; el gestor lo ve en el panel Asistencia y en la cronología. Es el dato de calidad que más le importa a la mutua y cierra el recorrido.
-
-### 17g. Una sola etiqueta de alerta
-«Fuera de plazo» y «Aviso urgente» usan la misma etiqueta naranja en bandeja y detalle. Los metadatos de la bandeja son texto («3 personas, 1 niño con sillita», «2 fotos»), sin iconos. El «112» del seguimiento es un enlace de llamada, como en la primera pantalla.
-
-### 17h. Avisos con relleno suave, sin borde
-Los avisos (error, éxito, información, neutro) son bloques de color claro sin borde; el icono lleva el color del tono y el texto sigue en tinta oscura para el contraste. El error usa un rojo muy claro y un icono de círculo con exclamación, en lugar del triángulo y la franja coral.
-
-### 17i. Menos etiquetas: la alerta va en el texto
-En la bandeja, cada tarjeta lleva solo la etiqueta de estado. «Fuera de plazo» es texto naranja oscuro con un punto, y un aviso de la conductora aparece como una línea con lo que dice («Aviso urgente de María: «Me he movido…»»), que es más útil que una etiqueta. El bloque del aviso en el detalle es un relleno suave sin borde, como el resto de avisos.
-
-### 12q. Póliza vencida: avisar, nunca bloquear
-Si la póliza de María ha vencido, la app se lo dice al entrar («Tu póliza venció el 31/10/2026») con un botón para llamar a la mutua, pero no le impide pedir ayuda: alguien parado en la carretera no debe quedarse sin asistencia por un trámite. La mutua decide si la cubre o si tiene coste. En la revisión se le recuerda; el caso viaja con la póliza tal como está, y el gestor ve «Póliza vencida» en la bandeja, en la cobertura del caso y al asignar. Se prueba con el escenario «Póliza vencida».
-
-### 12r. Cuando algo sale mal
-Tres situaciones que un producto real tiene que contar bien:
-- **La grúa se retrasa.** Tres minutos después de la hora estimada, la cuenta atrás deja paso a «Va con retraso: estaba prevista hacia las 09:30; Mutua Solana está confirmando la nueva hora». En la consola sube arriba como «Grúa con retraso» y el gestor envía la nueva hora en un campo; María la ve marcada como «Con retraso · nueva hora». El mapa no pone la grúa a su lado mientras no ha llegado.
-- **No hay grúa disponible.** El gestor lo indica con un enlace y María pasa a «Seguimos buscando grúa», con qué hacer mientras tanto y el 112 a mano, en lugar de un silencio. No es un estado nuevo: sigue «en revisión» y asignar lo resuelve.
-- **Ya no necesita ayuda.** Nuevo estado final «Cancelada», al que llegan los dos lados con un motivo (de un toque para María). Si la grúa ya estaba asignada, se le dice a María que avisaremos y al gestor que avise al proveedor. Un caso cancelado no se puede reabrir ni valorar.
-Las tres se prueban desde «Escenarios».
+- The driver and the background cases are invented. Dates are generated relative to when the project loads.
+- One insurer and a single agent (no assignment between agents).
+- No server: two different browsers do not share data. In the same browser, tabs do.
+- The tow's position and arrival estimates are calculated, not taken from a provider.
+- The console's sign-in is simulated; there are no permissions.
+- The example photos are AI-generated, not real photographs.

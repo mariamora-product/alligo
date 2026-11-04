@@ -20,7 +20,7 @@ const TRUCK_ICON = pin(
   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"><path d="M2 6h11v10H2ZM13 9h4l4 4v3h-8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
 );
 
-export function TowMap({ driver, truck, start, className, label = 'Mapa con tu posición y la de la grúa' }: { driver: LatLng; truck?: LatLng; start?: LatLng; className?: string; label?: string }) {
+export function TowMap({ driver, truck, start, className, label = 'Map showing your position and the tow truck’s' }: { driver: LatLng; truck?: LatLng; start?: LatLng; className?: string; label?: string }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layers = useRef<{ truck?: L.Marker; route?: L.Polyline; driver?: L.Marker }>({});
@@ -42,11 +42,11 @@ export function TowMap({ driver, truck, start, className, label = 'Mapa con tu p
     const m = map.current;
     if (!m) return;
     const l = layers.current;
-    if (!l.driver) l.driver = L.marker([driver.lat, driver.lng], { icon: DRIVER_ICON, title: 'Tu posición', keyboard: false }).addTo(m);
+    if (!l.driver) l.driver = L.marker([driver.lat, driver.lng], { icon: DRIVER_ICON, title: 'Your position', keyboard: false }).addTo(m);
     else l.driver.setLatLng([driver.lat, driver.lng]);
 
     if (truck) {
-      if (!l.truck) l.truck = L.marker([truck.lat, truck.lng], { icon: TRUCK_ICON, title: 'Grúa', keyboard: false, zIndexOffset: 500 }).addTo(m);
+      if (!l.truck) l.truck = L.marker([truck.lat, truck.lng], { icon: TRUCK_ICON, title: 'Tow truck', keyboard: false, zIndexOffset: 500 }).addTo(m);
       else l.truck.setLatLng([truck.lat, truck.lng]);
       const path: L.LatLngExpression[] = [[truck.lat, truck.lng], [driver.lat, driver.lng]];
       if (!l.route) l.route = L.polyline(path, { color: '#22294F', weight: 4, dashArray: '2 8', lineCap: 'square' }).addTo(m);

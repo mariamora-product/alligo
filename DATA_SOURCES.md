@@ -1,65 +1,66 @@
-# Datos de demo y almacenamiento
+# Fictional data and storage
 
-## Datos de demostración
+## Fictional data
 
-Todo es ficticio. La interfaz no lo anuncia con etiquetas («demo», «simulado»): se presenta como un
-producto real, y estas fuentes están documentadas aquí.
+Everything is fictional. The interface does not announce it with labels ("demo", "simulated"): it presents
+itself as a real product, and the sources are documented here.
 
-| Dato | Origen | Dónde |
+| Data | Source | Where |
 |---|---|---|
-| Mutua | «Mutua Solana», única aseguradora; teléfono 900 000 000 | `src/domain/seed.ts`, `providers.ts` |
-| Conductora | María Martín, póliza MS-2024-4821 (vigente hasta el 31/03/2027, cobertura estándar), SEAT León gris 4821 LKM (foto en `public/vehicles/`, con la matrícula en blanco) | `DEMO_DRIVER` |
-| Coberturas | Estándar (grúa 150 km, taxi, coche de sustitución 3 días, desde el km 0) y básica (50 km, sin taxi ni coche, desde 25 km) | `STANDARD_COVERAGE`, `BASIC_COVERAGE` |
-| Expedientes de fondo | 10 casos (AG-0131 … AG-0140) en estados variados, con fechas relativas al momento de cargar | `generateSeed()` |
-| Proveedores y tripulaciones | Grúas Norte Madrid, Asistencia Centro 24 h, Remolques del Sur, con conductores y matrículas de grúa inventados; estimación de llegada estable por caso | `providers.ts` |
-| Fotos de los casos | Fotografías generadas con IA (sin matrículas legibles ni personas) | `public/demo-photos/` |
-| Caso de los escenarios | A-45, km 147, sentido Málaga (Antequera), tres personas y un niño | `EXAMPLE_DRAFT` |
+| Insurer | "Solana Mutual", the only insurer; phone 900 000 000 | `src/domain/seed.ts`, `providers.ts` |
+| Driver | María Martín, policy MS-2024-4821 (valid until 31/03/2027, standard cover), grey SEAT León 4821 LKM (photo in `public/vehicles/`, plate blanked) | `DEMO_DRIVER` |
+| Cover | Standard (150 km tow, taxi, replacement car for 3 days, from km 0) and basic (50 km, no taxi or car, from 25 km) | `STANDARD_COVERAGE`, `BASIC_COVERAGE` |
+| Background cases | 10 cases (AG-0131 … AG-0140) in varied statuses, with dates relative to load time | `generateSeed()` |
+| Providers and crews | North Madrid Towing, Central 24h Assistance, South Recovery, with invented drivers and truck plates; a stable arrival estimate per case | `providers.ts` |
+| Case photos | AI-generated images (no readable plates, no people) | `public/demo-photos/` |
+| Scenario case | A-45, km 147, towards Málaga (Antequera), three people and one child | `EXAMPLE_DRAFT` |
 
-Los expedientes de fondo se construyen **aplicando acciones a través de la máquina de estados real**, así
-que sus cronologías cumplen las mismas reglas que un caso nuevo.
+Places and road names are real Spanish locations, since the product is set in Spain; everything else is in English.
 
-**Ubicación.** «Usar mi ubicación» usa el GPS real del navegador (con permiso) y el geocodificador inverso
-público de OpenStreetMap (Nominatim, © colaboradores de OpenStreetMap). Los mapas usan teselas de
-OpenStreetMap con Leaflet. La posición de la grúa se interpola entre su salida y la hora estimada de llegada.
+The background cases are built **by applying actions through the real state machine**, so their timelines
+follow the same rules as a new case.
 
-## Expedientes: localStorage
+**Location.** "Use my location" uses the browser's real GPS (with permission) and OpenStreetMap's public
+reverse geocoder (Nominatim, © OpenStreetMap contributors). Maps use OpenStreetMap tiles with Leaflet. The
+tow's position is interpolated between its departure and the estimated arrival time.
 
-- Clave `alligo-cases`: lista de expedientes enviados y el siguiente número.
-- Clave `alligo-driver`: el borrador del conductor (solo en su dispositivo) y los expedientes enviados desde él.
-- Clave `alligo-demo`: interruptores de «Escenarios» (fallos preparados, sin cobertura).
-- Clave `alligo-session`: sesión simulada del gestor.
+## Cases: localStorage
 
-Cada clave lleva versión; si cambia el formato, se vuelve a los datos iniciales en lugar de fallar.
+- Key `alligo-cases`: the list of sent cases and the next number.
+- Key `alligo-driver`: the driver's draft (only on her device) and the cases sent from it.
+- Key `alligo-demo`: "Scenarios" switches (prepared failures, no signal, expired policy).
+- Key `alligo-session`: the agent's simulated session.
 
-**Sincronización entre pestañas.** Cuando una pestaña escribe, el navegador avisa a las demás (evento
-`storage`) y estas recargan el estado. Así la vista dividida (dos iframes) y dos pestañas del mismo
-navegador ven los cambios al momento. **Límite:** no hay servidor. Otro navegador, otro dispositivo o una
-ventana privada no comparten datos.
+Every key is versioned; if the format changes, the app falls back to the initial data instead of failing.
 
-El borrador nunca se escribe en `alligo-cases`: la consola no puede verlo hasta que se envía.
+**Cross-tab sync.** When one tab writes, the browser notifies the others (`storage` event) and they reload
+the state. That way the split view (two iframes) and two tabs of the same browser see changes instantly.
+**Limit:** there is no server. Another browser, another device or a private window do not share data.
 
-## Fotos: IndexedDB
+The draft is never written to `alligo-cases`: the console cannot see it until it is sent.
 
-- Antes de guardar, cada foto se reduce a un JPEG de 1280 px como máximo (unos 100–250 KB).
-- Los bytes se guardan en la base IndexedDB `alligo-photos`, con el identificador de la foto como clave.
-- El expediente solo guarda **referencias** (`PhotoRef`: id, vista, fecha, rol). Las fotos de ejemplo usan
-  una URL estática en vez de IndexedDB.
-- IndexedDB se comparte entre pestañas del mismo origen, así que el gestor ve las fotos que añade el conductor.
+## Photos: IndexedDB
 
-**Al recargar:** expedientes, borrador y fotos siguen ahí. Si alguien borra los datos del sitio, o abre la
-consola en otro navegador, la referencia existe pero la imagen no. La interfaz lo indica («Imagen no
-disponible en este navegador») en lugar de mostrar una imagen rota.
+- Before saving, each photo is reduced to a JPEG of at most 1280 px (about 100–250 KB).
+- The bytes are stored in the IndexedDB database `alligo-photos`, keyed by the photo's ID.
+- The case only stores **references** (`PhotoRef`: id, view, date, role). Example photos use a static URL
+  instead of IndexedDB.
+- IndexedDB is shared between tabs of the same origin, so the agent sees the photos the driver adds.
 
-**Fallos de subida:** si una foto no se guarda (se puede provocar desde «Escenarios»), la
-solicitud no cambia de estado y se ofrece reintentar. Las fotos no se exigen en ningún momento.
+**On reload:** cases, draft and photos are still there. If someone clears the site's data, or opens the
+console in another browser, the reference exists but the image does not. The interface says so ("Image not
+available in this browser") instead of showing a broken image.
 
-**Reiniciar datos:** vuelve a generar los expedientes de fondo, vacía el borrador, borra las fotos de
-IndexedDB y desactiva los fallos preparados.
+**Upload failures:** if a photo is not saved (can be triggered from "Scenarios"), the request does not change
+status and a retry is offered. Photos are never required.
 
-## Sustituir el almacenamiento por una API
+**Reset data:** regenerates the background cases, clears the draft, deletes the photos from IndexedDB and
+turns off prepared failures.
 
-La interfaz solo depende de `CaseRepository` (`src/state/repository.ts`): `list`, `get`, `subscribe`,
-`submit` (idempotente por `idempotencyKey`), `apply`, `addPhoto`, `removePhoto` y `reset`. Los métodos ya
-son asíncronos y pueden fallar, como lo haría una API. Para conectar un backend basta con implementar un
-`ApiCaseRepository` y cambiar una línea en `src/state/cases.ts`. Las fotos pasarían a subirse a un
-almacenamiento de objetos y `PhotoRef.src` apuntaría a su URL.
+## Swapping storage for an API
+
+The interface only depends on `CaseRepository` (`src/state/repository.ts`): `list`, `get`, `subscribe`,
+`submit` (idempotent by `idempotencyKey`), `apply`, `addPhoto`, `removePhoto`, `addUpdate`, `markUpdateSeen`,
+`correct`, `rate`, `reviseEta`, `markSearching` and `reset`. The methods are already asynchronous and can fail,
+as an API would. Connecting a backend means implementing an `ApiCaseRepository` and changing one line in
+`src/state/cases.ts`. Photos would then be uploaded to object storage and `PhotoRef.src` would point to their URL.

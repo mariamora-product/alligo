@@ -6,7 +6,7 @@ import type { Case } from './types';
  *
  * There is no live feed from providers in this prototype, so the truck's
  * position is derived from the case itself: it leaves from a point a few
- * kilometres away when the manager marks «en camino» and moves in a straight
+ * kilometres away when the manager marks «on the way» and moves in a straight
  * line towards the driver, arriving at the ETA the manager entered. A real
  * integration would replace `towProgress` with the provider's GPS position.
  */

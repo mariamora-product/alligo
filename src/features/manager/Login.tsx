@@ -16,7 +16,7 @@ export function Login() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!email.includes('@') || !password) return setError('Escribe tu correo de trabajo y tu contraseña.');
+    if (!email.includes('@') || !password) return setError('Enter your work email and password.');
     setError(undefined);
     setBusy(true);
     await new Promise((r) => setTimeout(r, 500));
@@ -28,16 +28,16 @@ export function Login() {
       <div className="w-full max-w-[400px]">
         <Logo className="mx-auto w-[140px]" />
         <div className="mt-6 rounded-[var(--radius-ui)] border border-line bg-surface p-6">
-          <h1 ref={heading} tabIndex={-1} className="text-center text-[24px] font-bold leading-[30px] outline-none">Consola de asistencia</h1>
-          <p className="mt-1 text-center text-[15px] text-ink-2">Mutua Solana · acceso para el equipo de asistencia</p>
+          <h1 ref={heading} tabIndex={-1} className="text-center text-[24px] font-bold leading-[30px] outline-none">Assistance console</h1>
+          <p className="mt-1 text-center text-[15px] text-ink-2">Solana Mutual · sign-in for the assistance team</p>
           <form onSubmit={submit} noValidate className="mt-5 flex flex-col gap-4">
-            <TextField label="Correo de trabajo" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
-            <TextField label="Contraseña" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            <Button type="submit" variant="dark" size="lg" block loading={busy}>{busy ? 'Entrando…' : 'Entrar'}</Button>
+            <TextField label="Work email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
+            <TextField label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <Button type="submit" variant="dark" size="lg" block loading={busy}>{busy ? 'Signing in…' : 'Sign in'}</Button>
           </form>
         </div>
         <p className="mt-4 text-center text-[13px] text-ink-2">
-          <a href="./index.html#/" className="inline-flex min-h-11 items-center underline underline-offset-2">Volver a la pantalla inicial</a>
+          <a href="./index.html#/" className="inline-flex min-h-11 items-center underline underline-offset-2">Back to the start screen</a>
         </p>
       </div>
     </main>

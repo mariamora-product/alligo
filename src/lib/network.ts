@@ -3,7 +3,7 @@ import { demoStore } from '../state/demo';
 
 /**
  * Connectivity as the app sees it: the browser's online flag, plus the
- * «Sin cobertura» scenario so the offline path can be shown on any device.
+ * «No signal» scenario so the offline path can be shown on any device.
  */
 export const isOnline = () => (typeof navigator === 'undefined' || navigator.onLine) && !demoStore.get().offline;
 

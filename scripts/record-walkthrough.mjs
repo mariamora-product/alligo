@@ -8,50 +8,50 @@ const p = await ctx.newPage();
 const pause = (ms = 900) => p.waitForTimeout(ms);
 await p.goto('http://localhost:4173/index.html#/');
 await p.evaluate(() => localStorage.clear());
-await p.goto('http://localhost:4173/index.html#/dividida'); await pause(1500);
-const d = p.frameLocator('iframe[title="App de la conductora"]');
-const m = p.frameLocator('iframe[title="Consola de la mutua"]');
+await p.goto('http://localhost:4173/index.html#/split'); await pause(1500);
+const d = p.frameLocator('iframe[title="Driver app"]');
+const m = p.frameLocator('iframe[title="Insurer console"]');
 // Console signs in
-if (await m.getByRole('button', { name: 'Entrar' }).count()) await m.getByRole('button', { name: 'Entrar' }).click();
+if (await m.getByRole('button', { name: 'Sign in' }).count()) await m.getByRole('button', { name: 'Sign in' }).click();
 await pause(700);
 // Driver asks for help
 const slowType = async (loc, text) => { await loc.click(); await loc.pressSequentially(text, { delay: 35 }); };
-if (await d.getByRole('button', { name: 'Necesito asistencia' }).count()) { await d.getByRole('button', { name: 'Necesito asistencia' }).click(); await pause(700); }
+if (await d.getByRole('button', { name: 'I need help' }).count()) { await d.getByRole('button', { name: 'I need help' }).click(); await pause(700); }
 await pause(800);
-await d.getByRole('button', { name: /No, necesito ayuda con el vehículo/ }).click(); await pause();
-await slowType(d.getByLabel('Dirección o punto kilométrico'), 'A-6, km 23, sentido Madrid'); await pause(500);
-await d.getByRole('button', { name: 'Continuar' }).click(); await pause();
-await d.getByRole('radio', { name: /Avería/ }).check(); await pause(400);
-await d.getByRole('group', { name: '¿El coche puede seguir circulando?' }).getByRole('radio', { name: 'No', exact: true }).check(); await pause(400);
-await d.getByRole('button', { name: 'Una persona más' }).click(); await pause(300);
-await d.getByRole('button', { name: 'Una persona más' }).click(); await pause(300);
-await d.getByRole('checkbox', { name: /Viajan niños que necesitan sillita/ }).check(); await pause(500);
-await slowType(d.getByLabel('Cuéntanos brevemente qué ha pasado'), 'El motor se ha parado y no arranca.');
-await d.getByRole('button', { name: 'Continuar' }).click(); await pause();
+await d.getByRole('button', { name: /No, I need help with the car/ }).click(); await pause();
+await slowType(d.getByLabel('Address or kilometre point'), 'A-6, km 23, towards Madrid'); await pause(500);
+await d.getByRole('button', { name: 'Continue' }).click(); await pause();
+await d.getByRole('radio', { name: /Breakdown/ }).check(); await pause(400);
+await d.getByRole('group', { name: 'Can the car still be driven?' }).getByRole('radio', { name: 'No', exact: true }).check(); await pause(400);
+await d.getByRole('button', { name: 'One more person' }).click(); await pause(300);
+await d.getByRole('button', { name: 'One more person' }).click(); await pause(300);
+await d.getByRole('checkbox', { name: /Children who need a child seat/ }).check(); await pause(500);
+await slowType(d.getByLabel('Briefly tell us what happened'), 'The engine stopped and won’t start.');
+await d.getByRole('button', { name: 'Continue' }).click(); await pause();
 await d.locator('input[type=file]').first().setInputFiles(PHOTO); await pause(1000);
-await d.getByRole('button', { name: 'Continuar con 1 foto' }).click(); await pause(1200);
-await d.getByRole('button', { name: 'Enviar solicitud de asistencia' }).click(); await pause(1800);
+await d.getByRole('button', { name: 'Continue with 1 photo' }).click(); await pause(1200);
+await d.getByRole('button', { name: 'Send help request' }).click(); await pause(1800);
 // Console receives and assigns
 await m.getByRole('link', { name: 'AG-0141' }).first().click(); await pause(1200);
-await m.getByRole('button', { name: 'Iniciar revisión' }).click(); await pause(1200);
-await m.getByLabel('Proveedor').selectOption('PR-1'); await pause(1000);
-await m.getByRole('button', { name: 'Asignar proveedor' }).click(); await pause(1500);
-await m.getByRole('button', { name: 'Marcar asistencia en camino' }).click(); await pause(2200);
+await m.getByRole('button', { name: 'Start review' }).click(); await pause(1200);
+await m.getByLabel('Provider').selectOption('PR-1'); await pause(1000);
+await m.getByRole('button', { name: 'Assign provider' }).click(); await pause(1500);
+await m.getByRole('button', { name: 'Mark help as on the way' }).click(); await pause(2200);
 // Driver moved: urgent notice
-await d.getByRole('button', { name: 'Añadir o corregir algo' }).scrollIntoViewIfNeeded();
-await d.getByRole('button', { name: 'Añadir o corregir algo' }).click(); await pause(600);
-await d.getByRole('button', { name: 'Me he movido de sitio' }).click(); await pause(300);
-await d.getByLabel('Tu aviso').pressSequentially('estamos en la salida 24', { delay: 35 }); await pause(400);
-await d.getByRole('button', { name: 'Enviar aviso' }).click(); await pause(1800);
+await d.getByRole('button', { name: 'Add or correct something' }).scrollIntoViewIfNeeded();
+await d.getByRole('button', { name: 'Add or correct something' }).click(); await pause(600);
+await d.getByRole('button', { name: 'I’ve moved' }).click(); await pause(300);
+await d.getByLabel('Your notice').pressSequentially('we’re at exit 24', { delay: 35 }); await pause(400);
+await d.getByRole('button', { name: 'Send notice' }).click(); await pause(1800);
 // Manager corrects
-await m.getByRole('button', { name: 'Corregir datos' }).click(); await pause(700);
-const addr = m.getByRole('dialog').getByLabel('Dirección o punto kilométrico');
-await addr.fill(''); await addr.pressSequentially('A-6, km 24, salida 24', { delay: 35 }); await pause(500);
-await m.getByRole('dialog').getByRole('button', { name: 'Guardar cambios' }).click(); await pause(1800);
+await m.getByRole('button', { name: 'Correct details' }).click(); await pause(700);
+const addr = m.getByRole('dialog').getByLabel('Address or kilometre point');
+await addr.fill(''); await addr.pressSequentially('A-6, km 24, exit 24', { delay: 35 }); await pause(500);
+await m.getByRole('dialog').getByRole('button', { name: 'Save changes' }).click(); await pause(1800);
 // Complete and rate
-await m.getByRole('button', { name: 'Completar la atención' }).click(); await pause(600);
-await m.getByRole('button', { name: 'Sí, completar' }).click(); await pause(1500);
-await d.getByRole('heading', { name: /¿Cómo ha ido/ }).scrollIntoViewIfNeeded(); await pause(600);
+await m.getByRole('button', { name: 'Complete the service' }).click(); await pause(600);
+await m.getByRole('button', { name: 'Yes, complete' }).click(); await pause(1500);
+await d.getByRole('heading', { name: /How did it go/ }).scrollIntoViewIfNeeded(); await pause(600);
 await d.getByText('5', { exact: true }).click(); await pause(500);
-await d.getByRole('button', { name: 'Enviar valoración' }).click(); await pause(2500);
+await d.getByRole('button', { name: 'Send rating' }).click(); await pause(2500);
 await ctx.close(); await b.close();

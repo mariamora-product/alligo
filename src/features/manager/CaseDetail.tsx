@@ -25,10 +25,10 @@ import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
 
 const QUICK_QUESTIONS = [
-  '¿En qué sentido de la vía estás?',
-  '¿Hay algún punto de referencia cerca (salida, gasolinera, número)?',
-  '¿El coche está en el arcén o en un carril de circulación?',
-  '¿Puedes añadir una foto del daño si es seguro hacerla?',
+  'Which direction of the road are you on?',
+  'Is there a landmark nearby (exit, petrol station, number)?',
+  'Is the car on the hard shoulder or in a traffic lane?',
+  'Can you add a photo of the damage if it’s safe to take one?',
 ];
 
 /** Single place where manager actions are executed: in-flight guard, latest-state validation, feedback. */
@@ -60,9 +60,9 @@ export function CaseDetail({ id, showBack }: { id: string; showBack: boolean }) 
   if (!c) {
     return (
       <div>
-        <Link to="/gestor" className="inline-flex min-h-11 items-center gap-1 font-medium"><IconChevronLeft size={18} /> Solicitudes</Link>
-        <h1 className="mt-2 text-[24px] font-bold">No encontramos el expediente {id}</h1>
-        <p className="mt-1 text-ink-2">Comprueba el identificador o vuelve a la bandeja.</p>
+        <Link to="/console" className="inline-flex min-h-11 items-center gap-1 font-medium"><IconChevronLeft size={18} /> Requests</Link>
+        <h1 className="mt-2 text-[24px] font-bold">We can’t find case {id}</h1>
+        <p className="mt-1 text-ink-2">Check the ID or go back to the inbox.</p>
       </div>
     );
   }
@@ -70,15 +70,15 @@ export function CaseDetail({ id, showBack }: { id: string; showBack: boolean }) 
   return (
     <article aria-labelledby="case-h">
       {showBack && (
-        <Link to="/gestor" className="-ml-2 mb-1 inline-flex min-h-11 items-center gap-1 rounded-[var(--radius-ui)] px-2 font-medium hover:bg-soft">
-          <IconChevronLeft size={18} /> Solicitudes
+        <Link to="/console" className="-ml-2 mb-1 inline-flex min-h-11 items-center gap-1 rounded-[var(--radius-ui)] px-2 font-medium hover:bg-soft">
+          <IconChevronLeft size={18} /> Requests
         </Link>
       )}
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 id="case-h" ref={headingRef} tabIndex={-1} className="text-[28px] font-bold leading-9 tabular outline-none">{c.id}</h1>
         <StatusTag status={c.status} />
         <p className="text-[14px] text-ink-2">
-          {c.vehicle.plate} · {c.incident.type && INCIDENT_LABEL[c.incident.type]} · recibida {fmtAge(c.submittedAt ?? c.createdAt)}
+          {c.vehicle.plate} · {c.incident.type && INCIDENT_LABEL[c.incident.type]} · received {fmtAge(c.submittedAt ?? c.createdAt)}
         </p>
       </header>
 
@@ -103,26 +103,26 @@ function UpdatesNotice({ c }: { c: Case }) {
   if (!pending.length) return null;
   const name = c.contact.name.split(' ')[0];
   return (
-    <section aria-label={`Avisos de ${name}`} className="flex flex-col gap-2">
+    <section aria-label={`Notices from ${name}`} className="flex flex-col gap-2">
       {pending.map((u) => (
         <div key={u.id} role="status"
           className={clsx('rounded-[var(--radius-ui)] p-4', u.urgent ? 'bg-[var(--color-alert-bg)]' : 'bg-[var(--color-info-bg)]')}>
           <p className="flex flex-wrap items-center gap-x-2 text-[14px] font-semibold">
-            {u.urgent ? <AlertText>Aviso urgente · la grúa va de camino</AlertText> : <span>Aviso de {name}</span>}
+            {u.urgent ? <AlertText>Urgent notice · the tow is on its way</AlertText> : <span>Notice from {name}</span>}
             <span className="font-normal text-ink-2">{fmtTime(u.at)}</span>
           </p>
-          <p className="mt-1 text-[16px]">«{u.text}»</p>
-          <p className="mt-1 text-[13px] text-ink-2">Si cambia la ubicación o las personas, corrige los datos: {name} lo verá en su seguimiento. Avisa también al proveedor si ya está asignado.</p>
+          <p className="mt-1 text-[16px]">“{u.text}”</p>
+          <p className="mt-1 text-[13px] text-ink-2">If the location or the people change, correct the details: {name} will see it in her tracking. Let the provider know too if one is assigned.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button variant="dark" loading={busy === u.id} onClick={async () => {
               setBusy(u.id);
               await repo.markUpdateSeen(c.id, u.id);
               setBusy(null);
               track('driver_update_seen', { caseId: c.id });
-            }}>Marcar como visto</Button>
-            <Button variant="secondary" onClick={() => setFixing(u.id)}>Corregir datos</Button>
+            }}>Mark as read</Button>
+            <Button variant="secondary" onClick={() => setFixing(u.id)}>Correct details</Button>
             <a href={`tel:${c.contact.phone.replace(/\s/g, '')}`} className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-4 font-medium hover:bg-soft">
-              <IconPhone size={18} /> Llamar a {name}
+              <IconPhone size={18} /> Call {name}
             </a>
           </div>
         </div>
@@ -150,27 +150,27 @@ function CorrectionDialog({ c, open, updateId, onClose }: { c: Case; open: boole
     const r = await repo.correct(c.id, { address, reference, occupants, children: Math.min(children, occupants - 1) }, updateId);
     setSaving(false);
     if (!r.ok) return setError(r.error);
-    toast(`${c.id}: datos corregidos`);
+    toast(`${c.id}: details corrected`);
     onClose();
   };
   return (
-    <Dialog open={open} onClose={onClose} title={`Corregir datos de ${c.id}`}
+    <Dialog open={open} onClose={onClose} title={`Correct details of ${c.id}`}
       footer={<>
-        <Button variant="secondary" onClick={onClose}>Cancelar</Button>
-        <Button variant="primary" loading={saving} onClick={save}>Guardar cambios</Button>
+        <Button variant="secondary" onClick={onClose}>Cancel</Button>
+        <Button variant="primary" loading={saving} onClick={save}>Save changes</Button>
       </>}>
       <div className="flex flex-col gap-4">
-        <TextField label="Dirección o punto kilométrico" value={address} onChange={(e) => { setAddress(e.target.value); setError(undefined); }} />
-        <TextField label="Referencia" optional value={reference} onChange={(e) => setReference(e.target.value)} />
+        <TextField label="Address or kilometre point" value={address} onChange={(e) => { setAddress(e.target.value); setError(undefined); }} />
+        <TextField label="Landmark" optional value={reference} onChange={(e) => setReference(e.target.value)} />
         <div className="grid grid-cols-2 gap-3">
-          <Select label="Personas" value={occupants} onChange={(e) => { setOccupants(Number(e.target.value)); setError(undefined); }}>
+          <Select label="People" value={occupants} onChange={(e) => { setOccupants(Number(e.target.value)); setError(undefined); }}>
             {Array.from({ length: 9 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
           </Select>
-          <Select label="Niños con sillita" value={Math.min(children, occupants - 1)} onChange={(e) => { setChildren(Number(e.target.value)); setError(undefined); }}>
+          <Select label="Children in a child seat" value={Math.min(children, occupants - 1)} onChange={(e) => { setChildren(Number(e.target.value)); setError(undefined); }}>
             {Array.from({ length: occupants }, (_, i) => i).map((n) => <option key={n} value={n}>{n}</option>)}
           </Select>
         </div>
-        <p className="text-[13px] text-ink-2">Si cambias la dirección, el mapa deja de mostrar la posición GPS anterior.</p>
+        <p className="text-[13px] text-ink-2">If you change the address, the map stops showing the previous GPS position.</p>
         {error && <p role="alert" className="text-[14px] font-medium text-danger">{error}</p>}
       </div>
     </Dialog>
@@ -186,17 +186,17 @@ function NextStep({ c }: { c: Case }) {
 
   return (
     <section aria-labelledby="next-h" className="rounded-[var(--radius-ui)] border-2 border-indigo bg-surface p-5">
-      <h2 id="next-h" className="text-[20px] font-bold">Siguiente paso</h2>
+      <h2 id="next-h" className="text-[20px] font-bold">Next step</h2>
       {/* No icon: the status tag above already says where the case is. One column, sub-sections hang from the title. */}
       <div>
       <Deadline c={c} />
 
       {c.status === 'submitted' && (
         <>
-          <p className="mt-1 text-[15px]">Nadie ha revisado aún esta solicitud. Al iniciar la revisión, en el móvil verán «Estamos revisando tu solicitud».</p>
+          <p className="mt-1 text-[15px]">Nobody has reviewed this request yet. When you start the review, the phone shows “We’re reviewing your request”.</p>
           <Button variant="primary" className="mt-3" loading={act.pending === 'start_review'}
-            onClick={() => act.run({ type: 'start_review' }, `Revisión iniciada en ${c.id}`)}>
-            Iniciar revisión
+            onClick={() => act.run({ type: 'start_review' }, `Review started on ${c.id}`)}>
+            Start review
           </Button>
         </>
       )}
@@ -210,18 +210,18 @@ function NextStep({ c }: { c: Case }) {
 
       {c.status === 'needs_information' && (
         <div className="mt-1 text-[15px]">
-          <p>Esperando respuesta desde las {fmtTime(openClarification(c)?.requestedAt ?? c.updatedAt)}.</p>
-          <p className="mt-2 rounded-[var(--radius-ui)] bg-soft p-3"><span className="font-semibold">Pregunta enviada:</span> {openClarification(c)?.message}</p>
-          <p className="mt-2 text-ink-2">Cuando responda, el expediente vuelve a «En revisión».</p>
+          <p>Waiting for a reply since {fmtTime(openClarification(c)?.requestedAt ?? c.updatedAt)}.</p>
+          <p className="mt-2 rounded-[var(--radius-ui)] bg-soft p-3"><span className="font-semibold">Question sent:</span> {openClarification(c)?.message}</p>
+          <p className="mt-2 text-ink-2">When she replies, the case goes back to “In review”.</p>
         </div>
       )}
 
       {c.status === 'assigned' && (
         <>
-          <p className="mt-1 text-[15px]">{c.assignment?.providerName} tiene el servicio. Confirma cuando el proveedor haya salido.</p>
+          <p className="mt-1 text-[15px]">{c.assignment?.providerName} has the job. Confirm when the provider has set off.</p>
           <Button variant="primary" className="mt-3" icon={<IconTruck />} loading={act.pending === 'mark_en_route'}
-            onClick={() => act.run({ type: 'mark_en_route' }, `${c.id}: asistencia en camino`, 'assistance_en_route')}>
-            Marcar asistencia en camino
+            onClick={() => act.run({ type: 'mark_en_route' }, `${c.id}: help on the way`, 'assistance_en_route')}>
+            Mark help as on the way
           </Button>
           <ReviseEta c={c} />
         </>
@@ -229,44 +229,44 @@ function NextStep({ c }: { c: Case }) {
 
       {c.status === 'en_route' && (
         <>
-          <p className="mt-1 text-[15px]">Cuando el proveedor confirme que ha terminado, cierra el expediente.</p>
+          <p className="mt-1 text-[15px]">When the provider confirms the job is done, close the case.</p>
           <ReviseEta c={c} />
-          <Button variant="primary" className="mt-3" onClick={() => setConfirmDone(true)}>Completar la atención</Button>
-          <Dialog open={confirmDone} onClose={() => setConfirmDone(false)} title={`¿Completar ${c.id}?`}
+          <Button variant="primary" className="mt-3" onClick={() => setConfirmDone(true)}>Complete the service</Button>
+          <Dialog open={confirmDone} onClose={() => setConfirmDone(false)} title={`Complete ${c.id}?`}
             footer={
               <>
-                <Button variant="secondary" onClick={() => setConfirmDone(false)}>Cancelar</Button>
+                <Button variant="secondary" onClick={() => setConfirmDone(false)}>Cancel</Button>
                 <Button variant="primary" loading={act.pending === 'complete'}
-                  onClick={async () => { if (await act.run({ type: 'complete' }, `${c.id} completado`, 'case_completed')) setConfirmDone(false); }}>
-                  Sí, completar
+                  onClick={async () => { if (await act.run({ type: 'complete' }, `${c.id} completed`, 'case_completed')) setConfirmDone(false); }}>
+                  Yes, complete
                 </Button>
               </>
             }>
-            En el seguimiento aparecerá «Atención completada» y el expediente quedará cerrado. No se puede deshacer.
+            The tracking will show “Service completed” and the case will be closed. This can’t be undone.
           </Dialog>
         </>
       )}
 
-      {c.status === 'completed' && <p className="mt-1 text-[15px]">Expediente cerrado. No hay más acciones.</p>}
+      {c.status === 'completed' && <p className="mt-1 text-[15px]">Case closed. No further actions.</p>}
       {c.status === 'cancelled' && c.cancellation && (
         <p className="mt-1 text-[15px]">
-          {c.cancellation.by === 'conductor' ? `${c.contact.name.split(' ')[0]} ya no necesita ayuda` : 'Cancelada por el gestor'}: «{c.cancellation.reason}».
-          {c.cancellation.by === 'conductor' && c.cancellation.afterAssignment && c.assignment && ` Avisa a ${c.assignment.providerName} para que no vaya.`}
+          {c.cancellation.by === 'conductor' ? `${c.contact.name.split(' ')[0]} no longer needs help` : 'Cancelled by the agent'}: “{c.cancellation.reason}”.
+          {c.cancellation.by === 'conductor' && c.cancellation.afterAssignment && c.assignment && ` Let ${c.assignment.providerName} know so they don’t go.`}
         </p>
       )}
       {!FINAL_STATUSES.includes(c.status) && <CancelCase c={c} />}
 
       {actions.length === 0 && c.status !== 'needs_information' && !FINAL_STATUSES.includes(c.status) && (
-        <p className="mt-1 text-ink-2">No hay acciones disponibles en este estado.</p>
+        <p className="mt-1 text-ink-2">No actions available in this status.</p>
       )}
 
-      {act.error && <Notice tone="error" className="mt-4" title="No se ha aplicado el cambio">{act.error}</Notice>}
+      {act.error && <Notice tone="error" className="mt-4" title="The change wasn’t applied">{act.error}</Notice>}
       </div>
     </section>
   );
 }
 
-const DEADLINE_LABEL: Partial<Record<CaseStatus, string>> = { reviewing: 'Iniciar revisión', assigned: 'Asignar', en_route: 'Salida del proveedor' };
+const DEADLINE_LABEL: Partial<Record<CaseStatus, string>> = { reviewing: 'Start review', assigned: 'Assign', en_route: 'Provider sets off' };
 
 /** Service target for the step this case is waiting on, as the driver also sees it. */
 function Deadline({ c }: { c: Case }) {
@@ -277,8 +277,8 @@ function Deadline({ c }: { c: Case }) {
   const due = fmtTime(new Date(d.dueAt).toISOString());
   return (
     <p className="mt-1 text-[14px] text-ink-2">
-      {late && <AlertText className="mr-2">Fuera de plazo ·</AlertText>}
-      {DEADLINE_LABEL[d.step]} antes de las <span className="font-semibold text-ink tabular">{due}</span> · objetivo {d.targetMin} min
+      {late && <AlertText className="mr-2">Overdue ·</AlertText>}
+      {DEADLINE_LABEL[d.step]} by <span className="font-semibold text-ink tabular">{due}</span> · target {d.targetMin} min
     </p>
   );
 }
@@ -295,20 +295,20 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const errs: typeof errors = {};
-    if (!provider) errs.provider = 'Elige un proveedor.';
+    if (!provider) errs.provider = 'Choose a provider.';
     const mins = eta.trim() ? Number(eta) : null;
-    if (mins != null && (!Number.isInteger(mins) || mins < 5 || mins > 240)) errs.eta = 'Escribe un número entero entre 5 y 240, o déjalo vacío.';
+    if (mins != null && (!Number.isInteger(mins) || mins < 5 || mins > 240)) errs.eta = 'Enter a whole number between 5 and 240, or leave it empty.';
     setErrors(errs);
     if (Object.keys(errs).length) return;
     const p = PROVIDERS.find((x) => x.id === provider)!;
-    await act.run({ type: 'assign', providerId: p.id, providerName: p.name, etaMinutes: mins, taxi }, `${c.id} asignado a ${p.name}${taxi ? ' con taxi' : ''}`, 'assistance_assigned');
+    await act.run({ type: 'assign', providerId: p.id, providerName: p.name, etaMinutes: mins, taxi }, `${c.id} assigned to ${p.name}${taxi ? ' with a taxi' : ''}`, 'assistance_assigned');
   };
 
   return (
     <form onSubmit={submit} noValidate aria-labelledby="assign-h" className="flex flex-col gap-3">
-      <h3 id="assign-h" className="font-sans text-[16px] font-semibold">Asignar asistencia</h3>
-      {c.photos.length === 0 && <p className="text-[14px] text-ink-2">No hay fotos. No son necesarias para asignar.</p>}
-      <Select label="Proveedor" value={provider} error={errors.provider}
+      <h3 id="assign-h" className="font-sans text-[16px] font-semibold">Assign help</h3>
+      {c.photos.length === 0 && <p className="text-[14px] text-ink-2">No photos. They aren’t needed to assign.</p>}
+      <Select label="Provider" value={provider} error={errors.provider}
         onChange={(e) => {
           const id = e.target.value;
           // Prefill the provider's own estimate unless the manager already typed one of their own.
@@ -316,28 +316,28 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
           if (!eta || (prev != null && eta === String(prev))) setEta(id ? String(providerEstimate(id, c.id) ?? '') : '');
           setProvider(id);
         }}
-        hint="Proveedores de la red de asistencia de Mutua Solana.">
-        <option value="">Elige un proveedor</option>
-        {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name} · unos {providerEstimate(p.id, c.id)} min</option>)}
+        hint="Providers in the Solana Mutual assistance network.">
+        <option value="">Choose a provider</option>
+        {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name} · about {providerEstimate(p.id, c.id)} min</option>)}
       </Select>
-      <TextField label="Llegada estimada, en minutos" optional inputMode="numeric" value={eta} onChange={(e) => setEta(e.target.value)}
-        error={errors.eta} hint={provider ? 'Es la estimación del proveedor. Cámbiala si te ha dicho otra cosa.' : 'Al elegir proveedor se rellena con su estimación. Si lo dejas vacío, se verá «Pendiente de confirmar».'} />
+      <TextField label="Estimated arrival, in minutes" optional inputMode="numeric" value={eta} onChange={(e) => setEta(e.target.value)}
+        error={errors.eta} hint={provider ? 'This is the provider’s estimate. Change it if they told you otherwise.' : 'Choosing a provider fills in their estimate. If you leave it empty, it shows “To be confirmed”.'} />
       <div>
         {c.policy.coverage && !policyActive(c.policy) && (
-          <p className="mb-2 text-[14px] font-medium text-danger">La póliza venció el {c.policy.validUntil.split('-').reverse().join('/')}. Confirma la cobertura antes de asignar.</p>
+          <p className="mb-2 text-[14px] font-medium text-danger">The policy expired on {c.policy.validUntil.split('-').reverse().join('/')}. Confirm cover before assigning.</p>
         )}
         {taxiHint.suggested && (
           <p className="mb-2 text-[14px] font-medium">{taxiHint.reason}</p>
         )}
         <label className="flex min-h-11 cursor-pointer items-center gap-3">
           <input type="checkbox" checked={taxi} onChange={(e) => setTaxi(e.target.checked)} className="size-5 accent-[var(--color-indigo)]" />
-          <span className="text-[15px]">Enviar también un {taxiLabel(c).replace(/^Taxi/, 'taxi')}</span>
+          <span className="text-[15px]">Also send a {taxiLabel(c).replace(/^Taxi/, 'taxi')}</span>
         </label>
         {c.policy.coverage && taxi && !c.policy.coverage.taxi && (
-          <p className="mt-1 text-[14px] text-ink-2">La póliza de este cliente no incluye taxi: quedará fuera de la cobertura.</p>
+          <p className="mt-1 text-[14px] text-ink-2">This customer’s policy doesn’t include a taxi: it will be outside the cover.</p>
         )}
       </div>
-      <Button type="submit" variant="primary" className="self-start" loading={act.pending === 'assign'}>Asignar proveedor</Button>
+      <Button type="submit" variant="primary" className="self-start" loading={act.pending === 'assign'}>Assign provider</Button>
     </form>
   );
 }
@@ -348,19 +348,19 @@ function ClarifyForm({ c, act }: { c: Case; act: Act }) {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (msg.trim().length < 5) return setError('Escribe qué dato necesitas, de forma concreta.');
-    const ok = await act.run({ type: 'request_information', message: msg }, `Aclaración solicitada en ${c.id}`, 'clarification_requested');
+    if (msg.trim().length < 5) return setError('Write exactly what you need to know.');
+    const ok = await act.run({ type: 'request_information', message: msg }, `Question sent on ${c.id}`, 'clarification_requested');
     if (ok) setMsg('');
   };
 
   return (
     <form onSubmit={submit} noValidate aria-labelledby="clar-h" className="flex flex-col gap-3">
-      <h3 id="clar-h" className="font-sans text-[16px] font-semibold">¿Falta algún dato?</h3>
-      <TextArea label="Pregunta" rows={3} value={msg} counter={MAX_MESSAGE} error={error}
-        hint="Una sola pregunta concreta. Aparecerá en el seguimiento del móvil."
+      <h3 id="clar-h" className="font-sans text-[16px] font-semibold">Missing a detail?</h3>
+      <TextArea label="Question" rows={3} value={msg} counter={MAX_MESSAGE} error={error}
+        hint="One specific question. It appears in the tracking on her phone."
         onChange={(e) => { setMsg(e.target.value); if (error) setError(undefined); }} />
       <div>
-        <p className="mb-1.5 text-[13px] text-ink-2" id="quick-h">Preguntas frecuentes</p>
+        <p className="mb-1.5 text-[13px] text-ink-2" id="quick-h">Common questions</p>
         <ul aria-labelledby="quick-h" className="flex flex-wrap gap-1.5">
           {QUICK_QUESTIONS.map((q) => (
             <li key={q}>
@@ -372,7 +372,7 @@ function ClarifyForm({ c, act }: { c: Case; act: Act }) {
           ))}
         </ul>
       </div>
-      <Button type="submit" variant="secondary" className="self-start" loading={act.pending === 'request_information'}>Solicitar aclaración</Button>
+      <Button type="submit" variant="secondary" className="self-start" loading={act.pending === 'request_information'}>Ask the question</Button>
     </form>
   );
 }
@@ -391,7 +391,7 @@ function Panel({ title, children, aside }: { title: string; children: ReactNode;
   );
 }
 
-const SOURCE_LABEL = { manual: 'Escrita en la solicitud', geolocation: 'Posición GPS del móvil', demo: 'Ubicación compartida', gestor: 'Corregida por el gestor' } as const;
+const SOURCE_LABEL = { manual: 'Typed in the request', geolocation: 'Phone GPS position', demo: 'Shared location', gestor: 'Corrected by the agent' } as const;
 
 function Details({ c }: { c: Case }) {
   const [zoom, setZoom] = useState<PhotoRef | null>(null);
@@ -399,23 +399,23 @@ function Details({ c }: { c: Case }) {
   return (
     <>
       <div className="grid gap-4 md:grid-cols-2">
-        <Panel title="Ubicación" aside={canSendUpdate(c) && (
+        <Panel title="Location" aside={canSendUpdate(c) && (
           <button onClick={() => setFixing(true)} className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-2 text-[14px] font-medium underline underline-offset-2 hover:bg-soft">
-            Corregir
+            Correct
           </button>
         )}>
           <p className="flex items-start gap-2 font-medium"><IconPin size={18} className="mt-1 shrink-0" />{c.location.address}</p>
-          {c.location.reference && <p className="mt-1 text-[15px]">Referencia: {c.location.reference}</p>}
+          {c.location.reference && <p className="mt-1 text-[15px]">Landmark: {c.location.reference}</p>}
           <p className="mt-1 text-[13px] text-ink-2">
             {SOURCE_LABEL[c.location.source]}
             {c.location.coords && ` · ${c.location.coords.lat.toFixed(5)}, ${c.location.coords.lng.toFixed(5)}`}
           </p>
           {c.location.coords && (
             <TowMap driver={c.location.coords} truck={c.status === 'en_route' ? towStatus(c).truck : undefined} start={towStatus(c).start}
-              className="mt-3 h-48 w-full rounded-[6px] border border-line" label="Mapa con la posición de la conductora" />
+              className="mt-3 h-48 w-full rounded-[6px] border border-line" label="Map with the driver’s position" />
           )}
         </Panel>
-        <Panel title="Contacto">
+        <Panel title="Contact">
           <p className="font-medium">{c.contact.name}</p>
           <a href={`tel:${c.contact.phone.replace(/\s/g, '')}`} className="mt-1 inline-flex min-h-11 items-center gap-2 tabular underline underline-offset-2">
             <IconPhone size={18} /> {c.contact.phone}
@@ -423,24 +423,24 @@ function Details({ c }: { c: Case }) {
         </Panel>
       </div>
 
-      <Panel title="Incidencia">
+      <Panel title="Problem">
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
-          <dt className="text-ink-2">Tipo</dt><dd className="font-medium">{c.incident.type && INCIDENT_LABEL[c.incident.type]}</dd>
-          <dt className="text-ink-2">¿Puede circular?</dt><dd className="font-medium">{c.incident.canContinue && CAN_CONTINUE_LABEL[c.incident.canContinue]}</dd>
-          <dt className="text-ink-2">Personas</dt><dd className="font-medium">{occupantsLabel(c)}</dd>
-          <dt className="text-ink-2">Descripción</dt><dd>{c.incident.description}</dd>
+          <dt className="text-ink-2">Type</dt><dd className="font-medium">{c.incident.type && INCIDENT_LABEL[c.incident.type]}</dd>
+          <dt className="text-ink-2">Can it be driven?</dt><dd className="font-medium">{c.incident.canContinue && CAN_CONTINUE_LABEL[c.incident.canContinue]}</dd>
+          <dt className="text-ink-2">People</dt><dd className="font-medium">{occupantsLabel(c)}</dd>
+          <dt className="text-ink-2">Description</dt><dd>{c.incident.description}</dd>
         </dl>
       </Panel>
 
       {c.clarifications.length > 0 && (
-        <Panel title="Aclaraciones">
+        <Panel title="Questions">
           <ul className="flex flex-col gap-3">
             {c.clarifications.map((q) => (
               <li key={q.id} className="text-[15px]">
-                <p><span className="font-semibold">Gestor ({fmtTime(q.requestedAt)}):</span> {q.message}</p>
+                <p><span className="font-semibold">Agent ({fmtTime(q.requestedAt)}):</span> {q.message}</p>
                 <p className="mt-0.5">
-                  <span className="font-semibold">Conductor{q.answeredAt && ` (${fmtTime(q.answeredAt)})`}:</span>{' '}
-                  {q.answer ?? <span className="text-ink-2">Sin respuesta todavía</span>}
+                  <span className="font-semibold">Driver{q.answeredAt && ` (${fmtTime(q.answeredAt)})`}:</span>{' '}
+                  {q.answer ?? <span className="text-ink-2">No answer yet</span>}
                 </p>
               </li>
             ))}
@@ -448,12 +448,12 @@ function Details({ c }: { c: Case }) {
         </Panel>
       )}
 
-      <Panel title={`Fotos (${c.photos.length})`}>
+      <Panel title={`Photos (${c.photos.length})`}>
         {c.photos.length ? (
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
             {c.photos.map((p) => (
               <li key={p.id}>
-                <button onClick={() => setZoom(p)} className="block w-full text-left" aria-label={`Ampliar foto: ${PHOTO_VIEW_LABEL[p.view]}`}>
+                <button onClick={() => setZoom(p)} className="block w-full text-left" aria-label={`Enlarge photo: ${PHOTO_VIEW_LABEL[p.view]}`}>
                   <PhotoThumb photo={p} className="aspect-[4/3] w-full rounded-[6px]" />
                   <span className="mt-1 block text-[13px] text-ink-2">{PHOTO_VIEW_LABEL[p.view]}</span>
                 </button>
@@ -461,42 +461,42 @@ function Details({ c }: { c: Case }) {
             ))}
           </ul>
         ) : (
-          <p className="text-[15px] text-ink-2">No se han aportado fotos. Se puede asignar asistencia igualmente.</p>
+          <p className="text-[15px] text-ink-2">No photos provided. Help can still be assigned.</p>
         )}
         <Dialog open={!!zoom} onClose={() => setZoom(null)} title={zoom ? PHOTO_VIEW_LABEL[zoom.view] : ''}
-          footer={<Button variant="secondary" onClick={() => setZoom(null)}>Cerrar</Button>}>
+          footer={<Button variant="secondary" onClick={() => setZoom(null)}>Close</Button>}>
           {zoom && <PhotoThumb photo={zoom} className="w-full rounded-[6px]" />}
         </Dialog>
       </Panel>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Panel title="Vehículo y póliza">
+        <Panel title="Vehicle and policy">
           {c.vehicle.photo && (
             <img src={`./${c.vehicle.photo}`} alt={`${c.vehicle.make} ${c.vehicle.model} ${c.vehicle.color.toLowerCase()}`}
               className="mb-3 aspect-[3/2] w-full max-w-[280px] object-contain" />
           )}
           <p className="font-medium">{c.vehicle.make} {c.vehicle.model} · {c.vehicle.color} · {c.vehicle.year}</p>
           <p className="tabular">{c.vehicle.plate}</p>
-          <p className="mt-1 text-[14px] text-ink-2">{c.policy.insurer} · póliza <span className="tabular">{c.policy.number}</span></p>
+          <p className="mt-1 text-[14px] text-ink-2">{c.policy.insurer} · policy <span className="tabular">{c.policy.number}</span></p>
           {c.policy.coverage && <div className="mt-3 border-t border-line pt-3"><CoverageSummary policy={c.policy} compact /></div>}
         </Panel>
-        <Panel title="Asistencia">
+        <Panel title="Assistance">
           {c.assignment ? (
             <>
               <p className="font-medium">{c.assignment.providerName}</p>
               {c.assignment.crew && <p className="text-[15px]">{c.assignment.crew.driverName} · {c.assignment.crew.truckType} · <span className="tabular">{c.assignment.crew.truckPlate}</span></p>}
-              <p className="text-[15px]">Llegada estimada: {c.assignment.eta ? fmtTime(c.assignment.eta) : 'Pendiente de confirmar'}</p>
-              {c.assignment.taxi && <p className="text-[15px]">{taxiLabel(c)} para los ocupantes</p>}
+              <p className="text-[15px]">Estimated arrival: {c.assignment.eta ? fmtTime(c.assignment.eta) : 'To be confirmed'}</p>
+              {c.assignment.taxi && <p className="text-[15px]">{taxiLabel(c)} for the passengers</p>}
               {c.rating && (
                 <p className="mt-2 border-t border-line pt-2 text-[15px]">
-                  <span className="font-semibold">Valoración:</span> {RATING_LABEL[c.rating.score]} ({c.rating.score}/5)
-                  {c.rating.comment && <span className="block text-ink-2">«{c.rating.comment}»</span>}
+                  <span className="font-semibold">Rating:</span> {RATING_LABEL[c.rating.score]} ({c.rating.score}/5)
+                  {c.rating.comment && <span className="block text-ink-2">“{c.rating.comment}”</span>}
                 </p>
               )}
-              <p className="text-[13px] text-ink-2">Asignado {fmtDateTime(c.assignment.assignedAt)}</p>
+              <p className="text-[13px] text-ink-2">Assigned {fmtDateTime(c.assignment.assignedAt)}</p>
             </>
           ) : (
-            <p className="text-[15px] text-ink-2">Sin asignar.</p>
+            <p className="text-[15px] text-ink-2">Not assigned.</p>
           )}
         </Panel>
       </div>
@@ -510,8 +510,8 @@ function Timeline({ c }: { c: Case }) {
   const events = [...c.timeline].reverse();
   return (
     <section aria-labelledby="tl-h" className="self-start rounded-[var(--radius-ui)] border border-line bg-surface p-5 xl:sticky xl:top-4">
-      <h2 id="tl-h" className="text-[18px] font-bold">Cronología</h2>
-      <p className="text-[13px] text-ink-2">Quién hizo cada cambio y cuándo. Lo más reciente arriba.</p>
+      <h2 id="tl-h" className="text-[18px] font-bold">Timeline</h2>
+      <p className="text-[13px] text-ink-2">Who changed what and when. Newest first.</p>
       <ol className="mt-3 flex flex-col">
         {events.map((e) => (
           <li key={e.id} className="border-l-2 border-line py-2 pl-4 first:border-indigo">

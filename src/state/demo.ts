@@ -32,7 +32,7 @@ export function consume(flag: 'failNextSubmit' | 'failNextPhoto'): boolean {
   return true;
 }
 
-/** María's policy as the app sees it now (the «Póliza vencida» scenario moves its end date into the past). */
+/** María's policy as the app sees it now (the «Expired policy» scenario moves its end date into the past). */
 export function driverPolicy(policy: Policy): Policy {
   return demoStore.get().policyExpired ? { ...policy, validUntil: '2026-10-31' } : policy;
 }

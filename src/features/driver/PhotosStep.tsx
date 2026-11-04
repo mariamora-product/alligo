@@ -33,7 +33,7 @@ function Slot({ view, photo }: { view: PhotoView; photo?: PhotoRef }) {
     try {
       await driverActions.addDraftPhoto(file, view, photo?.id);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se ha podido guardar la foto.');
+      setError(e instanceof Error ? e.message : 'We couldn’t save the photo.');
     } finally {
       setBusy(false);
     }
@@ -44,7 +44,7 @@ function Slot({ view, photo }: { view: PhotoView; photo?: PhotoRef }) {
       {picker.input}
       <div className="flex items-center gap-3">
         {photo ? (
-          <PhotoThumb photo={photo} className="size-20 shrink-0 rounded-[6px]" alt={`Foto: ${label}`} />
+          <PhotoThumb photo={photo} className="size-20 shrink-0 rounded-[6px]" alt={`Photo: ${label}`} />
         ) : (
           <div className="flex size-20 shrink-0 items-center justify-center rounded-[6px] border border-dashed border-line-strong bg-soft text-ink-2">
             <IconCamera />
@@ -53,19 +53,19 @@ function Slot({ view, photo }: { view: PhotoView; photo?: PhotoRef }) {
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{label}</p>
           {busy ? (
-            <p className="mt-1 text-[14px] text-ink-2"><Spinner label="Guardando foto…" /></p>
+            <p className="mt-1 text-[14px] text-ink-2"><Spinner label="Saving photo…" /></p>
           ) : photo ? (
             <div className="mt-1 flex flex-wrap gap-1">
-              <Button variant="ghost" className="-ml-2 px-2" icon={<IconReplace size={18} />} onClick={picker.open} aria-label={`Sustituir foto: ${label}`}>Sustituir</Button>
-              <Button variant="ghost" className="px-2" icon={<IconTrash size={18} />} onClick={() => driverActions.removeDraftPhoto(photo.id)} aria-label={`Eliminar foto: ${label}`}>Eliminar</Button>
+              <Button variant="ghost" className="-ml-2 px-2" icon={<IconReplace size={18} />} onClick={picker.open} aria-label={`Replace photo: ${label}`}>Replace</Button>
+              <Button variant="ghost" className="px-2" icon={<IconTrash size={18} />} onClick={() => driverActions.removeDraftPhoto(photo.id)} aria-label={`Remove photo: ${label}`}>Remove</Button>
             </div>
           ) : (
-            <Button variant="secondary" className="mt-1" icon={<IconPlus size={18} />} onClick={picker.open} aria-label={`Añadir foto: ${label}`}>Añadir foto</Button>
+            <Button variant="secondary" className="mt-1" icon={<IconPlus size={18} />} onClick={picker.open} aria-label={`Add photo: ${label}`}>Add photo</Button>
           )}
         </div>
       </div>
       {error && (
-        <Notice tone="error" className="mt-3" action={<Button variant="secondary" onClick={picker.open}>Intentarlo de nuevo</Button>}>
+        <Notice tone="error" className="mt-3" action={<Button variant="secondary" onClick={picker.open}>Try again</Button>}>
           {error}
         </Notice>
       )}
@@ -79,19 +79,19 @@ export function PhotosStep() {
 
   const next = () => {
     if (photos.length === 0) track('photos_skipped');
-    track('step_completed', { step: 'fotos', photos: photos.length });
-    navigate('/conductor/solicitud/revisar');
+    track('step_completed', { step: 'photos', photos: photos.length });
+    navigate('/driver/request/review');
   };
 
   return (
     <div className="flex flex-1 flex-col">
-      <Stepper current="fotos" />
-      <PageHeading>Fotos del vehículo</PageHeading>
+      <Stepper current="photos" />
+      <PageHeading>Photos of the car</PageHeading>
       <Notice tone="neutral" className="mb-5">
-        Haz fotos solo si es seguro. No te acerques al tráfico para hacerlas: puedes pedir ayuda sin fotos y añadirlas más tarde.
+        Only take photos if it’s safe. Don’t go near traffic to take them: you can ask for help without photos and add them later.
       </Notice>
-      <p className="mb-3 text-[15px] text-ink-2">Con estas dos fotos el gestor entiende qué ha pasado. Ninguna es obligatoria.</p>
-      <p className="-mt-1 mb-3 text-[13px] text-ink-2">Las fotos solo las ve el equipo de Mutua Solana que gestiona tu asistencia.</p>
+      <p className="mb-3 text-[15px] text-ink-2">With these two photos the agent can see what happened. Neither is required.</p>
+      <p className="-mt-1 mb-3 text-[13px] text-ink-2">Only the Solana Mutual team handling your request sees the photos.</p>
       <ul className="flex flex-col gap-2">
         {SUGGESTED_VIEWS.map((v) => <Slot key={v} view={v} photo={photos.find((p) => p.view === v)} />)}
         {extra.map((p) => <Slot key={p.id} view="otra" photo={p} />)}
@@ -101,10 +101,10 @@ export function PhotosStep() {
       <ActionBar>
         {photos.length > 0 ? (
           <Button variant="primary" size="lg" block onClick={next}>
-            Continuar con {photos.length} {photos.length === 1 ? 'foto' : 'fotos'}
+            Continue with {photos.length} {photos.length === 1 ? 'photo' : 'photos'}
           </Button>
         ) : (
-          <Button variant="primary" size="lg" block onClick={next}>Añadir más tarde</Button>
+          <Button variant="primary" size="lg" block onClick={next}>Add them later</Button>
         )}
       </ActionBar>
     </div>

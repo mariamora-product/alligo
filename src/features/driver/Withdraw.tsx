@@ -5,7 +5,7 @@ import { track } from '../../lib/analytics';
 import { repo } from '../../state/cases';
 import { Button, Dialog, TextField } from '../../ui/primitives';
 
-const REASONS = ['El coche ya arranca', 'Me han venido a buscar', 'Lo he solucionado de otra forma'] as const;
+const REASONS = ['The car starts now', 'Someone has come to pick me up', 'I sorted it out another way'] as const;
 
 /** «I no longer need help»: a quiet link, a confirmation and a one-tap reason. The tow is stood down by the manager. */
 export function Withdraw({ c }: { c: Case }) {
@@ -17,7 +17,7 @@ export function Withdraw({ c }: { c: Case }) {
   const text = reason === 'otro' ? other : reason;
 
   const confirm = async () => {
-    if (text.trim().length < 2) return setError('Elige un motivo o escríbelo.');
+    if (text.trim().length < 2) return setError('Choose a reason or write one.');
     setSending(true);
     const r = await repo.apply(c.id, { type: 'withdraw', reason: text }, 'conductor');
     setSending(false);
@@ -30,18 +30,18 @@ export function Withdraw({ c }: { c: Case }) {
     <>
       <button onClick={() => { setOpen(true); setReason(''); setOther(''); setError(undefined); }}
         className="inline-flex min-h-11 items-center self-start rounded-[var(--radius-ui)] px-1 text-[15px] font-medium text-ink underline underline-offset-2 hover:bg-soft">
-        Ya no necesito ayuda
+        I no longer need help
       </button>
-      <Dialog open={open} onClose={() => setOpen(false)} title="¿Cancelar la solicitud?"
+      <Dialog open={open} onClose={() => setOpen(false)} title="Cancel the request?"
         footer={<>
-          <Button variant="secondary" onClick={() => setOpen(false)}>Seguir esperando</Button>
-          <Button variant="primary" loading={sending} onClick={confirm}>Sí, cancelar</Button>
+          <Button variant="secondary" onClick={() => setOpen(false)}>Keep waiting</Button>
+          <Button variant="primary" loading={sending} onClick={confirm}>Yes, cancel</Button>
         </>}>
         <p>{c.assignment
-          ? `La grúa de ${c.assignment.providerName} ya está asignada. Avisaremos para que no vaya.`
-          : 'Dejaremos de buscar asistencia para ti.'}</p>
+          ? `A tow from ${c.assignment.providerName} is already assigned. We’ll let them know not to come.`
+          : 'We’ll stop looking for help for you.'}</p>
         <fieldset className="mt-4">
-          <legend className="mb-2 text-[14px] font-semibold">¿Por qué?</legend>
+          <legend className="mb-2 text-[14px] font-semibold">Why?</legend>
           <div className="flex flex-col gap-2">
             {[...REASONS, 'otro'].map((r) => (
               <label key={r} className={clsx(
@@ -49,11 +49,11 @@ export function Withdraw({ c }: { c: Case }) {
                 reason === r ? 'border-indigo bg-soft shadow-[inset_0_0_0_1px_var(--color-indigo)]' : 'border-line-strong bg-surface hover:bg-soft',
               )}>
                 <input type="radio" name="withdraw" checked={reason === r} onChange={() => { setReason(r); setError(undefined); }} className="size-5 accent-[var(--color-indigo)] focus:outline-none" />
-                {r === 'otro' ? 'Otro motivo' : r}
+                {r === 'otro' ? 'Another reason' : r}
               </label>
             ))}
           </div>
-          {reason === 'otro' && <TextField className="mt-3" label="Cuéntanos el motivo" value={other} onChange={(e) => { setOther(e.target.value); setError(undefined); }} />}
+          {reason === 'otro' && <TextField className="mt-3" label="Tell us why" value={other} onChange={(e) => { setOther(e.target.value); setError(undefined); }} />}
         </fieldset>
         {error && <p role="alert" className="mt-3 text-[14px] font-medium text-danger">{error}</p>}
       </Dialog>

@@ -14,13 +14,13 @@ export type Surface = 'console' | 'driver' | 'split';
 export function openDriver(surface: Surface, path: string, goFrame?: (p: string) => void) {
   if (surface === 'split' && goFrame) return goFrame(path);
   if (surface === 'driver') return navigate(path);
-  const url = `./conductor.html#${path}`;
+  const url = `./driver.html#${path}`;
   const w = window.open(url, '_blank');
   if (!w) window.location.href = url;
 }
 
 /**
- * Presentation tools («Escenarios»), kept out of both products: a discreet
+ * Presentation tools («Scenarios»), kept out of both products: a discreet
  * dashed button, its own panel, never next to product actions. Same idea as
  * SRC's «Test events».
  */
@@ -50,7 +50,7 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
   const armed = surface !== 'console' && (failSubmit || failPhoto || offline);
   const close = () => setOpen(false);
   /** Open the case where it makes sense for this surface: the console stays in the console. */
-  const show = (id: string) => (surface === 'console' ? navigate(`/gestor/${id}`) : openDriver(surface, `/conductor/expediente/${id}`, goFrame));
+  const show = (id: string) => (surface === 'console' ? navigate(`/console/${id}`) : openDriver(surface, `/driver/case/${id}`, goFrame));
   const run = async (key: string, fn: () => Promise<void>) => {
     setBusy(key);
     try { await fn(); } finally { setBusy(null); }
@@ -59,111 +59,111 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
   return (
     <div className="relative">
       <button ref={trigger} aria-expanded={open} aria-controls="scenarios-panel" onClick={() => setOpen(!open)}
-        aria-label={armed ? 'Escenarios (fallo preparado)' : 'Escenarios'}
+        aria-label={armed ? 'Scenarios (failure armed)' : 'Scenarios'}
         className={clsx(
           'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-dashed px-2.5 text-[14px] font-medium',
           tone === 'dark' ? 'border-white/50 text-white hover:bg-white/10' : 'border-line-strong text-ink-2 hover:bg-soft',
         )}>
         <IconFlask size={18} />
-        <span className={clsx(tone === 'light' && 'sr-only', 'max-md:sr-only')}>Escenarios</span>
+        <span className={clsx(tone === 'light' && 'sr-only', 'max-md:sr-only')}>Scenarios</span>
         {armed && <span aria-hidden="true" className={clsx('size-2 rounded-full', tone === 'dark' ? 'bg-white' : 'bg-coral')} />}
       </button>
       {open && (
-        <div id="scenarios-panel" ref={panel} role="group" aria-label="Escenarios"
+        <div id="scenarios-panel" ref={panel} role="group" aria-label="Scenarios"
           className="anim-in z-50 overflow-y-auto max-sm:fixed max-sm:inset-x-3 max-sm:top-[68px] max-sm:max-h-[calc(100dvh-80px)] sm:absolute sm:right-0 sm:top-13 sm:max-h-[calc(100dvh-80px)] sm:w-[380px] rounded-[var(--radius-ui)] border border-dashed border-ink-2 bg-canvas p-4 text-left text-ink shadow-[0_12px_32px_-12px_rgb(34_41_79/0.35)]">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-[17px] font-semibold">Escenarios</p>
-              <p className="text-[13px] text-ink-2">Atajos para probar situaciones concretas sin recorrer todo el flujo.</p>
+              <p className="text-[17px] font-semibold">Scenarios</p>
+              <p className="text-[13px] text-ink-2">Shortcuts to try specific situations without going through the whole flow.</p>
             </div>
-            <button aria-label="Cerrar escenarios" onClick={close} className="-mr-2 -mt-2 flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-ui)] hover:bg-soft">
+            <button aria-label="Close scenarios" onClick={close} className="-mr-2 -mt-2 flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-ui)] hover:bg-soft">
               <IconX size={18} />
             </button>
           </div>
 
-          <Section title="Casos">
+          <Section title="Cases">
             {surface !== 'driver' && (
-              <ActionRow title="Llega una solicitud nueva" hint="Entra en la bandeja como si la enviara un conductor."
+              <ActionRow title="A new request arrives" hint="It lands in the inbox as if a driver had sent it."
                 busy={busy === 'incoming'} onClick={() => run('incoming', async () => { await incomingRequest(); close(); })} />
             )}
             {surface === 'console' ? (
-              <ActionRow title="Incidencia en curso" hint="Le has pedido un dato a María y esperas su respuesta."
+              <ActionRow title="Case in progress" hint="You’ve asked María for a detail and are waiting for her reply."
                 busy={busy === 'progress'} onClick={() => run('progress', async () => {
                   const c = await incidentInProgress();
                   close();
-                  navigate(`/gestor/${c.id}`);
+                  navigate(`/console/${c.id}`);
                 })} />
             ) : (
-              <ActionRow title="Incidencia en curso" hint="María ya ha enviado y el gestor le pide un dato."
+              <ActionRow title="Case in progress" hint="María has sent her request and the agent asks for one more detail."
                 busy={busy === 'progress'} onClick={() => run('progress', async () => {
                   const c = await incidentInProgress();
                   close();
-                  toast(`${c.id}: el gestor espera la respuesta de María`, 'info');
-                  openDriver(surface, `/conductor/expediente/${c.id}`, goFrame);
+                  toast(`${c.id}: the agent is waiting for María’s reply`, 'info');
+                  openDriver(surface, `/driver/case/${c.id}`, goFrame);
                 })} />
             )}
-            <ActionRow title="Aviso urgente de la conductora" hint="La grúa va de camino y María avisa de que se ha movido."
+            <ActionRow title="Urgent notice from the driver" hint="The tow is on its way and María says she has moved."
               busy={busy === 'notice'} onClick={() => run('notice', async () => {
                 const c = await urgentNotice();
                 close();
-                if (surface === 'console') navigate(`/gestor/${c.id}`);
-                else openDriver(surface, `/conductor/expediente/${c.id}`, goFrame);
+                if (surface === 'console') navigate(`/console/${c.id}`);
+                else openDriver(surface, `/driver/case/${c.id}`, goFrame);
               })} />
-            <ActionRow title="La grúa se retrasa" hint="Debía llegar hace 6 min y no ha llegado."
+            <ActionRow title="The tow is running late" hint="It was due 6 min ago and hasn’t arrived."
               busy={busy === 'late'} onClick={() => run('late', async () => { const c = await towRunningLate(); close(); show(c.id); })} />
-            <ActionRow title="Sin grúa disponible" hint="Ningún proveedor puede ir ahora: seguimos buscando."
+            <ActionRow title="No tow available" hint="No provider can go right now: still looking."
               busy={busy === 'none'} onClick={() => run('none', async () => { const c = await noProviderAvailable(); close(); show(c.id); })} />
             {surface !== 'driver' && (
-              <ActionRow title="La conductora ya no necesita ayuda" hint="Cancela con la grúa ya asignada."
+              <ActionRow title="The driver no longer needs help" hint="She cancels after a tow was assigned."
                 busy={busy === 'withdraw'} onClick={() => run('withdraw', async () => { const c = await driverWithdraws(); close(); show(c.id); })} />
             )}
             {surface !== 'console' && (
-              <ActionRow title="Solicitud sin fotos" hint="Rellenada y lista para enviar." onClick={() => {
+              <ActionRow title="Request without photos" hint="Filled in and ready to send." onClick={() => {
                 requestWithoutPhotos();
                 close();
-                openDriver(surface, '/conductor/solicitud/revisar', goFrame);
+                openDriver(surface, '/driver/request/review', goFrame);
               }} />
             )}
           </Section>
 
           {/* These errors happen on the driver's phone: the console never shows them, so it never jumps out of it. */}
-          {surface !== 'console' && <Section title="Provocar errores">
+          {surface !== 'console' && <Section title="Trigger failures">
             <SwitchRow checked={failSubmit} onChange={(v) => demoStore.set({ failNextSubmit: v })}
-              title="Fallar el próximo envío" hint="Falla una vez. Al reintentar no se duplica." />
+              title="Fail the next send" hint="Fails once. Retrying doesn’t create a duplicate." />
             <SwitchRow checked={failPhoto} onChange={(v) => demoStore.set({ failNextPhoto: v })}
-              title="Fallar la próxima foto" hint="No se guarda y el estado no cambia." />
+              title="Fail the next photo" hint="It isn’t saved and the status doesn’t change." />
             <SwitchRow checked={offline} onChange={(v) => demoStore.set({ offline: v })}
-              title="Sin cobertura" hint="El móvil se queda sin datos. Al desactivarlo vuelve la señal." />
+              title="No signal" hint="The phone loses data. Turn it off to get the signal back." />
             <SwitchRow checked={policyExpired} onChange={(v) => demoStore.set({ policyExpired: v })}
-              title="Póliza vencida" hint="María puede pedir ayuda igualmente; el gestor ve el aviso al asignar." />
+              title="Expired policy" hint="María can still ask for help; the agent sees a warning when assigning." />
           </Section>}
 
           <div className="mt-4 flex flex-col">
             {surface !== 'split' && (
-              <a href="./index.html#/dividida" className="hidden min-h-11 items-center gap-3 rounded-[var(--radius-ui)] px-2 text-[15px] font-medium hover:bg-soft lg:flex">
-                <IconColumns size={18} className="shrink-0" /> Ver conductora y gestor a la vez
+              <a href="./index.html#/split" className="hidden min-h-11 items-center gap-3 rounded-[var(--radius-ui)] px-2 text-[15px] font-medium hover:bg-soft lg:flex">
+                <IconColumns size={18} className="shrink-0" /> See driver and agent side by side
               </a>
             )}
             <a href="./index.html#/" className="flex min-h-11 items-center gap-3 rounded-[var(--radius-ui)] px-2 text-[15px] font-medium hover:bg-soft">
-              <IconHome size={18} className="shrink-0" /> Volver a elegir conductora o gestor
+              <IconHome size={18} className="shrink-0" /> Back to choosing driver or agent
             </a>
             {confirmReset ? (
               <div className="mt-1 rounded-[var(--radius-ui)] bg-soft p-3">
-                <p className="text-[14px]">¿Borrar los cambios y volver a los datos iniciales?</p>
+                <p className="text-[14px]">Discard changes and go back to the starting data?</p>
                 <div className="mt-2 flex gap-2">
                   <Button variant="dark" onClick={async () => {
                     await resetDemo();
                     setConfirmReset(false);
                     close();
-                    toast('Datos reiniciados', 'info');
-                    if (surface === 'driver') navigate('/conductor/comprobacion');
-                  }}>Reiniciar</Button>
-                  <Button variant="secondary" onClick={() => setConfirmReset(false)}>Cancelar</Button>
+                    toast('Data reset', 'info');
+                    if (surface === 'driver') navigate('/driver/check');
+                  }}>Reset</Button>
+                  <Button variant="secondary" onClick={() => setConfirmReset(false)}>Cancel</Button>
                 </div>
               </div>
             ) : (
               <button onClick={() => setConfirmReset(true)} className="flex min-h-11 items-center gap-3 rounded-[var(--radius-ui)] px-2 text-left text-[15px] font-medium hover:bg-soft">
-                <IconReset size={18} className="shrink-0" /> Reiniciar datos
+                <IconReset size={18} className="shrink-0" /> Reset data
               </button>
             )}
           </div>

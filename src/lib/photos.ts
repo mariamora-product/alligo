@@ -7,7 +7,7 @@
  * driver adds is visible in the manager console in another tab.
  *
  * Before storing, images are downscaled to a compact JPEG (≈100–250 KB).
- * See DATA_SOURCES.md → «Fotos» for what survives a reload.
+ * See DATA_SOURCES.md → «Photos» for what survives a reload.
  */
 const DB = 'alligo-photos';
 const STORE = 'photos';
@@ -58,13 +58,13 @@ export function forgetPhotoUrl(id: string) {
 
 /** Downscale an image file to a JPEG blob. Rejects non-images with a readable message. */
 export async function downscaleImage(file: File, maxSide = 1280, quality = 0.75): Promise<Blob> {
-  if (!file.type.startsWith('image/')) throw new Error('El archivo no es una imagen.');
+  if (!file.type.startsWith('image/')) throw new Error('The file isn’t an image.');
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const i = new Image();
       i.onload = () => resolve(i);
-      i.onerror = () => reject(new Error('No hemos podido leer la imagen.'));
+      i.onerror = () => reject(new Error('We couldn’t read the image.'));
       i.src = url;
     });
     const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
@@ -73,7 +73,7 @@ export async function downscaleImage(file: File, maxSide = 1280, quality = 0.75)
     canvas.height = Math.round(img.naturalHeight * scale);
     canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
     return await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No hemos podido procesar la imagen.'))), 'image/jpeg', quality),
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('We couldn’t process the image.'))), 'image/jpeg', quality),
     );
   } finally {
     URL.revokeObjectURL(url);

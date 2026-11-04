@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-/** Re-render every `ms` so relative times («hace 3 min») stay current. */
+/** Re-render every `ms` so relative times («3 min ago») stay current. */
 export function useNow(ms = 30_000) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {

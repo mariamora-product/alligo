@@ -26,23 +26,23 @@ export function ReviseEta({ c }: { c: Case }) {
     setSaving(false);
     if (!r.ok) return setError(r.error);
     track('eta_revised', { caseId: c.id });
-    toast(`${c.id}: nueva hora enviada a ${name}`);
+    toast(`${c.id}: new time sent to ${name}`);
     setOpen(false); setMins('');
   };
 
   const form = (
     <form onSubmit={save} noValidate className="mt-3 flex flex-wrap items-end gap-2">
-      <TextField className="w-48" label="Nueva llegada, en minutos" inputMode="numeric" value={mins} error={error}
+      <TextField className="w-48" label="New arrival, in minutes" inputMode="numeric" value={mins} error={error}
         onChange={(e) => { setMins(e.target.value); setError(undefined); }} />
-      <Button type="submit" variant={late ? 'dark' : 'secondary'} loading={saving} className="mb-[1px]">Enviar nueva hora</Button>
+      <Button type="submit" variant={late ? 'dark' : 'secondary'} loading={saving} className="mb-[1px]">Send new time</Button>
     </form>
   );
 
   if (late) {
     return (
       <div className="mt-4 rounded-[var(--radius-ui)] bg-[var(--color-alert-bg)] p-4">
-        <p className="text-[15px]"><AlertText>La grúa va con retraso</AlertText></p>
-        <p className="mt-1 text-[15px]">Estaba prevista a las {fmtTime(c.assignment!.eta!)}. {name} ve «Va con retraso»: confirma la hora con el proveedor y envíasela.</p>
+        <p className="text-[15px]"><AlertText>The tow is running late</AlertText></p>
+        <p className="mt-1 text-[15px]">It was due at {fmtTime(c.assignment!.eta!)}. {name} sees “Running late”: confirm the time with the provider and send it to her.</p>
         {form}
       </div>
     );
@@ -50,7 +50,7 @@ export function ReviseEta({ c }: { c: Case }) {
   return (
     <div className="mt-3">
       {!open
-        ? <button onClick={() => setOpen(true)} className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-1 text-[14px] font-medium underline underline-offset-2 hover:bg-soft">Cambiar hora de llegada</button>
+        ? <button onClick={() => setOpen(true)} className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-1 text-[14px] font-medium underline underline-offset-2 hover:bg-soft">Change arrival time</button>
         : form}
     </div>
   );
@@ -63,7 +63,7 @@ export function NoProvider({ c }: { c: Case }) {
   if (c.searching) {
     return (
       <p className="mt-3 rounded-[var(--radius-ui)] bg-[var(--color-info-bg)] p-3 text-[14px]">
-        Buscando proveedor desde las {fmtTime(c.searching.since)}. {name} ve «Seguimos buscando grúa». Cuando encuentres uno, asígnalo aquí.
+        Looking for a provider since {fmtTime(c.searching.since)}. {name} sees “Still looking for a tow”. When you find one, assign it here.
       </p>
     );
   }
@@ -72,14 +72,14 @@ export function NoProvider({ c }: { c: Case }) {
       setBusy(true);
       const r = await repo.markSearching(c.id, '');
       setBusy(false);
-      if (r.ok) { track('no_provider_marked', { caseId: c.id }); toast(`${c.id}: avisada de que seguimos buscando`); }
+      if (r.ok) { track('no_provider_marked', { caseId: c.id }); toast(`${c.id}: driver told we’re still looking`); }
     }} className="mt-2 inline-flex min-h-11 items-center self-start rounded-[var(--radius-ui)] px-1 text-[14px] font-medium underline underline-offset-2 hover:bg-soft">
-      No hay ningún proveedor disponible ahora
+      No provider available right now
     </button>
   );
 }
 
-const REASONS = ['Ya no la necesita (lo ha dicho por teléfono)', 'Solicitud duplicada', 'No está cubierta por la póliza'] as const;
+const REASONS = ['No longer needed (said on the phone)', 'Duplicate request', 'Not covered by the policy'] as const;
 
 /** Stop a request: a reason is required, the driver sees it. */
 export function CancelCase({ c }: { c: Case }) {
@@ -90,29 +90,29 @@ export function CancelCase({ c }: { c: Case }) {
   const [saving, setSaving] = useState(false);
   const text = reason === 'otro' ? other : reason;
   const confirm = async () => {
-    if (text.trim().length < 2) return setError('Elige un motivo o escríbelo.');
+    if (text.trim().length < 2) return setError('Choose a reason or write one.');
     setSaving(true);
     const r = await repo.apply(c.id, { type: 'cancel', reason: text }, 'gestor');
     setSaving(false);
     if (!r.ok) return setError(r.error);
     track('request_cancelled', { caseId: c.id });
-    toast(`${c.id} cancelada`);
+    toast(`${c.id} cancelled`);
     setOpen(false);
   };
   return (
     <>
       <button onClick={() => { setOpen(true); setReason(''); setOther(''); setError(undefined); }}
         className="mt-4 inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-1 text-[14px] font-medium text-ink-2 underline underline-offset-2 hover:bg-soft">
-        Cancelar la asistencia
+        Cancel the service
       </button>
-      <Dialog open={open} onClose={() => setOpen(false)} title={`¿Cancelar ${c.id}?`}
+      <Dialog open={open} onClose={() => setOpen(false)} title={`Cancel ${c.id}?`}
         footer={<>
-          <Button variant="secondary" onClick={() => setOpen(false)}>Volver</Button>
-          <Button variant="primary" loading={saving} onClick={confirm}>Sí, cancelar</Button>
+          <Button variant="secondary" onClick={() => setOpen(false)}>Go back</Button>
+          <Button variant="primary" loading={saving} onClick={confirm}>Yes, cancel</Button>
         </>}>
-        <p>{c.contact.name.split(' ')[0]} verá que la solicitud está cancelada y el motivo.{c.assignment ? ` Avisa a ${c.assignment.providerName} para que no vaya.` : ''}</p>
+        <p>{c.contact.name.split(' ')[0]} will see that the request is cancelled and why.{c.assignment ? ` Let ${c.assignment.providerName} know so they don’t go.` : ''}</p>
         <fieldset className="mt-4">
-          <legend className="mb-2 text-[14px] font-semibold">Motivo</legend>
+          <legend className="mb-2 text-[14px] font-semibold">Reason</legend>
           <div className="flex flex-col gap-2">
             {[...REASONS, 'otro'].map((r) => (
               <label key={r} className={clsx(
@@ -120,11 +120,11 @@ export function CancelCase({ c }: { c: Case }) {
                 reason === r ? 'border-indigo bg-soft shadow-[inset_0_0_0_1px_var(--color-indigo)]' : 'border-line-strong bg-surface hover:bg-soft',
               )}>
                 <input type="radio" name="cancel" checked={reason === r} onChange={() => { setReason(r); setError(undefined); }} className="size-5 accent-[var(--color-indigo)] focus:outline-none" />
-                {r === 'otro' ? 'Otro motivo' : r}
+                {r === 'otro' ? 'Other reason' : r}
               </label>
             ))}
           </div>
-          {reason === 'otro' && <TextField className="mt-3" label="Motivo" value={other} onChange={(e) => { setOther(e.target.value); setError(undefined); }} />}
+          {reason === 'otro' && <TextField className="mt-3" label="Reason" value={other} onChange={(e) => { setOther(e.target.value); setError(undefined); }} />}
         </fieldset>
         {error && <p role="alert" className="mt-3 text-[14px] font-medium text-danger">{error}</p>}
       </Dialog>

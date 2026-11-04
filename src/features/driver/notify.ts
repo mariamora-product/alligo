@@ -15,12 +15,12 @@ import { toast } from '../../ui/toast';
 function message(c: Case): string | null {
   const a = c.assignment;
   const map: Partial<Record<CaseStatus, string>> = {
-    reviewing: 'Estamos revisando tu solicitud.',
-    needs_information: 'Necesitamos un dato más. Responde para que podamos seguir.',
-    assigned: `Grúa asignada${a?.eta ? `: llega hacia las ${fmtTime(a.eta)}` : ''}.`,
-    en_route: a?.crew ? `Tu grúa está en camino: ${a.crew.truckType.toLowerCase()} ${a.crew.truckPlate}.` : 'Tu grúa está en camino.',
-    completed: 'Atención completada.',
-    cancelled: 'Mutua Solana ha cancelado tu solicitud.',
+    reviewing: 'We’re reviewing your request.',
+    needs_information: 'We need one more detail. Reply so we can carry on.',
+    assigned: `Tow assigned${a?.eta ? `: arriving around ${fmtTime(a.eta)}` : ''}.`,
+    en_route: a?.crew ? `Your tow is on its way: ${a.crew.truckType.toLowerCase()} ${a.crew.truckPlate}.` : 'Your tow is on its way.',
+    completed: 'Service completed.',
+    cancelled: 'Solana Mutual has cancelled your request.',
   };
   return map[c.status] ?? null;
 }
@@ -59,7 +59,7 @@ function systemNotify(c: Case, body: string) {
   if (permission() !== 'granted' || !document.hidden) return;
   try {
     const n = new Notification(`allígo · ${c.id}`, { body, icon: './brand/icon-192.png', tag: c.id });
-    n.onclick = () => { window.focus(); window.location.hash = `/conductor/expediente/${c.id}`; };
+    n.onclick = () => { window.focus(); window.location.hash = `/driver/case/${c.id}`; };
   } catch {
     /* some browsers only allow notifications from a service worker */
   }
@@ -84,9 +84,9 @@ export function useCaseUpdates() {
       if (c.timeline.at(-1)?.role !== 'gestor') continue; // only what the manager did
       let body: string | null = null;
       if (old.status !== c.status) body = message(c);
-      else if (c.searching && !old.searching) body = 'Seguimos buscando grúa. Te avisamos en cuanto la tengamos.';
+      else if (c.searching && !old.searching) body = 'Still looking for a tow. We’ll let you know as soon as we have one.';
       else if (c.assignment?.eta && old.eta && c.assignment.eta !== old.eta && c.assignment.delayed) {
-        body = `La grúa va con retraso: nueva llegada hacia las ${fmtTime(c.assignment.eta)}.`;
+        body = `Your tow is running late: new arrival around ${fmtTime(c.assignment.eta)}.`;
       }
       if (!body) continue;
       toast(body, 'info');

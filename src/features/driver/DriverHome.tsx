@@ -31,55 +31,55 @@ export function DriverHome() {
 
   return (
     <>
-      <PageHeading eyebrow="Hola, María">¿En qué te ayudamos?</PageHeading>
+      <PageHeading eyebrow="Hi, María">How can we help?</PageHeading>
 
       {/* A lapsed policy never blocks asking for help: the insurer decides cover, often with a cost. */}
       {lapsed && (
-        <Notice tone="error" className="mb-4" title={`Tu póliza venció el ${policy.validUntil.split('-').reverse().join('/')}`}
-          action={<LinkButton href={telHref(INSURER_PHONE)} variant="secondary" icon={<IconPhone size={18} />}>Llamar a Mutua Solana</LinkButton>}>
-          Puedes pedir asistencia igualmente: Mutua Solana te dirá si está cubierta o si tiene coste. Para renovarla, llama o entra en tu área de cliente.
+        <Notice tone="error" className="mb-4" title={`Your policy expired on ${policy.validUntil.split('-').reverse().join('/')}`}
+          action={<LinkButton href={telHref(INSURER_PHONE)} variant="secondary" icon={<IconPhone size={18} />}>Call Solana Mutual</LinkButton>}>
+          You can still ask for help: Solana Mutual will tell you whether it’s covered or has a cost. To renew it, call or go to your customer area.
         </Notice>
       )}
 
       {active && (
-        <Link to={`/conductor/expediente/${active.id}`}
+        <Link to={`/driver/case/${active.id}`}
           className="mb-4 block rounded-[var(--radius-ui)] border-2 border-indigo bg-surface p-4 hover:bg-soft">
           <span className="flex items-center justify-between gap-3">
             <span>
-              <span className="block text-[14px] font-medium text-ink-2">Tienes una solicitud en curso · {active.id}</span>
+              <span className="block text-[14px] font-medium text-ink-2">You have a request in progress · {active.id}</span>
               <span className="mt-1 block text-[18px] font-semibold">{STATUS_COPY[active.status].driver}</span>
             </span>
             <IconChevronRight />
           </span>
-          <span className="mt-2 block text-[15px] text-ink">Ver seguimiento</span>
+          <span className="mt-2 block text-[15px] text-ink">See tracking</span>
         </Link>
       )}
 
       <section aria-labelledby="veh" className="rounded-[var(--radius-ui)] border border-line bg-surface p-4">
-        <h2 id="veh" className="flex items-center gap-2 text-[18px] font-bold"><IconCar /> Tu vehículo</h2>
+        <h2 id="veh" className="flex items-center gap-2 text-[18px] font-bold"><IconCar /> Your car</h2>
         <div className="mt-2 flex items-center gap-4">
           {vehicle.photo && (
             <img src={`./${vehicle.photo}`} alt={`${vehicle.make} ${vehicle.model} ${vehicle.color.toLowerCase()}`}
               className="aspect-[3/2] w-[132px] shrink-0 object-contain" />
           )}
           <dl className="min-w-0 text-[15px]">
-            <dt className="sr-only">Coche</dt><dd className="font-semibold">{vehicle.make} {vehicle.model}</dd>
-            <dt className="sr-only">Color y año</dt><dd className="text-ink-2">{vehicle.color} · {vehicle.year}</dd>
-            <dt className="sr-only">Matrícula</dt><dd className="tabular">{vehicle.plate}</dd>
-            <dt className="sr-only">Póliza</dt><dd className="text-[14px] text-ink-2">Póliza <span className="whitespace-nowrap tabular">{policy.number}</span></dd>
+            <dt className="sr-only">Car</dt><dd className="font-semibold">{vehicle.make} {vehicle.model}</dd>
+            <dt className="sr-only">Colour and year</dt><dd className="text-ink-2">{vehicle.color} · {vehicle.year}</dd>
+            <dt className="sr-only">Plate</dt><dd className="tabular">{vehicle.plate}</dd>
+            <dt className="sr-only">Policy</dt><dd className="text-[14px] text-ink-2">Policy <span className="whitespace-nowrap tabular">{policy.number}</span></dd>
           </dl>
         </div>
         <details className="group mt-4 border-t border-line pt-1">
           <summary className="-mx-1 flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-[var(--radius-ui)] px-1 hover:bg-soft [&::-webkit-details-marker]:hidden">
             <span>
-              <span className="block text-[15px] font-semibold">Tu asistencia en carretera</span>
-              <span className="block text-[13px] text-ink-2">{policyActive(policy) ? `Vigente hasta el ${policy.validUntil.split('-').reverse().join('/')}` : 'Póliza vencida'}</span>
+              <span className="block text-[15px] font-semibold">Your roadside cover</span>
+              <span className="block text-[13px] text-ink-2">{policyActive(policy) ? `Valid until ${policy.validUntil.split('-').reverse().join('/')}` : 'Policy expired'}</span>
             </span>
             <IconChevronRight size={18} className="shrink-0 transition-transform group-open:rotate-90" />
           </summary>
           <div className="pb-1 pt-2">
             <CoverageSummary policy={policy} hideValidity />
-            <p className="mt-3 text-[13px] text-ink-2">Pagos, renovación y el resto de tu póliza, en el área de cliente de Mutua Solana.</p>
+            <p className="mt-3 text-[13px] text-ink-2">Payments, renewal and the rest of your policy are in your Solana Mutual customer area.</p>
           </div>
         </details>
       </section>
@@ -87,14 +87,14 @@ export function DriverHome() {
 
       {others.length > 0 && (
         <section aria-labelledby="mine" className="mt-8">
-          <h2 id="mine" className="mb-2 text-[18px] font-bold">{active ? 'Solicitudes anteriores' : 'Tus solicitudes'}</h2>
+          <h2 id="mine" className="mb-2 text-[18px] font-bold">{active ? 'Previous requests' : 'Your requests'}</h2>
           <ul className="divide-y divide-line rounded-[var(--radius-ui)] border border-line bg-surface">
             {others.map((c) => (
               <li key={c.id}>
-                <Link to={`/conductor/expediente/${c.id}`} className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 hover:bg-soft">
+                <Link to={`/driver/case/${c.id}`} className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 hover:bg-soft">
                   <span>
                     <span className="block font-semibold tabular">{c.id}</span>
-                    <span className="block text-[13px] text-ink-2">Enviada {fmtAge(c.submittedAt ?? c.createdAt, now)}</span>
+                    <span className="block text-[13px] text-ink-2">Sent {fmtAge(c.submittedAt ?? c.createdAt, now)}</span>
                   </span>
                   <StatusTag status={c.status} audience="driver" />
                 </Link>
@@ -107,20 +107,20 @@ export function DriverHome() {
       <div className="pb-2 pt-8 text-center">
         <p className="font-medium text-ink-2">Right there with you.</p>
       </div>
-      {/* Sticky at the bottom, like «Continuar» in the rest of the flow: always within thumb reach.
+      {/* Sticky at the bottom, like «Continue» in the rest of the flow: always within thumb reach.
           One request at a time: while one is in progress, its card at the top is the action. */}
       {!active && (
         <ActionBar>
           {draftStarted ? (
             <>
-              <Button variant="primary" size="lg" block onClick={() => navigate('/conductor/solicitud/ubicacion')}>
-                Continuar mi solicitud
+              <Button variant="primary" size="lg" block onClick={() => navigate('/driver/request/location')}>
+                Continue my request
               </Button>
-              <p className="text-center text-[13px] text-ink-2">Tus datos siguen guardados en este dispositivo.</p>
+              <p className="text-center text-[13px] text-ink-2">Your details are still saved on this device.</p>
             </>
           ) : (
-            <Button variant="primary" size="lg" block onClick={() => navigate('/conductor/comprobacion')}>
-              Necesito asistencia
+            <Button variant="primary" size="lg" block onClick={() => navigate('/driver/check')}>
+              I need help
             </Button>
           )}
         </ActionBar>

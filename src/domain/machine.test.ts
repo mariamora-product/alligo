@@ -18,14 +18,14 @@ function run(c: Case, steps: Array<[CaseAction, Role]>): Case {
   }, c);
 }
 
-const assign: CaseAction = { type: 'assign', providerId: 'PR-1', providerName: 'Grúas Norte Madrid', etaMinutes: 30 };
+const assign: CaseAction = { type: 'assign', providerId: 'PR-1', providerName: 'North Madrid Towing', etaMinutes: 30 };
 
 describe('state machine', () => {
   it('runs the acceptance path: submit → review → clarification → answer → assign → en route → completed', () => {
     const c = run(draft(), [
       [{ type: 'submit' }, 'conductor'],
       [{ type: 'start_review' }, 'gestor'],
-      [{ type: 'request_information', message: '¿Hay más ocupantes en el coche?' }, 'gestor'],
+      [{ type: 'request_information', message: 'Are there more people in the car?' }, 'gestor'],
       [{ type: 'answer_information', answer: 'No, voy sola.' }, 'conductor'],
       [assign, 'gestor'],
       [{ type: 'mark_en_route' }, 'gestor'],
@@ -34,7 +34,7 @@ describe('state machine', () => {
     expect(c.status).toBe('completed');
     expect(c.clarifications).toHaveLength(1);
     expect(c.clarifications[0].answer).toBe('No, voy sola.');
-    expect(c.assignment?.providerName).toBe('Grúas Norte Madrid');
+    expect(c.assignment?.providerName).toBe('North Madrid Towing');
     // Every change is logged with the role that made it, in order.
     expect(c.timeline.map((e) => [e.role, e.to])).toEqual([
       ['conductor', 'submitted'], ['gestor', 'reviewing'], ['gestor', 'needs_information'],
@@ -93,7 +93,7 @@ describe('state machine', () => {
   it('requires a concrete clarification message and an answer', () => {
     const reviewing = run(draft(), [[{ type: 'submit' }, 'conductor'], [{ type: 'start_review' }, 'gestor']]);
     expect(applyAction(reviewing, { type: 'request_information', message: '  ' }, 'gestor', T0).ok).toBe(false);
-    const asked = run(reviewing, [[{ type: 'request_information', message: '¿En qué sentido circulabas?' }, 'gestor']]);
+    const asked = run(reviewing, [[{ type: 'request_information', message: 'Which direction were you driving?' }, 'gestor']]);
     expect(applyAction(asked, { type: 'answer_information', answer: '' }, 'conductor', T0).ok).toBe(false);
   });
 
@@ -122,7 +122,7 @@ describe('seed', () => {
     expect(seed.length).toBeGreaterThanOrEqual(8);
     expect(seed.length).toBeLessThanOrEqual(12);
     expect(seed.every((c) => c.status !== 'draft')).toBe(true);
-    expect(seed.every((c) => c.policy.insurer === 'Mutua Solana' && /^\d{4} [A-Z]{3}$/.test(c.vehicle.plate))).toBe(true);
+    expect(seed.every((c) => c.policy.insurer === 'Solana Mutual' && /^\d{4} [A-Z]{3}$/.test(c.vehicle.plate))).toBe(true);
     expect(new Set(seed.map((c) => c.id)).size).toBe(seed.length);
     // A spread of states, so the inbox shows real decisions.
     expect(new Set(seed.map((c) => c.status)).size).toBeGreaterThanOrEqual(5);
@@ -138,7 +138,7 @@ describe('service targets', () => {
     expect(d.dueAt).toBe(Date.parse(submitted.submittedAt!) + 5 * 60_000);
     expect(isOverdue(submitted, d.dueAt - 1)).toBe(false);
     expect(isOverdue(submitted, d.dueAt + 1)).toBe(true);
-    const asked = run(submitted, [[{ type: 'start_review' }, 'gestor'], [{ type: 'request_information', message: '¿En qué sentido vas?' }, 'gestor']]);
+    const asked = run(submitted, [[{ type: 'start_review' }, 'gestor'], [{ type: 'request_information', message: 'Which direction are you going?' }, 'gestor']]);
     expect(nextStepDeadline(asked)).toBeNull();
   });
 });
@@ -149,7 +149,7 @@ describe('tow tracking', () => {
     const enRoute = run(draft(), [
       [{ type: 'submit' }, 'conductor'],
       [{ type: 'start_review' }, 'gestor'],
-      [{ type: 'assign', providerId: 'PR-1', providerName: 'Grúas Norte Madrid', etaMinutes: 30 }, 'gestor'],
+      [{ type: 'assign', providerId: 'PR-1', providerName: 'North Madrid Towing', etaMinutes: 30 }, 'gestor'],
       [{ type: 'mark_en_route' }, 'gestor'],
     ]);
     const left = Date.parse(enRoute.timeline.find((e) => e.to === 'en_route')!.at);
@@ -171,15 +171,15 @@ describe('occupants', () => {
     expect(taxiSuggested(inc({ occupants: 2 })).suggested).toBe(false);
     expect(taxiSuggested(inc({ occupants: 3 })).suggested).toBe(true);
     expect(taxiSuggested(inc({ occupants: 2, children: 1 })).suggested).toBe(true);
-    expect(taxiSuggested(inc({ occupants: 2, children: 1 })).reason).toMatch(/1 sillita/);
+    expect(taxiSuggested(inc({ occupants: 2, children: 1 })).reason).toMatch(/1 child seat/);
   });
 
   it('describes the taxi by the child seats it has to bring', async () => {
     const { taxiLabel, seatsNeeded } = await import('./occupants');
     const inc = (o: Partial<Case['incident']>) => ({ incident: { type: 'averia' as const, canContinue: 'no' as const, description: 'x', ...o } });
     expect(taxiLabel(inc({ occupants: 4 }))).toBe('Taxi');
-    expect(taxiLabel(inc({ occupants: 4, children: 2 }))).toBe('Taxi con 2 sillitas');
-    expect(taxiLabel(inc({ occupants: 4, children: 2, ownSeats: true }))).toBe('Taxi (llevan sus sillitas)');
+    expect(taxiLabel(inc({ occupants: 4, children: 2 }))).toBe('Taxi with 2 child seats');
+    expect(taxiLabel(inc({ occupants: 4, children: 2, ownSeats: true }))).toBe('Taxi (they bring their own seats)');
     expect(seatsNeeded(inc({ children: 2, ownSeats: true }))).toBe(0);
   });
 
@@ -187,7 +187,7 @@ describe('occupants', () => {
     const c = run(draft(), [
       [{ type: 'submit' }, 'conductor'],
       [{ type: 'start_review' }, 'gestor'],
-      [{ type: 'assign', providerId: 'PR-1', providerName: 'Grúas Norte Madrid', taxi: true }, 'gestor'],
+      [{ type: 'assign', providerId: 'PR-1', providerName: 'North Madrid Towing', taxi: true }, 'gestor'],
     ]);
     expect(c.assignment?.taxi).toBe(true);
     expect(c.timeline.at(-1)?.text).toMatch(/taxi/);
@@ -198,7 +198,7 @@ describe('driver updates after sending', () => {
   it('reach the manager without changing the status, and are urgent once the tow is on its way', async () => {
     const { addDriverUpdate, markUpdateSeen, unseenUpdates } = await import('./updates');
     const sent = run(draft(), [[{ type: 'submit' }, 'conductor']]);
-    const r = addDriverUpdate(sent, 'Me he movido de sitio: estoy en la salida 12', T0);
+    const r = addDriverUpdate(sent, 'I’ve moved: I’m at exit 12', T0);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.value.status).toBe('submitted');
@@ -208,7 +208,7 @@ describe('driver updates after sending', () => {
     expect(seen.ok && unseenUpdates(seen.value)).toHaveLength(0);
 
     const onTheWay = { ...sent, status: 'en_route' as const };
-    const u = addDriverUpdate(onTheWay, 'El coche ya arranca', T0);
+    const u = addDriverUpdate(onTheWay, 'The car starts now', T0);
     expect(u.ok && u.value.updates?.[0].urgent).toBe(true);
     expect(addDriverUpdate({ ...sent, status: 'completed' }, 'algo', T0).ok).toBe(false);
     expect(addDriverUpdate(sent, ' ', T0).ok).toBe(false);
@@ -231,7 +231,7 @@ describe('most urgent first', () => {
     const waiting = { ...sentAt(-30), status: 'needs_information' as const };
     const closed = { ...sentAt(-60), status: 'completed' as const };
     const enRoute = { ...sentAt(-90), status: 'en_route' as const };
-    const urgent = addDriverUpdate(enRoute, 'Me he movido de sitio', at(30));
+    const urgent = addDriverUpdate(enRoute, 'I’ve moved', at(30));
     if (!urgent.ok) throw new Error(urgent.error);
     const sorted = [closed, waiting, freshNew, urgent.value, oldNew].sort(byUrgency);
     expect(sorted.map((c) => c.status)).toEqual(['en_route', 'submitted', 'submitted', 'needs_information', 'completed']);
@@ -249,7 +249,7 @@ describe('manager corrections', () => {
     expect(r.value.case.status).toBe('submitted');
     expect(r.value.case.location.coords).toBeUndefined();
     expect(r.value.case.incident.occupants).toBe(5);
-    expect(r.value.summary).toBe('Ubicación y personas actualizadas');
+    expect(r.value.summary).toBe('Location and people updated');
     expect(correctCase(sent, { address: 'A-6 km 23' }, T0).ok).toBe(false);
   });
 });
@@ -260,7 +260,7 @@ describe('rating', () => {
     const sent = run(draft(), [[{ type: 'submit' }, 'conductor']]);
     expect(rateCase(sent, 5, '', T0).ok).toBe(false);
     const done = { ...sent, status: 'completed' as const };
-    const r = rateCase(done, 4, 'Rápidos y amables', T0);
+    const r = rateCase(done, 4, 'Quick and friendly', T0);
     expect(r.ok && r.value.rating?.score).toBe(4);
     if (r.ok) expect(rateCase(r.value, 5, '', T0).ok).toBe(false);
     expect(rateCase(done, 7, '', T0).ok).toBe(false);
@@ -270,7 +270,7 @@ describe('rating', () => {
 describe('when things go wrong', () => {
   it('either side can cancel an open request, with a reason; a closed one stays closed', () => {
     const sent = run(draft(), [[{ type: 'submit' }, 'conductor']]);
-    const w = applyAction(sent, { type: 'withdraw', reason: 'El coche ya arranca' }, 'conductor', T0);
+    const w = applyAction(sent, { type: 'withdraw', reason: 'The car starts now' }, 'conductor', T0);
     expect(w.ok && w.value.status).toBe('cancelled');
     expect(w.ok && w.value.cancellation?.by).toBe('conductor');
     expect(applyAction(sent, { type: 'cancel', reason: ' ' }, 'gestor', T0).ok).toBe(false);
@@ -283,7 +283,7 @@ describe('when things go wrong', () => {
     const { reviseEta } = await import('./updates');
     const enRoute = run(draft(), [
       [{ type: 'submit' }, 'conductor'], [{ type: 'start_review' }, 'gestor'],
-      [{ type: 'assign', providerId: 'PR-1', providerName: 'Grúas Norte Madrid', etaMinutes: 20 }, 'gestor'],
+      [{ type: 'assign', providerId: 'PR-1', providerName: 'North Madrid Towing', etaMinutes: 20 }, 'gestor'],
       [{ type: 'mark_en_route' }, 'gestor'],
     ]);
     const eta = Date.parse(enRoute.assignment!.eta!);
@@ -300,7 +300,7 @@ describe('when things go wrong', () => {
     const s = markSearching(reviewing, '', T0);
     expect(s.ok && s.value.searching).toBeTruthy();
     if (!s.ok) return;
-    const a = applyAction(s.value, { type: 'assign', providerId: 'PR-1', providerName: 'Grúas Norte Madrid' }, 'gestor', T0);
+    const a = applyAction(s.value, { type: 'assign', providerId: 'PR-1', providerName: 'North Madrid Towing' }, 'gestor', T0);
     expect(a.ok && a.value.searching).toBeUndefined();
   });
 });

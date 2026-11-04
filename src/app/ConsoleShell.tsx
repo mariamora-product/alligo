@@ -10,15 +10,15 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}
         className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:bg-surface focus:p-3">
-        Saltar al contenido
+        Skip to content
       </a>
       <header className="on-dark bg-indigo text-white">
         <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-4 py-2 md:px-8">
-          <Link to="/gestor" className="flex min-h-11 items-center" aria-label="allígo, bandeja de solicitudes">
+          <Link to="/console" className="flex min-h-11 items-center" aria-label="allígo, request inbox">
             <img src="./brand/alligo-logo-white.svg" alt="allígo" className="w-[104px]" />
           </Link>
           <span aria-hidden="true" className="hidden h-6 w-px bg-white/25 sm:block" />
-          <p className="hidden text-[14px] text-white/85 sm:block">Mutua Solana · {CONSOLE_USER.team}</p>
+          <p className="hidden text-[14px] text-white/85 sm:block">Solana Mutual · {CONSOLE_USER.team}</p>
           <div className="ml-auto flex items-center gap-2">
             {!IS_EMBED && <DemoControls surface="console" />}
             <UserMenu />
@@ -56,7 +56,7 @@ function UserMenu() {
           <p className="px-2 pb-2 text-[13px] text-ink-2">{CONSOLE_USER.email}</p>
           <button onClick={() => { setOpen(false); signOut(); }}
             className="flex min-h-11 w-full items-center rounded-[6px] px-2 text-left font-medium hover:bg-soft">
-            Cerrar sesión
+            Sign out
           </button>
         </div>
       )}

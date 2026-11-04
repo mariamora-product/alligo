@@ -20,8 +20,8 @@ export const childrenOf = (c: WithIncident) => c.incident.children ?? 0;
 /** Child seats the taxi has to bring. */
 export const seatsNeeded = (c: WithIncident) => (c.incident.ownSeats ? 0 : childrenOf(c));
 
-const kids = (k: number) => (k === 1 ? '1 niño' : `${k} niños`);
-const seats = (k: number) => (k === 1 ? '1 sillita' : `${k} sillitas`);
+const kids = (k: number) => (k === 1 ? '1 child' : `${k} children`);
+const seats = (k: number) => (k === 1 ? '1 child seat' : `${k} child seats`);
 
 export function taxiSuggested(c: WithIncident): { suggested: boolean; reason?: string } {
   const n = occupantsOf(c);
@@ -30,26 +30,26 @@ export function taxiSuggested(c: WithIncident): { suggested: boolean; reason?: s
     return {
       suggested: true,
       reason: c.incident.ownSeats
-        ? `Viaja${k > 1 ? 'n' : ''} ${kids(k)} con sus sillitas: la grúa no puede llevarlos.`
-        : `Viaja${k > 1 ? 'n' : ''} ${kids(k)} sin sillita: el taxi tiene que llevar ${seats(k)}.`,
+        ? `${kids(k)} travelling with their own seats: the tow truck can't take them.`
+        : `${kids(k)} without a child seat: the taxi must bring ${seats(k)}.`,
     };
   }
-  if (n > TOW_CAB_PASSENGERS) return { suggested: true, reason: `Viajan ${n} personas y la grúa solo puede llevar a ${TOW_CAB_PASSENGERS}.` };
+  if (n > TOW_CAB_PASSENGERS) return { suggested: true, reason: `${n} people travelling and the tow truck can only take ${TOW_CAB_PASSENGERS}.` };
   return { suggested: false };
 }
 
 /** How the taxi is described to the manager, the driver and in the timeline. */
 export function taxiLabel(c: WithIncident) {
   const need = seatsNeeded(c);
-  if (need > 0) return `Taxi con ${seats(need)}`;
-  if (childrenOf(c) > 0) return 'Taxi (llevan sus sillitas)';
+  if (need > 0) return `Taxi with ${seats(need)}`;
+  if (childrenOf(c) > 0) return 'Taxi (they bring their own seats)';
   return 'Taxi';
 }
 
 export function occupantsLabel(c: WithIncident) {
   const n = occupantsOf(c);
   const k = childrenOf(c);
-  const base = `${n} ${n === 1 ? 'persona' : 'personas'}`;
+  const base = `${n} ${n === 1 ? 'person' : 'people'}`;
   if (!k) return base;
-  return `${base}, ${kids(k)} con sillita${c.incident.ownSeats ? ' (llevan las suyas)' : ''}`;
+  return `${base}, ${kids(k)} in a child seat${c.incident.ownSeats ? ' (own seats)' : ''}`;
 }

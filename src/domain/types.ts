@@ -1,4 +1,4 @@
-// Domain model for an allígo assistance case ("expediente").
+// Domain model for an allígo assistance case.
 // Pure types: no React, no storage. Both roles read and write the same Case.
 
 export type CaseStatus =
@@ -38,7 +38,7 @@ export interface Coverage {
 }
 
 export interface Policy {
-  insurer: 'Mutua Solana';
+  insurer: 'Solana Mutual';
   number: string;
   holder: string;
   /** Last day of cover (YYYY-MM-DD). */
@@ -109,7 +109,7 @@ export interface Assignment {
   providerId: string;
   providerName: string;
   assignedAt: string;
-  /** Estimated arrival (ISO). Optional: shown as «Pendiente de confirmar» when missing. */
+  /** Estimated arrival (ISO). Optional: shown as «To be confirmed» when missing. */
   eta?: string;
   /** A taxi also goes, for occupants the tow truck can't carry. */
   taxi?: boolean;
@@ -148,7 +148,7 @@ export interface DriverUpdate {
   /** Sent while the tow was on its way: the manager sees it as urgent. */
   urgent: boolean;
   seenAt?: string;
-  /** What the manager changed because of it, shown to the driver («Ubicación actualizada»). */
+  /** What the manager changed because of it, shown to the driver («Location updated»). */
   resolution?: string;
 }
 
@@ -178,7 +178,7 @@ export interface Case {
   assignment?: Assignment;
   /** Things the driver adds or corrects after sending. They never change the case by themselves. */
   updates?: DriverUpdate[];
-  /** Why the request was cancelled and by whom (it never reached «completada»). */
+  /** Why the request was cancelled and by whom (it never reached «completed»). */
   cancellation?: { by: Role; reason: string; at: string; afterAssignment: boolean };
   /** No provider can take it right now: the manager keeps looking. */
   searching?: { since: string; note?: string };

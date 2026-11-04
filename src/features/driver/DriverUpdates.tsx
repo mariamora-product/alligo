@@ -33,7 +33,7 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
   const send = async (e: FormEvent) => {
     e.preventDefault();
     if (sending) return;
-    if (text.trim().replace(/:$/, '').length < 3) return setError('Cuéntanos qué ha cambiado.');
+    if (text.trim().replace(/:$/, '').length < 3) return setError('Tell us what has changed.');
     setSending(true);
     const r = await repo.addUpdate(c.id, text);
     setSending(false);
@@ -41,21 +41,21 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
     track('driver_update_sent', { caseId: c.id });
     setText('');
     setOpen(false);
-    toast('Aviso enviado. El gestor lo verá enseguida.');
+    toast('Notice sent. The agent will see it right away.');
   };
 
   return (
     <section aria-labelledby="upd-h" className="mt-5">
       {updates.length > 0 && (
         <>
-          <h2 id="upd-h" className="mb-2 text-[18px] font-bold">Tus avisos</h2>
+          <h2 id="upd-h" className="mb-2 text-[18px] font-bold">Your notices</h2>
           <ul className="mb-3 flex flex-col gap-2">
             {updates.map((u) => (
               <li key={u.id} className="rounded-[var(--radius-ui)] border border-line bg-surface px-4 py-3">
                 <p className="text-[15px]">{u.text}</p>
                 <p className={clsx('mt-1 flex items-center gap-1.5 text-[13px]', u.seenAt ? 'text-st-done-fg' : 'text-ink-2')}>
                   {u.seenAt ? <IconCheck size={14} /> : <IconClock size={14} />}
-                  {u.seenAt ? `Visto por el gestor a las ${fmtTime(u.seenAt)}${u.resolution ? ` · ${u.resolution.charAt(0).toLowerCase()}${u.resolution.slice(1)}` : ''}` : `Enviado a las ${fmtTime(u.at)} · pendiente de leer`}
+                  {u.seenAt ? `Read by the agent at ${fmtTime(u.seenAt)}${u.resolution ? ` · ${u.resolution.charAt(0).toLowerCase()}${u.resolution.slice(1)}` : ''}` : `Sent at ${fmtTime(u.at)} · not read yet`}
                 </p>
               </li>
             ))}
@@ -64,16 +64,16 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
       )}
       {writable && !open && (
         <Button variant="secondary" block icon={<IconEdit size={18} />} onClick={() => { setOpen(true); requestAnimationFrame(() => area.current?.focus()); }}>
-          {updates.length ? 'Añadir otro aviso' : 'Añadir o corregir algo'}
+          {updates.length ? 'Add another notice' : 'Add or correct something'}
         </Button>
       )}
       {writable && open && (
         <form onSubmit={send} noValidate className="rounded-[var(--radius-ui)] border border-line-strong bg-surface p-4">
-          {updates.length === 0 && <h2 id="upd-h" className="text-[17px] font-semibold">¿Ha cambiado algo?</h2>}
+          {updates.length === 0 && <h2 id="upd-h" className="text-[17px] font-semibold">Has something changed?</h2>}
           <p className="mt-0.5 text-[14px] text-ink-2">
-            Se lo contamos al gestor, que ajusta lo que haga falta.{c.status === 'en_route' && ' La grúa ya va de camino: le llegará como urgente.'}
+            We’ll tell the agent, who will adjust whatever is needed.{c.status === 'en_route' && ' Your tow is already on its way, so it will reach them as urgent.'}
           </p>
-          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Avisos rápidos">
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Quick notices">
             {QUICK_UPDATES.map((q) => (
               <button key={q} type="button" onClick={() => pick(q)} aria-pressed={text.startsWith(q)}
                 className={clsx('min-h-10 rounded-full border px-3.5 text-[14px] font-medium',
@@ -82,11 +82,11 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
               </button>
             ))}
           </div>
-          <TextArea ref={area} className="mt-3" label="Tu aviso" rows={3} value={text} counter={MAX_MESSAGE}
+          <TextArea ref={area} className="mt-3" label="Your notice" rows={3} value={text} counter={MAX_MESSAGE}
             onChange={(e) => { setText(e.target.value); if (error) setError(undefined); }} error={error} />
           <div className="mt-3 flex gap-2">
-            <Button type="submit" variant="primary" className="flex-1" loading={sending}>{sending ? 'Enviando…' : 'Enviar aviso'}</Button>
-            <Button type="button" variant="secondary" onClick={() => { setOpen(false); setText(''); setError(undefined); }}>Cancelar</Button>
+            <Button type="submit" variant="primary" className="flex-1" loading={sending}>{sending ? 'Sending…' : 'Send notice'}</Button>
+            <Button type="button" variant="secondary" onClick={() => { setOpen(false); setText(''); setError(undefined); }}>Cancel</Button>
           </div>
         </form>
       )}

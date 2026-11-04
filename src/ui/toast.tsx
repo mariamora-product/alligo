@@ -22,7 +22,7 @@ export function Toaster() {
         <div key={t.id} className="anim-in on-dark pointer-events-auto flex items-center gap-3 rounded-[var(--radius-ui)] bg-indigo px-4 py-3 text-[15px] text-white">
           {t.tone === 'done' ? <IconCheck size={18} /> : <IconInfo size={18} />}
           <span className="flex-1">{t.text}</span>
-          <button aria-label="Cerrar aviso" onClick={() => dismiss(t.id)} className="-m-2 flex size-11 items-center justify-center text-white/70 hover:text-white">
+          <button aria-label="Close notification" onClick={() => dismiss(t.id)} className="-m-2 flex size-11 items-center justify-center text-white/70 hover:text-white">
             <IconX size={16} />
           </button>
         </div>

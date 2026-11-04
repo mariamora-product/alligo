@@ -53,59 +53,59 @@ export function LocationStep() {
     const errs = validateLocation(draft);
     setErrors(errs);
     if (Object.keys(errs).length) return focusFirstInvalid(formRef.current);
-    track('step_completed', { step: 'ubicacion', source: loc.source });
-    navigate('/conductor/solicitud/detalles');
+    track('step_completed', { step: 'location', source: loc.source });
+    navigate('/driver/request/details');
   };
 
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="flex flex-1 flex-col">
-      <Stepper current="ubicacion" />
-      <PageHeading>¿Dónde estás?</PageHeading>
+      <Stepper current="location" />
+      <PageHeading>Where are you?</PageHeading>
 
       <Button variant="secondary" block icon={<IconLocate />} onClick={locate} loading={geo === 'locating'}>
-        {geo === 'locating' ? 'Buscando tu posición…' : 'Usar mi ubicación'}
+        {geo === 'locating' ? 'Finding your position…' : 'Use my location'}
       </Button>
-      <p className="mt-2 text-[13px] text-ink-2">Solo usamos tu ubicación para enviarte ayuda. No la guardamos cuando termina la asistencia.</p>
+      <p className="mt-2 text-[13px] text-ink-2">We only use your location to send you help. We don’t keep it once the service is over.</p>
       <div aria-live="polite" className="mt-3 empty:hidden">
         {geo === 'denied' && (
           <Notice tone="neutral">
-            No tenemos permiso para usar tu ubicación. Puedes activarlo en los ajustes del navegador o escribir la dirección abajo:
-            es suficiente para pedir ayuda.
+            We don’t have permission to use your location. You can turn it on in your browser settings or type the address below:
+            that’s enough to ask for help.
           </Notice>
         )}
         {geo === 'unavailable' && (
-          <Notice tone="neutral">No hemos podido obtener tu posición. Escribe la dirección abajo.</Notice>
+          <Notice tone="neutral">We couldn’t get your position. Type the address below.</Notice>
         )}
         {geo === 'done' && (
           <Notice tone="neutral">
             {found.readable
-              ? 'Hemos añadido tu ubicación. Si no es exacta, corrígela y añade una referencia.'
-              : 'Tenemos tu posición, pero no la dirección. Añade una referencia para que te encuentren antes.'}
-            {found.accuracyM != null && found.accuracyM > 50 && ` Precisión aproximada: ${found.accuracyM} m.`}
+              ? 'We’ve added your location. If it isn’t exact, correct it and add a landmark.'
+              : 'We have your position but not the address. Add a landmark so they find you sooner.'}
+            {found.accuracyM != null && found.accuracyM > 50 && ` Approximate accuracy: ${found.accuracyM} m.`}
           </Notice>
         )}
       </div>
 
       <div className="mt-5 flex flex-col gap-5">
         <TextField
-          label="Dirección o punto kilométrico"
-          hint="Por ejemplo: A-6, km 23, sentido Madrid"
+          label="Address or kilometre point"
+          hint="For example: A-6, km 23, towards Madrid"
           autoComplete="street-address"
           value={loc.address}
           onChange={(e) => set({ address: e.target.value, source: loc.source === 'geolocation' ? 'geolocation' : 'manual' })}
           error={errors.address}
         />
         <TextField
-          label="Referencia"
+          label="Landmark"
           optional
-          hint="Algo que ayude a encontrarte: una gasolinera, una salida, el color del coche…"
+          hint="Anything that helps us find you: a petrol station, an exit, the colour of the car…"
           value={loc.reference}
           onChange={(e) => set({ reference: e.target.value })}
         />
       </div>
 
       <ActionBar>
-        <Button type="submit" variant="primary" size="lg" block>Continuar</Button>
+        <Button type="submit" variant="primary" size="lg" block>Continue</Button>
       </ActionBar>
     </form>
   );
@@ -137,9 +137,9 @@ function Occupants({ value, onChange }: { value: People; onChange: (p: People) =
   return (
     <fieldset className="flex flex-col gap-4">
       <div>
-        <legend className="mb-1 text-[14px] font-semibold text-ink">¿Cuántas personas vais en el coche?</legend>
-        <p id="occ-hint" className="mb-2 text-[14px] text-ink-2">Contándote a ti. Nos ayuda a saber si hace falta un taxi además de la grúa.</p>
-        <Counter value={occupants} min={1} max={9} unit={['persona', 'personas']} less="Una persona menos" more="Una persona más"
+        <legend className="mb-1 text-[14px] font-semibold text-ink">How many people are in the car?</legend>
+        <p id="occ-hint" className="mb-2 text-[14px] text-ink-2">Including you. It helps us know whether a taxi is needed as well as the tow.</p>
+        <Counter value={occupants} min={1} max={9} unit={['person', 'people']} less="One person fewer" more="One more person"
           describedBy="occ-hint" onChange={setPeople} />
       </div>
       {occupants > 1 && (
@@ -149,16 +149,16 @@ function Occupants({ value, onChange }: { value: People; onChange: (p: People) =
               onChange={(e) => onChange({ occupants, children: e.target.checked ? 1 : 0, ownSeats: false })}
               className="size-5 shrink-0 accent-[var(--color-indigo)] focus:outline-none" />
             <span>
-              <span className="block text-[15px] font-medium leading-5">Viajan niños que necesitan sillita</span>
-              <span className="block text-[13px] text-ink-2">Los que miden 135 cm o menos</span>
+              <span className="block text-[15px] font-medium leading-5">Children who need a child seat</span>
+              <span className="block text-[13px] text-ink-2">135 cm tall or under</span>
             </span>
           </label>
           {children > 0 && (
             <div className="mt-2 rounded-[var(--radius-ui)] border border-line bg-surface p-3.5">
-              <p id="kids-hint" className="mb-2 text-[14px] font-semibold text-ink">¿Cuántos?</p>
-              <Counter value={children} min={1} max={occupants - 1} unit={['niño', 'niños']} less="Un niño menos" more="Un niño más"
+              <p id="kids-hint" className="mb-2 text-[14px] font-semibold text-ink">How many?</p>
+              <Counter value={children} min={1} max={occupants - 1} unit={['child', 'children']} less="One child fewer" more="One more child"
                 describedBy="kids-hint" onChange={(k) => onChange({ occupants, children: k, ownSeats: false })} />
-              <p className="mt-2 text-[13px] text-ink-2">Fuera de la ciudad la sillita es obligatoria también en taxi. Pediremos uno que las lleve.</p>
+              <p className="mt-2 text-[13px] text-ink-2">Outside towns, child seats are required in taxis too. We’ll ask for one that has them.</p>
             </div>
           )}
         </div>
@@ -183,27 +183,27 @@ export function DetailsStep() {
     const errs = validateDetails(draft);
     setErrors(errs);
     if (Object.keys(errs).length) return focusFirstInvalid(formRef.current);
-    track('step_completed', { step: 'detalles', type: incident.type, canContinue: incident.canContinue });
-    navigate('/conductor/solicitud/fotos');
+    track('step_completed', { step: 'details', type: incident.type, canContinue: incident.canContinue });
+    navigate('/driver/request/photos');
   };
 
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="flex flex-1 flex-col">
-      <Stepper current="detalles" />
-      <PageHeading>¿Qué ha pasado?</PageHeading>
+      <Stepper current="details" />
+      <PageHeading>What happened?</PageHeading>
       <div className="flex flex-col gap-6">
         <ChoiceGroup<IncidentType>
-          legend="Tipo de incidencia" name="type" value={incident.type} error={errors.type}
+          legend="Type of problem" name="type" value={incident.type} error={errors.type}
           onChange={(type) => update({ incident: { ...incident, type } })}
           options={(['averia', 'accidente', 'otro'] as const).map((v) => ({
             value: v, label: INCIDENT_LABEL[v],
-            hint: v === 'averia' ? 'Motor, batería, rueda, combustible…' : v === 'accidente' ? 'Choque o golpe, sin heridos' : 'Llaves, cerradura u otra situación',
+            hint: v === 'averia' ? 'Engine, battery, tyre, fuel…' : v === 'accidente' ? 'Collision or bump, no injuries' : 'Keys, lock or something else',
           }))}
         />
         <ChoiceGroup<CanContinue>
-          legend="¿El coche puede seguir circulando?" name="canContinue" value={incident.canContinue} error={errors.canContinue}
+          legend="Can the car still be driven?" name="canContinue" value={incident.canContinue} error={errors.canContinue}
           onChange={(canContinue) => update({ incident: { ...incident, canContinue } })}
-          options={(['no', 'si', 'no_se'] as const).map((v) => ({ value: v, label: v === 'si' ? 'Sí' : v === 'no' ? 'No' : 'No lo sé' }))}
+          options={(['no', 'si', 'no_se'] as const).map((v) => ({ value: v, label: v === 'si' ? 'Yes' : v === 'no' ? 'No' : 'Not sure' }))}
           columns={3}
         />
         <Occupants
@@ -211,8 +211,8 @@ export function DetailsStep() {
           onChange={(p) => update({ incident: { ...incident, ...p } })}
         />
         <TextArea
-          label="Cuéntanos brevemente qué ha pasado"
-          hint="Con una o dos frases es suficiente."
+          label="Briefly tell us what happened"
+          hint="One or two sentences is enough."
           rows={3}
           value={incident.description}
           counter={MAX_DESCRIPTION}
@@ -220,8 +220,8 @@ export function DetailsStep() {
           error={errors.description}
         />
         <TextField
-          label="Teléfono de contacto"
-          hint="Te llamaremos a este número si hace falta. Es el de tu póliza; puedes cambiarlo."
+          label="Contact phone"
+          hint="We’ll call this number if needed. It’s the one on your policy; you can change it."
           type="tel" inputMode="tel" autoComplete="tel"
           value={contact.phone}
           onChange={(e) => update({ contact: { ...contact, phone: e.target.value } })}
@@ -229,7 +229,7 @@ export function DetailsStep() {
         />
       </div>
       <ActionBar>
-        <Button type="submit" variant="primary" size="lg" block>Continuar</Button>
+        <Button type="submit" variant="primary" size="lg" block>Continue</Button>
       </ActionBar>
     </form>
   );

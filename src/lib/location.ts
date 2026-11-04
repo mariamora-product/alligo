@@ -66,7 +66,7 @@ export async function getDevicePosition(): Promise<DevicePosition> {
   const lng = +pos.coords.longitude.toFixed(5);
   const address = await reverseGeocode(lat, lng);
   return {
-    address: address ?? `Posición GPS ${lat}, ${lng}`,
+    address: address ?? `GPS position ${lat}, ${lng}`,
     coords: { lat, lng },
     accuracyM: Math.round(pos.coords.accuracy),
     readable: !!address,

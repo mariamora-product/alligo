@@ -1,28 +1,28 @@
 import { BackLink, PageHeading } from './layout';
 
 /** Short, plain-language legal pages, as any insurer's app has. Content is illustrative. */
-export function Legal({ page }: { page: 'privacidad' | 'condiciones' }) {
+export function Legal({ page }: { page: 'privacy' | 'terms' }) {
   return (
     <>
-      <BackLink to="/conductor">Inicio</BackLink>
-      {page === 'privacidad' ? (
+      <BackLink to="/driver">Home</BackLink>
+      {page === 'privacy' ? (
         <>
-          <PageHeading>Privacidad</PageHeading>
+          <PageHeading>Privacy</PageHeading>
           <div className="flex flex-col gap-4 text-[15px]">
-            <p>Mutua Solana trata tus datos para prestarte la asistencia en carretera incluida en tu póliza.</p>
-            <p><strong>Qué usamos.</strong> Tu ubicación, lo que nos cuentas de la incidencia, las fotos que decidas añadir y tu teléfono de contacto.</p>
-            <p><strong>Quién lo ve.</strong> El equipo de asistencia de Mutua Solana y el proveedor que va a ayudarte, solo lo necesario para llegar hasta ti.</p>
-            <p><strong>Cuánto tiempo.</strong> La ubicación deja de usarse cuando termina la asistencia. El resto se conserva según exige la normativa de seguros.</p>
-            <p><strong>Tus derechos.</strong> Puedes pedir acceso, rectificación o supresión de tus datos a través de tu área de cliente.</p>
+            <p>Solana Mutual uses your data to provide the roadside assistance included in your policy.</p>
+            <p><strong>What we use.</strong> Your location, what you tell us about the problem, any photos you choose to add and your contact phone number.</p>
+            <p><strong>Who sees it.</strong> The Solana Mutual assistance team and the provider coming to help you, only what they need to reach you.</p>
+            <p><strong>How long.</strong> Your location stops being used when the service ends. The rest is kept as insurance regulations require.</p>
+            <p><strong>Your rights.</strong> You can ask to access, correct or delete your data from your customer area.</p>
           </div>
         </>
       ) : (
         <>
-          <PageHeading>Condiciones del servicio</PageHeading>
+          <PageHeading>Terms of service</PageHeading>
           <div className="flex flex-col gap-4 text-[15px]">
-            <p>La asistencia en carretera está incluida en tu póliza de Mutua Solana, según las coberturas y límites que figuran en ella.</p>
-            <p>Los tiempos que ves en la app son estimaciones y pueden cambiar por el tráfico, el tiempo o la disponibilidad de proveedores.</p>
-            <p>En una emergencia con personas heridas o peligro en la vía, llama siempre al 112.</p>
+            <p>Roadside assistance is included in your Solana Mutual policy, within the cover and limits it sets out.</p>
+            <p>The times you see in the app are estimates and may change with traffic, weather or provider availability.</p>
+            <p>In an emergency with injuries or danger on the road, always call 112.</p>
           </div>
         </>
       )}

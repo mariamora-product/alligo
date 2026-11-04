@@ -4,13 +4,13 @@ import tailwindcss from '@tailwindcss/vite';
 import { resolve } from 'node:path';
 
 // Two entry points, as in SRC: the demo/console (index.html) and the driver's
-// standalone mobile entry (conductor.html) — the link a mutua would send.
+// standalone mobile entry (driver.html) — the link an insurer would send.
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {
-      input: { app: resolve(__dirname, 'index.html'), conductor: resolve(__dirname, 'conductor.html') },
+      input: { app: resolve(__dirname, 'index.html'), driver: resolve(__dirname, 'driver.html') },
     },
   },
   test: {

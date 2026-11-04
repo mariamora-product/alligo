@@ -30,13 +30,13 @@ export interface CaseRepository {
   rate(id: string, score: number, comment?: string): Promise<Result<Case>>;
   reviseEta(id: string, minutes: number): Promise<Result<Case>>;
   markSearching(id: string, note: string): Promise<Result<Case>>;
-  /** Presentation only («Escenarios»): store a case built elsewhere, e.g. with past timestamps. */
+  /** Presentation only («Scenarios»): store a case built elsewhere, e.g. with past timestamps. */
   importCase(c: Case): void;
   reset(): void;
 }
 
 export class SubmitError extends Error {
-  constructor(message = 'No se ha podido enviar la solicitud.') {
+  constructor(message = 'We couldn’t send the request.') {
     super(message);
     this.name = 'SubmitError';
   }
@@ -83,7 +83,7 @@ export class LocalCaseRepository implements CaseRepository {
 
   async submit(draft: Case): Promise<Case> {
     await this.latency();
-    if (demoStore.get().offline) throw new SubmitError('Sin conexión.');
+    if (demoStore.get().offline) throw new SubmitError('No connection.');
     if (consume('failNextSubmit')) throw new SubmitError();
     // Read the latest state *after* the wait: another tab, or a previous
     // attempt, may already have stored this submission.
@@ -99,7 +99,7 @@ export class LocalCaseRepository implements CaseRepository {
   async apply(id: string, action: CaseAction, role: Role): Promise<Result<Case>> {
     await this.latency();
     const current = this.get(id); // validated against the latest state, not the one the button saw
-    if (!current) return { ok: false, error: 'No encontramos ese expediente.' };
+    if (!current) return { ok: false, error: 'We can’t find that case.' };
     const r = applyAction(current, action, role);
     if (r.ok) this.write(r.value);
     return r;
@@ -108,10 +108,10 @@ export class LocalCaseRepository implements CaseRepository {
   async addPhoto(id: string, photo: PhotoRef, role: Role): Promise<Result<Case>> {
     await this.latency();
     const c = this.get(id);
-    if (!c) return { ok: false, error: 'No encontramos ese expediente.' };
-    if (!canEditPhotos(c)) return { ok: false, error: 'El expediente está cerrado.' };
+    if (!c) return { ok: false, error: 'We can’t find that case.' };
+    if (!canEditPhotos(c)) return { ok: false, error: 'The case is closed.' };
     const at = new Date().toISOString();
-    const ev: TimelineEvent = { id: eventId(at), at, role, kind: 'photo_added', text: `Foto añadida: ${PHOTO_VIEW_LABEL[photo.view]}` };
+    const ev: TimelineEvent = { id: eventId(at), at, role, kind: 'photo_added', text: `Photo added: ${PHOTO_VIEW_LABEL[photo.view]}` };
     // Status is untouched: photos never move the case forward or back.
     const next = { ...c, photos: [...c.photos.filter((p) => p.id !== photo.id), photo], timeline: [...c.timeline, ev], updatedAt: at };
     this.write(next);
@@ -121,11 +121,11 @@ export class LocalCaseRepository implements CaseRepository {
   async removePhoto(id: string, photoId: string, role: Role): Promise<Result<Case>> {
     await this.latency();
     const c = this.get(id);
-    if (!c) return { ok: false, error: 'No encontramos ese expediente.' };
+    if (!c) return { ok: false, error: 'We can’t find that case.' };
     const photo = c.photos.find((p) => p.id === photoId);
     if (!photo) return { ok: true, value: c };
     const at = new Date().toISOString();
-    const ev: TimelineEvent = { id: eventId(at), at, role, kind: 'photo_removed', text: `Foto eliminada: ${PHOTO_VIEW_LABEL[photo.view]}` };
+    const ev: TimelineEvent = { id: eventId(at), at, role, kind: 'photo_removed', text: `Photo removed: ${PHOTO_VIEW_LABEL[photo.view]}` };
     const next = { ...c, photos: c.photos.filter((p) => p.id !== photoId), timeline: [...c.timeline, ev], updatedAt: at };
     this.write(next);
     return { ok: true, value: next };
@@ -134,7 +134,7 @@ export class LocalCaseRepository implements CaseRepository {
   async addUpdate(id: string, text: string): Promise<Result<Case>> {
     await this.latency();
     const c = this.get(id);
-    if (!c) return { ok: false, error: 'No encontramos ese expediente.' };
+    if (!c) return { ok: false, error: 'We can’t find that case.' };
     const r = addDriverUpdate(c, text);
     if (r.ok) this.write(r.value);
     return r;
@@ -142,7 +142,7 @@ export class LocalCaseRepository implements CaseRepository {
 
   async markUpdateSeen(id: string, updateId: string): Promise<Result<Case>> {
     const c = this.get(id);
-    if (!c) return { ok: false, error: 'No encontramos ese expediente.' };
+    if (!c) return { ok: false, error: 'We can’t find that case.' };
     const r = markUpdateSeen(c, updateId);
     if (r.ok) this.write(r.value);
     return r;
@@ -151,7 +151,7 @@ export class LocalCaseRepository implements CaseRepository {
   async correct(id: string, patch: CasePatch, updateId?: string): Promise<Result<Case>> {
     await this.latency();
     const c = this.get(id);
-    if (!c) return { ok: false, error: 'No encontramos ese expediente.' };
+    if (!c) return { ok: false, error: 'We can’t find that case.' };
     const r = correctCase(c, patch);
     if (!r.ok) return r;
     let next = r.value.case;
@@ -166,7 +166,7 @@ export class LocalCaseRepository implements CaseRepository {
   async rate(id: string, score: number, comment?: string): Promise<Result<Case>> {
     await this.latency();
     const c = this.get(id);
-    if (!c) return { ok: false, error: 'No encontramos ese expediente.' };
+    if (!c) return { ok: false, error: 'We can’t find that case.' };
     const r = rateCase(c, score, comment);
     if (r.ok) this.write(r.value);
     return r;
@@ -175,7 +175,7 @@ export class LocalCaseRepository implements CaseRepository {
   private async op(id: string, fn: (c: Case) => Result<Case>): Promise<Result<Case>> {
     await this.latency();
     const c = this.get(id);
-    if (!c) return { ok: false, error: 'No encontramos ese expediente.' };
+    if (!c) return { ok: false, error: 'We can’t find that case.' };
     const r = fn(c);
     if (r.ok) this.write(r.value);
     return r;
