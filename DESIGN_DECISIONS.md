@@ -321,48 +321,50 @@ Los eventos se registran en `src/lib/analytics.ts`. No salen del navegador y se 
 - La consola no tiene permisos ni inicio de sesión. Es una demostración.
 - Las fotos de ejemplo son ilustraciones, no fotografías reales.
 
-## 12i. Teléfono de la mutua siempre a mano, pero discreto
+## Añadidos tras la revisión
+
+### 12i. Teléfono de la mutua siempre a mano, pero discreto
 La app es el camino principal, pero hay personas que en un momento de estrés prefieren hablar con alguien. El 900 de Mutua Solana aparece como una línea de texto en el inicio, en el seguimiento y en la revisión, nunca como botón principal. El «Llamar» de la grúa marca otra línea (enmascarada, 900 000 111): hablar con el gruista y hablar con la mutua sirven para cosas distintas y no deben parecer el mismo botón.
 
-## 3b. El 112 llama directamente, sin pantalla intermedia
+### 3b. El 112 llama directamente, sin pantalla intermedia
 La opción «Sí · Llamar al 112» es el enlace de llamada: un toque y el teléfono pide confirmar. Se eliminó la pantalla «Llama a emergencias» que aparecía después; no aportaba nada en el momento de más tensión. Al volver de la llamada sigue en la misma pantalla, con la opción de pedir la grúa a mano. La tarjeta se destaca con borde y tile coral sobre fondo blanco, en lugar de un bloque índigo que resultaba brusco.
 
-## 17d. Errores de formulario
+### 17d. Errores de formulario
 Borde rojo completo y mensaje justo debajo del campo, en rojo (#C4261D, 5,9:1 sobre blanco), sin icono de alerta. Antes había una franja coral a la izquierda y un triángulo: parecía un fallo visual y el mensaje quedaba lejos del campo. El coral no sirve para texto (no llega a 4,5:1), por eso el error tiene su propio rojo. El mensaje dice qué hacer, así que el color nunca es la única pista.
 
-## 1c. Cada producto, sus escenarios
+### 1c. Cada producto, sus escenarios
 El panel Escenarios de la consola solo ofrece lo que se ve desde la consola: «Llega una solicitud nueva» e «Incidencia en curso», que abre el caso en la propia consola. Los fallos (envío, foto, sin cobertura) y «Solicitud sin fotos» ocurren en el móvil de la conductora, así que solo aparecen en su app y en la vista dividida. Desde la consola nunca se salta a la app de la conductora.
 
-## 12j. Niños y sillitas
+### 12j. Niños y sillitas
 En vías interurbanas (autovía incluida), los menores de 135 cm o menos tienen que ir en sistema de retención infantil también en taxi; los taxis no están obligados a llevarlo y la multa recae en los padres. Por eso «Viajan niños» pasó a dos datos: cuántos niños necesitan sillita (contador, con la pista «135 cm o menos», que es lo que marca la norma, mejor que pedir edades) y si la familia lleva las suyas. El gestor ve «Taxi con 2 sillitas» o «Taxi (llevan sus sillitas)», y la conductora, en el seguimiento, que el taxi va con sillitas. Regla a validar con la DGT y con la red de taxis de la mutua.
 
-## 12k. Póliza: solo lo que importa en carretera
+### 12k. Póliza: solo lo que importa en carretera
 allígo no gestiona la póliza (pagos, renovación, documentos): eso es el área de cliente de la mutua y convertiría una app de emergencia en otra cosa. Sí muestra, en «Tu vehículo», la vigencia y qué incluye la asistencia en cuatro líneas (km de grúa, taxi, coche de sustitución, desde el km 0), que es lo que se pregunta parada en el arcén. El gestor ve lo mismo junto al caso, un aviso si la póliza ha vencido y otro si envía un taxi que la póliza no cubre.
 
-## 12l. Cambios después de enviar: avisos, no edición
+### 12l. Cambios después de enviar: avisos, no edición
 Tras enviar, la conductora no edita la solicitud: el gestor puede haber mandado ya la grúa a esa ubicación y un cambio silencioso sería peligroso. Con «Añadir o corregir algo» envía un aviso corto (con atajos: «Me he movido de sitio», «Somos más personas», «El coche ya arranca»). Al gestor le llega como notificación, etiqueta «Aviso nuevo» en la bandeja y un bloque destacado en el caso con «Marcar como visto» y «Llamar»; si la grúa ya va de camino, llega como urgente (naranja). La conductora ve «pendiente de leer» y luego «Visto por el gestor a las…». El aviso nunca cambia el estado: el gestor decide qué ajustar. Para la mutua no supone carga nueva: es el mismo canal que ya atiende por teléfono, pero por escrito y trazado en el historial.
 
-## 17e. Campos al escribir en el móvil
+### 17e. Campos al escribir en el móvil
 Mientras hay un campo con foco, la barra inferior deja de ser fija y pasa al final del formulario, para que el teclado y la barra no tapen el campo. El foco de los campos es de 2 px en total (borde + 1 px), igual que el estado de error.
 
 
-## 12m. Sin «llevamos nuestras sillitas»
+### 12m. Sin «llevamos nuestras sillitas»
 Se quitó la pregunta: una decisión menos en un momento de estrés. El taxi va siempre con tantas sillitas como niños se indiquen; si la familia lleva las suyas, no estorba. El modelo conserva el campo por si la mutua quiere recuperarlo.
 
-## 17f. «Siguiente paso»: un icono, una columna
+### 17f. «Siguiente paso»: un icono, una columna
 Sin iconos: la etiqueta de estado de arriba ya dice en qué punto está el caso. Plazo, «Asignar asistencia» y «¿Falta algún dato?» cuelgan del título en una sola columna. El plazo es una línea secundaria; si está vencido, una etiqueta naranja «Fuera de plazo». Todos los desplegables usan el mismo componente que los campos (altura, borde, foco, flecha) y ocupan todo el ancho, incluido el filtro de la bandeja.
 
-## 15c. Bandeja: «Más urgentes» por defecto
+### 15c. Bandeja: «Más urgentes» por defecto
 La antigüedad solo se aproxima a la urgencia: una solicitud de hace 5 minutos sin revisar puede apremiar más que una de hace una hora que ya está en camino. El orden por defecto sigue una regla que el gestor puede explicar en una frase: primero los avisos urgentes sin leer (la conductora cambió algo con la grúa en camino), después lo que depende de nosotros por el plazo de su siguiente paso (los vencidos, arriba), luego lo que espera respuesta de la conductora y al final lo cerrado. «Más antiguas» y «Más nuevas» siguen disponibles en el desplegable «Primero» y en la cabecera «Antigüedad».
 
-## 12n. El gestor corrige, la conductora lo ve
+### 12n. El gestor corrige, la conductora lo ve
 Desde el aviso («Corregir datos») o desde el panel Ubicación («Corregir»), el gestor puede cambiar dirección, referencia, personas y niños con sillita. Solo se guardan los cambios reales; si cambia la dirección se descartan las coordenadas GPS antiguas para que el mapa no señale donde el coche ya no está, y la ubicación pasa a «Corregida por el gestor». El aviso queda resuelto y la conductora lee «Visto por el gestor a las 23:37 · ubicación actualizada». El estado del caso nunca cambia por una corrección.
 
-## 12o. Estimación de cada proveedor
+### 12o. Estimación de cada proveedor
 El desplegable muestra la estimación de cada proveedor («Grúas Norte Madrid · unos 25 min») y, al elegirlo, rellena la llegada estimada. El gestor puede cambiarla o vaciarla («Pendiente de confirmar»). En producción vendría de la API del proveedor; aquí es una estimación estable por caso.
 
-## 12p. Valoración en dos preguntas
+### 12p. Valoración en dos preguntas
 Al completarse, la conductora ve primero «¿Cómo ha ido la asistencia?»: de 1 a 5 y un comentario opcional. Una sola vez; el gestor lo ve en el panel Asistencia y en la cronología. Es el dato de calidad que más le importa a la mutua y cierra el recorrido.
 
-## 17g. Una sola etiqueta de alerta
+### 17g. Una sola etiqueta de alerta
 «Fuera de plazo» y «Aviso urgente» usan la misma etiqueta naranja en bandeja y detalle. Los metadatos de la bandeja son texto («3 personas, 1 niño con sillita», «2 fotos»), sin iconos. El «112» del seguimiento es un enlace de llamada, como en la primera pantalla.
