@@ -20,7 +20,7 @@ import { fmtAge, fmtDateTime, fmtTime } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { repo, useCase } from '../../state/cases';
 import { IconChevronLeft, IconEdit, IconPhone, IconPin, IconTruck } from '../../ui/icons';
-import { AlertText, Button, Dialog, Notice, Select, StatusTag, TextAction, TextArea, TextField, textActionCls } from '../../ui/primitives';
+import { AlertText, Button, Dialog, LinkButton, Notice, Select, StatusTag, TextAction, TextArea, TextField, textActionCls } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
 
@@ -112,7 +112,7 @@ function UpdatesNotice({ c }: { c: Case }) {
             <span className="font-normal text-ink-2">{fmtTime(u.at)}</span>
           </p>
           <p className="mt-1 text-[16px]">“{u.text}”</p>
-          <p className="mt-1 text-[13px] text-ink-2">If the location or the people change, correct the details: {name} will see it in her tracking. Let the provider know too if one is assigned.</p>
+          <p className="mt-1 text-[13px] text-ink-2">If the location or the people change, edit the details: {name} will see it in her tracking. Let the provider know too if one is assigned.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button variant="dark" loading={busy === u.id} onClick={async () => {
               setBusy(u.id);
@@ -121,9 +121,9 @@ function UpdatesNotice({ c }: { c: Case }) {
               track('driver_update_seen', { caseId: c.id });
             }}>Mark as read</Button>
             <Button variant="secondary" onClick={() => setFixing(u.id)}>Edit details</Button>
-            <a href={`tel:${c.contact.phone.replace(/\s/g, '')}`} className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-4 font-medium hover:bg-soft">
-              <IconPhone size={18} /> Call {name}
-            </a>
+            <LinkButton href={`tel:${c.contact.phone.replace(/\s/g, '')}`} variant="secondary" icon={<IconPhone size={18} />}>
+              Call {name}
+            </LinkButton>
           </div>
         </div>
       ))}
