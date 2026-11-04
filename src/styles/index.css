@@ -76,6 +76,17 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 .anim-spin { animation: spin 0.9s linear infinite; }
 
+/* Logo: the «ll» is a road. Bars are laid bottom-up, then lane dashes run towards the viewer and fade. */
+.logo-road .logo-pave { transform-box: fill-box; transform-origin: 50% 100%; animation: logo-pave 650ms cubic-bezier(.2,.8,.2,1) both; }
+.logo-road .logo-lane { opacity: 0; animation: logo-lane 1700ms cubic-bezier(.45,0,.55,1) both; }
+@keyframes logo-pave { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes logo-lane {
+  0% { stroke-dashoffset: 0; opacity: 0; }
+  12% { opacity: 1; }
+  78% { opacity: 1; }
+  100% { stroke-dashoffset: -360; opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

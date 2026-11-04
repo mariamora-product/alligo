@@ -1,5 +1,5 @@
 import { IconArrowRight, IconCar, IconColumns, IconHeadset } from '../../ui/icons';
-import { Logo } from '../../ui/primitives';
+import { AnimatedLogo } from '../../ui/AnimatedLogo';
 
 /**
  * Entry of the project: choose which product to open. Each choice opens a
@@ -10,7 +10,7 @@ export function Landing() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-canvas px-4 py-12">
       <div className="w-full max-w-[720px]">
-        <Logo className="mx-auto w-[180px]" />
+        <AnimatedLogo className="mx-auto w-[180px]" />
         <h1 className="mt-10 text-center text-[32px] font-bold leading-[38px]">What would you like to see?</h1>
         <p className="mx-auto mt-2 max-w-[520px] text-center text-[17px] text-ink-2">
           Step in as the person asking for roadside help, or as the insurer’s agent handling it.

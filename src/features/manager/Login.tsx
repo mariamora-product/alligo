@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CONSOLE_USER, signIn } from '../../state/session';
-import { Button, Logo, TextField } from '../../ui/primitives';
+import { Button, TextField } from '../../ui/primitives';
+import { AnimatedLogo } from '../../ui/AnimatedLogo';
 
 /**
  * Sign-in for the insurer's console. Fields come pre-filled so anyone can
@@ -26,7 +27,7 @@ export function Login() {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-soft px-4 py-10">
       <div className="w-full max-w-[400px]">
-        <Logo className="mx-auto w-[140px]" />
+        <AnimatedLogo className="mx-auto w-[140px]" />
         <div className="mt-6 rounded-[var(--radius-ui)] border border-line bg-surface p-6">
           <h1 ref={heading} tabIndex={-1} className="text-center text-[24px] font-bold leading-[30px] outline-none">Assistance console</h1>
           <p className="mt-1 text-center text-[15px] text-ink-2">Solana Mutual · sign-in for the assistance team</p>

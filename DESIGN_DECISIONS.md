@@ -381,6 +381,11 @@ thin divider, with the same spacing in every status. "Change arrival time" opens
 The SVG logo was used following the usage rules in the brand styleguide: clear space, minimum size and the
 approved colour versions (indigo, white and single-ink). The "ll" symbol is used for the app icon.
 
+The "ll" is read as a road. On the start screen and the console sign-in, the logo animates once (about 2.5 s,
+again on hover): the two coral bars are laid from the bottom up, then white lane dashes run along each one towards
+the viewer and fade out, so it always ends as the static logo from the styleguide. It only plays at those brand
+moments, never inside the product flow, and is off with `prefers-reduced-motion` (`src/ui/AnimatedLogo.tsx`).
+
 ### 19. Accessibility checked, not just declared
 - Real labels on forms.
 - Errors linked with `aria-describedby`, and focus moves to the first field with an error.
