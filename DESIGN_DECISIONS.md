@@ -204,8 +204,8 @@ After sending, the driver does not edit the request: the agent may already have 
 location, and a silent change would be dangerous. With "Add or correct something" she sends a short notice
 (with shortcuts: "I've moved", "There are more of us", "The car starts now"). The agent gets it as a
 notification, a line in the inbox and a highlighted block in the case with "Mark as read", "Edit details"
-and "Call"; if the tow is already on its way, it arrives as urgent. The driver sees "waiting to be read" and
-then "Seen by the agent at…". A notice never changes the status: the agent decides what to adjust. For the
+and "Call"; if the tow is already on its way, it arrives as urgent. The driver sees "not read yet" and then
+"Read by the agent at…". A notice never changes the status: the agent decides what to adjust. For the
 insurer it adds no new load: it is the same channel it already handles by phone, but written and kept in the
 timeline.
 
