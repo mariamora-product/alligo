@@ -57,17 +57,18 @@ in with a work account (simulated sign-in, pre-filled). Presentation tools live 
 - Browser notifications for changes made by the agent.
 
 **Agent (desktop and mobile)**
-- Inbox with search, status filter and "Most urgent" (default), "Oldest" or "Newest" order; "New",
-  notice and "Overdue" cues.
+- Inbox in the shape of Jira: queues with counts (All open, Needs attention, Not reviewed, Waiting on the
+  driver, Closed today, All requests), search and one Filter panel, List / Board / Map views, the case key as
+  the first column, "Most urgent" (default), "Oldest" or "Newest" order, and J / K to move between cases.
 - Detail: next step with its deadline; assignment with each provider's estimate and a taxi suggestion;
-  clarifications with frequent questions; driver notices with "Mark as read", "Edit details" and "Call";
+  clarifications with frequent questions; one message thread with the driver (questions, answers, notices) in the rail and in her app; driver notices with "Mark as read", "Edit details" and "Call";
   location with a map; policy cover; late-tow and no-provider actions; cancellation; rating; timeline with role and time.
 
 **Underneath**
 - A single state machine (`src/domain/machine.ts`) validates every status change. Notices, corrections,
   photos and ratings never change the status.
 - Persistence in localStorage (cases) and IndexedDB (photos), synced across tabs.
-- Tests: 29 unit tests (Vitest) and 21 end-to-end tests with a WCAG 2.1 AA audit (Playwright + axe).
+- Tests: 41 unit tests (Vitest) and 24 end-to-end tests with a WCAG 2.1 AA audit (Playwright + axe).
 
 **Scenarios**
 - Console: a new request arrives, case in progress, urgent notice from the driver, tow running late, no tow available.

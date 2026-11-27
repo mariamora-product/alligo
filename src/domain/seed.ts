@@ -57,19 +57,19 @@ const p = (name: string, plate: string, make: string, model: string, color: stri
 const SPECS: SeedSpec[] = [
   {
     minutesAgo: 6, ...p('Andrés Gil', '7310 KTB', 'Kawasaki', 'Z650', 'Black', 2021, 'motorbike'),
-    location: { address: 'A-6, km 23, towards Madrid', reference: 'Right hard shoulder, past the bridge', source: 'manual' },
+    location: { address: 'A-6, km 23, towards Madrid', reference: 'Right hard shoulder, past the bridge', source: 'geolocation', coords: { lat: 40.5283, lng: -3.8991 } },
     incident: { type: 'averia', canContinue: 'no', description: 'Flat rear tyre and no spare wheel.' },
     photos: ['rueda'], steps: [],
   },
   {
     minutesAgo: 14, ...p('Marta Ruiz', '1187 JRM', 'Toyota', 'Corolla', 'Blue', 2021),
-    location: { address: 'Avenida de la Albufera 210, Madrid', reference: 'Opposite number 210', source: 'manual' },
+    location: { address: 'Avenida de la Albufera 210, Madrid', reference: 'Opposite number 210', source: 'geolocation', coords: { lat: 40.3893, lng: -3.6287 } },
     incident: { type: 'accidente', canContinue: 'no_se', description: 'Rear-ended at traffic lights. Nobody hurt.', occupants: 3, children: 1, ownSeats: false },
     photos: [], steps: [],
   },
   {
     minutesAgo: 22, ...p('Jorge Peña', '5562 HZF', 'Volkswagen', 'Transporter', 'White', 2016, 'van'),
-    location: { address: 'A-4, km 52, towards Córdoba', reference: 'Right hard shoulder, past the Aranjuez sign', source: 'manual' },
+    location: { address: 'A-4, km 52, towards Córdoba', reference: 'Right hard shoulder, past the Aranjuez sign', source: 'geolocation', coords: { lat: 40.0487, lng: -3.6214 } },
     incident: { type: 'averia', canContinue: 'no', description: 'Smoke coming from the bonnet and a burning smell.', occupants: 4 },
     photos: ['capo'], steps: [[{ type: 'start_review' }, 'gestor', 4]],
   },
@@ -85,7 +85,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     minutesAgo: 48, ...p('Raúl Ortega', '2245 MPD', 'Ford', 'Focus', 'Silver', 2015),
-    location: { address: 'Carretera M-607, km 18', reference: 'Rest area', source: 'manual' },
+    location: { address: 'Carretera M-607, km 18', reference: 'Rest area', source: 'geolocation', coords: { lat: 40.5912, lng: -3.7118 } },
     incident: { type: 'averia', canContinue: 'no', description: 'Flat battery, it won’t start.' },
     photos: ['bateria'],
     steps: [
@@ -95,7 +95,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     minutesAgo: 63, ...p('Nuria Campos', '6678 KWS', 'Kia', 'Ceed', 'White', 2022),
-    location: { address: 'Paseo de la Castellana 95, Madrid', reference: 'Bus lane', source: 'manual' },
+    location: { address: 'Paseo de la Castellana 95, Madrid', reference: 'Bus lane', source: 'geolocation', coords: { lat: 40.4485, lng: -3.6918 } },
     incident: { type: 'accidente', canContinue: 'no', description: 'Side collision while merging. The other driver has the claim form.', occupants: 2 },
     photos: ['lateral', 'frontal'],
     steps: [
@@ -105,7 +105,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     minutesAgo: 81, ...p('Iván Lara', '3391 JDX', 'Dacia', 'Sandero', 'Grey', 2018),
-    location: { address: 'A-3, km 12, towards Valencia', reference: '', source: 'manual' },
+    location: { address: 'A-3, km 12, towards Valencia', reference: '', source: 'geolocation', coords: { lat: 40.3741, lng: -3.5846 } },
     incident: { type: 'averia', canContinue: 'no', description: 'The clutch isn’t responding.' },
     photos: [],
     steps: [
@@ -116,7 +116,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     minutesAgo: 140, ...p('Carmen Vidal', '8120 LBR', 'Honda', 'PCX 125', 'Blue', 2019, 'motorbike'),
-    location: { address: 'Calle de Arturo Soria 120, Madrid', reference: 'Residents’ car park, space 14', source: 'manual' },
+    location: { address: 'Calle de Arturo Soria 120, Madrid', reference: 'Residents’ car park, space 14', source: 'geolocation', coords: { lat: 40.4502, lng: -3.6531 } },
     incident: { type: 'averia', canContinue: 'no', description: 'Flat tyre in the car park.' },
     photos: [],
     steps: [

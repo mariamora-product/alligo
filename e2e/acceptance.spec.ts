@@ -443,3 +443,59 @@ test('the console opens signed in; signing out shows the sign-in screen and sign
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('heading', { name: 'Requests' })).toBeVisible();
 });
+
+test('queues, views, the key column and J/K, as in Jira', async ({ page }) => {
+  await fresh(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/index.html#/console');
+  await signIn(page);
+  const queues = page.getByRole('navigation', { name: 'Queues' });
+  // The key is the first column; age has its own sortable header.
+  await expect(page.getByRole('columnheader').first()).toHaveText('Key');
+  await page.getByRole('button', { name: /^Age/ }).click();
+  await expect(page.getByText(/oldest first$/)).toBeVisible();
+  await page.getByRole('button', { name: /^Age/ }).click();
+  await expect(page.getByText(/newest first$/)).toBeVisible();
+
+  // A queue narrows the list; clearing filters keeps the queue.
+  await queues.getByRole('button', { name: /Waiting on the driver/ }).click();
+  await expect(page.getByText(/^Waiting on the driver · 1 case/)).toBeVisible();
+  await queues.getByRole('button', { name: /Closed today/ }).click();
+  await expect(page.getByRole('row').filter({ hasText: 'COMPLETED' }).first()).toBeVisible();
+  await queues.getByRole('button', { name: /All open/ }).click();
+
+  // Board and map show the same rows; both pass axe.
+  for (const view of ['Board', 'Map'] as const) {
+    await page.getByRole('group', { name: 'View' }).getByRole('button', { name: view }).click();
+    if (view === 'Board') await expect(page.getByRole('heading', { name: /In review/ })).toBeVisible();
+    else await expect(page.getByRole('region', { name: 'On the map' })).toBeVisible();
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(r.violations.map((v) => v.id)).toEqual([]);
+  }
+  await page.getByRole('group', { name: 'View' }).getByRole('button', { name: 'List' }).click();
+
+  // J opens the first case of the list, then moves on; K goes back. Breadcrumb names the queue.
+  const ids = await page.locator('tbody tr td:first-child a').allTextContents();
+  await page.locator('body').press('j');
+  await expect(page).toHaveURL(new RegExp(`#/console/${ids[0]}$`));
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText(`Requests/All open/${ids[0]}`);
+  await page.locator('body').press('j');
+  await expect(page).toHaveURL(new RegExp(`#/console/${ids[1]}$`));
+  await page.locator('body').press('k');
+  await expect(page).toHaveURL(new RegExp(`#/console/${ids[0]}$`));
+});
+
+test('one message thread: the agent asks from the rail and the question lands in the thread', async ({ page }) => {
+  await fresh(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/index.html#/console/AG-0138'); // in review
+  await signIn(page);
+  const messages = page.getByRole('region', { name: /^Messages/ });
+  await expect(messages.getByText('No messages yet.', { exact: false })).toBeVisible();
+  await messages.getByRole('button', { name: /^Ask Jorge a question/ }).click();
+  await expect(page.getByLabel('Question', { exact: true })).toBeFocused();
+  await page.getByLabel('Question', { exact: true }).fill('Is the smoke still coming out?');
+  await page.getByRole('button', { name: 'Ask the question' }).click();
+  await expect(messages.getByText('Is the smoke still coming out?')).toBeVisible();
+  await expect(messages.getByText('Waiting for Jorge’s answer')).toBeVisible();
+});

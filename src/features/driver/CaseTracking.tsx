@@ -22,8 +22,7 @@ import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
 import { usePicker } from './PhotosStep';
 import { BackLink, PageHeading } from './layout';
-import { DriverUpdates, UpdatesList } from './DriverUpdates';
-import { unseenUpdates } from '../../domain/updates';
+import { DriverUpdates } from './DriverUpdates';
 import { Withdraw } from './Withdraw';
 import { navigate } from '../../lib/router';
 import { RateService } from './RateService';
@@ -449,14 +448,7 @@ function ReopenButton({ c }: { c: Case }) {
  * «Change» links here). The only direct action is the ✕ on her own photos: you remove a photo where you see it.
  */
 function SentDetails({ c }: { c: Case }) {
-  const updates = c.updates ?? [];
-  // Open while something she added hasn't been read yet, and right after she adds something: she sees it landed.
-  const [open, setOpen] = useState(() => unseenUpdates(c).length > 0);
-  useEffect(() => {
-    const on = () => setOpen(true);
-    window.addEventListener('alligo:notice-sent', on);
-    return () => window.removeEventListener('alligo:notice-sent', on);
-  }, []);
+  const [open, setOpen] = useState(false);
   const row = (label: string, value: ReactNode) => (
     <div className="grid grid-cols-[96px_1fr] gap-x-3 py-1.5">
       <dt className="text-[14px] text-ink-2">{label}</dt>
@@ -470,7 +462,7 @@ function SentDetails({ c }: { c: Case }) {
         <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-indigo-soft text-indigo"><IconSummary size={20} /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-[17px] font-bold">What you sent</span>
-          <span className="block text-[14px] text-ink-2">{c.photos.length ? `Location, problem, people · ${c.photos.length === 1 ? '1 photo' : `${c.photos.length} photos`}` : 'Location, problem, people and photos'}{updates.length > 0 && ` · ${updates.length === 1 ? '1 update' : `${updates.length} updates`}`}</span>
+          <span className="block text-[14px] text-ink-2">{c.photos.length ? `Location, problem, people · ${c.photos.length === 1 ? '1 photo' : `${c.photos.length} photos`}` : 'Location, problem, people and photos'}</span>
         </span>
         <IconChevronDown size={20} aria-hidden="true" className="shrink-0 text-ink-2 transition-transform group-open:rotate-180" />
       </summary>
@@ -484,12 +476,6 @@ function SentDetails({ c }: { c: Case }) {
         {row('Sent', c.submittedAt ? fmtDateTime(c.submittedAt) : '—')}
         {row('Photos', <PhotosSection c={c} />)}
       </dl>
-      {updates.length > 0 && (
-        <section aria-labelledby="added-h" className="border-t border-line px-4 py-3">
-          <h3 id="added-h" className="mb-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-2">Added after sending</h3>
-          <UpdatesList c={c} />
-        </section>
-      )}
     </details>
   );
 }

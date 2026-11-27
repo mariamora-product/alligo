@@ -76,5 +76,5 @@ export function TowMap({ driver, truck, start, route, ahead, className, label = 
     }
   }, [driver.lat, driver.lng, truck?.lat, truck?.lng, start?.lat, start?.lng, route, ahead]);
 
-  return <div ref={el} className={`tow-map ${className ?? ''}`} role="img" aria-label={label} />;
+  return <div ref={el} className={`tow-map ${className ?? ''}`} role="figure" aria-label={label} />;
 }

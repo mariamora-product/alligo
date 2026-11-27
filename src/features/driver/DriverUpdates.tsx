@@ -5,11 +5,11 @@ import { canSendUpdate } from '../../domain/updates';
 import { canEditPhotos } from '../../domain/machine';
 import type { Case } from '../../domain/types';
 import { track } from '../../lib/analytics';
-import { fmtTime } from '../../lib/time';
 import { repo } from '../../state/cases';
-import { IconCamera, IconCheck, IconCheckCheck, IconChevronLeft, IconChevronRight, IconEdit, IconMessage, IconPhone, IconPin } from '../../ui/icons';
+import { IconCamera, IconChevronLeft, IconChevronRight, IconEdit, IconMessage, IconPhone, IconPin } from '../../ui/icons';
 import { Button, Sheet, TextAction, TextArea } from '../../ui/primitives';
 import { toast } from '../../ui/toast';
+import { MessageThread, threadFor } from '../../ui/MessageThread';
 
 /**
  * «Add or correct something» after sending. Not an edit form: a short message
@@ -42,10 +42,10 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
   const [error, setError] = useState<string>();
   const [sending, setSending] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
-  const updates = c.updates ?? [];
   const writable = canWrite && canSendUpdate(c) && c.status !== 'needs_information';
   useEffect(() => { if (open && topic) requestAnimationFrame(() => area.current?.focus()); }, [open, topic]);
-  if (!writable && updates.length === 0) return null;
+  const thread = threadFor(c, 'driver');
+  if (!writable && thread.length === 0) return null;
 
   const close = () => { setOpen(false); setTopic(null); setText(''); setError(undefined); };
 
@@ -59,7 +59,6 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
     if (!r.ok) return setError(r.error);
     track('driver_update_sent', { caseId: c.id });
     close();
-    window.dispatchEvent(new Event('alligo:notice-sent'));
     toast('Sent. The agent will see it right away.');
   };
 
@@ -115,29 +114,14 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
           )}
         </Sheet>
       )}
+      {/* The conversation with the agent, right under the way to add to it: questions, answers and her notices. */}
+      {thread.length > 0 && (
+        <section aria-labelledby="msgs-h" className={clsx('rounded-[var(--radius-ui)] border border-line bg-surface p-4', writable && 'mt-3')}>
+          <h2 id="msgs-h" className="text-[17px] font-bold">Messages</h2>
+          <p className="text-[14px] text-ink-2">With your Solana Mutual agent</p>
+          <MessageThread c={c} audience="driver" className="mt-3" />
+        </section>
+      )}
     </section>
-  );
-}
-
-
-/** What she added after sending, with whether the agent has read it. Shown inside «What you sent». */
-export function UpdatesList({ c }: { c: Case }) {
-  const updates = c.updates ?? [];
-  if (!updates.length) return null;
-  return (
-    <ul className="flex flex-col gap-3">
-      {updates.map((u) => (
-        <li key={u.id}>
-          <p className="text-[15px]">{u.text}</p>
-          {/* Ticks, as in messaging apps: one grey tick when sent, two navy ticks once the agent has read it. */}
-          <p className={clsx('mt-0.5 flex items-center gap-1.5 text-[13px]', u.seenAt ? 'text-indigo' : 'text-ink-2')}>
-            {u.seenAt ? <IconCheckCheck size={16} aria-hidden="true" /> : <IconCheck size={16} aria-hidden="true" />}
-            <span className={u.seenAt ? 'font-medium' : undefined}>
-              {u.seenAt ? `Read by the agent at ${fmtTime(u.seenAt)}${u.resolution ? ` · ${u.resolution.charAt(0).toLowerCase()}${u.resolution.slice(1)}` : ''}` : `Sent at ${fmtTime(u.at)} · not read yet`}
-            </span>
-          </p>
-        </li>
-      ))}
-    </ul>
   );
 }

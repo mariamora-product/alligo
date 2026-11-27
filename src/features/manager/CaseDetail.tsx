@@ -23,6 +23,8 @@ import { byUrgency } from '../../domain/priority';
 import { IconCar, IconChevronLeft, IconChevronRight, IconClock, IconColumns, IconEdit, IconHeadset, IconPhone, IconPin, IconTruck } from '../../ui/icons';
 import { AttentionIndicator, Button, Dialog, LinkButton, Notice, Select, StatusTag, TextAction, TextArea, TextField, textActionCls } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
+import { MessageThread } from '../../ui/MessageThread';
+import { messageThread } from '../../domain/messages';
 import { toast } from '../../ui/toast';
 
 const QUICK_QUESTIONS = [
@@ -53,7 +55,7 @@ function useCaseAction(c: Case) {
   return { pending, error, run, clearError: () => setError(undefined) };
 }
 
-export function CaseDetail({ id, queueOpen, onToggleQueue }: { id: string; queueOpen?: boolean; onToggleQueue?: () => void }) {
+export function CaseDetail({ id, queueLabel, queueOpen, onToggleQueue }: { id: string; queueLabel?: string; queueOpen?: boolean; onToggleQueue?: () => void }) {
   const c = useCase(id);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -91,14 +93,23 @@ export function CaseDetail({ id, queueOpen, onToggleQueue }: { id: string; queue
             <Link to="/console" className={clsx(textActionCls, 'gap-1 lg:hidden')}>
               <IconChevronLeft size={18} /> Requests
             </Link>
-            {onToggleQueue && (
-              <span className="hidden lg:block xl:hidden">
-                <TextAction icon={<IconColumns size={18} />} aria-expanded={queueOpen} onClick={onToggleQueue}>
-                  {queueOpen ? 'Hide requests' : 'Show requests'}
-                </TextAction>
-              </span>
-            )}
-            <span className="hidden xl:block" />
+            <span className="hidden items-center gap-x-6 lg:flex">
+              {onToggleQueue && (
+                <span className="xl:hidden">
+                  <TextAction icon={<IconColumns size={18} />} aria-expanded={queueOpen} onClick={onToggleQueue}>
+                    {queueOpen ? 'Hide requests' : 'Show requests'}
+                  </TextAction>
+                </span>
+              )}
+              {/* Jira's breadcrumb: where this case sits, and the way back to that list. */}
+              <nav aria-label="Breadcrumb">
+                <ol className="flex items-center gap-1.5 text-[14px] text-ink-2">
+                  <li><Link to="/console" className="rounded-[3px] hover:text-ink hover:underline">Requests</Link></li>
+                  {queueLabel && <li className="flex items-center gap-1.5"><span aria-hidden="true">/</span><Link to="/console" className="rounded-[3px] hover:text-ink hover:underline">{queueLabel}</Link></li>}
+                  <li className="flex items-center gap-1.5"><span aria-hidden="true">/</span><span aria-current="page" className="font-medium text-ink tabular">{c.id}</span></li>
+                </ol>
+              </nav>
+            </span>
             <NextCaseLink currentId={c.id} />
           </div>
           <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -421,6 +432,19 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
 function AskDriver({ c, act }: { c: Case; act: Act }) {
   const [open, setOpen] = useState(false);
   const name = c.contact.name.split(' ')[0];
+  // «Ask … a question» in the Messages rail opens this form, in the step where the action lives.
+  useEffect(() => {
+    const on = () => {
+      setOpen(true);
+      requestAnimationFrame(() => {
+        const el = document.getElementById('clar-h');
+        el?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        (el?.closest('form')?.querySelector('textarea') as HTMLTextAreaElement | null)?.focus({ preventScroll: true });
+      });
+    };
+    window.addEventListener('alligo:ask-driver', on);
+    return () => window.removeEventListener('alligo:ask-driver', on);
+  }, []);
   if (!open) return <TextAction className="mt-1" onClick={() => setOpen(true)}>Missing a detail? Ask {name} a question</TextAction>;
   return <div className="mt-4 border-t border-line pt-4"><ClarifyForm c={c} act={act} onCancel={() => setOpen(false)} /></div>;
 }
@@ -524,22 +548,6 @@ function Details({ c }: { c: Case }) {
         </dl>
       </Panel>
 
-      {c.clarifications.length > 0 && (
-        <Panel title="Questions">
-          <ul className="flex flex-col gap-3">
-            {c.clarifications.map((q) => (
-              <li key={q.id} className="text-[15px]">
-                <p><span className="font-semibold">Agent ({fmtTime(q.requestedAt)}):</span> {q.message}</p>
-                <p className="mt-0.5">
-                  <span className="font-semibold">Driver{q.answeredAt && ` (${fmtTime(q.answeredAt)})`}:</span>{' '}
-                  {q.answer ?? <span className="text-ink-2">No answer yet</span>}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      )}
-
       <Panel title={`Photos (${c.photos.length})`}>
         {c.photos.length ? (
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
@@ -591,6 +599,7 @@ function Rail({ c }: { c: Case }) {
           <dt className="text-ink-2">Phone</dt><dd><PhoneLink n={c.contact.phone} /></dd>
         </dl>
       </section>
+      <Messages c={c} />
       <section aria-labelledby="assist-h" className="border-t border-line pt-5">
         <h2 id="assist-h" className="text-[16px] font-bold">Tow</h2>
         {c.assignment ? (
@@ -630,6 +639,26 @@ function Rail({ c }: { c: Case }) {
       </section>
       <div className="border-t border-line pt-5"><Timeline c={c} /></div>
     </div>
+  );
+}
+
+/**
+ * The conversation with the driver, in one thread: questions, answers and notices, oldest first.
+ * Read-only here; writing stays where the action is (Next step), so this only offers the way there.
+ */
+function Messages({ c }: { c: Case }) {
+  const name = c.contact.name.split(' ')[0];
+  const canAsk = availableActions(c, 'gestor').includes('request_information');
+  const count = messageThread(c).length;
+  return (
+    <section aria-labelledby="msg-h" className="border-t border-line pt-5">
+      <h2 id="msg-h" className="text-[16px] font-bold">Messages{count > 0 && <span className="ml-1.5 font-normal text-ink-2 tabular">{count}</span>}</h2>
+      {count === 0 && <p className="mt-1 text-[15px] text-ink-2">No messages yet. Questions you ask and notices from {name} appear here.</p>}
+      <MessageThread c={c} audience="manager" className="mt-3" />
+      {canAsk && (
+        <TextAction className="mt-2" onClick={() => window.dispatchEvent(new Event('alligo:ask-driver'))}>Ask {name} a question</TextAction>
+      )}
+    </section>
   );
 }
 

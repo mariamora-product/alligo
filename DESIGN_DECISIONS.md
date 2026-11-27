@@ -421,7 +421,7 @@ car option sits below it in white with an indigo tile.
   they repeated the filter counts.
 
 ### 14b. Filters like Jira
-**Context.** Several dropdowns side by side were hard to use and read as a form.
+**Context.** Several dropdowns side by side were hard to use and read as a form. (Since 16c, the panel narrows a queue.)
 **Decision.** Taken from Jira's list view: a "Search list" field and one "Filter" button that opens a single
 panel with Status (checkboxes with the status lozenge and a count), Attention (checkboxes) and Order (radios:
 most urgent, oldest, newest first). By default it shows the open statuses. When filters differ from the
@@ -469,6 +469,58 @@ stacked, and moving to the next case meant going back to the list.
   "← Requests". The table can scroll horizontally, so nothing essential is cut off.
 - The case header sticks to the top. Once the case scrolls, it turns frosted (translucent with a blur and a
   shadow), so the ID, status and main action stay readable without hiding what is underneath.
+
+
+### 16b. One message thread per case
+**Context.** The agent's question sat in "Next step", the answers in a "Questions" panel and the driver's notices
+in another block; the driver saw her notices under "What you sent" and the question somewhere else.
+**Decision.**
+- One "Messages" thread, the same on both sides: questions (agent), answers and notices (driver), oldest first,
+  each with an avatar, the author, the kind in words ("Question", "Answer", "Notice", "Urgent notice") and the time.
+- **Derived, not stored** (`src/domain/messages.ts`): it reads `clarifications` and `updates`, so the thread, the
+  "Next step" and the tracking can never disagree, and old cases need no migration.
+- **Structured, not chat.** Every message is a question, an answer or a notice, and each leads to an action. Writing
+  stays where the action is: the agent asks from "Next step" (the rail's "Ask … a question" opens that form), the
+  driver answers in the block at the top of her tracking and adds notices from "Add or correct something".
+- Console: in the right rail, between Driver and Tow, with "Not read yet" or "Read at 19:58 · location updated"
+  under each notice and "Waiting for Elena's answer" under an open question. The "Questions" panel is gone.
+- Driver: a "Messages" card right under "Add or correct something", with the ticks of 12v. Her open question is
+  not repeated in it: it is shown once, where she answers it. "Added after sending" left "What you sent", which no
+  longer opens by itself.
+**Cost.** No free text from the agent outside a question. If the insurer wants "we're on it" messages, that is a new
+kind, not chat.
+
+### 16c. Queues, as in Jira Service Management
+- On a computer, the inbox has a queue sidebar with counts: "All open" (default), "Needs attention", "Not reviewed",
+  "Waiting on the driver", then "Closed today" and "All requests". Below 1024 px, and in the queue pane beside an
+  open case, the same queues are one dropdown.
+- Queues are saved views, not folders: a case can be in two. "Needs attention" is any open case with an alert in
+  the Attention column or an unread notice. "Closed today" goes by when it closed, in Madrid time.
+- The Filter panel now narrows the queue: no status ticked means every status the queue holds (it used to tick
+  the open statuses by default), and it only lists the statuses that queue can hold. "Clear filters" never leaves
+  the queue. "No arrival time" joined the Attention filter, since it was already in the column.
+- Definitions live in `src/domain/queues.ts` and are tested.
+
+### 16d. List, Board, Map
+- A segmented "List / Board / Map" switch next to the title, as in Jira. The three show the same rows, with the same
+  queue, search and filters.
+- **Board:** one column per status the queue holds, cards with the problem, vehicle, plate, age, alerts and key.
+  **No drag and drop**: every change of status is an action with its own checks and its own message to the
+  driver (6, 15), so it happens inside the case.
+- **Map:** each open case as a navy label with its key (red edge if it needs attention); clicking opens the case.
+  The same cases are listed beside it, which is what keyboards and screen readers use, and cases with a typed
+  address are listed apart as "Typed address, no position" instead of being placed on a guess. Most seed cases
+  now have a GPS position for this (and show the map in their detail).
+**Limit.** In the claude.ai viewer the tiles don't load and the drawn street pattern stands in (12c), so the map
+there shows relative positions only.
+
+### 16e. The key first, a breadcrumb and J/K
+- The table's first column is **Key** (AG-0141) alone, as in Jira: it is what the driver reads out and what
+  everyone searches by. Age moved to its own column at the end, and its header sorts (oldest, then newest).
+- With a case open, a breadcrumb "Requests / All open / AG-0137" replaces the empty space above the case on large
+  screens; phones keep "‹ Requests".
+- **J / K** open the next / previous case of the current list (queue, filters and order included). Never while
+  typing or with a dialog open. The queue pane shows the hint.
 
 ---
 
@@ -655,12 +707,12 @@ without photos" and the failures (send, photo, no signal, expired policy). The c
 machine as the app.
 
 ### 22. Tests that check behaviour
-- **Vitest (33):** valid and invalid transitions, role, single assignment, clarification, photos and status,
+- **Vitest (41):** valid and invalid transitions, role, single assignment, clarification, photos and status,
   seed data, idempotency, races between requests, notices, corrections, rating, cancellation (including on the
-  driver's behalf and reopening) and late tows.
-- **Playwright (22):** the full acceptance journey with two synced tabs (including a double click on assign),
+  driver's behalf and reopening) and late tows; the message thread and the queues.
+- **Playwright (24):** the full acceptance journey with two synced tabs (including a double click on assign),
   plus help without photos; send error and retry without duplicates; location without geolocation; data kept
-  when going back and switching views; the emergency branch; photo failure without a status change; and axe.
+  when going back and switching views; the emergency branch; photo failure without a status change; queues, views, J/K and the message thread; and axe (List, Board and Map included).
 
 ---
 
@@ -704,12 +756,5 @@ Events are logged in `src/lib/analytics.ts`. They never leave the browser and ca
 
 ## Proposals not built yet
 
-- **One conversation thread.** Today the agent's question sits in "Next step", answers in a "Questions" panel and
-  the driver's notices in another block. Proposal: a single "Messages" thread in the case rail and the same thread
-  in the driver app, each message with its author and time. Structured (questions, answers, notices), not free
-  chat: on the road every message should lead to an action.
-- **From Jira's navigation:** queues on the left with counts ("All open", "Needs attention", "Not reviewed",
-  "Waiting on the driver", "Closed today"); a List / Board / Map switch; a breadcrumb "Requests / AG-0135"; and
-  keyboard shortcuts (J/K for next and previous case). Jira's full sidebar (projects, starred, apps) is left out:
-  allígo has one kind of work.
-- **A ticket key column.** Cases already have a key (AG-0141); it could become the first column, as in Jira.
+- Nothing pending from the last round: the message thread, the queues and views and the key column are built
+  (16b to 16e).
