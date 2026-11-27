@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import clsx from 'clsx';
+import type { Case } from '../../domain/types';
 import { FINAL_STATUSES } from '../../domain/machine';
 import { useDriverPolicy } from '../../state/demo';
 import { INSURER_PHONE, telHref } from '../../domain/providers';
@@ -9,7 +12,7 @@ import { useNow } from '../../lib/useNow';
 import { useCases } from '../../state/cases';
 import { useDriver } from '../../state/driver';
 import { IconCar, IconChevronRight, IconPhone } from '../../ui/icons';
-import { Button, LinkButton, Notice, StatusTag } from '../../ui/primitives';
+import { Button, LinkButton, Notice, Sheet } from '../../ui/primitives';
 import { ActionBar, PageHeading } from './layout';
 import { CoverageSummary } from '../../ui/Coverage';
 import { policyActive } from '../../domain/policy';
@@ -21,13 +24,17 @@ export function DriverHome() {
   const draft = useDriver((s) => s.draft);
   const cases = useCases();
   const mine = myIds.map((id) => cases.find((c) => c.id === id)).filter((c) => !!c);
-  const active = mine.find((c) => !FINAL_STATUSES.includes(c.status));
-  // The request in progress already has its card at the top; the list keeps only the rest.
-  const others = mine.filter((c) => c !== active);
+  const sentAt = (c: { submittedAt?: string; createdAt: string }) => Date.parse(c.submittedAt ?? c.createdAt);
+  // One request at a time (no «Ask for help» while one is open), so the home shows one card: the newest open one.
+  // Only test scenarios can leave a second open request on this device; it stays reachable from the account.
+  const open = mine.filter((c) => !FINAL_STATUSES.includes(c.status)).sort((a, b) => sentAt(b) - sentAt(a));
+  const active = open[0];
+  // History lives in the account (the avatar in the header): nobody breaks down often enough for it to earn space here.
   const draftStarted = !!(draft.location.address || draft.incident.description || draft.incident.type || draft.photos.length);
   const { vehicle } = DEMO_DRIVER;
   const policy = useDriverPolicy(DEMO_DRIVER.policy);
   const lapsed = !policyActive(policy);
+  const [coverOpen, setCoverOpen] = useState(false);
 
   return (
     <>
@@ -41,19 +48,7 @@ export function DriverHome() {
         </Notice>
       )}
 
-      {active && (
-        <Link to={`/driver/case/${active.id}`}
-          className="mb-4 block rounded-[var(--radius-ui)] border-2 border-indigo bg-surface p-4 hover:bg-soft">
-          <span className="flex items-center justify-between gap-3">
-            <span>
-              <span className="block text-[14px] font-medium text-ink-2">You have a request in progress · {active.id}</span>
-              <span className="mt-1 block text-[18px] font-semibold">{STATUS_COPY[active.status].driver}</span>
-            </span>
-            <IconChevronRight />
-          </span>
-          <span className="mt-2 block text-[15px] text-ink">See tracking</span>
-        </Link>
-      )}
+      {active && <ActiveRequest c={active} now={now} />}
 
       <section aria-labelledby="veh" className="rounded-[var(--radius-ui)] border border-line bg-surface p-4">
         <h2 id="veh" className="flex items-center gap-2 text-[18px] font-bold"><IconCar /> Your car</h2>
@@ -69,44 +64,24 @@ export function DriverHome() {
             <dt className="sr-only">Policy</dt><dd className="text-[14px] text-ink-2">Policy <span className="whitespace-nowrap tabular">{policy.number}</span></dd>
           </dl>
         </div>
-        <details className="group mt-4 border-t border-line pt-1">
-          <summary className="-mx-1 flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-[var(--radius-ui)] px-1 hover:bg-soft [&::-webkit-details-marker]:hidden">
-            <span>
-              <span className="block text-[15px] font-semibold">Your roadside cover</span>
-              <span className="block text-[13px] text-ink-2">{policyActive(policy) ? `Valid until ${policy.validUntil.split('-').reverse().join('/')}` : 'Policy expired'}</span>
-            </span>
-            <IconChevronRight size={18} className="shrink-0 transition-transform group-open:rotate-90" />
-          </summary>
-          <div className="pb-1 pt-2">
-            <CoverageSummary policy={policy} hideValidity />
-            <p className="mt-3 text-[13px] text-ink-2">Payments, renewal and the rest of your policy are in your Solana Mutual customer area.</p>
-          </div>
-        </details>
+        {/* The cover opens as a bottom sheet: it is reference, read once, and shouldn't push the page down. */}
+        <button type="button" onClick={() => setCoverOpen(true)}
+          className="-mx-1 mt-4 flex min-h-12 w-[calc(100%+8px)] items-center justify-between gap-3 rounded-[var(--radius-ui)] border-t border-line px-1 pt-1 text-left hover:bg-hover active:bg-pressed">
+          <span>
+            <span className="block text-[15px] font-semibold">Your roadside cover</span>
+            <span className="block text-[13px] text-ink-2">{policyActive(policy) ? `Valid until ${policy.validUntil.split('-').reverse().join('/')}` : 'Policy expired'}</span>
+          </span>
+          <IconChevronRight size={18} className="shrink-0" />
+        </button>
+        <Sheet open={coverOpen} onClose={() => setCoverOpen(false)} title="Your roadside cover"
+          description={policyActive(policy) ? `Policy ${policy.number} · valid until ${policy.validUntil.split('-').reverse().join('/')}` : `Policy ${policy.number} · expired`}>
+          <CoverageSummary policy={policy} hideValidity />
+          <p className="mb-5 mt-3 text-[13px] text-ink-2">Payments, renewal and the rest of your policy are in your Solana Mutual customer area.</p>
+        </Sheet>
       </section>
       {!lapsed && <div className="mt-4 text-center"><InsurerLine /></div>}
 
-      {others.length > 0 && (
-        <section aria-labelledby="mine" className="mt-8">
-          <h2 id="mine" className="mb-2 text-[18px] font-bold">{active ? 'Previous requests' : 'Your requests'}</h2>
-          <ul className="divide-y divide-line rounded-[var(--radius-ui)] border border-line bg-surface">
-            {others.map((c) => (
-              <li key={c.id}>
-                <Link to={`/driver/case/${c.id}`} className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 hover:bg-soft">
-                  <span>
-                    <span className="block font-semibold tabular">{c.id}</span>
-                    <span className="block text-[13px] text-ink-2">Sent {fmtAge(c.submittedAt ?? c.createdAt, now)}</span>
-                  </span>
-                  <StatusTag status={c.status} audience="driver" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
-      <div className="pb-2 pt-8 text-center">
-        <p className="font-medium text-ink-2">Right there with you.</p>
-      </div>
       {/* Sticky at the bottom, like «Continue» in the rest of the flow: always within thumb reach.
           One request at a time: while one is in progress, its card at the top is the action. */}
       {!active && (
@@ -126,5 +101,37 @@ export function DriverHome() {
         </ActionBar>
       )}
     </>
+  );
+}
+
+/** Where each open status sits in the five steps the driver sees in tracking (the fifth is «Completed»). */
+const STEP: Partial<Record<Case['status'], number>> = { submitted: 1, reviewing: 2, needs_information: 2, assigned: 3, en_route: 4 };
+
+/**
+ * The one thing on the home that is happening now, so it is the one dark surface: navy like the header, white
+ * text, and a four-segment progress line in the brand coral. No heavy border; the fill does the highlighting.
+ */
+function ActiveRequest({ c, now }: { c: Case; now: number }) {
+  const step = STEP[c.status] ?? 1;
+  const asks = c.status === 'needs_information';
+  return (
+    <Link to={`/driver/case/${c.id}`} aria-label={`Request ${c.id}: ${STATUS_COPY[c.status].driver}. See tracking`}
+      className="on-dark group mb-4 flex items-center gap-4 rounded-[12px] bg-indigo p-5 text-white shadow-[0_8px_24px_-12px_rgba(34,39,73,0.55)] transition-colors hover:bg-indigo-hover active:bg-[#1b1f3b]">
+      <span className="min-w-0 flex-1">
+        {/* The reference first and easy to read out: it is what the insurer asks for on the phone. */}
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-white/75">
+          Your request
+          <span className="rounded-[4px] bg-white/12 px-1.5 py-0.5 text-[14px] font-semibold tracking-[0.04em] text-white tabular">{c.id}</span>
+        </span>
+        <span className="mt-2 block text-[20px] font-semibold leading-tight">{STATUS_COPY[c.status].driver}</span>
+        <span aria-hidden="true" className="mt-4 grid grid-cols-5 gap-1.5">
+          {[1, 2, 3, 4, 5].map((i) => <span key={i} className={clsx('h-1 rounded-full', i <= step ? 'bg-coral' : 'bg-white/20')} />)}
+        </span>
+        <span className={clsx('mt-2.5 block text-[14px]', asks ? 'font-semibold' : 'text-white/75')}>
+          {asks ? 'Solana Mutual needs an answer from you' : <>Step {step} of 5 · sent {fmtAge(c.submittedAt ?? c.createdAt, now)}</>}
+        </span>
+      </span>
+      <IconChevronRight aria-hidden="true" className="shrink-0 text-white/80 transition-transform group-hover:translate-x-0.5" />
+    </Link>
   );
 }

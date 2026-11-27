@@ -5,10 +5,15 @@ import { RATING_LABEL } from '../../domain/rating';
 import type { Case } from '../../domain/types';
 import { track } from '../../lib/analytics';
 import { repo } from '../../state/cases';
-import { Button, TextArea } from '../../ui/primitives';
+import { Button, TextAction, TextArea } from '../../ui/primitives';
+import { DEMO_DRIVER } from '../../domain/seed';
 
-/** Two questions after the service: a 1–5 score and an optional comment. Shown once. */
+/**
+ * Two questions after the service, sent by email: nobody opens a roadside app again just to rate it. If she is
+ * already here when the service closes, she can answer on the spot instead. Either way, once.
+ */
 export function RateService({ c, canWrite }: { c: Case; canWrite: boolean }) {
+  const [here, setHere] = useState(false);
   const [score, setScore] = useState<number>(0);
   const [comment, setComment] = useState('');
   const [error, setError] = useState<string>();
@@ -25,6 +30,15 @@ export function RateService({ c, canWrite }: { c: Case; canWrite: boolean }) {
     );
   }
   if (!canWrite) return null;
+  if (!here) {
+    return (
+      <section aria-labelledby="rate-h" className="mt-5 rounded-[var(--radius-ui)] border border-line bg-surface p-4">
+        <h2 id="rate-h" className="text-[17px] font-semibold">How did it go?</h2>
+        <p className="mt-1 text-[15px]">We’ve emailed you two quick questions at <span className="font-medium">{DEMO_DRIVER.email}</span>.</p>
+        <TextAction className="mt-1" onClick={() => setHere(true)}>Answer here instead</TextAction>
+      </section>
+    );
+  }
 
   const send = async (e: FormEvent) => {
     e.preventDefault();
@@ -46,7 +60,7 @@ export function RateService({ c, canWrite }: { c: Case; canWrite: boolean }) {
           {([1, 2, 3, 4, 5] as const).map((n) => (
             <label key={n} className={clsx(
               'flex min-h-12 cursor-pointer items-center justify-center rounded-[var(--radius-ui)] border text-[17px] font-semibold tabular has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo',
-              score === n ? 'border-indigo bg-indigo text-white' : 'border-line-strong bg-surface hover:bg-soft',
+              score === n ? 'border-indigo bg-indigo text-white' : 'border-line-strong bg-surface hover:bg-hover active:bg-pressed',
             )}>
               <input type="radio" name="score" value={n} checked={score === n} onChange={() => { setScore(n); setError(undefined); }} className="sr-only" aria-label={`${n}, ${RATING_LABEL[n]}`} />
               {n}

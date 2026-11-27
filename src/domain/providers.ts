@@ -6,9 +6,9 @@ import type { Crew, Provider } from './types';
  * so the same case always shows the same driver and truck.
  */
 export const PROVIDERS: Provider[] = [
-  { id: 'PR-1', name: 'North Madrid Towing', simulated: true },
-  { id: 'PR-2', name: 'Central 24h Assistance', simulated: true },
-  { id: 'PR-3', name: 'South Recovery', simulated: true },
+  { id: 'PR-1', name: 'North Madrid Towing', phone: '900 100 201', simulated: true },
+  { id: 'PR-2', name: 'Central 24h Assistance', phone: '900 100 202', simulated: true },
+  { id: 'PR-3', name: 'South Recovery', phone: '900 100 203', simulated: true },
 ];
 
 const CREWS: Record<string, Crew[]> = {
@@ -38,6 +38,21 @@ export const INSURER_PHONE = '900 000 000';
 /** Masked relay line to the assigned crew: the driver never sees the crew's personal number. */
 export const CREW_RELAY_PHONE = '900 000 111';
 export const telHref = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+
+/** The insurer's taxi partners (fictional), with their booking line. */
+export const TAXI_COMPANIES = [
+  { name: 'Radio Taxi Sur', phone: '900 200 301' },
+  { name: 'Tele Taxi Centro', phone: '900 200 302' },
+  { name: 'Taxi Norte Servicios', phone: '900 200 303' },
+];
+/** The partner suggested for a case: stable per case, like the tow crew. */
+export function taxiCompany(caseId: string) {
+  const n = [...caseId].reduce((s, ch) => s + ch.charCodeAt(0), 0);
+  return TAXI_COMPANIES[n % TAXI_COMPANIES.length].name;
+}
+export const taxiPhone = (name?: string) => TAXI_COMPANIES.find((t) => t.name === name)?.phone;
+/** Masked relay line to the taxi driver, like the tow's. */
+export const TAXI_RELAY_PHONE = '900 000 222';
 
 /**
  * What each provider answers when asked for an arrival time. In the real product

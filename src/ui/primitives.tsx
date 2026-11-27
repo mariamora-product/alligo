@@ -5,18 +5,25 @@ import {
 } from 'react';
 import type { CaseStatus } from '../domain/types';
 import { STATUS_COPY } from '../domain/labels';
-import { IconAlertCircle, IconCheck, IconChevronDown, IconInfo, STATUS_ICON } from './icons';
+import { IconAlertCircle, IconChevronDown, IconClock, IconInfo, IconMessageAlert, IconShield, IconTimer, IconTruck, IconX, IconAlert, IconDone } from './icons';
 
 // ── Buttons ────────────────────────────────────────────────────────────────
 // Coral is reserved for the one primary action on a screen; text on coral is
 // #14182F for contrast. Every button is at least 44 px tall.
 
-type Variant = 'primary' | 'dark' | 'secondary' | 'ghost';
+type Variant = 'primary' | 'dark' | 'secondary' | 'ghost' | 'danger' | 'danger-outline' | 'danger-soft';
 const btn: Record<Variant, string> = {
-  primary: 'bg-coral text-on-coral hover:bg-coral-hover',
+  // One primary for both apps: navy. Coral is the brand accent, never an action.
+  primary: 'bg-indigo text-white hover:bg-indigo-hover',
   dark: 'bg-indigo text-white hover:bg-indigo-hover',
-  secondary: 'bg-surface text-ink border border-line-strong hover:bg-soft',
-  ghost: 'text-ink hover:bg-soft',
+  secondary: 'bg-surface text-ink border border-line-strong hover:bg-hover active:bg-pressed',
+  ghost: 'text-ink hover:bg-hover active:bg-pressed',
+  // Only for the final step of something that can't be undone (white on #c4261d: 5.9:1).
+  danger: 'bg-[var(--color-danger)] text-white hover:bg-[var(--color-danger-hover)]',
+  // A destructive action shown beside the main one: red, but quieter than it (border 4:1, text 5.8:1).
+  'danger-outline': 'bg-surface text-[var(--color-danger)] border border-[#d4554e] hover:bg-[var(--color-danger-bg)]',
+  // A way out that must be found but never mistaken for the main action: a soft red fill, no outline.
+  'danger-soft': 'bg-[var(--color-danger-bg)] text-[var(--color-danger)] hover:bg-[var(--color-danger-bg-hover)] active:bg-[#ffc9c9]',
 };
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -99,7 +106,7 @@ export function FieldError({ id, children, className }: { id: string; children?:
   return <p id={id} className={clsx('mt-1.5 text-[14px] font-medium leading-5 text-danger', className)}>{children}</p>;
 }
 
-interface FieldBase { label: string; hint?: ReactNode; error?: string; optional?: boolean }
+interface FieldBase { label: string; hint?: ReactNode; error?: string; optional?: boolean; hideLabel?: boolean }
 
 function useFieldIds(error?: string, hint?: ReactNode) {
   const id = useId();
@@ -109,9 +116,9 @@ function useFieldIds(error?: string, hint?: ReactNode) {
   return { id, hintId, errId, describedBy };
 }
 
-function Label({ htmlFor, label, optional }: { htmlFor: string; label: string; optional?: boolean }) {
+function Label({ htmlFor, label, optional, hidden }: { htmlFor: string; label: string; optional?: boolean; hidden?: boolean }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1.5 block text-[14px] font-semibold text-ink">
+    <label htmlFor={htmlFor} className={clsx('mb-1.5 block text-[14px] font-semibold text-ink', hidden && 'sr-only')}>
       {label}
       {optional && <span className="font-normal text-ink-2"> (optional)</span>}
     </label>
@@ -121,7 +128,7 @@ function Label({ htmlFor, label, optional }: { htmlFor: string; label: string; o
 /** Shared look of every field (inputs, textareas, selects). */
 export const inputCls = (error?: string) =>
   clsx(
-    'block w-full rounded-[var(--radius-ui)] border bg-surface px-3.5 text-[16px] text-ink placeholder:text-ink-3',
+    'block w-full rounded-[var(--radius-ui)] border bg-surface px-3.5 text-[16px] text-ink placeholder:text-ink-2',
     'focus:outline-offset-0',
     // Error: a 1 px red border; on focus it only thickens to 2 px (border + 1 px outline), never a heavy frame.
     error ? 'border-danger focus:outline-1 focus:outline-danger' : 'border-line-strong focus:border-indigo focus:outline-1 focus:outline-indigo',
@@ -165,11 +172,11 @@ export const TextArea = forwardRef<HTMLTextAreaElement, FieldBase & TextareaHTML
   );
 });
 
-export function Select({ label, hint, error, optional, className, children, ...rest }: FieldBase & SelectHTMLAttributes<HTMLSelectElement>) {
+export function Select({ label, hint, error, optional, hideLabel, className, children, ...rest }: FieldBase & SelectHTMLAttributes<HTMLSelectElement>) {
   const f = useFieldIds(error, hint);
   return (
     <div className={className}>
-      <Label htmlFor={f.id} label={label} optional={optional} />
+      <Label htmlFor={f.id} label={label} optional={optional} hidden={hideLabel} />
       {hint && <p id={f.hintId} className="-mt-0.5 mb-2 text-[14px] text-ink-2">{hint}</p>}
       {/* Native list (best on phones), but drawn like the other fields: same height, border and chevron on every OS. */}
       <div className="relative">
@@ -199,8 +206,8 @@ export function ChoiceGroup<T extends string>({ legend, name, value, options, on
             className={clsx(
               'flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ui)] border px-3.5 py-2.5',
               'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo',
-              value === o.value ? 'border-indigo bg-soft shadow-[inset_0_0_0_1px_var(--color-indigo)]'
-                : clsx('bg-surface hover:bg-soft', error ? 'border-danger' : 'border-line-strong'),
+              value === o.value ? 'border-accent/45 bg-selected hover:bg-selected-hover'
+                : clsx('bg-surface hover:border-[#868b9e] hover:bg-hover', error ? 'border-danger' : 'border-line-strong'),
             )}>
             <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)}
               className="size-5 shrink-0 accent-[var(--color-indigo)] focus:outline-none" />
@@ -216,22 +223,48 @@ export function ChoiceGroup<T extends string>({ legend, name, value, options, on
   );
 }
 
+/** Option rows sharing one radio group (used where rows are grouped under headings). Native radios. */
+export function Options({ children, labelledBy, className }: {
+  name?: string; value?: string; onChange?: (v: string) => void; children: ReactNode; labelledBy?: string; invalid?: boolean; className?: string;
+}) {
+  return <div role="radiogroup" aria-labelledby={labelledBy} className={clsx('flex flex-col gap-2', className)}>{children}</div>;
+}
+
+export function Option({ name, value, checked, onChange, children, invalid, compact }: {
+  name: string; value: string; checked: boolean; onChange: (v: string) => void; children: ReactNode; invalid?: boolean; compact?: boolean;
+}) {
+  return (
+    <label className={clsx(
+      'flex cursor-pointer items-center gap-3 rounded-[var(--radius-ui)] border px-3.5 py-2',
+      compact ? 'min-h-11 text-[15px]' : 'min-h-12 text-[16px]',
+      'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo',
+      checked ? 'border-accent/45 bg-selected hover:bg-selected-hover' : clsx('bg-surface hover:border-[#868b9e] hover:bg-hover', invalid ? 'border-danger' : 'border-line-strong'),
+    )}>
+      <input type="radio" name={name} value={value} checked={checked} onChange={() => onChange(value)}
+        className="size-5 shrink-0 accent-[var(--color-indigo)] focus:outline-none" />
+      <span>{children}</span>
+    </label>
+  );
+}
+
 // ── Feedback ───────────────────────────────────────────────────────────────
 
-type Tone = 'info' | 'error' | 'success' | 'neutral';
+/** Four tones, each with its own fill and icon: neutral (i), success (check), warning (triangle), error (!). */
+type Tone = 'neutral' | 'success' | 'warning' | 'error';
 
 /** Solid, light fills with no stroke; the icon carries the tone's colour, text stays dark for contrast. */
 const NOTICE_TONE: Record<Tone, { box: string; icon: string }> = {
   error: { box: 'bg-[var(--color-danger-bg)]', icon: 'text-danger' },
-  success: { box: 'bg-st-done-bg', icon: 'text-st-done-fg' },
-  info: { box: 'bg-[var(--color-info-bg)]', icon: 'text-indigo' },
+  success: { box: 'bg-[var(--color-success-bg)]', icon: 'text-[var(--color-success)]' },
+  warning: { box: 'bg-[var(--color-alert-bg)]', icon: 'text-[var(--color-alert-ink)]' },
   neutral: { box: 'bg-soft', icon: 'text-ink-2' },
 };
 
-export function Notice({ tone = 'info', title, children, action, className, live }: {
+export function Notice({ tone = 'neutral', title, children, action, className, live }: {
   tone?: Tone; title?: ReactNode; children?: ReactNode; action?: ReactNode; className?: string; live?: 'polite' | 'assertive';
 }) {
-  const Icon = tone === 'error' ? IconAlertCircle : tone === 'success' ? IconCheck : IconInfo;
+  // One family: every icon in a circle except warning's triangle (the shape itself says «careful»).
+  const Icon = tone === 'error' ? IconAlertCircle : tone === 'success' ? IconDone : tone === 'warning' ? IconAlert : IconInfo;
   return (
     <div
       role={tone === 'error' ? 'alert' : live ? 'status' : undefined}
@@ -248,39 +281,30 @@ export function Notice({ tone = 'info', title, children, action, className, live
   );
 }
 
-/** Status shown as glyph + text on a neutral surface. Never colour alone. */
-const TONE = {
-  new: 'border-st-new-line bg-st-new-bg text-st-new-fg',
-  wait: 'border-st-wait-line bg-st-wait-bg text-st-wait-fg',
-  active: 'border-st-active-line bg-st-active-bg text-st-active-fg',
-  done: 'border-st-done-line bg-st-done-bg text-st-done-fg',
-  closed: 'border-line-strong bg-soft text-ink-2',
+/** Status lozenge (Jira-style): Color System fill + text, uppercase. It says where the request is, never how urgent. */
+const BADGE: Record<CaseStatus, string> = {
+  draft: 'bg-[var(--color-badge-received-bg)] text-[var(--color-badge-received-fg)]',
+  submitted: 'bg-[var(--color-badge-received-bg)] text-[var(--color-badge-received-fg)]',
+  reviewing: 'bg-[var(--color-badge-review-bg)] text-[var(--color-badge-review-fg)]',
+  assigned: 'bg-[var(--color-badge-assigned-bg)] text-[var(--color-badge-assigned-fg)]',
+  en_route: 'bg-[var(--color-badge-onway-bg)] text-[var(--color-badge-onway-fg)]',
+  needs_information: 'bg-[var(--color-badge-waiting-bg)] text-[var(--color-badge-waiting-fg)]',
+  completed: 'bg-[var(--color-badge-done-bg)] text-[var(--color-badge-done-fg)]',
+  cancelled: 'bg-[var(--color-badge-cancelled-bg)] text-[var(--color-badge-cancelled-fg)]',
 };
-/** New (manager must act) · waiting on the driver · in progress · done. */
-const STATUS_TONE: Record<CaseStatus, string> = {
-  draft: TONE.active,
-  submitted: TONE.new,
-  needs_information: TONE.wait,
-  reviewing: TONE.active,
-  assigned: TONE.active,
-  en_route: TONE.active,
-  completed: TONE.done,
-  cancelled: TONE.closed,
-};
+export const statusTint = (s: CaseStatus) => BADGE[s];
 
-export function StatusTag({ status, audience = 'manager', className }: { status: CaseStatus; audience?: 'driver' | 'manager'; className?: string }) {
-  const copy = STATUS_COPY[status];
-  const Icon = STATUS_ICON[copy.icon];
+export function StatusBadge({ status, label, className }: { status: CaseStatus; label?: string; className?: string }) {
   return (
-    <span className={clsx(
-      'inline-flex items-center gap-1.5 whitespace-nowrap rounded-[6px] border px-2 py-0.5 text-[13px] font-medium',
-      STATUS_TONE[status],
-      className,
-    )}>
-      <Icon size={15} />
-      {audience === 'driver' ? copy.driver : copy.manager}
+    <span className={clsx('inline-flex items-center whitespace-nowrap rounded-[3px] px-1.5 py-0.5 text-[12px] font-bold uppercase leading-4 tracking-[0.02em]', BADGE[status], className)}>
+      {label ?? STATUS_COPY[status].manager}
     </span>
   );
+}
+
+/** Status tag, the same lozenge in both apps; only the wording changes (the driver reads plainer words). */
+export function StatusTag({ status, audience = 'manager', className }: { status: CaseStatus; audience?: 'driver' | 'manager'; className?: string }) {
+  return <StatusBadge status={status} label={audience === 'driver' ? STATUS_COPY[status].driver : undefined} className={className} />;
 }
 
 // ── Dialog ─────────────────────────────────────────────────────────────────
@@ -297,13 +321,58 @@ export function Dialog({ open, onClose, title, children, footer, labelledBy }: {
     if (!open && d.open) d.close();
   }, [open]);
   return (
+    // On phones every dialog is a bottom sheet (thumb reach, page still visible above); from 640 px, centred.
     <dialog ref={ref} onClose={onClose} aria-labelledby={labelledBy ?? titleId}
-      className="m-auto w-[min(480px,calc(100vw-32px))] rounded-[var(--radius-ui)] border border-line bg-surface p-0 text-ink">
-      <div className="p-6">
-        <h2 id={titleId} className="text-[22px] font-bold leading-7">{title}</h2>
-        <div className="mt-3 text-[15px] text-ink">{children}</div>
-      </div>
-      {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line px-6 py-4">{footer}</div>}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      className="sheet mx-0 mb-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[16px] border-0 bg-surface p-0 text-ink backdrop:bg-[rgba(20,24,47,0.45)] sm:m-auto sm:w-[min(480px,calc(100vw-32px))] sm:rounded-[var(--radius-ui)] sm:border sm:border-line">
+      {open && <>
+        <div aria-hidden="true" className="mx-auto mt-2 h-1 w-9 rounded-full bg-line-strong sm:hidden" />
+        <div className="px-5 pb-5 pt-4 sm:p-6">
+          <h2 id={titleId} className="text-[20px] font-bold leading-7 sm:text-[22px]">{title}</h2>
+          <div className="mt-3 text-[15px] text-ink">{children}</div>
+        </div>
+        {footer && <div className="flex flex-col-reverse gap-2 border-t border-line px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-4 *:w-full sm:flex-row sm:flex-wrap sm:justify-end sm:px-6 sm:pb-4 sm:*:w-auto">{footer}</div>}
+      </>}
+    </dialog>
+  );
+}
+
+/**
+ * A task that interrupts the page without leaving it. On phones it rises from the bottom (within thumb reach,
+ * the page still visible above); from 640 px it is a centred dialog. Native <dialog>: focus stays inside,
+ * Escape and the backdrop close it.
+ */
+export function Sheet({ open, onClose, title, description, children, footer }: {
+  open: boolean; onClose: () => void; title: string; description?: ReactNode; children: ReactNode; footer?: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <dialog ref={ref} onClose={onClose} aria-labelledby={titleId}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      className="sheet mx-0 mb-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[16px] border-0 bg-surface p-0 text-ink backdrop:bg-[rgba(20,24,47,0.45)] sm:m-auto sm:w-[min(520px,calc(100vw-32px))] sm:rounded-[var(--radius-ui)] sm:border sm:border-line">
+      {open && <>
+        <div aria-hidden="true" className="mx-auto mt-2 h-1 w-9 rounded-full bg-line-strong sm:hidden" />
+        <div className="flex items-start justify-between gap-3 px-5 pt-4 sm:px-6 sm:pt-6">
+          <div>
+            {/* Focus starts on the title, not the close button or the field: no ring on open, no keyboard popping up. */}
+            <h2 id={titleId} tabIndex={-1} autoFocus className="text-[20px] font-bold leading-7 outline-none">{title}</h2>
+            {description && <p className="mt-1 text-[15px] text-ink-2">{description}</p>}
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close"
+            className="-mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-hover hover:text-ink active:bg-pressed">
+            <IconX size={22} />
+          </button>
+        </div>
+        <div className="px-5 pt-4 sm:px-6">{children}</div>
+        {footer && <div className="mt-5 flex flex-col gap-2 px-5 pb-[max(16px,env(safe-area-inset-bottom))] sm:flex-row-reverse sm:px-6 sm:pb-6">{footer}</div>}
+      </>}
     </dialog>
   );
 }
@@ -322,15 +391,26 @@ export function VisuallyHidden({ children }: { children: ReactNode }) {
   return <span className="sr-only">{children}</span>;
 }
 
+export type AttentionKind = 'urgent' | 'overdue' | 'late' | 'soon' | 'policy';
+const ATTENTION: Record<AttentionKind, { Icon: (p: { size?: number; className?: string }) => ReactNode; tone: string }> = {
+  urgent: { Icon: IconMessageAlert, tone: 'text-[var(--color-attn-critical)]' },
+  overdue: { Icon: IconClock, tone: 'text-[var(--color-attn-critical)]' },
+  late: { Icon: IconTruck, tone: 'text-[var(--color-attn-critical)]' },
+  policy: { Icon: IconShield, tone: 'text-[var(--color-attn-critical)]' },
+  soon: { Icon: IconTimer, tone: 'text-[var(--color-attn-warning)]' },
+};
+
 /**
- * Something that needs attention, said in the text itself rather than as one more tag:
- * an orange dot + dark-orange words (6:1 on white). Used for «Overdue» and driver notices.
+ * Something that needs the agent: an outline icon for the kind of alert + the words, in one colour.
+ * Only for things that need attention; plain information stays plain text.
  */
-export function AlertText({ children, className }: { children: ReactNode; className?: string }) {
+export function AttentionIndicator({ kind, children, className }: { kind: AttentionKind; children: ReactNode; className?: string }) {
+  const { Icon, tone } = ATTENTION[kind];
   return (
-    <span className={clsx('inline-flex items-baseline gap-1.5 font-semibold text-[var(--color-alert-ink)]', className)}>
-      <span aria-hidden="true" className="size-2 shrink-0 translate-y-[-1px] self-center rounded-full bg-[var(--color-alert)]" />
+    <span className={clsx('inline-flex items-center gap-1.5 font-medium', tone, className)}>
+      <Icon size={15} className="shrink-0" />
       {children}
     </span>
   );
 }
+

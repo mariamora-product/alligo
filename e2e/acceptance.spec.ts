@@ -13,9 +13,11 @@ async function fresh(page: Page) {
   });
 }
 
+/** The demo opens the console signed in; the sign-in screen only appears after «Sign out». */
 async function signIn(page: Page) {
-  await expect(page.getByRole('heading', { name: 'Assistance console' })).toBeVisible();
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  const button = page.getByRole('button', { name: 'Sign in' });
+  await expect(page.getByRole('heading', { name: 'Requests' }).or(button)).toBeVisible();
+  if (await button.isVisible()) await button.click(); // only after an explicit «Sign out»
   await expect(page.getByRole('heading', { name: 'Requests' })).toBeVisible();
 }
 
@@ -25,7 +27,7 @@ async function fillRequest(driver: Page, opts: { photo: boolean; family?: boolea
   await driver.getByLabel('Address or kilometre point').fill('A-6, km 23, towards Madrid');
   await driver.getByRole('button', { name: 'Continue' }).click();
   await driver.getByRole('radio', { name: /Breakdown/ }).check();
-  await driver.getByRole('group', { name: 'Can the car still be driven?' }).getByRole('radio', { name: 'No', exact: true }).check();
+  await driver.getByRole('group', { name: 'What do you think it needs?' }).getByRole('radio', { name: /^A tow/ }).check();
   if (opts.family) {
     await driver.getByRole('button', { name: 'One more person' }).click();
     await driver.getByRole('button', { name: 'One more person' }).click();
@@ -37,7 +39,8 @@ async function fillRequest(driver: Page, opts: { photo: boolean; family?: boolea
   await expect(driver.getByRole('heading', { name: 'Photos of the car' })).toBeVisible();
   if (opts.photo) {
     await driver.locator('input[type=file]').first().setInputFiles(PHOTO);
-    await expect(driver.getByRole('button', { name: 'Replace photo: Close-up of the damage' })).toBeVisible();
+    await expect(driver.getByRole('button', { name: 'Remove photo 1' })).toBeVisible();
+    await expect(driver.getByRole('button', { name: /Add more/ })).toBeVisible();
     await driver.getByRole('button', { name: 'Continue with 1 photo' }).click();
   } else {
     await driver.getByRole('button', { name: 'Add them later' }).click();
@@ -57,15 +60,15 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
   await driver.setViewportSize(MOBILE);
   await driver.goto('/driver.html#/driver');
   await fillRequest(driver, { photo: true, family: true });
-  await expect(driver.getByText('3 people, 2 children in a child seat')).toBeVisible();
+  await expect(driver.getByText('3 people, 2 children in child seats')).toBeVisible();
 
   // The draft is not in the console before sending.
   await expect(manager.getByRole('link', { name: 'AG-0141' })).toHaveCount(0);
 
   await driver.getByRole('button', { name: 'Send help request' }).click();
-  await expect(driver.getByRole('heading', { name: /Request received/ })).toBeVisible();
-  await expect(driver.getByText('AG-0141')).toBeVisible();
-  await expect(driver.getByText('Help assigned')).toHaveCount(1); // only as a pending step, not as status
+  await expect(driver.getByRole('heading', { name: /^Received/ })).toBeVisible();
+  await expect(driver.getByText('AG-0141').first()).toBeVisible();
+  await expect(driver.getByText('Assigned', { exact: true })).toHaveCount(1); // only as a pending step, not as status
   await expect(driver.getByRole('heading', { name: 'Your tow' })).toHaveCount(0);
 
   // Manager receives it without reloading, marked as new and announced.
@@ -73,17 +76,18 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
   await expect(manager.getByRole('row', { name: /AG-0141/ }).getByText('New', { exact: true })).toBeVisible();
   await manager.getByRole('link', { name: 'AG-0141' }).click();
   await manager.getByRole('button', { name: 'Start review' }).click();
-  await expect(driver.getByRole('heading', { name: /We’re reviewing your request/ })).toBeVisible();
+  await expect(driver.getByRole('heading', { name: /^In review/ })).toBeVisible();
 
+  await manager.getByRole('button', { name: /Missing a detail\? Ask/ }).click();
   await manager.getByLabel('Question', { exact: true }).fill('Which direction of the road are you on exactly?');
   await manager.getByRole('button', { name: 'Ask the question' }).click();
   await expect(manager.getByText(/Waiting for a reply since/)).toBeVisible();
 
-  await expect(driver.getByRole('heading', { name: /We need one more detail/ })).toBeVisible();
+  await expect(driver.getByRole('heading', { name: /^Awaiting your reply/ })).toBeVisible();
   await expect(driver.getByText('Which direction of the road are you on exactly?')).toBeVisible();
   await driver.getByLabel('Your answer').fill('Towards Madrid, just past the bridge.');
   await driver.getByRole('button', { name: 'Send answer' }).click();
-  await expect(driver.getByRole('heading', { name: /We’re reviewing your request/ })).toBeVisible();
+  await expect(driver.getByRole('heading', { name: /^In review/ })).toBeVisible();
 
   await expect(manager.getByText('Towards Madrid, just past the bridge.').first()).toBeVisible();
   await expect(manager.getByText('AG-0141: María has replied')).toBeVisible();
@@ -97,22 +101,22 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
   const assign = manager.getByRole('button', { name: 'Assign provider' });
   await assign.dblclick(); // a double click must not dispatch twice
 
-  await expect(driver.getByRole('heading', { name: /Help assigned/ })).toBeVisible();
+  await expect(driver.getByRole('heading', { name: /^Assigned/ })).toBeVisible();
   await expect(driver.getByText('North Madrid Towing').first()).toBeVisible();
-  await expect(driver.getByText(/A taxi with 2 child seats is also coming/)).toBeVisible();
+  await expect(driver.getByText(/For you and your passengers, with 2 child seats/)).toBeVisible();
   // The crew is shown like a ride-hailing app: driver, truck and plate, with a call button.
-  await expect(driver.getByRole('link', { name: /^Call (?!Solana)/ })).toBeVisible();
+  await expect(driver.getByText(/will call you on 600 000 000/)).toBeVisible(); // they call her, not the other way round
   await expect(driver.getByText(/(Flatbed|Wheel-lift) tow truck · \d{4} [A-Z]{3}/)).toBeVisible();
   await expect(driver.getByText(/around \d\d:\d\d/i).first()).toBeVisible();
 
   await manager.getByRole('button', { name: 'Mark help as on the way' }).click();
-  await expect(driver.getByRole('heading', { name: /Help on the way/ })).toBeVisible();
+  await expect(driver.getByRole('heading', { name: /^On the way/ })).toBeVisible();
   await expect(driver.getByText(/Your tow is on its way/)).toBeVisible(); // notice of the manager's change
   await expect(driver.getByText(/Arriving in \d+ min/)).toBeVisible();
 
   await manager.getByRole('button', { name: 'Complete the service' }).click();
   await manager.getByRole('button', { name: 'Yes, complete' }).click();
-  await expect(driver.getByRole('heading', { name: /Service completed/ })).toBeVisible();
+  await expect(driver.getByRole('heading', { name: /^Completed/ })).toBeVisible();
 
   // One assignment only, and every change attributed to a role.
   const timeline = manager.getByRole('region', { name: 'Timeline' }).or(manager.locator('section[aria-labelledby="tl-h"]'));
@@ -120,9 +124,11 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
   await expect(timeline.getByText(/^María · Driver$/)).toHaveCount(2); // submitted + answered
   // Reopening the case later still shows the follow-up.
   await driver.reload();
-  await expect(driver.getByRole('heading', { name: /Service completed/ })).toBeVisible();
+  await expect(driver.getByRole('heading', { name: /^Completed/ })).toBeVisible();
 
-  // Two questions to close: score and an optional comment, visible to the manager.
+  // Two questions to close, sent by email; she can also answer here. Visible to the manager.
+  await expect(driver.getByText(/We’ve emailed you two quick questions/)).toBeVisible();
+  await driver.getByRole('button', { name: 'Answer here instead' }).click();
   await driver.getByText('5', { exact: true }).click();
   await driver.getByLabel(/Anything you’d like to tell us/).fill('Quick and friendly');
   await driver.getByRole('button', { name: 'Send rating' }).click();
@@ -148,7 +154,7 @@ test('asking for help without photos and recovering a failed send without duplic
   await expect(page.getByText('A-6, km 23, towards Madrid')).toBeVisible(); // data kept
 
   await page.getByRole('button', { name: 'Try sending again' }).click();
-  await expect(page.getByRole('heading', { name: /Request received/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Received/ })).toBeVisible();
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/index.html#/console');
@@ -164,7 +170,7 @@ test('asking for help without photos and recovering a failed send without duplic
   await expect(page.getByLabel(/Estimated arrival, in minutes/)).toHaveValue(/^\d+$/);
   await page.getByLabel(/Estimated arrival, in minutes/).fill('');
   await page.getByRole('button', { name: 'Assign provider' }).click();
-  await expect(page.getByText('Estimated arrival: To be confirmed')).toBeVisible();
+  await expect(page.getByLabel('Request queue').or(page.locator('body')).getByText('To be confirmed', { exact: true }).first()).toBeVisible();
 });
 
 test('automatic or typed location, and details kept when going back and switching view', async ({ browser }) => {
@@ -237,8 +243,8 @@ test('no signal: the request is saved and sends itself when the signal returns',
   // Signal comes back → sent automatically, no duplicate.
   await page.getByRole('button', { name: /Scenarios/ }).click();
   await page.getByText('No signal').click();
-  await expect(page.getByRole('heading', { name: /Request received/ })).toBeVisible();
-  await expect(page.getByText('AG-0141')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Received/ })).toBeVisible();
+  await expect(page.getByText('AG-0141').first()).toBeVisible();
   const count = await page.evaluate(() => JSON.parse(localStorage.getItem('alligo-cases')!).data.cases.filter((c: { idempotencyKey: string; seeded?: boolean }) => !c.seeded).length);
   expect(count).toBe(1);
 });
@@ -262,23 +268,23 @@ test('after sending, the driver reports a change and the agent corrects the deta
   await driver.goto('/driver.html#/driver');
   await fillRequest(driver, { photo: false });
   await driver.getByRole('button', { name: 'Send help request' }).click();
-  await expect(driver.getByRole('heading', { name: /Request received|We’re reviewing/ })).toBeVisible();
+  await expect(driver.getByRole('heading', { name: /^(Received|In review)/ })).toBeVisible();
 
   // No editing in place: a short notice to the manager instead.
   await driver.getByRole('button', { name: 'Add or correct something' }).click();
-  await driver.getByRole('button', { name: 'I’ve moved' }).click();
-  await driver.getByLabel('Your notice').pressSequentially('I’m at exit 24');
-  await driver.getByRole('button', { name: 'Send notice' }).click();
-  await expect(driver.getByText('I’ve moved: I’m at exit 24')).toBeVisible();
+  await driver.getByRole('button', { name: /^Location/ }).click();
+  await driver.getByLabel('Where is the car now?').pressSequentially('I’m at exit 24');
+  await driver.getByRole('button', { name: 'Send to the agent' }).click();
+  await expect(driver.getByText('Location: I’m at exit 24')).toBeVisible();
   await expect(driver.getByText(/not read yet/)).toBeVisible();
 
   const manager = await context.newPage();
   await manager.setViewportSize({ width: 1440, height: 900 });
   await manager.goto('/index.html#/console');
   await signIn(manager);
-  await expect(manager.locator('table').getByText('Notice from María:')).toBeVisible();
+  await expect(manager.locator('table').getByText('María:', { exact: true })).toBeVisible();
   await manager.getByRole('link', { name: 'AG-0141' }).first().click();
-  await expect(manager.getByRole('status').getByText('“I’ve moved: I’m at exit 24”')).toBeVisible();
+  await expect(manager.getByRole('status').getByText('“Location: I’m at exit 24”')).toBeVisible();
   // The manager corrects the place: the notice is resolved and the driver sees what changed.
   await manager.getByRole('button', { name: 'Edit details' }).click();
   await manager.getByRole('dialog').getByLabel('Address or kilometre point').fill('A-6, km 24, exit 24');
@@ -301,7 +307,7 @@ test('with an expired policy the driver is warned and can still ask for help', a
   await fillRequest(page, { photo: false });
   await expect(page.getByText('Your policy has expired')).toBeVisible();
   await page.getByRole('button', { name: 'Send help request' }).click();
-  await expect(page.getByRole('heading', { name: /Request received/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Received/ })).toBeVisible();
 
   const manager = await context.newPage();
   await manager.setViewportSize({ width: 1440, height: 900 });
@@ -330,15 +336,15 @@ test('when things go wrong: late tow, no tow available and cancellation', async 
   await expect(manager.getByText('The tow is running late')).toBeVisible();
   await manager.getByLabel('New arrival, in minutes').fill('10');
   await manager.getByRole('button', { name: 'Send new time' }).click();
-  await expect(driver.getByText(/Running late ·/)).toBeVisible();
+  await expect(driver.getByText(/Running late/).first()).toBeVisible();
   await expect(driver.getByText(/new time: around \d\d:\d\d/)).toBeVisible();
 
   // She no longer needs it: confirm with a reason; the manager is told to stand the tow down.
   await driver.getByRole('button', { name: 'I no longer need help' }).click();
-  await driver.getByRole('dialog').getByText('The car starts now').click();
+  await driver.getByRole('dialog').getByText('My car works again').click();
   await driver.getByRole('dialog').getByRole('button', { name: 'Yes, cancel' }).click();
-  await expect(driver.getByRole('heading', { name: 'Request cancelled' })).toBeVisible();
-  await expect(manager.getByText(/María no longer needs help: “The car starts now”/)).toBeVisible();
+  await expect(driver.getByRole('heading', { name: 'Cancelled' })).toBeVisible();
+  await expect(manager.getByText(/María no longer needs help: “My car works again”/)).toBeVisible();
 
   // No provider available: told plainly, not left in silence.
   await driver.goto('/driver.html#/driver');
@@ -353,22 +359,27 @@ test('a failed photo upload doesn’t change the status', async ({ context, page
   await page.goto('/driver.html#/driver');
   await fillRequest(page, { photo: false });
   await page.getByRole('button', { name: 'Send help request' }).click();
-  await expect(page.getByRole('heading', { name: /Request received/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Received/ })).toBeVisible();
   await page.evaluate(() => localStorage.setItem('alligo-demo', JSON.stringify({ v: 5, data: { failNextSubmit: false, failNextPhoto: true, latencyMs: 300, offline: false, policyExpired: false } })));
   await page.reload();
+  await page.getByText('What you sent').click(); // photos live inside the summary card
   await page.locator('input[type=file]').first().setInputFiles(PHOTO);
   await expect(page.getByText(/We couldn’t upload the photo/)).toBeVisible();
-  await expect(page.getByRole('heading', { name: /Request received/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Received/ })).toBeVisible();
   await page.locator('input[type=file]').first().setInputFiles(PHOTO);
   await expect(page.getByRole('img', { name: 'Photo: Other photo' })).toBeVisible();
+  // Her own photos can be removed, with a confirmation.
+  await page.getByRole('button', { name: 'Remove photo: Other photo' }).click();
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(page.getByRole('img', { name: 'Photo: Other photo' })).toHaveCount(0);
   void context;
 });
 
-test('start screen: each option opens its product and the console asks to sign in', async ({ page }) => {
+test('start screen: each option opens its product; the console opens signed in', async ({ page }) => {
   await fresh(page);
   await page.goto('/index.html');
   await expect(page.getByRole('heading', { name: 'What would you like to see?' })).toBeVisible();
-  await page.getByRole('link', { name: /Javier, Solana Mutual agent/ }).click();
+  await page.getByRole('link', { name: /Javier, agent/ }).click();
   await signIn(page);
   // A request arriving from a presentation scenario shows up in the inbox.
   await page.getByRole('button', { name: 'Scenarios' }).click();
@@ -421,4 +432,14 @@ test.describe('accessibility (axe, WCAG 2.1 AA)', () => {
       expect(overflow).toBeLessThanOrEqual(0);
     });
   }
+});
+
+test('the console opens signed in; signing out shows the sign-in screen and signing in returns', async ({ page }) => {
+  await page.goto('/index.html#/console');
+  await expect(page.getByRole('heading', { name: 'Requests' })).toBeVisible();
+  await page.getByRole('button', { name: /Javier Navarro/ }).click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Assistance console' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('heading', { name: 'Requests' })).toBeVisible();
 });

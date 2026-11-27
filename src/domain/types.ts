@@ -17,7 +17,11 @@ export type Role = 'conductor' | 'gestor' | 'sistema';
 export type IncidentType = 'averia' | 'accidente' | 'otro';
 export type CanContinue = 'si' | 'no' | 'no_se';
 
+export type VehicleType = 'car' | 'van' | 'motorbike';
+
 export interface Vehicle {
+  /** From the policy: the driver is never asked. Missing on older records → car. */
+  type?: VehicleType;
   plate: string;
   make: string;
   model: string;
@@ -70,7 +74,13 @@ export interface Incident {
   children?: number;
   /** The family has its own child seats in the car and will take them. */
   ownSeats?: boolean;
+  /** If it needs towing, where to. Missing = the nearest suitable workshop. */
+  destination?: TowDestination;
+  /** Name and town of her usual workshop, when destination is «own». */
+  workshop?: string;
 }
+
+export type TowDestination = 'nearest' | 'own' | 'dealer' | 'later';
 
 export type PhotoView = 'detalle' | 'general' | 'frontal' | 'trasera' | 'lateral_izq' | 'lateral_der' | 'otra';
 
@@ -101,6 +111,8 @@ export interface Crew {
 export interface Provider {
   id: string;
   name: string;
+  /** Dispatch line the agent calls to confirm the job before assigning it. Fictional. */
+  phone: string;
   /** Always true in this prototype: providers are fictional. */
   simulated: true;
 }
@@ -113,6 +125,8 @@ export interface Assignment {
   eta?: string;
   /** A taxi also goes, for occupants the tow truck can't carry. */
   taxi?: boolean;
+  /** Which taxi partner was booked, when a taxi goes. */
+  taxiCompany?: string;
   crew?: Crew;
   /** The arrival time was moved later after assignment. */
   delayed?: boolean;
@@ -179,7 +193,7 @@ export interface Case {
   /** Things the driver adds or corrects after sending. They never change the case by themselves. */
   updates?: DriverUpdate[];
   /** Why the request was cancelled and by whom (it never reached «completed»). */
-  cancellation?: { by: Role; reason: string; at: string; afterAssignment: boolean };
+  cancellation?: { by: Role; reason: string; code?: import('./cancellation').CancelCode; at: string; afterAssignment: boolean; fromStatus?: CaseStatus; onBehalf?: boolean };
   /** No provider can take it right now: the manager keeps looking. */
   searching?: { since: string; note?: string };
   /** How the driver rated the service, once completed. */
@@ -194,11 +208,12 @@ export type CaseAction =
   | { type: 'start_review' }
   | { type: 'request_information'; message: string }
   | { type: 'answer_information'; answer: string }
-  | { type: 'assign'; providerId: string; providerName: string; etaMinutes?: number | null; taxi?: boolean }
+  | { type: 'assign'; providerId: string; providerName: string; etaMinutes?: number | null; taxi?: boolean; taxiCompany?: string }
   | { type: 'mark_en_route' }
   | { type: 'complete' }
-  | { type: 'withdraw'; reason: string }
-  | { type: 'cancel'; reason: string };
+  | { type: 'withdraw'; reason: string; code?: import('./cancellation').CancelCode }
+  | { type: 'cancel'; reason: string; code?: import('./cancellation').CancelCode }
+  | { type: 'reopen' };
 
 export type CaseActionType = CaseAction['type'];
 

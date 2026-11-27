@@ -1,5 +1,5 @@
 import { applyAction } from './machine';
-import type { Case, CaseAction, CaseLocation, Contact, Coverage, Incident, Policy, Role, Vehicle } from './types';
+import type { Case, CaseAction, CaseLocation, Contact, Coverage, Incident, Policy, Role, Vehicle, VehicleType } from './types';
 
 /**
  * Demo data. Everything here is fictional and labelled as such in the UI:
@@ -13,8 +13,10 @@ const BASIC_COVERAGE: Coverage = { towKm: 50, taxi: false, replacementCarDays: 0
 
 export const DEMO_DRIVER = {
   policy: { insurer: 'Solana Mutual', number: 'MS-2024-4821', holder: 'María Martín', validUntil: '2027-03-31', coverage: STANDARD_COVERAGE } satisfies Policy,
-  vehicle: { plate: '4821 LKM', make: 'SEAT', model: 'León', color: 'Grey', year: 2019, photo: 'vehicles/seat-leon.jpg' } satisfies Vehicle,
-  contact: { name: 'María Martín', phone: '648 215 309' } satisfies Contact,
+  vehicle: { type: 'car', plate: '4821 LKM', make: 'SEAT', model: 'León', color: 'Grey', year: 2019, photo: 'vehicles/seat-leon.jpg' } satisfies Vehicle,
+  contact: { name: 'María Martín', phone: '600 000 000' } satisfies Contact,
+  /** Fictional. Where the post-service survey goes. */
+  email: 'maria.martin@example.com',
 };
 
 export { PROVIDERS } from './providers';
@@ -47,32 +49,32 @@ interface SeedSpec {
   steps: Array<[CaseAction, Role, number]>;
 }
 
-const p = (name: string, plate: string, make: string, model: string, color: string, year: number) => ({
-  vehicle: { plate, make, model, color, year },
+const p = (name: string, plate: string, make: string, model: string, color: string, year: number, type: VehicleType = 'car') => ({
+  vehicle: { type, plate, make, model, color, year },
   contact: { name, phone: `6${plate.slice(0, 2)} 41${plate.slice(2, 3)} ${plate.slice(0, 3)}` },
 });
 
 const SPECS: SeedSpec[] = [
   {
-    minutesAgo: 6, ...p('Andrés Gil', '7310 KTB', 'Renault', 'Clio', 'White', 2017),
+    minutesAgo: 6, ...p('Andrés Gil', '7310 KTB', 'Kawasaki', 'Z650', 'Black', 2021, 'motorbike'),
     location: { address: 'A-6, km 23, towards Madrid', reference: 'Right hard shoulder, past the bridge', source: 'manual' },
     incident: { type: 'averia', canContinue: 'no', description: 'Flat rear tyre and no spare wheel.' },
     photos: ['rueda'], steps: [],
   },
   {
-    minutesAgo: 14, ...p('Marta Ruiz', '1187 JRM', 'Toyota', 'Corolla', 'Azul', 2021),
+    minutesAgo: 14, ...p('Marta Ruiz', '1187 JRM', 'Toyota', 'Corolla', 'Blue', 2021),
     location: { address: 'Avenida de la Albufera 210, Madrid', reference: 'Opposite number 210', source: 'manual' },
     incident: { type: 'accidente', canContinue: 'no_se', description: 'Rear-ended at traffic lights. Nobody hurt.', occupants: 3, children: 1, ownSeats: false },
     photos: [], steps: [],
   },
   {
-    minutesAgo: 22, ...p('Jorge Peña', '5562 HZF', 'Volkswagen', 'Golf', 'Black', 2016),
+    minutesAgo: 22, ...p('Jorge Peña', '5562 HZF', 'Volkswagen', 'Transporter', 'White', 2016, 'van'),
     location: { address: 'A-4, km 52, towards Córdoba', reference: 'Right hard shoulder, past the Aranjuez sign', source: 'manual' },
     incident: { type: 'averia', canContinue: 'no', description: 'Smoke coming from the bonnet and a burning smell.', occupants: 4 },
     photos: ['capo'], steps: [[{ type: 'start_review' }, 'gestor', 4]],
   },
   {
-    minutesAgo: 35, ...p('Elena Soto', '9034 LCN', 'Peugeot', '208', 'Rojo', 2020),
+    minutesAgo: 35, ...p('Elena Soto', '9034 LCN', 'Peugeot', '208', 'Red', 2020),
     location: { address: 'Calle de Bravo Murillo 300, Madrid', reference: 'Double-parked', source: 'manual' },
     incident: { type: 'otro', canContinue: 'si', description: 'I’ve locked my keys in the car.' },
     photos: [],
@@ -92,7 +94,7 @@ const SPECS: SeedSpec[] = [
     ],
   },
   {
-    minutesAgo: 63, ...p('Nuria Campos', '6678 KWS', 'Kia', 'Ceed', 'Blanco', 2022),
+    minutesAgo: 63, ...p('Nuria Campos', '6678 KWS', 'Kia', 'Ceed', 'White', 2022),
     location: { address: 'Paseo de la Castellana 95, Madrid', reference: 'Bus lane', source: 'manual' },
     incident: { type: 'accidente', canContinue: 'no', description: 'Side collision while merging. The other driver has the claim form.', occupants: 2 },
     photos: ['lateral', 'frontal'],
@@ -113,7 +115,7 @@ const SPECS: SeedSpec[] = [
     ],
   },
   {
-    minutesAgo: 140, ...p('Carmen Vidal', '8120 LBR', 'Hyundai', 'i30', 'Azul', 2019),
+    minutesAgo: 140, ...p('Carmen Vidal', '8120 LBR', 'Honda', 'PCX 125', 'Blue', 2019, 'motorbike'),
     location: { address: 'Calle de Arturo Soria 120, Madrid', reference: 'Residents’ car park, space 14', source: 'manual' },
     incident: { type: 'averia', canContinue: 'no', description: 'Flat tyre in the car park.' },
     photos: [],
@@ -127,7 +129,7 @@ const SPECS: SeedSpec[] = [
     ],
   },
   {
-    minutesAgo: 205, ...p('Pablo Herrera', '4456 HVG', 'Opel', 'Corsa', 'Negro', 2014),
+    minutesAgo: 205, ...p('Pablo Herrera', '4456 HVG', 'Ford', 'Transit Custom', 'Black', 2014, 'van'),
     location: { address: 'Carretera de Colmenar M-607, km 31', reference: '', source: 'manual' },
     incident: { type: 'otro', canContinue: 'no', description: 'I’ve run out of fuel.' },
     photos: [],
@@ -139,7 +141,7 @@ const SPECS: SeedSpec[] = [
     ],
   },
   {
-    minutesAgo: 290, ...p('Sara Molina', '7702 MFT', 'Citroën', 'C3', 'Verde', 2023),
+    minutesAgo: 290, ...p('Sara Molina', '7702 MFT', 'Yamaha', 'MT-07', 'Green', 2023, 'motorbike'),
     location: { address: 'Calle de Embajadores 180, Madrid', reference: '', source: 'manual' },
     incident: { type: 'accidente', canContinue: 'si', description: 'Scraped a pillar in the car park. Only minor damage.' },
     photos: [],

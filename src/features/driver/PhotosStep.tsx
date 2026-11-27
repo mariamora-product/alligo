@@ -1,10 +1,9 @@
 import { useRef, useState } from 'react';
-import { PHOTO_VIEW_LABEL, SUGGESTED_VIEWS } from '../../domain/labels';
-import type { PhotoRef, PhotoView } from '../../domain/types';
+import type { PhotoRef } from '../../domain/types';
 import { track } from '../../lib/analytics';
 import { navigate } from '../../lib/router';
 import { driverActions, useDriver } from '../../state/driver';
-import { IconCamera, IconPlus, IconReplace, IconTrash } from '../../ui/icons';
+import { IconCamera, IconPlus, IconX } from '../../ui/icons';
 import { Button, Notice, Spinner } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { ActionBar, PageHeading, Stepper } from './layout';
@@ -23,59 +22,8 @@ export function usePicker(onFile: (f: File) => void) {
   return { input, open: () => ref.current?.click() };
 }
 
-function Slot({ view, photo }: { view: PhotoView; photo?: PhotoRef }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
-  const label = PHOTO_VIEW_LABEL[view];
-  const picker = usePicker(async (file) => {
-    setBusy(true);
-    setError(undefined);
-    try {
-      await driverActions.addDraftPhoto(file, view, photo?.id);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'We couldn’t save the photo.');
-    } finally {
-      setBusy(false);
-    }
-  });
-
-  return (
-    <li className="rounded-[var(--radius-ui)] border border-line bg-surface p-3">
-      {picker.input}
-      <div className="flex items-center gap-3">
-        {photo ? (
-          <PhotoThumb photo={photo} className="size-20 shrink-0 rounded-[6px]" alt={`Photo: ${label}`} />
-        ) : (
-          <div className="flex size-20 shrink-0 items-center justify-center rounded-[6px] border border-dashed border-line-strong bg-soft text-ink-2">
-            <IconCamera />
-          </div>
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold">{label}</p>
-          {busy ? (
-            <p className="mt-1 text-[14px] text-ink-2"><Spinner label="Saving photo…" /></p>
-          ) : photo ? (
-            <div className="mt-1 flex flex-wrap gap-1">
-              <Button variant="ghost" className="-ml-2 px-2" icon={<IconReplace size={18} />} onClick={picker.open} aria-label={`Replace photo: ${label}`}>Replace</Button>
-              <Button variant="ghost" className="px-2" icon={<IconTrash size={18} />} onClick={() => driverActions.removeDraftPhoto(photo.id)} aria-label={`Remove photo: ${label}`}>Remove</Button>
-            </div>
-          ) : (
-            <Button variant="secondary" className="mt-1" icon={<IconPlus size={18} />} onClick={picker.open} aria-label={`Add photo: ${label}`}>Add photo</Button>
-          )}
-        </div>
-      </div>
-      {error && (
-        <Notice tone="error" className="mt-3" action={<Button variant="secondary" onClick={picker.open}>Try again</Button>}>
-          {error}
-        </Notice>
-      )}
-    </li>
-  );
-}
-
 export function PhotosStep() {
   const photos = useDriver((s) => s.draft.photos);
-  const extra = photos.filter((p) => p.view === 'otra');
 
   const next = () => {
     if (photos.length === 0) track('photos_skipped');
@@ -90,13 +38,10 @@ export function PhotosStep() {
       <Notice tone="neutral" className="mb-5">
         Only take photos if it’s safe. Don’t go near traffic to take them: you can ask for help without photos and add them later.
       </Notice>
-      <p className="mb-3 text-[15px] text-ink-2">With these two photos the agent can see what happened. Neither is required.</p>
-      <p className="-mt-1 mb-3 text-[13px] text-ink-2">Only the Solana Mutual team handling your request sees the photos.</p>
-      <ul className="flex flex-col gap-2">
-        {SUGGESTED_VIEWS.map((v) => <Slot key={v} view={v} photo={photos.find((p) => p.view === v)} />)}
-        {extra.map((p) => <Slot key={p.id} view="otra" photo={p} />)}
-        {extra.length < 4 && <Slot key={`new-${extra.length}`} view="otra" />}
-      </ul>
+      {/* The usual uploader: one «Add a photo»; each photo appears as a thumbnail with ✕; then «Add more».
+          Never empty boxes that read as things she has to fill. */}
+      <p className="mb-3 text-[15px] text-ink-2">One photo of the problem is enough, and it’s optional. Only the Solana Mutual team handling your request sees it.</p>
+      <PhotoGrid photos={photos} />
 
       <ActionBar>
         {photos.length > 0 ? (
@@ -107,6 +52,53 @@ export function PhotosStep() {
           <Button variant="primary" size="lg" block onClick={next}>Add them later</Button>
         )}
       </ActionBar>
+    </div>
+  );
+}
+
+const MAX_PHOTOS = 5;
+
+function PhotoGrid({ photos }: { photos: PhotoRef[] }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const picker = usePicker(async (file) => {
+    setBusy(true); setError(undefined);
+    // The first one is the close-up the agent looks at first; the rest are extra.
+    try { await driverActions.addDraftPhoto(file, photos.length === 0 ? 'detalle' : 'otra'); }
+    catch (e) { setError(e instanceof Error ? e.message : 'We couldn’t save the photo.'); }
+    finally { setBusy(false); }
+  });
+  const first = photos.length === 0;
+  return (
+    <div>
+      {picker.input}
+      {first ? (
+        <button type="button" onClick={picker.open} disabled={busy}
+          className="flex min-h-32 w-full flex-col items-center justify-center gap-2 rounded-[12px] border border-dashed border-line-strong bg-surface text-ink hover:bg-hover active:bg-pressed">
+          {busy ? <Spinner label="Saving photo…" /> : <><IconCamera size={28} /><span className="text-[16px] font-semibold">Add a photo</span></>}
+        </button>
+      ) : (
+        <ul className="grid grid-cols-3 gap-2">
+          {photos.map((p, i) => (
+            <li key={p.id} className="relative">
+              <PhotoThumb photo={p} className="aspect-square w-full rounded-[8px] object-cover" alt={`Photo ${i + 1}`} />
+              <button type="button" onClick={() => driverActions.removeDraftPhoto(p.id)} aria-label={`Remove photo ${i + 1}`}
+                className="absolute right-1 top-1 flex size-7 items-center justify-center rounded-full border-2 border-white bg-ink text-white shadow-sm after:absolute after:-inset-2 after:content-['']">
+                <IconX size={14} strokeWidth={2.5} />
+              </button>
+            </li>
+          ))}
+          {photos.length < MAX_PHOTOS && (
+            <li>
+              <button type="button" onClick={picker.open} disabled={busy}
+                className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-[8px] border border-dashed border-line-strong bg-surface text-[14px] font-semibold text-ink hover:bg-hover active:bg-pressed">
+                {busy ? <Spinner label="Saving…" /> : <><IconPlus size={20} />Add more</>}
+              </button>
+            </li>
+          )}
+        </ul>
+      )}
+      {error && <Notice tone="error" className="mt-3" action={<Button variant="secondary" onClick={picker.open}>Try again</Button>}>{error}</Notice>}
     </div>
   );
 }

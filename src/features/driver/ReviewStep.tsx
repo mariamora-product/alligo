@@ -119,7 +119,7 @@ export function ReviewStep() {
 
       <ActionBar>
         {queued && (
-          <Notice tone="info" live="polite" title="No connection. Your request is saved.">
+          <Notice tone="warning" live="polite" title="No connection. Your request is saved.">
             It will send itself as soon as your phone gets a signal back; you don’t need to do anything.
             If it’s urgent and you can call, dial <a className="font-semibold underline" href={`tel:${INSURER_PHONE.replace(/\s/g, '')}`}>{INSURER_PHONE}</a>.
           </Notice>

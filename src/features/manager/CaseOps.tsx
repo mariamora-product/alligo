@@ -6,13 +6,19 @@ import { track } from '../../lib/analytics';
 import { fmtTime } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { repo } from '../../state/cases';
-import { AlertText, Button, Dialog, TextAction, TextField } from '../../ui/primitives';
+import { Button, Option, Options, Dialog, TextAction, TextField } from '../../ui/primitives';
 import { toast } from '../../ui/toast';
+import { IconTimer, IconTruck } from '../../ui/icons';
+import { AGENT_GROUPS, CANCEL_REASONS, REOPEN_WINDOW_MIN, cancellationFacts, type CancelCode } from '../../domain/cancellation';
+import { canReopen } from '../../domain/machine';
 
 /** Tow late or time changed: one field, «new arrival in N min». Prominent only when it's actually late. */
 export function ReviseEta({ c, inline = false }: { c: Case; inline?: boolean }) {
   const now = useNow(15_000);
   const late = isTowLate(c, now);
+  // The provider gave no time: as prominent as a late tow, because the driver is waiting without one.
+  const missing = (c.status === 'assigned' || c.status === 'en_route') && !c.assignment?.eta;
+  const prominent = late || missing;
   const [open, setOpen] = useState(false);
   const [mins, setMins] = useState('');
   const [error, setError] = useState<string>();
@@ -26,25 +32,34 @@ export function ReviseEta({ c, inline = false }: { c: Case; inline?: boolean }) 
     setSaving(false);
     if (!r.ok) return setError(r.error);
     track('eta_revised', { caseId: c.id });
-    toast(`${c.id}: new time sent to ${name}`);
+    toast(`${c.id}: ${missing ? 'arrival time' : 'new time'} sent to ${name}`);
     setOpen(false); setMins('');
   };
 
   const form = (
-    <form onSubmit={save} noValidate className={clsx('flex basis-full flex-wrap items-end gap-x-4 gap-y-2', late ? 'mt-3' : 'my-2')}>
-      <TextField className="w-48" label="New arrival, in minutes" inputMode="numeric" value={mins} error={error}
+    <form onSubmit={save} noValidate className={clsx('flex basis-full flex-wrap items-end gap-x-4 gap-y-2', prominent ? 'mt-3' : 'my-2')}>
+      <TextField className="w-48" label={missing ? 'Arrival, in minutes' : 'New arrival, in minutes'} inputMode="numeric" value={mins} error={error}
         onChange={(e) => { setMins(e.target.value); setError(undefined); }} />
-      <Button type="submit" variant={late ? 'dark' : 'secondary'} loading={saving} className="mb-[1px]">Send new time</Button>
-      {!late && <TextAction className="mb-[1px]" onClick={() => { setOpen(false); setMins(''); setError(undefined); }}>Don’t change</TextAction>}
+      <Button type="submit" variant={prominent ? 'dark' : 'secondary'} loading={saving} className="mb-[1px]">{missing ? 'Send the time' : 'Send new time'}</Button>
+      {!prominent && <TextAction className="mb-[1px]" onClick={() => { setOpen(false); setMins(''); setError(undefined); }}>Don’t change</TextAction>}
     </form>
   );
 
   // Late: a prominent block in the step itself. Otherwise: a quiet text action in the secondary row.
-  if (late !== !inline) return null;
+  if (prominent !== !inline) return null;
+  if (missing) {
+    return (
+      <div className="mt-4 rounded-[var(--radius-ui)] bg-[var(--color-accent-bg)] p-4">
+        <p className="flex items-center gap-2 text-[15px] font-semibold"><IconTimer size={18} className="shrink-0" />No arrival time yet</p>
+        <p className="mt-1 text-[15px]">{c.assignment!.providerName} hasn’t given one. {name} sees “Arrival time to be confirmed”: ask them and send it to her.</p>
+        {form}
+      </div>
+    );
+  }
   if (late) {
     return (
-      <div className="mt-4 rounded-[var(--radius-ui)] bg-[var(--color-alert-bg)] p-4">
-        <p className="text-[15px]"><AlertText>The tow is running late</AlertText></p>
+      <div className="mt-4 rounded-[var(--radius-ui)] bg-[var(--color-accent-bg)] p-4">
+        <p className="flex items-center gap-2 text-[15px] font-semibold"><IconTruck size={18} className="shrink-0" />The tow is running late</p>
         <p className="mt-1 text-[15px]">It was due at {fmtTime(c.assignment!.eta!)}. {name} sees “Running late”: confirm the time with the provider and send it to her.</p>
         {form}
       </div>
@@ -59,7 +74,7 @@ export function NoProvider({ c }: { c: Case }) {
   const name = c.contact.name.split(' ')[0];
   if (c.searching) {
     return (
-      <p className="mt-3 rounded-[var(--radius-ui)] bg-[var(--color-info-bg)] p-3 text-[14px]">
+      <p className="mt-3 rounded-[var(--radius-ui)] bg-[var(--color-accent-bg)] p-3 text-[14px]">
         Looking for a provider since {fmtTime(c.searching.since)}. {name} sees “Still looking for a tow”. When you find one, assign it here.
       </p>
     );
@@ -76,54 +91,68 @@ export function NoProvider({ c }: { c: Case }) {
   );
 }
 
-const REASONS = ['No longer needed (said on the phone)', 'Duplicate request', 'Not covered by the policy'] as const;
-
-/** Stop a request: a reason is required, the driver sees it. */
-export function CancelCase({ c }: { c: Case }) {
+/** Stop a request: a reason is required (the agent knows it), grouped by who decided, and the driver sees it. */
+export function CancelCase({ c, asButton, className }: { c: Case; asButton?: boolean; className?: string }) {
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState('');
+  const [code, setCode] = useState<CancelCode | undefined>();
   const [other, setOther] = useState('');
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
-  const text = reason === 'otro' ? other : reason;
+  const name = c.contact.name.split(' ')[0];
   const confirm = async () => {
-    if (text.trim().length < 2) return setError('Choose a reason or write one.');
+    if (!code) return setError('Choose a reason.');
+    const text = code === 'other' ? other.trim() : CANCEL_REASONS[code].agent;
+    if (text.length < 2) return setError(`Write the reason. ${name} will see it.`);
     setSaving(true);
-    const r = await repo.apply(c.id, { type: 'cancel', reason: text }, 'gestor');
+    const r = await repo.apply(c.id, { type: 'cancel', reason: text, code }, 'gestor');
     setSaving(false);
     if (!r.ok) return setError(r.error);
-    track('request_cancelled', { caseId: c.id });
+    track('request_cancelled', cancellationFacts(c, 'gestor', code));
     toast(`${c.id} cancelled`);
     setOpen(false);
   };
   return (
     <>
-      <TextAction onClick={() => { setOpen(true); setReason(''); setOther(''); setError(undefined); }}>
-        Cancel the service
-      </TextAction>
-      <Dialog open={open} onClose={() => setOpen(false)} title={`Cancel ${c.id}?`}
+      {/* Destructive: red text so it never reads as just another option. */}
+      {asButton
+        ? <TextAction className={clsx('text-[var(--color-danger)]!', className)} onClick={() => { setOpen(true); setCode(undefined); setOther(''); setError(undefined); }}>Cancel the service</TextAction>
+        : <TextAction className="text-[var(--color-danger)]!" onClick={() => { setOpen(true); setCode(undefined); setOther(''); setError(undefined); }}>Cancel the service</TextAction>}
+      <Dialog open={open} onClose={() => setOpen(false)} title={`Are you sure you want to cancel the service for ${c.id}?`}
         footer={<>
-          <Button variant="secondary" onClick={() => setOpen(false)}>Go back</Button>
-          <Button variant="primary" loading={saving} onClick={confirm}>Yes, cancel</Button>
+          <Button variant="secondary" onClick={() => setOpen(false)}>No, keep it</Button>
+          <Button variant="danger" loading={saving} onClick={confirm}>Yes, cancel the service</Button>
         </>}>
-        <p>{c.contact.name.split(' ')[0]} will see that the request is cancelled and why.{c.assignment ? ` Let ${c.assignment.providerName} know so they don’t go.` : ''}</p>
-        <fieldset className="mt-4">
-          <legend className="mb-2 text-[14px] font-semibold">Reason</legend>
-          <div className="flex flex-col gap-2">
-            {[...REASONS, 'otro'].map((r) => (
-              <label key={r} className={clsx(
-                'flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ui)] border px-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo',
-                reason === r ? 'border-indigo bg-soft shadow-[inset_0_0_0_1px_var(--color-indigo)]' : 'border-line-strong bg-surface hover:bg-soft',
-              )}>
-                <input type="radio" name="cancel" checked={reason === r} onChange={() => { setReason(r); setError(undefined); }} className="size-5 accent-[var(--color-indigo)] focus:outline-none" />
-                {r === 'otro' ? 'Other reason' : r}
-              </label>
-            ))}
-          </div>
-          {reason === 'otro' && <TextField className="mt-3" label="Reason" value={other} onChange={(e) => { setOther(e.target.value); setError(undefined); }} />}
-        </fieldset>
+        <p><strong>Help stops now.</strong> {name} will see that the request is cancelled and why.{c.assignment ? ` Let ${c.assignment.providerName} know so they don’t go.` : ''} If it was a mistake, it can be reopened in the next {REOPEN_WINDOW_MIN} minutes.</p>
+        <div className="mt-4" role="group" aria-labelledby="cancel-reason">
+          <p id="cancel-reason" className="mb-1 text-[14px] font-semibold">Reason</p>
+          <Options labelledBy="cancel-reason" className="gap-1.5!">
+            {AGENT_GROUPS.map((g) => [
+              <p key={g.label} className="mb-0.5 mt-2 text-[13px] text-ink-2">{g.label}</p>,
+              ...g.codes.map((r) => <Option key={r} name="cancel" value={r} checked={code === r} onChange={(v) => { setCode(v as CancelCode); setError(undefined); }} compact>{CANCEL_REASONS[r].agent}</Option>),
+            ])}
+            <span className="mt-2" /><Option name="cancel" value="other" checked={code === 'other'} onChange={(v) => { setCode(v as CancelCode); setError(undefined); }} compact>{CANCEL_REASONS.other.agent}</Option>
+          </Options>
+          {code === 'other' && <TextField className="mt-3" label={`Reason ${name} will see`} value={other} onChange={(e) => { setOther(e.target.value); setError(undefined); }} />}
+        </div>
         {error && <p role="alert" className="mt-3 text-[14px] font-medium text-danger">{error}</p>}
       </Dialog>
     </>
+  );
+}
+
+
+/** Cancelled by mistake: the agent can bring it back for a few minutes. */
+export function ReopenCase({ c }: { c: Case }) {
+  const [busy, setBusy] = useState(false);
+  if (!canReopen(c)) return null;
+  return (
+    <TextAction disabled={busy} className="mt-2" onClick={async () => {
+      setBusy(true);
+      const r = await repo.apply(c.id, { type: 'reopen' }, 'gestor');
+      setBusy(false);
+      if (r.ok) { track('request_reopened', { caseId: c.id, by: 'agent' }); toast(`${c.id} reopened`); }
+    }}>
+      Reopen the request
+    </TextAction>
   );
 }

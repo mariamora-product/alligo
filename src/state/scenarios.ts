@@ -138,6 +138,35 @@ export function towRunningLate(): Promise<Case> {
   });
 }
 
+/** The tow left 8 minutes ago and arrives in about 2: on the map it is seen covering the last stretch. */
+export function towAlmostThere(): Promise<Case> {
+  return quietly(async () => {
+    const c = await mariasCase(20, [
+      { type: 'start_review' },
+      { type: 'assign', providerId: 'PR-3', providerName: 'South Recovery', etaMinutes: 10, taxi: true },
+      { type: 'mark_en_route' },
+    ]);
+    const ago = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
+    const shift: Record<string, string> = { assigned: ago(10), en_route: ago(8) };
+    const soon: Case = {
+      ...c,
+      assignment: { ...c.assignment!, assignedAt: ago(10), eta: new Date(Date.now() + 2 * 60_000).toISOString() },
+      timeline: c.timeline.map((e) => (e.to && shift[e.to] ? { ...e, at: shift[e.to] } : e)),
+    };
+    repo.importCase(soon);
+    return soon;
+  });
+}
+
+/** The tow is on its way but the provider gave no arrival time. */
+export function towWithoutEta(): Promise<Case> {
+  return quietly(async () => mariasCase(15, [
+    { type: 'start_review' },
+    { type: 'assign', providerId: 'PR-1', providerName: 'North Madrid Towing', etaMinutes: null, taxi: true },
+    { type: 'mark_en_route' },
+  ]));
+}
+
 /** No provider can take it: the manager has said so and keeps looking. */
 export function noProviderAvailable(): Promise<Case> {
   return quietly(async () => {

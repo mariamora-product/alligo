@@ -7,13 +7,13 @@ import { DemoControls } from './DemoControls';
 /** Header of the insurer's console — a separate product from the driver app. */
 export function ConsoleShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col lg:h-dvh">
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}
         className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:bg-surface focus:p-3">
         Skip to content
       </a>
       <header className="on-dark bg-indigo text-white">
-        <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-4 py-2 md:px-8">
+        <div className="flex items-center gap-4 px-4 py-2 md:px-8">
           <Link to="/console" className="flex min-h-11 items-center" aria-label="allígo, request inbox">
             <img src="./brand/alligo-logo-white.svg" alt="allígo" className="w-[104px]" />
           </Link>
@@ -25,7 +25,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <div id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">{children}</div>
+      <div id="main" tabIndex={-1} className="flex min-h-0 flex-1 flex-col outline-none lg:overflow-y-auto">{children}</div>
     </div>
   );
 }
@@ -55,7 +55,7 @@ function UserMenu() {
           <p className="px-2 pt-1 font-semibold">{CONSOLE_USER.name}</p>
           <p className="px-2 pb-2 text-[13px] text-ink-2">{CONSOLE_USER.email}</p>
           <button onClick={() => { setOpen(false); signOut(); }}
-            className="flex min-h-11 w-full items-center rounded-[6px] px-2 text-left font-medium hover:bg-soft">
+            className="flex min-h-11 w-full items-center rounded-[6px] px-2 text-left font-medium hover:bg-hover active:bg-pressed">
             Sign out
           </button>
         </div>

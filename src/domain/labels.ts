@@ -4,6 +4,10 @@ import type { CanContinue, CaseStatus, IncidentType, PhotoView, Role } from './t
  * All user-facing status language lives here, so both roles describe the same
  * state consistently. `driver` is the exact copy from the brief.
  */
+/**
+ * One vocabulary on both sides: the driver sees the same status names as the agent («In review», «On the way»), so
+ * they match when they talk on the phone. Only «Awaiting your reply» adds who is being waited on.
+ */
 export const STATUS_COPY: Record<CaseStatus, { driver: string; manager: string; next: string; icon: StatusIcon }> = {
   draft: {
     driver: 'Request not sent',
@@ -12,43 +16,43 @@ export const STATUS_COPY: Record<CaseStatus, { driver: string; manager: string; 
     icon: 'draft',
   },
   submitted: {
-    driver: 'Request received',
+    driver: 'Received',
     manager: 'Received',
     next: 'A Solana Mutual agent will review it. You don’t need to keep this screen open.',
     icon: 'inbox',
   },
   reviewing: {
-    driver: 'We’re reviewing your request',
+    driver: 'In review',
     manager: 'In review',
     next: 'If we need anything else, we’ll ask here. Then we’ll tell you what help is coming.',
     icon: 'review',
   },
   needs_information: {
-    driver: 'We need one more detail',
+    driver: 'Awaiting your reply',
     manager: 'Awaiting reply',
     next: 'Answer the agent’s question. As soon as you do, we’ll carry on with your request.',
     icon: 'question',
   },
   assigned: {
-    driver: 'Help assigned',
+    driver: 'Assigned',
     manager: 'Assigned',
     next: 'The provider will confirm when they set off. We’ll let you know here when they’re on the way.',
     icon: 'assigned',
   },
   en_route: {
-    driver: 'Help on the way',
+    driver: 'On the way',
     manager: 'On the way',
     next: 'Stay somewhere safe, off the road, until it arrives.',
     icon: 'truck',
   },
   completed: {
-    driver: 'Service completed',
+    driver: 'Completed',
     manager: 'Completed',
     next: 'The service is over. If you need anything else, contact Solana Mutual.',
     icon: 'done',
   },
   cancelled: {
-    driver: 'Request cancelled',
+    driver: 'Cancelled',
     manager: 'Cancelled',
     next: 'No help will be sent. If you need help again, ask from the home screen.',
     icon: 'cancelled',
@@ -66,9 +70,22 @@ export const INCIDENT_LABEL: Record<IncidentType, string> = {
   otro: 'Other',
 };
 
+/** Where the tow takes the car, in words both sides read the same way. */
+export function destinationLabel(i: { destination?: import('./types').TowDestination; workshop?: string }, make: string) {
+  if (i.destination === 'own') return i.workshop?.trim() ? `Her workshop: ${i.workshop.trim()}` : 'Her usual workshop (ask which)';
+  if (i.destination === 'dealer') return `Nearest ${make} dealer`;
+  if (i.destination === 'later') return 'Not decided: ask her before the tow sets off';
+  return 'Nearest suitable workshop';
+}
+/** Towing only matters when the car can't be driven, or she isn't sure. */
+export const needsTowAnswer = (i: { canContinue: string }) => i.canContinue === 'no' || i.canContinue === 'no_se';
+
+export const VEHICLE_TYPE_LABEL: Record<import('./types').VehicleType, string> = { car: 'Car', van: 'Van', motorbike: 'Motorbike' };
+export const vehicleTypeLabel = (v: { type?: import('./types').VehicleType }) => VEHICLE_TYPE_LABEL[v.type ?? 'car'];
+
 export const CAN_CONTINUE_LABEL: Record<CanContinue, string> = {
-  si: 'Yes, it can be driven',
-  no: 'Can’t be driven',
+  si: 'Could be fixed on the spot',
+  no: 'Needs a tow',
   no_se: 'Not sure',
 };
 

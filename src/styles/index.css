@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /* ── allígo design tokens ─────────────────────────────────────────────────────
-   From the style guide (01/2026): Índigo #22294F is the base (text, structure,
-   dark surfaces); Coral #FF4E45 is the single accent (brand, primary action).
+   From the style guide (01/2026): Índigo #222749 is the base (text, structure,
+   dark surfaces); Coral #ff4848 is the single accent (brand, primary action).
    Neutrals carry everything else. There is deliberately NO status palette:
    status is expressed with text + icon on neutral surfaces. Coral is never the
    only signal of an error. Text on coral uses #14182F (> 4.5:1). */
@@ -10,42 +10,64 @@
   --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "DM Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-indigo: #22294f;
+  --color-indigo: #222749;
   --color-indigo-hover: #2e3666;
   --color-indigo-soft: #e6e8f0;
-  --color-coral: #ff4e45;
-  --color-coral-hover: #ff6a62; /* lighter on hover: keeps dark text at 6.2:1 (darker would drop to 4.6:1) */
-  --color-on-coral: #14182f;
-  /* Alert orange: 112 and urgent notices. Dark ink on it is 8:1. Not the brand coral (actions) nor the error red. */
-  --color-alert: #ff8a00;
-  --color-alert-bg: #fff3e3;
-  --color-alert-bg-hover: #ffe9cc;
-  --color-alert-line: #ffc98a;
-  --color-alert-ink: #9a4600; /* alert words on white: 6.3:1 */
-  --color-danger-bg: #fdeceb; /* error notice fill */
-  --color-danger-bg-hover: #fadad8;
-  --color-info-bg: #eaf0fb;   /* info notice fill */
-  --color-danger: #c4261d; /* error text and borders: 5.9:1 on white (coral is too light for text) */
+  --color-coral: #ff4848;
+  /* Coral is a brand accent only (logo, map pin, «New» marker). Actions are navy in both apps. */
+  /* One system for both apps. Every functional colour below comes from the allígo Color System:
+     soft fill = the brand fill mixed with white, ink = the Color System text colour. */
+  /* Warning (Yellow): «no connection», a tow that is close, things about to be late. */
+  --color-alert: #8a6800;          /* icons on white: 5.4:1 */
+  --color-alert-bg: #fff6d3;
+  --color-alert-bg-hover: #ffefb0;
+  --color-alert-line: #f0d77a;
+  --color-alert-ink: #725500;      /* words: 7.0:1 on white, 6.4:1 on the fill */
+  /* Danger / critical (Coral family, darkened for text): errors, overdue, cancel, 112. */
+  --color-danger: #b42318;         /* text on white 6.6:1; white on it 6.6:1 */
+  --color-danger-hover: #912018;
+  --color-danger-bg: #ffe5e5;
+  --color-danger-bg-hover: #ffd6d6;
+  /* Info (Blue) and success (Teal). */
+  --color-info-bg: #e4eefe;
+  --color-accent-bg: #f0f1f6;       /* neutral grey for a block that needs doing. Not a warning: the text says it */
+  --color-success: #204e47;
+  --color-success-bg: #dceee9;
+  /* Attention indicators use the same two levels. */
+  --color-attn-critical: var(--color-danger);
+  --color-attn-warning: var(--color-alert-ink);
+  --color-attn-neutral: #667085;
+  /* Status tags: allígo Color System text colours on the brand fills, drawn as compact uppercase lozenges (Jira-style) (brand fills stay for brand surfaces). Same tokens in the console and the app.
+     Text on each fill ≥ 5:1. Status = stage, never urgency. */
+  --color-badge-received-bg: #dfe0e5;  --color-badge-received-fg: #494b58;  /* Graphite */
+  --color-badge-review-bg: #e1d2fa;    --color-badge-review-fg: #593394;    /* Violet */
+  --color-badge-assigned-bg: #c4d9fc;  --color-badge-assigned-fg: #244e91;  /* Blue */
+  --color-badge-onway-bg: #afe6f3;     --color-badge-onway-fg: #12576c;     /* Cyan */
+  --color-badge-waiting-bg: #ffeb9e;   --color-badge-waiting-fg: #725500;   /* Yellow */
+  --color-badge-done-bg: #c4e2da;      --color-badge-done-fg: #204e47;      /* Teal */
+  --color-badge-cancelled-bg: #ffc6c6; --color-badge-cancelled-fg: #a32222; /* Coral */
 
   --color-canvas: #fafafa;
   --color-surface: #ffffff;
-  --color-soft: #f0f1f6;
+  --color-soft: #f0f1f6;   /* static: table headers, panels, tracks. Never a hover. */
+  /* Interaction states — one ramp, all tints of the navy so they read as one family.
+     Hover is lighter than the static soft grey, so a hovered row never looks like a header.
+     Text on any of them: ink ≥ 12:1, ink-2 ≥ 4.5:1. */
+  --color-hover: #f5f6f9;           /* pointer over a row, menu item, ghost or outline button */
+  --color-pressed: #eceef4;         /* while pressing */
+  --color-selected: #e9ecf8;        /* the item that is open / chosen / filtering (bluer than hover) */
+  --color-selected-hover: #e6e9f7;  /* pointer over the selected item */
+  --color-accent: #222749;          /* interactive accent = navy: selection bar, checked, focus, active filter */
   --color-line: #d9dce6;
   --color-line-strong: #b9bdcc;
 
-  --color-ink: #22294f;
+  --color-ink: #222749;
   --color-ink-2: #626982;
   --color-ink-3: #7c8299;
 
   --radius-ui: 8px;
 
-  /* Status tags, grouped by what the state means for the manager. Soft fills
-     tuned to sit next to indigo; dark text on each fill passes WCAG AA (≥ 7:1).
-     Always paired with the state's icon and name — never colour alone. */
-  --color-st-new-bg: #ffe1a1;      --color-st-new-fg: #5c3800;      --color-st-new-line: #e9bf62;
-  --color-st-wait-bg: #e9dcfb;     --color-st-wait-fg: #4a2780;     --color-st-wait-line: #c6aaee;
-  --color-st-active-bg: #d8e7ff;   --color-st-active-fg: #163c78;   --color-st-active-line: #a6c4f0;
-  --color-st-done-bg: #d2efde;     --color-st-done-fg: #155034;     --color-st-done-line: #9fd6b6;
+
 
   /* Spacing in the guide: 4 / 8 / 12 / 16 / 24 / 32 — Tailwind's 4px scale
      (1, 2, 3, 4, 6, 8) maps to it exactly. */
@@ -73,6 +95,18 @@
 /* Calm, short transitions; removed entirely with reduced motion. */
 @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .anim-in { animation: fade-in 160ms ease-out both; }
+/* Tow map: the truck glides between the one-second updates. */
+.tow-glide { transition: transform 1s linear; }
+@media (prefers-reduced-motion: reduce) { .tow-glide { transition: none; } }
+/* When map tiles can't load, a drawn town: blocks, streets and a park, in the map's quiet greys. */
+.leaflet-container.tow-map { background: #e8eaf0; }
+.leaflet-container.tow-map.map-drawn { background-color: #eceef2; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Crect width='240' height='240' fill='%23eceef2'/%3E%3Cg fill='%23e1e4ea'%3E%3Crect x='10' y='10' width='70' height='50' rx='3'/%3E%3Crect x='96' y='10' width='54' height='50' rx='3'/%3E%3Crect x='166' y='10' width='64' height='50' rx='3'/%3E%3Crect x='10' y='76' width='70' height='74' rx='3'/%3E%3Crect x='166' y='76' width='64' height='74' rx='3'/%3E%3Crect x='10' y='166' width='38' height='64' rx='3'/%3E%3Crect x='64' y='166' width='86' height='64' rx='3'/%3E%3Crect x='166' y='166' width='64' height='64' rx='3'/%3E%3C/g%3E%3Crect x='96' y='76' width='54' height='74' rx='6' fill='%23d9e8dc'/%3E%3Cg stroke='%23ffffff' stroke-width='6'%3E%3Cpath d='M0 68h240M0 158h240M88 0v240M158 0v240'/%3E%3C/g%3E%3Cg stroke='%23f7f8fa' stroke-width='3'%3E%3Cpath d='M56 158v82M0 4h240'/%3E%3C/g%3E%3C/svg%3E"); background-size: 240px 240px; }
+.map-drawn .leaflet-tile-pane { opacity: 0; }
+@keyframes live-halo { 0% { transform: scale(1); opacity: .35; } 80%, 100% { transform: scale(2.2); opacity: 0; } }
+.live-halo { animation: live-halo 2.2s cubic-bezier(.2,.6,.3,1) infinite; }
+@media (prefers-reduced-motion: reduce) { .live-halo { display: none; } }
+@keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet[open] { animation: sheet-up 200ms cubic-bezier(.2,.8,.2,1) both; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .anim-spin { animation: spin 0.9s linear infinite; }
 
@@ -99,3 +133,7 @@
 }
 /* Fields scrolled into view (keyboard, error focus) keep clear of the action bar. */
 html { scroll-padding-bottom: 96px; }
+
+/* Search fields: no browser clear button (each browser draws its own, Safari's is blue). We add ours. */
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }

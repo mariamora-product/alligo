@@ -7,7 +7,6 @@ import type { Case, CasePatch, DriverUpdate, Result } from './types';
  * Instead she sends a short update. It reaches the manager as a notice and
  * stays in the timeline; the manager decides what to change. Status never moves.
  */
-export const QUICK_UPDATES = ['I’ve moved', 'There are more of us', 'The car starts now'] as const;
 
 export function canSendUpdate(c: Case) {
   return c.status !== 'draft' && !FINAL_STATUSES.includes(c.status);
@@ -104,13 +103,15 @@ export function reviseEta(c: Case, minutes: number, now = new Date()): Result<Ca
   if (!Number.isInteger(minutes) || minutes < 5 || minutes > 240) return { ok: false, error: 'Enter a whole number between 5 and 240.' };
   const at = now.toISOString();
   const eta = new Date(now.getTime() + minutes * 60_000).toISOString();
-  const delayed = !c.assignment!.eta || Date.parse(eta) > Date.parse(c.assignment!.eta);
+  // A first time (the provider hadn't given one) is a confirmation, not a delay.
+  const hadEta = !!c.assignment!.eta;
+  const delayed = hadEta && Date.parse(eta) > Date.parse(c.assignment!.eta!);
   return {
     ok: true,
     value: {
       ...c, updatedAt: at,
       assignment: { ...c.assignment!, eta, delayed: c.assignment!.delayed || delayed },
-      timeline: [...c.timeline, { id: eventId(at), at, role: 'gestor', kind: 'note', text: `New estimated arrival: in ${minutes} min${delayed ? ' (delay)' : ''}` }],
+      timeline: [...c.timeline, { id: eventId(at), at, role: 'gestor', kind: 'note', text: hadEta ? `New estimated arrival: in ${minutes} min${delayed ? ' (delay)' : ''}` : `Arrival time confirmed: in ${minutes} min` }],
     },
   };
 }

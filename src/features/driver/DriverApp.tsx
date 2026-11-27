@@ -12,6 +12,7 @@ import { PhotosStep } from './PhotosStep';
 import { DetailsStep, LocationStep } from './RequestSteps';
 import { ReviewStep } from './ReviewStep';
 import { SafetyCheck } from './SafetyCheck';
+import { DriverAccount } from './DriverAccount';
 
 /** Routes under #/driver. Each screen is keyed by path so focus moves to its heading. */
 export function DriverApp() {
@@ -23,7 +24,10 @@ export function DriverApp() {
       t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement ||
       (t instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit', 'file'].includes(t.type));
     const on = (e: FocusEvent) => { if (isField(e.target)) document.body.classList.add('is-typing'); };
-    const off = (e: FocusEvent) => { if (!isField(e.relatedTarget)) document.body.classList.remove('is-typing'); };
+    // Moving focus from a field to the bar's own button must not move the bar under the pointer mid-click:
+    // keep the layout until focus leaves the bar too.
+    const inBar = (t: EventTarget | null) => t instanceof Element && !!t.closest('.action-bar');
+    const off = (e: FocusEvent) => { if (!isField(e.relatedTarget) && !inBar(e.relatedTarget)) document.body.classList.remove('is-typing'); };
     document.addEventListener('focusin', on);
     document.addEventListener('focusout', off);
     return () => { document.removeEventListener('focusin', on); document.removeEventListener('focusout', off); document.body.classList.remove('is-typing'); };
@@ -58,5 +62,6 @@ export function DriverApp() {
     screen = b === 'details' ? <DetailsStep /> : b === 'photos' ? <PhotosStep /> : b === 'review' ? <ReviewStep /> : <LocationStep />;
   } else if (a === 'case' && b) screen = <CaseTracking id={b} />;
   else if (a === 'privacy' || a === 'terms') screen = <Legal page={a} />;
+  else if (a === 'account') screen = <DriverAccount />;
   return <DriverFrame><div key={path} className="flex flex-1 flex-col">{screen}</div></DriverFrame>;
 }

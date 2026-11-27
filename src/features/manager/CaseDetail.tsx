@@ -1,13 +1,13 @@
 import clsx from 'clsx';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { availableActions, FINAL_STATUSES, MAX_MESSAGE, openClarification } from '../../domain/machine';
-import { CancelCase, NoProvider, ReviseEta } from './CaseOps';
-import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, PHOTO_VIEW_LABEL, ROLE_LABEL } from '../../domain/labels';
+import { CancelCase, NoProvider, ReopenCase, ReviseEta } from './CaseOps';
+import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, PHOTO_VIEW_LABEL, ROLE_LABEL, vehicleTypeLabel } from '../../domain/labels';
 import { PROVIDERS } from '../../domain/seed';
-import { providerEstimate } from '../../domain/providers';
+import { CREW_RELAY_PHONE, PROVIDERS as PROVIDER_LIST, TAXI_COMPANIES, TAXI_RELAY_PHONE, providerEstimate, taxiCompany, taxiPhone, telHref } from '../../domain/providers';
 import { RATING_LABEL } from '../../domain/rating';
 import type { Case, CaseAction, CaseStatus, PhotoRef } from '../../domain/types';
-import { nextStepDeadline } from '../../domain/sla';
+import { isTowLate, nextStepDeadline } from '../../domain/sla';
 import { towStatus } from '../../domain/tow';
 import { TowMap } from '../driver/TowMap';
 import { occupantsLabel, taxiLabel, taxiSuggested } from '../../domain/occupants';
@@ -18,9 +18,10 @@ import { track, type AnalyticsEvent } from '../../lib/analytics';
 import { Link } from '../../lib/router';
 import { fmtAge, fmtDateTime, fmtTime } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
-import { repo, useCase } from '../../state/cases';
-import { IconCar, IconChevronLeft, IconClock, IconEdit, IconHeadset, IconPhone, IconPin, IconTruck } from '../../ui/icons';
-import { AlertText, Button, Dialog, LinkButton, Notice, Select, StatusTag, TextAction, TextArea, TextField, textActionCls } from '../../ui/primitives';
+import { repo, useCase, useCases } from '../../state/cases';
+import { byUrgency } from '../../domain/priority';
+import { IconCar, IconChevronLeft, IconChevronRight, IconClock, IconColumns, IconEdit, IconHeadset, IconPhone, IconPin, IconTruck } from '../../ui/icons';
+import { AttentionIndicator, Button, Dialog, LinkButton, Notice, Select, StatusTag, TextAction, TextArea, TextField, textActionCls } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
 
@@ -52,14 +53,23 @@ function useCaseAction(c: Case) {
   return { pending, error, run, clearError: () => setError(undefined) };
 }
 
-export function CaseDetail({ id, showBack }: { id: string; showBack: boolean }) {
+export function CaseDetail({ id, queueOpen, onToggleQueue }: { id: string; queueOpen?: boolean; onToggleQueue?: () => void }) {
   const c = useCase(id);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { headingRef.current?.focus(); }, [id]);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => { headingRef.current?.focus(); setScrolled(false); }, [id]);
+  // After an action the button that was pressed disappears: move focus to the new next step instead of losing it.
+  const stepKey = c ? `${c.status}:${unseenUpdates(c).length}` : '';
+  const prev = useRef({ id, stepKey });
+  useEffect(() => {
+    const changedHere = prev.current.id === id && prev.current.stepKey !== stepKey;
+    prev.current = { id, stepKey };
+    if (changedHere) (document.getElementById('notice-h') ?? document.getElementById('next-h'))?.focus();
+  }, [id, stepKey]);
 
   if (!c) {
     return (
-      <div>
+      <div className="px-4 py-6 md:px-8">
         <Link to="/console" className="inline-flex min-h-11 items-center gap-1 font-medium"><IconChevronLeft size={18} /> Requests</Link>
         <h1 className="mt-2 text-[24px] font-bold">We can’t find case {id}</h1>
         <p className="mt-1 text-ink-2">Check the ID or go back to the inbox.</p>
@@ -68,28 +78,49 @@ export function CaseDetail({ id, showBack }: { id: string; showBack: boolean }) 
   }
 
   return (
-    <article aria-labelledby="case-h">
-      {showBack && (
-        <Link to="/console" className={clsx(textActionCls, 'mb-1 gap-1')}>
-          <IconChevronLeft size={18} /> Requests
-        </Link>
-      )}
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 id="case-h" ref={headingRef} tabIndex={-1} className="text-[28px] font-bold leading-9 tabular outline-none">{c.id}</h1>
-        <StatusTag status={c.status} />
-        <p className="text-[14px] text-ink-2">
-          {c.vehicle.plate} · {c.incident.type && INCIDENT_LABEL[c.incident.type]} · received {fmtAge(c.submittedAt ?? c.createdAt)}
-        </p>
-      </header>
-
-      <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
-        <div className="flex min-w-0 flex-col gap-4">
-          <UpdatesNotice c={c} />
-          <NextStep c={c} />
+    <article aria-labelledby="case-h" className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      {/* Centre pane: what the case needs now. Scrolls on its own; the case header stays in view. */}
+      <div className="min-w-0 flex-1 scrollbar-thin lg:overflow-y-auto" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}>
+        {/* Frosted header: the case scrolls underneath, blurred, so you keep a sense of where you are.
+            Once scrolled it lifts with a soft shadow. Text on it stays ≥ 4.5:1 (canvas at 72 % + heavy blur). */}
+        <div className={clsx('border-b px-4 pb-4 pt-3 transition-[box-shadow,background-color,border-color] duration-200 md:px-8 lg:sticky lg:top-0 lg:z-10',
+          scrolled
+            ? 'border-line/70 bg-canvas/72 shadow-[0_6px_20px_-8px_rgba(34,39,73,0.22)] backdrop-blur-xl backdrop-saturate-150'
+            : 'border-line bg-canvas')}>
+          <div className="mb-1 flex min-h-11 flex-wrap items-center justify-between gap-x-6">
+            <Link to="/console" className={clsx(textActionCls, 'gap-1 lg:hidden')}>
+              <IconChevronLeft size={18} /> Requests
+            </Link>
+            {onToggleQueue && (
+              <span className="hidden lg:block xl:hidden">
+                <TextAction icon={<IconColumns size={18} />} aria-expanded={queueOpen} onClick={onToggleQueue}>
+                  {queueOpen ? 'Hide requests' : 'Show requests'}
+                </TextAction>
+              </span>
+            )}
+            <span className="hidden xl:block" />
+            <NextCaseLink currentId={c.id} />
+          </div>
+          <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <h1 id="case-h" ref={headingRef} tabIndex={-1} className="text-[28px] font-bold leading-9 tabular outline-none">{c.id}</h1>
+            <StatusTag status={c.status} />
+            <p className="text-[14px] text-ink-2">
+              {vehicleTypeLabel(c.vehicle)} · {c.vehicle.plate} · {c.incident.type && INCIDENT_LABEL[c.incident.type]} · received {fmtAge(c.submittedAt ?? c.createdAt)}
+            </p>
+          </header>
+        </div>
+        <div className="flex flex-col gap-4 px-4 py-5 md:px-8">
+          {/* An unread notice IS the next step: one protagonist, one primary action. */}
+          {unseenUpdates(c).length ? <UpdatesNotice c={c} /> : <NextStep c={c} />}
           <Details c={c} />
         </div>
-        <Timeline c={c} />
       </div>
+
+      {/* Right rail: who to call, who is helping, what happened. Scrolls on its own. */}
+      <aside aria-label="Case context"
+        className="shrink-0 border-t border-line bg-surface px-4 py-5 scrollbar-thin md:px-6 lg:w-[360px] lg:overflow-y-auto lg:border-l lg:border-t-0">
+        <Rail c={c} />
+      </aside>
     </article>
   );
 }
@@ -103,17 +134,20 @@ function UpdatesNotice({ c }: { c: Case }) {
   if (!pending.length) return null;
   const name = c.contact.name.split(' ')[0];
   return (
-    <section aria-label={`Notices from ${name}`} className="flex flex-col gap-2">
+    <section aria-labelledby="notice-h"
+      className={clsx('rounded-[var(--radius-ui)] border border-line bg-surface p-5',
+        pending.some((u) => u.urgent) ? 'shadow-[inset_3px_0_0_var(--color-attn-critical)]' : 'shadow-[inset_3px_0_0_var(--color-indigo)]')}>
+      <h2 id="notice-h" tabIndex={-1} className="text-[20px] font-bold outline-none">Next step</h2>
+      <p className="mt-1 text-ink-2">Read {name}’s {pending.length > 1 ? 'notices' : 'notice'} before anything else.</p>
       {pending.map((u) => (
-        <div key={u.id} role="status"
-          className={clsx('rounded-[var(--radius-ui)] p-4', u.urgent ? 'bg-[var(--color-alert-bg)]' : 'bg-[var(--color-info-bg)]')}>
-          <p className="flex flex-wrap items-center gap-x-2 text-[14px] font-semibold">
-            {u.urgent ? <AlertText>Urgent notice · the tow is on its way</AlertText> : <span>Notice from {name}</span>}
-            <span className="font-normal text-ink-2">{fmtTime(u.at)}</span>
+        <div key={u.id} role="status" className="mt-4">
+          <p className="flex flex-wrap items-center gap-x-2 text-[14px]">
+            {u.urgent ? <AttentionIndicator kind="urgent">Urgent notice from {name}</AttentionIndicator> : <span className="font-semibold">Notice from {name}</span>}
+            <span className="text-ink-2">{fmtTime(u.at)}</span>
           </p>
-          <p className="mt-1 text-[16px]">“{u.text}”</p>
-          <p className="mt-1 text-[13px] text-ink-2">If the location or the people change, edit the details: {name} will see it in her tracking. Let the provider know too if one is assigned.</p>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <p className="mt-1 text-[18px] leading-7">“{u.text}”</p>
+          <p className="mt-1 text-[13px] text-ink-2">Changes you save show up in {name}’s tracking.</p>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <Button variant="dark" loading={busy === u.id} onClick={async () => {
               setBusy(u.id);
               await repo.markUpdateSeen(c.id, u.id);
@@ -157,7 +191,7 @@ function CorrectionDialog({ c, open, updateId, onClose }: { c: Case; open: boole
     <Dialog open={open} onClose={onClose} title={`Edit details of ${c.id}`}
       footer={<>
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
-        <Button variant="primary" loading={saving} onClick={save}>Save changes</Button>
+        <Button variant="dark" loading={saving} onClick={save}>Save changes</Button>
       </>}>
       <div className="flex flex-col gap-4">
         <TextField label="Address or kilometre point" value={address} onChange={(e) => { setAddress(e.target.value); setError(undefined); }} />
@@ -183,35 +217,41 @@ function NextStep({ c }: { c: Case }) {
   const actions = availableActions(c, 'gestor');
   const act = useCaseAction(c);
   const [confirmDone, setConfirmDone] = useState(false);
+  // One primary per card: while the tow is late or has no time, sending the time is the job; completing steps back.
+  const towLate = isTowLate(c, useNow(15_000)) || ((c.status === 'assigned' || c.status === 'en_route') && !c.assignment?.eta);
 
   return (
-    <section aria-labelledby="next-h" className="rounded-[var(--radius-ui)] border-2 border-indigo bg-surface p-5">
-      <h2 id="next-h" className="text-[20px] font-bold">Next step</h2>
+    <section aria-labelledby="next-h" className="rounded-[var(--radius-ui)] border border-line bg-surface p-5 shadow-[inset_3px_0_0_var(--color-indigo)]">
+      <h2 id="next-h" tabIndex={-1} className="text-[20px] font-bold outline-none">{FINAL_STATUSES.includes(c.status) ? 'Case closed' : 'Next step'}</h2>
       {/* No icon: the status tag above already says where the case is. One column, sub-sections hang from the title. */}
       <div>
       <Deadline c={c} />
 
       {c.status === 'submitted' && (
         <>
-          <p className="mt-1 text-[15px]">Nobody has reviewed this request yet. When you start the review, the phone shows “We’re reviewing your request”.</p>
-          <Button variant="primary" className="mt-3" loading={act.pending === 'start_review'}
-            onClick={() => act.run({ type: 'start_review' }, `Review started on ${c.id}`)}>
-            Start review
-          </Button>
+          <p className="mt-1 text-[15px]">Nobody has reviewed this request yet. When you start the review, the driver’s phone shows “In review” too.</p>
+          <div className={ACTION_ROW}>
+            <Button variant="dark" className={ROW_BTN} loading={act.pending === 'start_review'}
+              onClick={() => act.run({ type: 'start_review' }, `Review started on ${c.id}`)}>
+              Start review
+            </Button>
+            <CancelCase c={c} asButton />
+          </div>
         </>
       )}
 
       {c.status === 'reviewing' && (
-        <div className="mt-4 grid gap-6 lg:grid-cols-2 lg:gap-8">
-          <div className="flex flex-col"><AssignForm c={c} act={act} /><NoProvider c={c} /></div>
-          <div className="border-t border-line pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"><ClarifyForm c={c} act={act} /></div>
+        <div className="mt-4 flex max-w-[560px] flex-col">
+          <AssignForm c={c} act={act} />
+          <NoProvider c={c} />
+          <AskDriver c={c} act={act} />
         </div>
       )}
 
       {c.status === 'needs_information' && (
         <div className="mt-1 text-[15px]">
           <p>Waiting for a reply since {fmtTime(openClarification(c)?.requestedAt ?? c.updatedAt)}.</p>
-          <p className="mt-2 rounded-[var(--radius-ui)] bg-soft p-3"><span className="font-semibold">Question sent:</span> {openClarification(c)?.message}</p>
+          <p className="mt-2 rounded-[var(--radius-ui)] bg-[var(--color-accent-bg)] p-3"><span className="font-semibold">Question sent:</span> {openClarification(c)?.message}</p>
           <p className="mt-2 text-ink-2">When she replies, the case goes back to “In review”.</p>
         </div>
       )}
@@ -219,10 +259,13 @@ function NextStep({ c }: { c: Case }) {
       {c.status === 'assigned' && (
         <>
           <p className="mt-1 text-[15px]">{c.assignment?.providerName} has the job. Confirm when the provider has set off.</p>
-          <Button variant="primary" className="mt-3" icon={<IconTruck />} loading={act.pending === 'mark_en_route'}
-            onClick={() => act.run({ type: 'mark_en_route' }, `${c.id}: help on the way`, 'assistance_en_route')}>
-            Mark help as on the way
-          </Button>
+          <div className={ACTION_ROW}>
+            <Button variant={towLate ? "secondary" : "dark"} className={ROW_BTN} icon={<IconTruck />} loading={act.pending === "mark_en_route"}
+              onClick={() => act.run({ type: 'mark_en_route' }, `${c.id}: help on the way`, 'assistance_en_route')}>
+              Mark help as on the way
+            </Button>
+            <CancelCase c={c} asButton />
+          </div>
           <ReviseEta c={c} />
         </>
       )}
@@ -231,34 +274,40 @@ function NextStep({ c }: { c: Case }) {
         <>
           <p className="mt-1 text-[15px]">When the provider confirms the job is done, close the case.</p>
           <ReviseEta c={c} />
-          <Button variant="primary" className="mt-3" onClick={() => setConfirmDone(true)}>Complete the service</Button>
+          <div className={ACTION_ROW}>
+            <Button variant={towLate ? 'secondary' : 'dark'} className={ROW_BTN} onClick={() => setConfirmDone(true)}>Complete the service</Button>
+            <CancelCase c={c} asButton />
+          </div>
           <Dialog open={confirmDone} onClose={() => setConfirmDone(false)} title={`Complete ${c.id}?`}
             footer={
               <>
                 <Button variant="secondary" onClick={() => setConfirmDone(false)}>Cancel</Button>
-                <Button variant="primary" loading={act.pending === 'complete'}
+                <Button variant="dark" loading={act.pending === 'complete'}
                   onClick={async () => { if (await act.run({ type: 'complete' }, `${c.id} completed`, 'case_completed')) setConfirmDone(false); }}>
                   Yes, complete
                 </Button>
               </>
             }>
-            The tracking will show “Service completed” and the case will be closed. This can’t be undone.
+            The driver’s tracking will show “Completed” and the case will be closed. This can’t be undone.
           </Dialog>
         </>
       )}
 
-      {c.status === 'completed' && <p className="mt-1 text-[15px]">Case closed. No further actions.</p>}
+      {c.status === 'completed' && <p className="mt-1 text-[15px]">The service is complete. Nothing else to do here.</p>}
+      {FINAL_STATUSES.includes(c.status) && <NextCaseLink currentId={c.id} prominent />}
       {c.status === 'cancelled' && c.cancellation && (
         <p className="mt-1 text-[15px]">
-          {c.cancellation.by === 'conductor' ? `${c.contact.name.split(' ')[0]} no longer needs help` : 'Cancelled by the agent'}: “{c.cancellation.reason}”.
+          {c.cancellation.by === 'conductor' ? `${c.contact.name.split(' ')[0]} no longer needs help` : c.cancellation.onBehalf ? `Cancelled by the agent at ${c.contact.name.split(' ')[0]}’s request` : 'Cancelled by the agent'}: “{c.cancellation.reason}”.
           {c.cancellation.by === 'conductor' && c.cancellation.afterAssignment && c.assignment && ` Let ${c.assignment.providerName} know so they don’t go.`}
         </p>
       )}
+      {c.status === 'cancelled' && <ReopenCase c={c} />}
       {/* Secondary actions: one quiet row under the primary one, same style and spacing in every status. */}
-      {!FINAL_STATUSES.includes(c.status) && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-6 border-t border-line pt-2">
+      {/* Cancel sits beside the main action when there is one button; with a form (review) or a wait, it stays in this quiet row. */}
+      {['assigned', 'en_route', 'reviewing', 'needs_information'].includes(c.status) && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 border-t border-line pt-2 empty:hidden">
           {(c.status === 'assigned' || c.status === 'en_route') && <ReviseEta c={c} inline />}
-          <CancelCase c={c} />
+          {(c.status === 'reviewing' || c.status === 'needs_information') && <CancelCase c={c} />}
         </div>
       )}
 
@@ -283,7 +332,7 @@ function Deadline({ c }: { c: Case }) {
   const due = fmtTime(new Date(d.dueAt).toISOString());
   return (
     <p className="mt-1 text-[14px] text-ink-2">
-      {late && <AlertText className="mr-2">Overdue ·</AlertText>}
+      {late && <AttentionIndicator kind="overdue" className="mr-2 align-[-2px]">Overdue</AttentionIndicator>}
       {DEADLINE_LABEL[d.step]} by <span className="font-semibold text-ink tabular">{due}</span> · target {d.targetMin} min
     </p>
   );
@@ -295,7 +344,9 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
   const [provider, setProvider] = useState('');
   const taxiHint = taxiSuggested(c);
   const [taxi, setTaxi] = useState(taxiHint.suggested);
+  const [taxiCo, setTaxiCo] = useState(() => taxiCompany(c.id));
   const [eta, setEta] = useState('');
+  const chosen = PROVIDER_LIST.find((x) => x.id === provider);
   const [errors, setErrors] = useState<{ provider?: string; eta?: string }>({});
 
   const submit = async (e: FormEvent) => {
@@ -307,7 +358,7 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
     setErrors(errs);
     if (Object.keys(errs).length) return;
     const p = PROVIDERS.find((x) => x.id === provider)!;
-    await act.run({ type: 'assign', providerId: p.id, providerName: p.name, etaMinutes: mins, taxi }, `${c.id} assigned to ${p.name}${taxi ? ' with a taxi' : ''}`, 'assistance_assigned');
+    await act.run({ type: 'assign', providerId: p.id, providerName: p.name, etaMinutes: mins, taxi, taxiCompany: taxi ? taxiCo : undefined }, `${c.id} assigned to ${p.name}${taxi ? ` with a taxi from ${taxiCo}` : ''}`, 'assistance_assigned');
   };
 
   return (
@@ -321,34 +372,72 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
           const prev = providerEstimate(provider, c.id);
           if (!eta || (prev != null && eta === String(prev))) setEta(id ? String(providerEstimate(id, c.id) ?? '') : '');
           setProvider(id);
+          if (id) setErrors((x) => ({ ...x, provider: undefined }));
         }}
-        hint="Providers in the Solana Mutual assistance network.">
+        hint="Tow companies in the Solana Mutual assistance network.">
         <option value="">Choose a provider</option>
         {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name} · about {providerEstimate(p.id, c.id)} min</option>)}
       </Select>
-      <TextField label="Estimated arrival, in minutes" optional inputMode="numeric" value={eta} onChange={(e) => setEta(e.target.value)}
+      {c.vehicle.type === 'motorbike' && <p className="-mt-1 text-[14px] font-medium">Motorbike: ask for a truck that can carry motorbikes (with wheel chocks).</p>}
+      {c.vehicle.type === 'van' && <p className="-mt-1 text-[14px] font-medium">Van: check its weight with the provider; a light flatbed may not take it.</p>}
+      {/* Assigning is a phone call first: the dispatch confirms they take the job and who goes. */}
+      {chosen && (
+        <p className="-mt-1 text-[14px]">Call {chosen.name} to confirm they take it: <PhoneLink n={chosen.phone} />
+          {c.incident.canContinue !== 'si' && <span className="block text-ink-2">Where to: she agrees it with the tow driver on arrival; nearest suitable workshop by default{c.policy.coverage ? ` (cover up to ${c.policy.coverage.towKm} km)` : ''}.</span>}
+        </p>
+      )}
+      <TextField label="Estimated arrival, in minutes" optional inputMode="numeric" value={eta} onChange={(e) => { setEta(e.target.value); setErrors((x) => ({ ...x, eta: undefined })); }}
         error={errors.eta} hint={provider ? 'This is the provider’s estimate. Change it if they told you otherwise.' : 'Choosing a provider fills in their estimate. If you leave it empty, it shows “To be confirmed”.'} />
       <div>
         {c.policy.coverage && !policyActive(c.policy) && (
           <p className="mb-2 text-[14px] font-medium text-danger">The policy expired on {c.policy.validUntil.split('-').reverse().join('/')}. Confirm cover before assigning.</p>
         )}
-        {taxiHint.suggested && (
-          <p className="mb-2 text-[14px] font-medium">{taxiHint.reason}</p>
-        )}
+        {/* A taxi only when the tow truck's cab can't take everyone (more than 2, or children who need a seat). */}
+        {taxiHint.suggested
+          ? <p className="mb-2 text-[14px] font-medium">{taxiHint.reason}</p>
+          : <p className="mb-1 text-[14px] text-ink-2">{occupantsLabel(c)}: they fit in the tow truck’s cab, so no taxi is needed.</p>}
         <label className="flex min-h-11 cursor-pointer items-center gap-3">
           <input type="checkbox" checked={taxi} onChange={(e) => setTaxi(e.target.checked)} className="size-5 accent-[var(--color-indigo)]" />
-          <span className="text-[15px]">Also send a {taxiLabel(c).replace(/^Taxi/, 'taxi')}</span>
+          <span className="text-[15px]">{taxiHint.suggested ? `Also send a ${taxiLabel(c).replace(/^Taxi/, 'taxi')}` : 'Send a taxi anyway'}</span>
         </label>
+        {taxi && (
+          <div className="ml-8 mt-1 flex flex-col gap-1">
+            <Select label="Taxi company" value={taxiCo} onChange={(e) => setTaxiCo(e.target.value)}>
+              {TAXI_COMPANIES.map((t) => <option key={t.name} value={t.name}>{t.name}</option>)}
+            </Select>
+            <p className="text-[14px]">Book it by phone, with the child seats: <PhoneLink n={taxiPhone(taxiCo)!} /></p>
+          </div>
+        )}
         {c.policy.coverage && taxi && !c.policy.coverage.taxi && (
           <p className="mt-1 text-[14px] text-ink-2">This customer’s policy doesn’t include a taxi: it will be outside the cover.</p>
         )}
       </div>
-      <Button type="submit" variant="primary" className="self-start" loading={act.pending === 'assign'}>Assign provider</Button>
+      <Button type="submit" variant="dark" className="self-start" loading={act.pending === 'assign'}>Assign provider</Button>
     </form>
   );
 }
 
-function ClarifyForm({ c, act }: { c: Case; act: Act }) {
+/** Asking the driver is the exception, not a second form competing with «Assign». */
+function AskDriver({ c, act }: { c: Case; act: Act }) {
+  const [open, setOpen] = useState(false);
+  const name = c.contact.name.split(' ')[0];
+  if (!open) return <TextAction className="mt-1" onClick={() => setOpen(true)}>Missing a detail? Ask {name} a question</TextAction>;
+  return <div className="mt-4 border-t border-line pt-4"><ClarifyForm c={c} act={act} onCancel={() => setOpen(false)} /></div>;
+}
+
+/** The most urgent open case after this one, so the agent doesn't have to go back to the list to choose. */
+function NextCaseLink({ currentId, prominent }: { currentId: string; prominent?: boolean }) {
+  const all = useCases();
+  const next = all.filter((x) => x.id !== currentId && !['draft', 'completed', 'cancelled'].includes(x.status)).sort(byUrgency)[0];
+  if (!next) return prominent ? <p className="mt-3 text-[15px] text-ink-2">No other open cases.</p> : null;
+  return (
+    <Link to={`/console/${next.id}`} className={clsx(textActionCls, 'gap-1', prominent && 'mt-3')}>
+      Next most urgent: <span className="tabular">{next.id}</span> <IconChevronRight size={18} />
+    </Link>
+  );
+}
+
+function ClarifyForm({ c, act, onCancel }: { c: Case; act: Act; onCancel?: () => void }) {
   const [msg, setMsg] = useState('');
   const [error, setError] = useState<string>();
 
@@ -361,7 +450,7 @@ function ClarifyForm({ c, act }: { c: Case; act: Act }) {
 
   return (
     <form onSubmit={submit} noValidate aria-labelledby="clar-h" className="flex flex-col gap-3">
-      <h3 id="clar-h" className="font-sans text-[16px] font-semibold">Missing a detail?</h3>
+      <h3 id="clar-h" className="font-sans text-[16px] font-semibold">Ask {c.contact.name.split(' ')[0]} a question</h3>
       <TextArea label="Question" rows={3} value={msg} counter={MAX_MESSAGE} error={error}
         hint="One specific question. It appears in the tracking on her phone."
         onChange={(e) => { setMsg(e.target.value); if (error) setError(undefined); }} />
@@ -371,14 +460,17 @@ function ClarifyForm({ c, act }: { c: Case; act: Act }) {
           {QUICK_QUESTIONS.map((q) => (
             <li key={q}>
               <button type="button" onClick={() => { setMsg(q); setError(undefined); }}
-                className="min-h-11 rounded-[var(--radius-ui)] border border-line bg-surface px-3 py-1.5 text-left text-[13px] hover:bg-soft">
+                className="min-h-11 rounded-[var(--radius-ui)] border border-line bg-surface px-3 py-1.5 text-left text-[13px] hover:bg-hover active:bg-pressed">
                 {q}
               </button>
             </li>
           ))}
         </ul>
       </div>
-      <Button type="submit" variant="secondary" className="self-start" loading={act.pending === 'request_information'}>Ask the question</Button>
+      <div className="flex flex-wrap items-center gap-x-6">
+        <Button type="submit" variant="secondary" loading={act.pending === 'request_information'}>Ask the question</Button>
+        {onCancel && <TextAction onClick={onCancel}>Don’t ask</TextAction>}
+      </div>
     </form>
   );
 }
@@ -401,11 +493,12 @@ const SOURCE_LABEL = { manual: 'Typed in the request', geolocation: 'Phone GPS p
 
 function Details({ c }: { c: Case }) {
   const [zoom, setZoom] = useState<PhotoRef | null>(null);
+  const now = useNow(c.status === 'en_route' ? 1_000 : 30_000);
+  const tow = towStatus(c, now);
   const [fixing, setFixing] = useState(false);
   return (
     <>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Panel title="Location" aside={canSendUpdate(c) && (
+      <Panel title="Location" aside={canSendUpdate(c) && (
           <TextAction icon={<IconEdit size={18} />} onClick={() => setFixing(true)} aria-label="Edit location">
             Edit
           </TextAction>
@@ -417,22 +510,15 @@ function Details({ c }: { c: Case }) {
             {c.location.coords && ` · ${c.location.coords.lat.toFixed(5)}, ${c.location.coords.lng.toFixed(5)}`}
           </p>
           {c.location.coords && (
-            <TowMap driver={c.location.coords} truck={c.status === 'en_route' ? towStatus(c).truck : undefined} start={towStatus(c).start}
-              className="mt-3 h-48 w-full rounded-[6px] border border-line" label="Map with the driver’s position" />
+            <TowMap driver={c.location.coords} truck={c.status === 'en_route' ? tow.truck : undefined} start={tow.start} route={tow.route} ahead={tow.ahead}
+              className="mt-3 h-56 w-full rounded-[6px] border border-line" label="Map with the driver’s position" />
           )}
-        </Panel>
-        <Panel title="Contact">
-          <p className="font-medium">{c.contact.name}</p>
-          <a href={`tel:${c.contact.phone.replace(/\s/g, '')}`} className="mt-1 inline-flex min-h-11 items-center gap-2 tabular underline underline-offset-2">
-            <IconPhone size={18} /> {c.contact.phone}
-          </a>
-        </Panel>
-      </div>
+      </Panel>
 
       <Panel title="Problem">
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
           <dt className="text-ink-2">Type</dt><dd className="font-medium">{c.incident.type && INCIDENT_LABEL[c.incident.type]}</dd>
-          <dt className="text-ink-2">Can it be driven?</dt><dd className="font-medium">{c.incident.canContinue && CAN_CONTINUE_LABEL[c.incident.canContinue]}</dd>
+          <dt className="text-ink-2">Needs</dt><dd className="font-medium">{c.incident.canContinue && CAN_CONTINUE_LABEL[c.incident.canContinue]}</dd>
           <dt className="text-ink-2">People</dt><dd className="font-medium">{occupantsLabel(c)}</dd>
           <dt className="text-ink-2">Description</dt><dd>{c.incident.description}</dd>
         </dl>
@@ -475,39 +561,75 @@ function Details({ c }: { c: Case }) {
         </Dialog>
       </Panel>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Panel title="Vehicle and policy">
+      <Panel title="Vehicle and policy">
           {c.vehicle.photo && (
             <img src={`./${c.vehicle.photo}`} alt={`${c.vehicle.make} ${c.vehicle.model} ${c.vehicle.color.toLowerCase()}`}
               className="mb-3 aspect-[3/2] w-full max-w-[280px] object-contain" />
           )}
-          <p className="font-medium">{c.vehicle.make} {c.vehicle.model} · {c.vehicle.color} · {c.vehicle.year}</p>
+          <p className="font-medium">{vehicleTypeLabel(c.vehicle)} · {c.vehicle.make} {c.vehicle.model} · {c.vehicle.color} · {c.vehicle.year}</p>
           <p className="tabular">{c.vehicle.plate}</p>
           <p className="mt-1 text-[14px] text-ink-2">{c.policy.insurer} · policy <span className="tabular">{c.policy.number}</span></p>
           {c.policy.coverage && <div className="mt-3 border-t border-line pt-3"><CoverageSummary policy={c.policy} compact /></div>}
         </Panel>
-        <Panel title="Assistance">
-          {c.assignment ? (
-            <>
-              <p className="font-medium">{c.assignment.providerName}</p>
-              {c.assignment.crew && <p className="text-[15px]">{c.assignment.crew.driverName} · {c.assignment.crew.truckType} · <span className="tabular">{c.assignment.crew.truckPlate}</span></p>}
-              <p className="text-[15px]">Estimated arrival: {c.assignment.eta ? fmtTime(c.assignment.eta) : 'To be confirmed'}</p>
-              {c.assignment.taxi && <p className="text-[15px]">{taxiLabel(c)} for the passengers</p>}
-              {c.rating && (
-                <p className="mt-2 border-t border-line pt-2 text-[15px]">
-                  <span className="font-semibold">Rating:</span> {RATING_LABEL[c.rating.score]} ({c.rating.score}/5)
-                  {c.rating.comment && <span className="block text-ink-2">“{c.rating.comment}”</span>}
-                </p>
-              )}
-              <p className="text-[13px] text-ink-2">Assigned {fmtDateTime(c.assignment.assignedAt)}</p>
-            </>
-          ) : (
-            <p className="text-[15px] text-ink-2">Not assigned.</p>
-          )}
-        </Panel>
-      </div>
       <CorrectionDialog c={c} open={fixing} onClose={() => setFixing(false)} />
     </>
+  );
+}
+
+
+/** Right rail: context the agent glances at while acting. Plain sections, no cards. */
+function Rail({ c }: { c: Case }) {
+  const providerPhone = PROVIDER_LIST.find((p) => p.id === c.assignment?.providerId)?.phone;
+  const taxiCo = c.assignment?.taxiCompany ?? taxiCompany(c.id);
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Every value says who or what it is: an agent reads this while on the phone with one of them. */}
+      <section aria-labelledby="contact-h">
+        <h2 id="contact-h" className="text-[16px] font-bold">Driver</h2>
+        <dl className={DL}>
+          <dt className="text-ink-2">Name</dt><dd className="font-medium">{c.contact.name}</dd>
+          <dt className="text-ink-2">Phone</dt><dd><PhoneLink n={c.contact.phone} /></dd>
+        </dl>
+      </section>
+      <section aria-labelledby="assist-h" className="border-t border-line pt-5">
+        <h2 id="assist-h" className="text-[16px] font-bold">Tow</h2>
+        {c.assignment ? (
+          <>
+            <dl className={DL}>
+              <dt className="text-ink-2">Company</dt><dd className="font-medium">{c.assignment.providerName}</dd>
+              {providerPhone && <><dt className="text-ink-2">Dispatch</dt><dd><PhoneLink n={providerPhone} /></dd></>}
+              {c.assignment.crew && <>
+                <dt className="text-ink-2">Tow driver</dt><dd>{c.assignment.crew.driverName}</dd>
+                <dt className="text-ink-2">Their phone</dt><dd><PhoneLink n={CREW_RELAY_PHONE} /></dd>
+                <dt className="text-ink-2">Truck</dt><dd>{c.assignment.crew.truckType} · <span className="tabular whitespace-nowrap">{c.assignment.crew.truckPlate}</span></dd>
+              </>}
+              <dt className="text-ink-2">Arrival</dt><dd className="tabular">{c.assignment.eta ? `Around ${fmtTime(c.assignment.eta)}` : 'To be confirmed'}</dd>
+            </dl>
+            {c.assignment.taxi && (
+              <section aria-labelledby="taxi-h" className="mt-4">
+                <h3 id="taxi-h" className="text-[15px] font-bold">Taxi</h3>
+                <dl className={DL}>
+                  <dt className="text-ink-2">Company</dt><dd className="font-medium">{taxiCo}</dd>
+                  {taxiPhone(taxiCo) && <><dt className="text-ink-2">Bookings</dt><dd><PhoneLink n={taxiPhone(taxiCo)!} /></dd></>}
+                  <dt className="text-ink-2">Driver’s phone</dt><dd><PhoneLink n={TAXI_RELAY_PHONE} /></dd>
+                  <dt className="text-ink-2">Passengers</dt><dd>{occupantsLabel(c)}</dd>
+                </dl>
+              </section>
+            )}
+            {c.rating && (
+              <p className="mt-3 border-t border-line pt-2 text-[15px]">
+                <span className="font-semibold">Rating:</span> {RATING_LABEL[c.rating.score]} ({c.rating.score}/5)
+                {c.rating.comment && <span className="block text-ink-2">“{c.rating.comment}”</span>}
+              </p>
+            )}
+            <p className="mt-2 text-[13px] text-ink-2">Assigned {fmtDateTime(c.assignment.assignedAt)}</p>
+          </>
+        ) : (
+          <p className="mt-1 text-[15px] text-ink-2">Not assigned yet.</p>
+        )}
+      </section>
+      <div className="border-t border-line pt-5"><Timeline c={c} /></div>
+    </div>
   );
 }
 
@@ -521,8 +643,8 @@ function Timeline({ c }: { c: Case }) {
   useNow(); // keep relative labels fresh
   const events = [...c.timeline].reverse();
   return (
-    <section aria-labelledby="tl-h" className="self-start rounded-[var(--radius-ui)] border border-line bg-surface p-5 xl:sticky xl:top-4">
-      <h2 id="tl-h" className="text-[18px] font-bold">Timeline</h2>
+    <section aria-labelledby="tl-h">
+      <h2 id="tl-h" className="text-[16px] font-bold">Timeline</h2>
       <p className="text-[13px] text-ink-2">Who changed what and when. Newest first.</p>
       {/* Each entry carries who did it: an avatar (same icons as the start screen) plus the name or role,
           so driver and agent read apart at a glance. Colour is never the only cue. */}
@@ -543,4 +665,14 @@ function Timeline({ c }: { c: Case }) {
       </ol>
     </section>
   );
+}
+
+/** Next step: the main action, then «Cancel the service» as red text beside it (never a second button). */
+const ACTION_ROW = 'mt-3 flex flex-wrap items-center gap-x-6 gap-y-2';
+const ROW_BTN = '';
+
+const DL = 'mt-2 grid grid-cols-[104px_1fr] gap-x-3 gap-y-1.5 text-[15px] leading-6';
+/** Masked relay numbers: the agent calls through the insurer's line, as the driver does. */
+function PhoneLink({ n }: { n: string }) {
+  return <a href={telHref(n)} className="tabular underline underline-offset-2"><IconPhone size={16} className="mr-1.5 inline-block align-[-2px]" />{n}</a>;
 }

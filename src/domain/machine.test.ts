@@ -158,7 +158,10 @@ describe('tow tracking', () => {
     expect(half.phase).toBe('en_route');
     expect(half.progress).toBeCloseTo(0.5, 2);
     expect(half.minutesLeft).toBe(Math.ceil((eta - left) / 2 / 60_000));
-    expect(half.kmLeft!).toBeCloseTo(distanceKm(half.start!, half.driver!) / 2, 1);
+    // Halfway along the road (which bends), so half of the road's length is left.
+    const roadKm = half.route!.slice(1).reduce((s, p, i) => s + distanceKm(half.route![i], p), 0);
+    expect(half.kmLeft!).toBeCloseTo(roadKm / 2, 1);
+    expect(roadKm).toBeGreaterThan(distanceKm(half.start!, half.driver!));
     expect(towStatus(enRoute, eta + 1000).phase).toBe('arriving');
   });
 });
@@ -276,6 +279,45 @@ describe('when things go wrong', () => {
     expect(applyAction(sent, { type: 'cancel', reason: ' ' }, 'gestor', T0).ok).toBe(false);
     expect(applyAction(sent, { type: 'withdraw', reason: 'x y' }, 'gestor', T0).ok).toBe(false);
     if (w.ok) expect(applyAction(w.value, { type: 'cancel', reason: 'Duplicada' }, 'gestor', T0).ok).toBe(false);
+  });
+
+  it('records the reason code and the status it was cancelled from', () => {
+    const sent = run(draft(), [[{ type: 'submit' }, 'conductor']]);
+    const w = applyAction(sent, { type: 'withdraw', reason: 'It’s taking too long', code: 'too_long' }, 'conductor', T0);
+    expect(w.ok && w.value.cancellation?.code).toBe('too_long');
+    expect(w.ok && w.value.cancellation?.fromStatus).toBe('submitted');
+  });
+
+  it('an agent cancelling with one of the driver’s reasons is recorded as done at her request', () => {
+    const sent = run(draft(), [[{ type: 'submit' }, 'conductor']]);
+    const asked = applyAction(sent, { type: 'cancel', reason: 'The car works again', code: 'works_again' }, 'gestor', T0);
+    expect(asked.ok && asked.value.cancellation?.onBehalf).toBe(true);
+    expect(asked.ok && asked.value.timeline.at(-1)?.text).toMatch(/at .+’s request/);
+    const insurer = applyAction(sent, { type: 'cancel', reason: 'Not covered by the policy', code: 'not_covered' }, 'gestor', T0);
+    expect(insurer.ok && insurer.value.cancellation?.onBehalf).toBeUndefined();
+  });
+
+  it('a cancelled request can be reopened by either side for 10 minutes, then it stays closed', () => {
+    const sent = run(draft(), [[{ type: 'submit' }, 'conductor']]);
+    const w = applyAction(sent, { type: 'withdraw', reason: 'I sent it by mistake', code: 'by_mistake' }, 'conductor', T0);
+    if (!w.ok) throw new Error(w.error);
+    // Never reviewed: it goes back to the queue as new.
+    const back = applyAction(w.value, { type: 'reopen' }, 'conductor', later(5));
+    expect(back.ok && back.value.status).toBe('submitted');
+    expect(back.ok && back.value.cancellation).toBeUndefined();
+    expect(applyAction(w.value, { type: 'reopen' }, 'gestor', later(9)).ok).toBe(true);
+    expect(applyAction(w.value, { type: 'reopen' }, 'conductor', later(11)).ok).toBe(false);
+  });
+
+  it('reopening after a tow was assigned returns to review and asks to assign again', () => {
+    const assigned = run(draft(), [[{ type: 'submit' }, 'conductor'], [{ type: 'start_review' }, 'gestor'], [assign, 'gestor']]);
+    const at = later(10);
+    const x = applyAction(assigned, { type: 'cancel', reason: 'Sent by mistake', code: 'by_mistake' }, 'gestor', at);
+    if (!x.ok) throw new Error(x.error);
+    const back = applyAction(x.value, { type: 'reopen' }, 'gestor', new Date(at.getTime() + 2 * 60_000));
+    expect(back.ok && back.value.status).toBe('reviewing');
+    expect(back.ok && back.value.assignment).toBeUndefined();
+    expect(back.ok && back.value.timeline.at(-1)?.text).toMatch(/assign a provider again/);
   });
 
   it('a late tow is flagged after a short grace and a new arrival time marks it as delayed', async () => {

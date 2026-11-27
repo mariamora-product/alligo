@@ -85,6 +85,7 @@ export function useCaseUpdates() {
       let body: string | null = null;
       if (old.status !== c.status) body = message(c);
       else if (c.searching && !old.searching) body = 'Still looking for a tow. We’ll let you know as soon as we have one.';
+      else if (c.assignment?.eta && !old.eta && old.status === c.status) body = `Arrival time confirmed: your tow arrives around ${fmtTime(c.assignment.eta)}.`;
       else if (c.assignment?.eta && old.eta && c.assignment.eta !== old.eta && c.assignment.delayed) {
         body = `Your tow is running late: new arrival around ${fmtTime(c.assignment.eta)}.`;
       }

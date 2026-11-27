@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { navigate } from '../lib/router';
 import { resetDemo } from '../state/reset';
 import { demoStore, useDemo } from '../state/demo';
-import { driverWithdraws, incidentInProgress, incomingRequest, noProviderAvailable, requestWithoutPhotos, towRunningLate, urgentNotice } from '../state/scenarios';
+import { driverWithdraws, incidentInProgress, incomingRequest, noProviderAvailable, requestWithoutPhotos, towAlmostThere, towRunningLate, towWithoutEta, urgentNotice } from '../state/scenarios';
 import { IconChevronRight, IconColumns, IconFlask, IconHome, IconReset, IconX } from '../ui/icons';
 import { Button, Spinner } from '../ui/primitives';
 import { toast } from '../ui/toast';
@@ -62,7 +62,7 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
         aria-label={armed ? 'Scenarios (failure armed)' : 'Scenarios'}
         className={clsx(
           'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-dashed px-2.5 text-[14px] font-medium',
-          tone === 'dark' ? 'border-white/50 text-white hover:bg-white/10' : 'border-line-strong text-ink-2 hover:bg-soft',
+          tone === 'dark' ? 'border-white/50 text-white hover:bg-white/10' : 'border-line-strong text-ink-2 hover:bg-hover active:bg-pressed',
         )}>
         <IconFlask size={18} />
         <span className={clsx(tone === 'light' && 'sr-only', 'max-md:sr-only')}>Scenarios</span>
@@ -76,7 +76,7 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
               <p className="text-[17px] font-semibold">Scenarios</p>
               <p className="text-[13px] text-ink-2">Shortcuts to try specific situations without going through the whole flow.</p>
             </div>
-            <button aria-label="Close scenarios" onClick={close} className="-mr-2 -mt-2 flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-ui)] hover:bg-soft">
+            <button aria-label="Close scenarios" onClick={close} className="-mr-2 -mt-2 flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-ui)] hover:bg-hover active:bg-pressed">
               <IconX size={18} />
             </button>
           </div>
@@ -109,6 +109,10 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
                 if (surface === 'console') navigate(`/console/${c.id}`);
                 else openDriver(surface, `/driver/case/${c.id}`, goFrame);
               })} />
+            <ActionRow title="The tow is almost there" hint="On its way, arriving in about 2 min: watch it move on the map."
+              busy={busy === 'soon'} onClick={() => run('soon', async () => { const c = await towAlmostThere(); close(); show(c.id); })} />
+            <ActionRow title="No arrival time yet" hint="The tow is on its way but the provider gave no time."
+              busy={busy === 'noeta'} onClick={() => run('noeta', async () => { const c = await towWithoutEta(); close(); show(c.id); })} />
             <ActionRow title="The tow is running late" hint="It was due 6 min ago and hasn’t arrived."
               busy={busy === 'late'} onClick={() => run('late', async () => { const c = await towRunningLate(); close(); show(c.id); })} />
             <ActionRow title="No tow available" hint="No provider can go right now: still looking."
@@ -140,11 +144,11 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
 
           <div className="mt-4 flex flex-col">
             {surface !== 'split' && (
-              <a href="./index.html#/split" className="hidden min-h-11 items-center gap-3 rounded-[var(--radius-ui)] px-2 text-[15px] font-medium hover:bg-soft lg:flex">
+              <a href="./index.html#/split" className="hidden min-h-11 items-center gap-3 rounded-[var(--radius-ui)] px-2 text-[15px] font-medium hover:bg-hover active:bg-pressed lg:flex">
                 <IconColumns size={18} className="shrink-0" /> See driver and agent side by side
               </a>
             )}
-            <a href="./index.html#/" className="flex min-h-11 items-center gap-3 rounded-[var(--radius-ui)] px-2 text-[15px] font-medium hover:bg-soft">
+            <a href="./index.html#/" className="flex min-h-11 items-center gap-3 rounded-[var(--radius-ui)] px-2 text-[15px] font-medium hover:bg-hover active:bg-pressed">
               <IconHome size={18} className="shrink-0" /> Back to choosing driver or agent
             </a>
             {confirmReset ? (
@@ -162,7 +166,7 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
                 </div>
               </div>
             ) : (
-              <button onClick={() => setConfirmReset(true)} className="flex min-h-11 items-center gap-3 rounded-[var(--radius-ui)] px-2 text-left text-[15px] font-medium hover:bg-soft">
+              <button onClick={() => setConfirmReset(true)} className="flex min-h-11 items-center gap-3 rounded-[var(--radius-ui)] px-2 text-left text-[15px] font-medium hover:bg-hover active:bg-pressed">
                 <IconReset size={18} className="shrink-0" /> Reset data
               </button>
             )}
@@ -187,7 +191,7 @@ function ActionRow({ title, hint, onClick, busy }: { title: string; hint: string
   return (
     <li>
       <button onClick={onClick} disabled={busy} aria-busy={busy || undefined}
-        className="flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-soft disabled:opacity-70">
+        className="flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-hover active:bg-pressed disabled:opacity-70">
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-medium leading-5">{title}</span>
           <span className="block text-[13px] leading-[18px] text-ink-2">{hint}</span>
@@ -201,7 +205,7 @@ function ActionRow({ title, hint, onClick, busy }: { title: string; hint: string
 function SwitchRow({ checked, onChange, title, hint }: { checked: boolean; onChange: (v: boolean) => void; title: string; hint: string }) {
   return (
     <li>
-      <label className="flex min-h-14 cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-indigo">
+      <label className="flex min-h-14 cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-hover active:bg-pressed has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-indigo">
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-medium leading-5">{title}</span>
           <span className="block text-[13px] leading-[18px] text-ink-2">{hint}</span>

@@ -19,6 +19,11 @@ export function DriverFrame({ children }: { children: ReactNode }) {
         </Link>
         <span className="ml-auto text-[14px] text-white/85">Solana Mutual</span>
         {!IS_EMBED && <DemoControls surface="driver" tone="dark" />}
+        {/* Her account: details and every past request. Kept off the home, which is for asking for help. */}
+        <Link to="/driver/account" aria-label="MM, your account and past requests"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10">
+          <span className="flex size-9 items-center justify-center rounded-full bg-white text-[14px] font-semibold text-indigo">MM</span>
+        </Link>
       </header>
       <OfflineBar />
       <main className="flex flex-1 flex-col px-4 pb-8 pt-5 has-[.action-bar]:pb-0">{children}</main>

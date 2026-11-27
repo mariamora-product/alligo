@@ -23,9 +23,13 @@ it looked like a presentation, not a product.
   the other exists, apart from the shared case.
 - The driver does not sign in: the link from her insurer identifies her, and a password would be a barrier in an emergency.
 - Opening the link with nothing in progress starts on the first question ("moment zero").
-- The agent signs in with a work account (simulated sign-in screen, details pre-filled).
-- The project's first screen only asks "What would you like to see?": driver or agent, plus a link to see
-  both at once. It is the portfolio's front door, not part of either app.
+- The console opens already signed in as Javier, the agent. An earlier version had a sign-in screen with the
+  details pre-filled; it was removed because it added a click and showed nothing a reviewer needed. It still
+  appears after "Sign out", so the product reads as one that has accounts.
+- The project's first screen only asks "What would you like to see?": two white cards on navy ("María, driver"
+  and "Javier, agent") with one line each of the same length, so neither card is taller, plus an outlined
+  "See both side by side" button. The agent card carries a grey "Best on a computer" tag. Hovering a card lifts it
+  4 px and tints it the soft navy. It is the portfolio's front door, not part of either app.
 - The interface never says "demo" or "simulated": that is explained in this document and the README, as in SRC.
 **Cost.** The brief asked for a visible role switcher and for the app to be identified as a demo. That is
 covered by the first screen, the "Scenarios" button and the documentation, in exchange for an interface that
@@ -51,6 +55,11 @@ and the screen states that the question is not a diagnosis or a guarantee of saf
 - A failed photo upload never changes the case status.
 - The copy warns people not to approach traffic to take photos.
 - There is no AI diagnosing damage, estimating costs or deciding cover.
+- **A photo that isn't of the car** is accepted: nothing checks what it shows, on purpose (no automatic judgement,
+  and a wrong rejection would block someone on the road). The agent sees it and ignores it. The driver can remove
+  any of her own photos while the case is open, with the ✕ on the thumbnail and a confirmation ("The agent may
+  already have seen it"); the removal is in the timeline. In production, a basic check (file type, size,
+  duplicates) would be enough; recognising cars would be a decision for the insurer, not a default.
 
 ### 5. Fictional data
 A single insurer, "Solana Mutual", with a preloaded policy and vehicle. Providers, crews, cover and times are
@@ -68,13 +77,13 @@ it and what it requires. The interface asks `availableActions()` what to show. E
 | Status | Copy for the driver | Triggered by |
 |---|---|---|
 | draft | Request not sent | — |
-| submitted | Request received | Driver sends |
-| reviewing | We're reviewing your request | Agent starts review / driver answers |
-| needs_information | We need one more detail | Agent asks a question |
-| assigned | Help assigned | Agent assigns a provider |
-| en_route | Help on the way | Agent confirms departure |
-| completed | Assistance completed | Agent completes (with confirmation) |
-| cancelled | Request cancelled | Driver or agent cancels, with a reason (see 12r) |
+| submitted | Received | Driver sends |
+| reviewing | In review | Agent starts review / driver answers |
+| needs_information | Awaiting your reply | Agent asks a question |
+| assigned | Assigned | Agent assigns a provider |
+| en_route | On the way | Agent confirms departure |
+| completed | Completed | Agent completes (with confirmation) |
+| cancelled | Cancelled | Driver or agent cancels, with a reason (see 12r) |
 
 **Rules that hold and are tested:**
 - A draft cannot be completed and statuses cannot be skipped.
@@ -148,6 +157,18 @@ marks it "en route" and moves in a straight line until it arrives at the estimat
 A real integration would replace that calculation with the provider's GPS. Without the driver's coordinates
 (address typed by hand), the countdown and time are shown without a map.
 
+**Update: a road, movement and a map that never looks broken.** The truck follows a road with two bends (not a
+straight line) and is re-placed every second with a short glide, so it is seen moving; the road ahead is dashed.
+When map tiles can't load (offline, or the claude.ai viewer, which blocks remote images), a drawn town of blocks,
+streets and a park replaces the grey box. The "The tow is almost there" scenario starts a tow two minutes away, to
+watch it arrive.
+
+**No arrival time.** When the provider gives none, the driver reads "Solana Mutual is confirming the arrival time
+with the tow. You'll see it here." (no countdown, no distance); when the agent adds it she is notified ("Arrival
+time confirmed: around 21:10"), and it is recorded as a confirmation, not a delay. In the console the step shows
+"No arrival time yet" with the field to send it (as prominent as a late tow; the other buttons step back so there
+is one primary), and the inbox flags "No arrival time". Scenario: "No arrival time yet".
+
 ### 12d. People in the car and a taxi
 The request asks how many people are travelling (a − / + stepper, no typing) and, if more than one, whether
 children are travelling. If there are children, or more people than fit in the tow truck's cab (2), the
@@ -155,8 +176,8 @@ console suggests sending a taxi too and explains why. The agent decides, and the
 coming. Cab capacity is an assumption to validate with providers (`src/domain/occupants.ts`).
 
 ### 12e. Who is coming: driver, truck and plate
-As in ride-hailing apps, assignment shows the tow driver ("Sergio M."), the truck type and its plate, with a
-"Call" button. Calls go through a relay line (masked number), so the tow driver's phone is never exposed.
+As in ride-hailing apps, assignment shows the tow driver ("Sergio M."), the truck type and its plate (see 17i-c0:
+no call button now; they call her). Calls go through a relay line (masked number), so the tow driver's phone is never exposed.
 Each provider's crews are fictional (`src/domain/providers.ts`).
 
 ### 12f. No signal on the road
@@ -174,7 +195,7 @@ a time: on a phone, several stacked ones cover the screen.
 - Short privacy notes where sensitive data is requested (location and photos), plus Privacy and Terms of
   service pages with illustrative content.
 - Installable on the phone: manifest, icon with the "ll" symbol, theme colour and safe-area margins for iPhone.
-- The top bar is indigo with the white logo, the same as the console on every screen size, so both products read as one brand. The "No connection" bar below it uses the light orange alert tone so it doesn't merge with the header.
+- The top bar is navy with the white logo, the same as the console on every screen size, so both products read as one brand. The "No connection" bar below it uses the light yellow warning tone so it doesn't merge with the header.
 - The console shows the location on a map, with the tow when it is en route.
 
 ### 12i. The insurer's phone always at hand, but discreet
@@ -209,6 +230,23 @@ and "Call"; if the tow is already on its way, it arrives as urgent. The driver s
 insurer it adds no new load: it is the same channel it already handles by phone, but written and kept in the
 timeline.
 
+**Update: a bottom sheet.** The notice used to open inline, pushing the tracking down. It now rises as a bottom
+sheet on phones (a centred dialog on a computer): "Tell the agent what's changed", one line on what happens next
+(urgent if the tow is on its way), "Start with a suggestion (optional)" with the three shortcuts as chips that only
+start the sentence, "Your message" with an example, and one full-width "Send to the agent". Closing is the ✕, Escape
+or tapping outside. The label makes clear the chips are suggestions, not categories to choose from.
+
+**Taxi only when needed.** The tow truck's cab takes two passengers. With two people or fewer and no children,
+the assignment form says so ("they fit in the tow truck's cab, so no taxi is needed") and the option becomes
+"Send a taxi anyway". With more people, or children who need a seat, it is suggested with the reason.
+
+**Update: two short steps instead of chips.** The sheet first asks "What has changed?" with one row per part
+she can change (Location, People, Problem, Phone, Something else), each with an icon and a one-line hint, and
+"Add a photo" apart, which goes straight to the camera because photos are hers to change. Tapping a row asks one
+specific question ("Where is the car now?") with "Send to the agent". The topic travels with the message
+("Location: …"), so the agent knows what to update. "Change" on a row of "What you sent" opens the sheet on that
+step directly. Chips plus a free text box mixed a choice and a form on one screen.
+
 ### 12m. No "we have our own child seats"
 The question was removed: one decision fewer at a stressful moment. The taxi always comes with as many seats
 as children indicated; if the family has their own, it does no harm. The model keeps the field in case the
@@ -220,16 +258,21 @@ landmark, people and children needing a seat. Only real changes are saved; if th
 GPS coordinates are dropped so the map does not point where the car no longer is, and the location becomes
 "Edited by the agent". The notice is resolved and the driver reads "Seen by the agent at 23:37 · location
 updated". A correction never changes the case status.
+**Why the agent edits and the driver does not (see 12l).** The location is what the tow drives to. One person
+owns the details the provider receives, and every change is in the timeline with who made it. The driver's
+side of a correction arrives as a notice or a phone call; the agent turns it into data. Editing stays open
+for the whole open case, not only when there is an unread notice, because most corrections arrive by phone.
 
 ### 12o. Each provider's estimate
 The dropdown shows each provider's estimate ("North Madrid Towing · about 25 min") and, when one is chosen,
 fills in the estimated arrival. The agent can change it or clear it ("To be confirmed"). In production it
 would come from the provider's API; here it is a stable estimate per case.
 
-### 12p. Rating in two questions
-On completion, the driver first sees "How did it go?": 1 to 5 and an optional comment. Once only; the agent
-sees it in the Assistance panel and the timeline. It is the quality signal the insurer cares about most, and
-it closes the journey.
+### 12p. Rating in two questions, by email
+On completion, Solana Mutual emails two questions (1 to 5 and an optional comment): nobody opens a roadside app
+again just to rate it. If she is already on the tracking screen when the service closes, "Answer here instead"
+opens the same two questions. Once only; the agent sees the rating in the rail and the timeline. (No email is sent
+in this prototype.)
 
 ### 12q. Expired policy: warn, never block
 If María's policy has expired, the app says so on opening ("Your policy expired on 31/10/2026") with a button
@@ -247,11 +290,113 @@ Three situations a real product has to communicate well:
 - **No tow available.** The agent flags it with a link and María moves to "Still looking for a tow", with
   what to do meanwhile and 112 at hand, instead of silence. It is not a new status: it stays "reviewing" and
   assigning resolves it.
-- **No longer needs help.** A new final status, "Cancelled", reachable from both sides with a reason (one tap
-  for María). If the tow was already assigned, María is told we will let them know and the agent is reminded
-  to inform the provider. A cancelled case cannot be reopened or rated.
+- **No longer needs help.** A final status, "Cancelled", reachable from both sides with a reason (see 12s).
+  If the tow was already assigned, María is told we will let them know and the agent is reminded to inform the
+  provider. A cancelled case cannot be rated, but either side can reopen it in the first 10 minutes.
 
 All three can be triggered from "Scenarios".
+
+### 12s. Cancellation reasons
+**Context.** The first list was long and mixed who was deciding. Looking at why roadside requests are usually
+stopped (the car starts again, someone else helps, the wait is too long, sent by mistake, duplicates, no cover,
+the car is gone when the tow arrives, no provider), most reasons belong to the driver and a few only the
+insurer or the tow can know.
+**Decision.**
+- One shared list (`src/domain/cancellation.ts`), so both apps produce data that can be compared.
+- The driver sees five answers she can tap without reading: "My car works again", "Someone else is helping me",
+  "It's taking too long", "I sent it by mistake" and "Another reason". The reason is optional: stopping help is
+  never slowed down by a form.
+- The agent sees the same four, grouped as "The driver says", plus "Solana Mutual" (sent twice, not covered) and
+  "The tow couldn't do it" (car gone on arrival, no provider), and "Other reason".
+- **The tow is close.** If María picks "It's taking too long" while a tow is on its way, a yellow block with the
+  truck icon appears right under that answer: "Your tow is N min away", and that if she cancels they turn back and
+  a new tow could take longer. It informs without blocking: the decision is still hers.
+- **Reopen for 10 minutes.** A cancellation by mistake is easy to undo, from either side, without starting again.
+  A case never reviewed goes back to the queue as new; otherwise to review, and the tow must be assigned again.
+- **On the driver's behalf.** An agent can cancel, mostly because the driver phones to say she no longer needs
+  help. When the agent picks one of the driver's reasons, the record reads "Cancelled by the agent at María's
+  request" and María sees "Cancelled at your request", not "Solana Mutual cancelled it". If it is ever disputed,
+  it is clear who decided. It does not say "by phone": the request may also come as a notice.
+**Cost.** Grouping by who decides is an assumption; real cancellation data would show which reasons matter.
+
+### 12t. The request in progress, highlighted without shouting
+On the driver home, the open request is the only dark surface: a navy card (like the header) with white text,
+replacing a white card with a thick border. In order: "Your request" and the reference in a chip (AG-0141: it is
+what the insurer asks for on the phone), the status, a four-segment progress line in coral (the brand accent,
+here as a graphic, five steps as in the tracking) and "Step 2 of 5 · sent 3 min ago". When the agent is waiting for an answer, that line
+says so in bold instead. The chevron sits centred on the right; the whole card is the link.
+
+### 12w. One request at a time; history behind the avatar
+A driver can have **one open request**: while it is open, the home has no "Ask for help" button and the request
+card is the action, always a single card. A second breakdown during the first is a phone call to the insurer. Past requests are not on
+the home: someone needs roadside help once or twice a year, so a list there would almost always be empty or stale.
+They live in **Your account** (the avatar in the header), with her details (name, phone, email, car, policy) and
+every request, newest first. Her details are changed through the insurer, not here.
+
+### 12x. Where the tow takes the car
+**Context.** Spanish policies differ on this: the nearest workshop, one she chooses within a radius (50 to 200 km
+depending on the policy), or the nearest brand dealer. Away from home, the car usually goes to a nearby workshop
+and, if the repair takes days, the insurer brings it back to her province later ("repatriation"); the people go
+home or to their destination. Complaints are mostly about kilometres misunderstood and slow repatriation.
+**Decision.** Not asked in the form. A first version had a question ("If it needs towing, where to?" with four
+options and a workshop field); it added a decision at the worst moment and more follow-up calls. Where the car
+goes is agreed with the tow driver on the spot, as already happens on the road. When a tow is assigned, the
+driver reads "Want it taken to your own workshop? Tell the tow driver when they arrive (covered up to 150 km). If
+not, they take it to the nearest suitable one." The agent sees the same rule when assigning.
+**Not built.** Checking the distance against her cover and the repatriation itself: they need real addresses
+and the insurer's rules.
+
+### 12y. No "Undo" on the agent's actions
+Each step the agent marks follows a phone call (the review starts, the provider confirms it set off), so a wrong
+tap is rare; a 5-second delay before every notification would slow the one thing the driver is waiting for.
+What can go wrong has its own way back: cancelling can be reopened for 10 minutes, completing asks first, and a
+wrong arrival time is changed with "Change arrival time".
+
+### 12z. Fewer things to change, fewer photos to take, a better question
+- **What can change after sending** is what really changes on the road: where the car is and the phone to call
+  (a battery running out). People and the problem were answered in the form and don't change on the hard
+  shoulder: a car that starts again is "I no longer need help", one that gets worse is 112. A mistake in them
+  goes as "Something else". Photos stay hers to add or remove.
+- **Photos: the usual uploader.** Three empty boxes read as three things to do. The step shows one large
+  "Add a photo"; each photo then appears as a thumbnail with a ✕, next to an "Add more" tile (up to five). The
+  copy says one is enough and it's optional.
+- **People in their own column** in the console table (the number, then children and "taxi" when one is
+  needed), instead of mixed into the problem.
+- **"Can it still be driven?" became "What do you think it needs?"** If it could be driven she wouldn't be asking,
+  so the old question was odd. What the agent needs to know is whether to send a tow or someone to fix it on the
+  spot: "A tow", "A fix here (battery, tyre, fuel or keys)" or "I'm not sure". It decides the truck, and the
+  "where to?" question only appears when a tow may be needed.
+- **Vehicle type for the agent, never asked.** It comes from the policy (car, van or motorbike) and shows in the
+  inbox, the case header and the vehicle panel. When assigning, a motorbike or a van gets a line for the call
+  (a truck that can carry motorbikes; a van's weight). The seed cases now include vans and motorbikes.
+
+### 12u. One status vocabulary on both sides
+**Context.** The driver read "We're reviewing your request" or "Help on the way" while the agent saw "In review"
+and "On the way". When they speak on the phone, the two words for the same state get in the way.
+**Decision.** The driver app uses the agent's status names: Received, In review, Assigned, On the way, Completed,
+Cancelled. The only difference is "Awaiting your reply" (the agent sees "Awaiting reply"), which says who is
+being waited on. The friendly sentence moves to the line below the status ("A Solana Mutual agent will review it…").
+The home card's progress has the same five steps as the tracking.
+
+### 12v. What the tracking screen offers, in order
+1. The status and what happens next. **No primary button while there is nothing to do**: a navy button would
+   invent a task. It appears only when the driver must act (answer the agent, rate the service).
+2. "Add or correct something", high up: a change of place is the most time-critical thing she can tell us.
+3. Tracking (and, once assigned, who is coming and the map).
+4. "What you sent", collapsed, **read-only**: location, problem, people, description, phone, car, when it was
+   sent and the photos. Every change starts from one place, "Add or correct something" (location, phone,
+   something else, add a photo); the summary repeats none of it. The only direct action in it is the ✕ on her
+   own photos: a photo is removed where it is seen. What she adds after sending also lives here, under "Added
+   after sending", with ticks as in messaging apps: one grey tick "Sent at 19:53 · not read yet", two navy ticks
+   "Read by the agent at 19:58 · location updated". The card opens by
+   itself right after she sends something and while it is still unread, so she sees it landed.
+5. "I no longer need help", a full-width button with a soft red fill and red text (no outline): as a red text
+   link it got lost at the bottom; as a filled red button it would compete with the main action.
+6. The insurer's phone and 112, as text.
+
+### 12t-b. The current step is alive
+In the tracking, the current step's dot sends out a slow, soft halo (every 2.2 s), so the screen reads as
+"someone is on it" rather than frozen. One element only, never on finished steps, and none with reduced motion.
 
 ### 13. A tone without celebrations
 After an accident there is no confetti and no "Great!". Messages say what happened and what comes next
@@ -269,10 +414,22 @@ car option sits below it in white with an indigo tile.
 ## Agent UX
 
 ### 14. The inbox is for choosing the next case
-- It shows ID, age, vehicle, problem and status.
+- It shows ID, age, vehicle, problem, status and an "Attention" column (see 17h).
 - Searches by case ID or plate, with or without spaces or hyphens.
 - New requests are announced without reloading.
-- No charts, KPIs, revenue or invented rankings. It only counts how many are not yet reviewed.
+- No charts, KPIs, revenue or invented rankings. The summary cards that used to sit above the list were removed:
+  they repeated the filter counts.
+
+### 14b. Filters like Jira
+**Context.** Several dropdowns side by side were hard to use and read as a form.
+**Decision.** Taken from Jira's list view: a "Search list" field and one "Filter" button that opens a single
+panel with Status (checkboxes with the status lozenge and a count), Attention (checkboxes) and Order (radios:
+most urgent, oldest, newest first). By default it shows the open statuses. When filters differ from the
+default, the button turns navy-soft with a count and "Clear filters" appears next to it. The panel closes on
+Escape or a tap outside.
+- On phones the panel is a bottom sheet with "Done" and a dimmed background, and the search, button and options
+  are 48 px with 16 px text (no iOS zoom on focus). On a computer they stay compact (36 px).
+**Why.** One control, the same pattern agents already know from ticketing tools.
 
 ### 15. "Next step" before information
 **Decision.**
@@ -293,35 +450,52 @@ Age only approximates urgency: a 5-minute-old request nobody has looked at may b
 hour-old one that is already en route. The default order follows a rule the agent can explain in one
 sentence: first unread urgent notices (the driver changed something with the tow on its way), then what
 depends on us by the deadline of its next step (overdue at the top), then what is waiting on the driver, and
-closed cases last. "Oldest" and "Newest" remain available in the "Show first" dropdown and the "Age" column header.
+closed cases last. "Oldest first" and "Newest first" remain available in the Filter panel's "Order" section and the "Age" column header.
 
 ### 15d. Who did what, at a glance
 Each timeline entry starts with a small avatar using the same icons as the start screen (car for the driver,
 headset for the agent, clock for the system) and the name or role ("María · Driver", "Agent"), so the two sides
 read apart without relying on colour.
 
-### 16. Wide and narrow screens
-On very wide screens, the inbox stays as a compact list next to the detail (choose → act → choose). On
-narrower ones, one view at a time with "← Requests". The table can scroll horizontally, so no essential
-information is cut off.
+### 16. Three columns: queue, case, context
+**Context.** The case detail was one long column: actions, location, vehicle, contact and the timeline all
+stacked, and moving to the next case meant going back to the list.
+**Decision.**
+- With no case open, the inbox takes the full width.
+- With a case open on a wide screen: the queue as a compact list on the left (choose → act → choose), the case
+  in the centre (next step, location full width, vehicle and policy) and a right rail with contact, assistance
+  and the timeline. Each pane scrolls on its own.
+- On medium screens the queue hides and "Show requests" brings it back; on phones, one view at a time with
+  "← Requests". The table can scroll horizontally, so nothing essential is cut off.
+- The case header sticks to the top. Once the case scrolls, it turns frosted (translucent with a blur and a
+  shadow), so the ID, status and main action stay readable without hiding what is underneath.
 
 ---
 
 ## Identity and accessibility
 
-### 17. The brand applied as a system, with no status palette
-- Indigo `#22294F`: base, text and dark surfaces.
-- Coral `#FF4E45`: only the main action on each screen and accents. Text on coral in `#14182F`.
-- The guide's neutrals for everything else.
-- Statuses are expressed with **their own icon + text** and a soft colour by **meaning for the agent**:
-  amber = received, nobody has looked at it; violet = waiting on the driver; blue = in progress; green =
-  completed. The brief retired the previous status palette for its look; this one was redone to live alongside
-  indigo and coral, with dark text on soft backgrounds (contrast ≥ 7:1). Coral stays reserved for the main action.
-- Alerts use orange (`#FF8A00` for the badge, `#9A4600` for text): distinct from the brand coral and from errors.
+### 17. One system for both apps, from the brand's Color System
+**Context.** Colours had been added one at a time (an orange for alerts, a red for errors, a status palette)
+and the two apps had drifted: coral primary buttons in the driver app, navy in the console.
+**Decision.** Every colour comes from the brand's Color System and both apps share the same tokens and
+components (`src/styles/index.css`, `src/ui/primitives.tsx`).
+- **Navy `#222749`**: base, text, dark surfaces and the **primary button in both apps**. A coral button next to
+  a red "Cancel" read as two warnings, and the same action must look the same on both sides.
+- **Coral `#FF4848`**: brand accent only (logo, map pin, "New" mark). It is never text: it does not reach 4.5:1.
+- **Functional colours**, each a fill and a text from the guide's scales: Yellow for warnings (no signal, tow
+  close, due soon), red `#B42318` for errors and danger, Blue for information, Teal for success. The orange
+  that was not in the guide is gone.
+- **Status lozenges, like Jira's**: uppercase, bold, 3 px corners, a soft brand fill and a dark text of the same
+  hue. Received = Graphite, In review = Violet, Awaiting reply = Yellow, Assigned = Blue, On the way = Cyan,
+  Completed = Teal, Cancelled = Coral. Several rounds were needed: earlier versions had pairs that looked the
+  same (checked with a colour-blindness simulation), a grey "Cancelled" that read as disabled, and icons that
+  added noise. The driver sees the same lozenge with her own words.
+- **Contrast tested on every pair**: all text ≥ 4.5:1, field borders and focus ≥ 3:1. Decorative borders are exempt.
 - The 112 emergency option is the one place red is used outside errors: it is the most important choice in the app.
-- Headings in **DM Sans** 700 (see 17b), interface in Inter 400/500/600.
-- 8 px radius and 4/8/12/16/24/32 spacing.
-- The tagline "Right there with you." only appears at brand moments: the start of the project and the driver home.
+- Headings in **DM Sans** 700 (see 17b), interface in Inter 400/500/600. Icons from Lucide (1.75 stroke).
+- 8 px radius in both apps (square corners were considered and dropped) and 4/8/12/16/24/32 spacing.
+- The tagline "Right there with you." is no longer on any screen: on the front door and the driver home it took space
+  from what the person came to do. It belongs to marketing, not to the product.
 
 ### 17b. Headings in DM Sans instead of Space Grotesk
 **Context.** The guide specifies Space Grotesk for headings. On screen, its more distinctive shapes ("y",
@@ -347,19 +521,34 @@ the bar do not cover the field.
 
 ### 17f. "Next step": no icons, one column
 No icons: the status tag at the top already says where the case stands. Deadline, "Assign help" and "Missing a
-detail?" hang from the heading in a single column. The deadline is a secondary line; if overdue, orange alert
-text "Overdue". Every dropdown uses the same component as the fields (height, border, focus, chevron) and
+detail?" hang from the heading in a single column. The deadline is a secondary line; if overdue, red text with
+a clock, "Overdue". The primary action and "Cancel the service" (red outline) sit side by side: the destructive
+action is the red one, never the button that completes the service. Every dropdown uses the same component as the fields (height, border, focus, chevron) and
 takes the full width, including the inbox filter.
 
-### 17g. Notices with a soft fill, no border
-Notices (error, success, info, neutral) are light-coloured blocks with no border; the icon carries the tone's
-colour and the text stays in dark ink for contrast. Errors use a very light red and a circled exclamation
-icon.
+### 17g. Notices: four tones, each its own fill and icon, never outlined
+- **Neutral** (grey, ⓘ): context or advice, the most used ("In the meantime…").
+- **Success** (teal, ✓ in a circle): an action finished well. Every icon is circled except warning's triangle.
+- **Warning** (yellow, ⚠): something to watch before acting (no signal, a tow that is close).
+- **Error** (red, !): something failed or blocks (a send error, an expired policy).
+There used to be an "info" tone with the same ⓘ as neutral and only one use; it was folded into warning, where
+that use belonged. No notice has a border: an outline was left on the warning block and it read as a different
+component. The text stays dark on every fill for contrast; the icon carries the tone's colour. Toasts (navy bar,
+5 s) are for short confirmations after an action.
 
-### 17h. Fewer tags: the alert lives in the text
-In the inbox, each card carries only the status tag. "Overdue" is dark-orange text with a dot, and a notice
-from the driver appears as a line with what it says ("Notice from María: "I've moved…""), which is more
-useful than a tag. Inbox metadata is text ("3 people, 1 child in a child seat", "2 photos"), with no icons.
+### 17h. Status and attention are separate
+**Context.** Status says where the case stands; attention says something is wrong with it. Mixing both in tags
+made the list noisy. Several options were tried and audited: tags, coloured dots, circles, grouping the list
+by urgency.
+**Decision.** Each row has one status lozenge and, in a separate "Attention" column, at most a short red text
+with an icon: "Urgent notice" (message), "Overdue" (clock), "Tow running late" (truck), "Policy expired"
+(shield). "Due soon" is the only yellow one. The icon is not the only cue: the words are always there. On phone cards the alert sits next to the lozenge,
+top right, instead of at the end of the details line, where it jumped from line to line depending on how much
+text the case had. If it does not fit, it wraps under the lozenge, still in that corner. The
+same items can be filtered in the Filter panel. Inbox metadata is text ("3 people, 1 child in a child seat",
+"2 photos").
+**Open.** "Overdue" counts time since the step's deadline, and the targets are assumptions (12b), so the
+minutes measure our delay, not the driver's real wait. The wording could say so more honestly.
 
 ### 17i. One rule for text actions
 Secondary actions ("Cancel the service", "I no longer need help", "Change arrival time", "No provider available
@@ -376,6 +565,56 @@ thin divider, with the same spacing in every status. "Change arrival time" opens
 
 "Correct" became "Edit" (with a pencil): the information is not wrong, it is editable. The location note reads
 "Edited by the agent".
+
+### 17i-0. Bottom sheets on phones
+On a phone, every dialog rises from the bottom as a sheet (handle, dimmed page above, buttons full width within
+thumb reach); from 640 px it is a centred dialog. One component does both, so the rule is the same everywhere:
+- **Driver:** "Tell the agent what's changed", "I no longer need help" (reasons and the tow-close warning),
+  "Remove this photo?", and "Your roadside cover" on the home (reference read once; it no longer pushes the page).
+- **Console on a phone:** Filter, "Cancel the service" (reasons), "Edit details", "Complete …?" and the photo viewer.
+- **Not a sheet:** the main task of a screen (answering the agent's question, the request form) stays in the page;
+  a sheet is for something that interrupts it.
+
+### 17i-a. No outlined highlight cards
+A card that needs attention (the agent's question, the request in progress) is never marked with a thick border.
+It gets a fill instead: neutral grey (`#F0F1F6`) for something to do, navy for the request in progress.
+
+### 17i-b. Inside "Next step": one primary, a neutral fill, never warning colours
+- A block that needs doing inside the step (the tow is late, the question sent, still looking for a provider)
+  sits on a neutral grey fill (`#F0F1F6`) with dark text. The words say what is wrong; yellow and red stay for the
+  inbox's attention column and for errors.
+- One primary button per card. While the tow is late, "Send new time" is the primary and "Complete" steps back
+  to an outline button.
+- The main action and "Cancel" always share one row. On a phone each takes half the width with short labels
+  ("Complete", "Cancel"); from 640 px they read in full.
+
+### 17i-c0. The tow and the taxi call her, not the other way round
+The driver app no longer has "Call" buttons for the tow driver or the taxi. Someone at the wheel shouldn't be
+taking calls from customers, and every other question goes better through the insurer, who is coordinating it.
+The tow card says who is coming and "Rocío and the taxi will call you on 600 000 000 if they need to find you".
+The insurer's number stays on the screen. The agent still has every number (masked relay lines) in the console.
+In the console, "Cancel the service" is red text next to the main button, never a second button.
+
+### 17i-c. The rail says who is who
+The right rail is read while on the phone with one of three people, so every value has a label: **Driver**
+(name, phone), **Tow** (company, tow driver, phone, truck and plate, arrival) and, when one was sent, **Taxi**
+(company, passengers, phone). The company matters: it is who the insurer contracts and who dispatch calls; the
+tow driver is who is at the wheel. Tow and taxi numbers are the insurer's masked relay lines (900 000 111 and
+900 000 222), as in the driver app. Taxi companies are fictional.
+
+### 17j. Hover, pressed and selected, worked as a set
+- Hover `#F5F6F9`, pressed `#ECEEF4`: neutral and slightly cool, so they never read as selection.
+- Selected `#E9ECF8` with a 3 px navy bar on the left; hovering a selected row darkens it a little, so the
+  pointer is still felt.
+- The row's outlined "Open" button turns its border navy when the row is hovered (it almost disappeared on the
+  hover fill) and fills navy on its own hover.
+- The same states apply to options, menus, filters and the front-door cards.
+
+### 17k. Radix tried and dropped
+A proposal (from a review with another assistant) was to move every component to Radix Themes. It was built and
+reviewed on both apps. The components did not fit the brand without many overrides (accent, placeholder
+contrast, button colours inside callouts) and the result looked more generic, so the native components came
+back. What was kept from that round: Lucide icons and the Jira-style status lozenges.
 
 ### 18. Logo
 The SVG logo was used following the usage rules in the brand styleguide: clear space, minimum size and the
@@ -416,9 +655,10 @@ without photos" and the failures (send, photo, no signal, expired policy). The c
 machine as the app.
 
 ### 22. Tests that check behaviour
-- **Vitest (29):** valid and invalid transitions, role, single assignment, clarification, photos and status,
-  seed data, idempotency, races between requests, notices, corrections, rating, cancellation and late tows.
-- **Playwright (21):** the full acceptance journey with two synced tabs (including a double click on assign),
+- **Vitest (33):** valid and invalid transitions, role, single assignment, clarification, photos and status,
+  seed data, idempotency, races between requests, notices, corrections, rating, cancellation (including on the
+  driver's behalf and reopening) and late tows.
+- **Playwright (22):** the full acceptance journey with two synced tabs (including a double click on assign),
   plus help without photos; send error and retry without duplicates; location without geolocation; data kept
   when going back and switching views; the emergency branch; photo failure without a status change; and axe.
 
@@ -457,5 +697,19 @@ Events are logged in `src/lib/analytics.ts`. They never leave the browser and ca
 - One insurer and a single agent (no assignment between agents).
 - No server: two different browsers do not share data. In the same browser, tabs do.
 - The tow's position and arrival estimates are calculated, not taken from a provider.
-- The console's sign-in is simulated; there are no permissions.
+- The console opens signed in; there are no accounts or permissions.
 - The example photos are AI-generated, not real photographs.
+
+---
+
+## Proposals not built yet
+
+- **One conversation thread.** Today the agent's question sits in "Next step", answers in a "Questions" panel and
+  the driver's notices in another block. Proposal: a single "Messages" thread in the case rail and the same thread
+  in the driver app, each message with its author and time. Structured (questions, answers, notices), not free
+  chat: on the road every message should lead to an action.
+- **From Jira's navigation:** queues on the left with counts ("All open", "Needs attention", "Not reviewed",
+  "Waiting on the driver", "Closed today"); a List / Board / Map switch; a breadcrumb "Requests / AG-0135"; and
+  keyboard shortcuts (J/K for next and previous case). Jira's full sidebar (projects, starred, apps) is left out:
+  allígo has one kind of work.
+- **A ticket key column.** Cases already have a key (AG-0141); it could become the first column, as in Jira.

@@ -22,17 +22,17 @@ export function SafetyCheck() {
           onClick={() => track('emergency_call_tapped')}
           className="flex min-h-20 items-center gap-4 rounded-[var(--radius-ui)] border border-[var(--color-danger)] bg-[var(--color-danger-bg)] px-4 py-3 hover:bg-[var(--color-danger-bg-hover)]"
         >
-          <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-[var(--color-danger)] text-white"><IconPhone size={24} /></span>
+          <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-[var(--color-danger)] text-white"><IconPhone size={21} /></span>
           <span className="flex-1">
             <span className="block text-[17px] font-semibold">Yes · Call 112</span>
             <span className="block text-[14px] text-ink-2">Injuries, fire or danger on the road</span>
           </span>
         </a>
         <button
-          className="flex min-h-20 items-center gap-4 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-4 py-3 text-left hover:bg-soft"
+          className="flex min-h-20 items-center gap-4 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-4 py-3 text-left hover:bg-hover active:bg-pressed"
           onClick={() => { driverActions.passSafetyCheck(); navigate('/driver/request/location'); }}
         >
-          <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconCar size={24} /></span>
+          <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconCar size={27} /></span>
           <span className="flex-1">
             <span className="block text-[17px] font-semibold">No, I need help with the car</span>
             <span className="block text-[14px] text-ink-2">Breakdown, accident without injuries or another problem</span>

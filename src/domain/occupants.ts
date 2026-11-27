@@ -51,5 +51,5 @@ export function occupantsLabel(c: WithIncident) {
   const k = childrenOf(c);
   const base = `${n} ${n === 1 ? 'person' : 'people'}`;
   if (!k) return base;
-  return `${base}, ${kids(k)} in a child seat${c.incident.ownSeats ? ' (own seats)' : ''}`;
+  return `${base}, ${kids(k)} in ${k === 1 ? 'a child seat' : 'child seats'}${c.incident.ownSeats ? ' (own seats)' : ''}`;
 }

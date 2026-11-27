@@ -16,7 +16,7 @@ export function AnimatedLogo({ className, tone = 'color' }: { className?: string
   const uid = useId().replace(/:/g, '');
   const [run, setRun] = useState(0);
   const playing = useRef(true);
-  const ink = tone === 'white' ? '#FFFFFF' : '#22294F';
+  const ink = tone === 'white' ? '#FFFFFF' : '#222749';
   return (
     <svg
       key={run}
@@ -35,7 +35,7 @@ export function AnimatedLogo({ className, tone = 'color' }: { className?: string
             <clipPath id={`${uid}-road-${i}`}>
               <rect className="logo-pave" style={{ animationDelay: `${i * 140}ms` }} x="0" y="0" width="1391.73" height="395" />
             </clipPath>
-            <path fill="#FF4E45" d={d} clipPath={`url(#${uid}-road-${i})`} />
+            <path fill="#ff4848" d={d} clipPath={`url(#${uid}-road-${i})`} />
           </g>
         ))}
       </g>
