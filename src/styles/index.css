@@ -14,6 +14,7 @@
   --color-indigo-hover: #2e3666;
   --color-indigo-soft: #e6e8f0;
   --color-coral: #ff4848;
+  --color-taxi: #bf8a00;           /* the taxi on the map: white icon on it 3.1:1 (graphics). Never text or a warning */
   /* Coral is a brand accent only (logo, map pin, «New» marker). Actions are navy in both apps. */
   /* One system for both apps. Every functional colour below comes from the allígo Color System:
      soft fill = the brand fill mixed with white, ink = the Color System text colour. */

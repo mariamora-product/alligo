@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { canEditPhotos, canReopen, FINAL_STATUSES, MAX_MESSAGE, openClarification } from '../../domain/machine';
 import { NO_REASON, REOPEN_WINDOW_MIN } from '../../domain/cancellation';
 import { isTowLate, nextStepDeadline, TARGET_COPY } from '../../domain/sla';
-import { towStatus } from '../../domain/tow';
+import { taxiStatus, towStatus } from '../../domain/tow';
 import { occupantsLabel, seatsNeeded } from '../../domain/occupants';
 import { TowMap } from './TowMap';
 import { askPermission, usePermission } from './notify';
@@ -174,8 +174,9 @@ function ClarificationAnswer({ c }: { c: Case }) {
 function AssignmentCard({ c }: { c: Case }) {
   const a = c.assignment!;
   // Every second while the tow is on its way, so the truck is seen moving; every 10 s otherwise.
-  const now = useNow(c.status === 'en_route' ? 1_000 : 10_000);
+  const now = useNow(c.status === 'en_route' || !!c.assignment?.taxi ? 1_000 : 10_000);
   const t = towStatus(c, now);
+  const tx = taxiStatus(c, now);
   const showMap = !!t.driver && c.status !== 'completed' && c.status !== 'cancelled';
   return (
     <section aria-labelledby="asist" className="mt-5 overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">
@@ -255,10 +256,12 @@ function AssignmentCard({ c }: { c: Case }) {
       </div>
       {showMap && (
         <>
-          <TowMap driver={t.driver!} truck={c.status === 'en_route' ? t.truck : undefined} start={t.start} route={t.route} ahead={t.ahead} className="h-56 w-full border-t border-line" />
+          <TowMap driver={t.driver!} truck={c.status === 'en_route' ? t.truck : undefined} start={t.start} route={t.route} ahead={t.ahead}
+            taxi={tx?.taxi} taxiAhead={tx?.ahead} label={`Map showing your position${c.status === 'en_route' ? ', the tow truck' : ''}${tx?.taxi ? ' and the taxi' : ''}`} className="h-56 w-full border-t border-line" />
           <ul className="flex gap-4 border-t border-line px-4 py-2 text-[13px] text-ink-2">
             <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-full border-2 border-white bg-coral shadow-[0_0_0_1px_var(--color-line)]" /> You</li>
             {c.status === 'en_route' && <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-[3px] bg-indigo" /> Tow</li>}
+            {tx?.taxi && <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-full bg-taxi" /> Taxi</li>}
           </ul>
         </>
       )}

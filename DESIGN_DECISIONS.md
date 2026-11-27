@@ -169,6 +169,17 @@ time confirmed: around 21:10"), and it is recorded as a confirmation, not a dela
 "No arrival time yet" with the field to send it (as prominent as a late tow; the other buttons step back so there
 is one primary), and the inbox flags "No arrival time". Scenario: "No arrival time yet".
 
+**Update: the taxi on the map, and how routes are drawn.** When a taxi goes, it is on the same map: a round
+yellow pin (#BF8A00, the taxi icon in white, white edge, like the truck's square navy pin) and "Taxi" in the
+legend. It is calculated too: booked at assignment, it leaves its own rank a few kilometres away on another side and
+takes 8 to 15 minutes (`taxiStatus` in `src/domain/tow.ts`); once it arrives it leaves the map. In production the
+taxi company's position would replace it (they usually offer one). Routes changed with it, after looking at how
+ride-hailing and journey-sharing maps draw them: only the part still ahead, a thick solid line (5 px) with a white
+casing (10 px) and round ends, in the colour of its vehicle: navy for the tow, the taxi yellow for the taxi. The
+dashed line and the whole white "road" are gone. With both on the map, each runs in its own lane, 7 px to either
+side, so where they share a road they read as two lines a little apart, never one on top of the other. The map
+zooms in quarter steps, so the routes fill it. The yellow is only for the taxi on the map: never text or a warning.
+
 ### 12d. People in the car and a taxi
 The request asks how many people are travelling (a − / + stepper, no typing) and, if more than one, whether
 children are travelling. If there are children, or more people than fit in the tow truck's cab (2), the
@@ -710,9 +721,9 @@ without photos" and the failures (send, photo, no signal, expired policy). The c
 machine as the app.
 
 ### 22. Tests that check behaviour
-- **Vitest (41):** valid and invalid transitions, role, single assignment, clarification, photos and status,
+- **Vitest (43):** valid and invalid transitions, role, single assignment, clarification, photos and status,
   seed data, idempotency, races between requests, notices, corrections, rating, cancellation (including on the
-  driver's behalf and reopening) and late tows; the message thread and the queues.
+  driver's behalf and reopening) and late tows; the message thread, the queues and the taxi's position.
 - **Playwright (24):** the full acceptance journey with two synced tabs (including a double click on assign),
   plus help without photos; send error and retry without duplicates; location without geolocation; data kept
   when going back and switching views; the emergency branch; photo failure without a status change; queues, views, J/K and the message thread; and axe (List, Board and Map included).

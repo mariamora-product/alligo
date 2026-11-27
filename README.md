@@ -51,7 +51,7 @@ in with a work account (simulated sign-in, pre-filled). Presentation tools live 
   people and children who need a child seat; optional photos (2 suggested, camera or gallery); review and send.
 - Sending with no signal: queued and sent automatically when the signal returns. Retries never duplicate.
 - Tracking: status with the usual time for each step; assigned tow with driver, plate and call; map with the
-  tow approaching and a countdown; taxi with child seats; questions from the agent; notices ("Add or correct
+  tow (and the taxi, when one goes) approaching and a countdown; taxi with child seats; questions from the agent; notices ("Add or correct
   something") with their read status; a rating at the end.
 - When things go wrong: tow running late, still looking for a tow, cancelling, expired policy (warned, never blocked).
 - Browser notifications for changes made by the agent.
@@ -68,7 +68,7 @@ in with a work account (simulated sign-in, pre-filled). Presentation tools live 
 - A single state machine (`src/domain/machine.ts`) validates every status change. Notices, corrections,
   photos and ratings never change the status.
 - Persistence in localStorage (cases) and IndexedDB (photos), synced across tabs.
-- Tests: 41 unit tests (Vitest) and 24 end-to-end tests with a WCAG 2.1 AA audit (Playwright + axe).
+- Tests: 43 unit tests (Vitest) and 24 end-to-end tests with a WCAG 2.1 AA audit (Playwright + axe).
 
 **Scenarios**
 - Console: a new request arrives, case in progress, urgent notice from the driver, tow running late, no tow available.

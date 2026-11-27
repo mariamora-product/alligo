@@ -109,3 +109,40 @@ export function towStatus(c: Case, now = Date.now()): TowStatus {
     ahead: pos?.ahead,
   };
 }
+
+/**
+ * Where the taxi is, when one was sent. Calculated like the tow's (no live feed from the taxi company): it is
+ * booked at assignment and leaves straight away from its own rank, a few kilometres away on another side, and
+ * takes a stable 8–15 minutes. A real integration would use the taxi company's position, which they usually
+ * offer. Once it has arrived it leaves the map: the people are in it.
+ */
+export interface TaxiStatus {
+  phase: 'en_route' | 'arrived';
+  minutesLeft: number;
+  taxi?: LatLng;
+  route?: LatLng[];
+  ahead?: LatLng[];
+}
+
+/** Minutes the taxi takes from booking to the driver. Design assumption, stable per case. */
+export function taxiMinutes(c: Case) {
+  const seed = [...c.id].reduce((n, ch) => n + ch.charCodeAt(0), 0);
+  return 8 + (seed % 8);
+}
+
+export function taxiStatus(c: Case, now = Date.now()): TaxiStatus | undefined {
+  const a = c.assignment;
+  if (!a?.taxi || (c.status !== 'assigned' && c.status !== 'en_route')) return undefined;
+  const leftAt = Date.parse(a.assignedAt);
+  const arrivesAt = leftAt + taxiMinutes(c) * 60_000;
+  const minutesLeft = Math.max(0, Math.ceil((arrivesAt - now) / 60_000));
+  if (now >= arrivesAt) return { phase: 'arrived', minutesLeft: 0 };
+  const driver = c.location.coords;
+  if (!driver) return { phase: 'en_route', minutesLeft };
+  // Its own rank: closer than the tow's base and from another direction, so the two roads read apart.
+  const base = towStart({ ...c, id: `${c.id}-taxi` }, driver);
+  const start = { lat: driver.lat + (base.lat - driver.lat) * 0.55, lng: driver.lng + (base.lng - driver.lng) * 0.55 };
+  const route = towRoute(start, driver);
+  const pos = alongRoute(route, (now - leftAt) / (arrivesAt - leftAt));
+  return { phase: 'en_route', minutesLeft, taxi: pos.at, route, ahead: pos.ahead };
+}

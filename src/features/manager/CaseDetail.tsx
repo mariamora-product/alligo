@@ -8,7 +8,7 @@ import { CREW_RELAY_PHONE, PROVIDERS as PROVIDER_LIST, TAXI_COMPANIES, TAXI_RELA
 import { RATING_LABEL } from '../../domain/rating';
 import type { Case, CaseAction, CaseStatus, PhotoRef } from '../../domain/types';
 import { isTowLate, nextStepDeadline } from '../../domain/sla';
-import { towStatus } from '../../domain/tow';
+import { taxiStatus, towStatus } from '../../domain/tow';
 import { TowMap } from '../driver/TowMap';
 import { occupantsLabel, taxiLabel, taxiSuggested } from '../../domain/occupants';
 import { policyActive } from '../../domain/policy';
@@ -517,8 +517,9 @@ const SOURCE_LABEL = { manual: 'Typed in the request', geolocation: 'Phone GPS p
 
 function Details({ c }: { c: Case }) {
   const [zoom, setZoom] = useState<PhotoRef | null>(null);
-  const now = useNow(c.status === 'en_route' ? 1_000 : 30_000);
+  const now = useNow(c.status === 'en_route' || !!c.assignment?.taxi ? 1_000 : 30_000);
   const tow = towStatus(c, now);
+  const taxi = taxiStatus(c, now);
   const [fixing, setFixing] = useState(false);
   return (
     <>
@@ -534,7 +535,7 @@ function Details({ c }: { c: Case }) {
             {c.location.coords && ` · ${c.location.coords.lat.toFixed(5)}, ${c.location.coords.lng.toFixed(5)}`}
           </p>
           {c.location.coords && (
-            <TowMap driver={c.location.coords} truck={c.status === 'en_route' ? tow.truck : undefined} start={tow.start} route={tow.route} ahead={tow.ahead}
+            <TowMap driver={c.location.coords} truck={c.status === 'en_route' ? tow.truck : undefined} start={tow.start} route={tow.route} ahead={tow.ahead} taxi={taxi?.taxi} taxiAhead={taxi?.ahead}
               className="mt-3 h-56 w-full rounded-[6px] border border-line" label="Map with the driver’s position" />
           )}
       </Panel>

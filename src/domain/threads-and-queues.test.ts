@@ -5,6 +5,7 @@ import { closedAt, needsAttention, QUEUES, queueById } from './queues';
 import { EXAMPLE_DRAFT, generateSeed, newDraft } from './seed';
 import type { Case, CaseAction, Role } from './types';
 import { addDriverUpdate, markUpdateSeen } from './updates';
+import { taxiMinutes, taxiStatus } from './tow';
 
 const T0 = new Date('2026-11-03T10:00:00Z');
 const at = (min: number) => new Date(T0.getTime() + min * 60_000);
@@ -94,5 +95,35 @@ describe('queues', () => {
 
   it('every queue has a label and an empty message', () => {
     expect(QUEUES.every((q) => q.label && q.empty)).toBe(true);
+  });
+});
+
+describe('taxi on the map', () => {
+  const coords = { lat: 40.3893, lng: -3.6287 };
+  const base = () => run(newDraft('AG-9002', 'key-2', T0, { location: { address: 'Avenida de la Albufera 210', reference: '', source: 'geolocation', coords }, incident: { ...EXAMPLE_DRAFT.incident, occupants: 3, children: 1 } }), [
+    [{ type: 'submit' }, 'conductor', 1],
+    [{ type: 'start_review' }, 'gestor', 2],
+    [{ type: 'assign', providerId: 'PR-1', providerName: 'North Madrid Towing', etaMinutes: 30, taxi: true, taxiCompany: 'Radio Taxi Sur' }, 'gestor', 3],
+  ]);
+
+  it('moves from booking until it arrives, then leaves the map', () => {
+    const c = base();
+    const booked = Date.parse(c.assignment!.assignedAt);
+    const mins = taxiMinutes(c);
+    const mid = taxiStatus(c, booked + (mins / 2) * 60_000)!;
+    expect(mid.phase).toBe('en_route');
+    expect(mid.taxi).toBeDefined();
+    expect(mid.ahead!.at(-1)).toEqual(coords);
+    expect(mid.minutesLeft).toBeGreaterThan(0);
+    const after = taxiStatus(c, booked + (mins + 1) * 60_000)!;
+    expect(after).toEqual({ phase: 'arrived', minutesLeft: 0 });
+  });
+
+  it('is not on the map without a taxi or once the case is closed', () => {
+    const noTaxi = run(draft(), [[{ type: 'submit' }, 'conductor', 1], [{ type: 'start_review' }, 'gestor', 2],
+      [{ type: 'assign', providerId: 'PR-1', providerName: 'North Madrid Towing', etaMinutes: 30 }, 'gestor', 3]]);
+    expect(taxiStatus(noTaxi, at(5).getTime())).toBeUndefined();
+    const done = run(base(), [[{ type: 'mark_en_route' }, 'gestor', 4], [{ type: 'complete' }, 'gestor', 5]]);
+    expect(taxiStatus(done, at(6).getTime())).toBeUndefined();
   });
 });
