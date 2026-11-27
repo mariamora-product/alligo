@@ -408,6 +408,9 @@ screen that used to follow was removed; it added nothing at the most stressful m
 call, the same screen is still there, with the option to request the tow by hand. The card is red (light red
 fill, red border and a red tile with a white phone) because it is the most important option on the screen; the
 car option sits below it in white with an indigo tile.
+**Considered: the question on the home.** A mockup put "Is anyone hurt…?" and its two cards straight on the
+home, one tap fewer. It was kept as it is: the home stays about her car and her request, and the question is the
+first thing after "I need help".
 
 ---
 
