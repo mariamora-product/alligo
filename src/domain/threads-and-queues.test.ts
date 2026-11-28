@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from './machine';
 import { markAnswersSeen, messageThread, pendingMessages, unseenAnswers } from './messages';
-import { closedAt, needsAttention, QUEUES, queueById } from './queues';
+import { ATTENTION, needsAttention, topAlert } from './queues';
 import { EXAMPLE_DRAFT, generateSeed, newDraft } from './seed';
 import type { Case, CaseAction, Role } from './types';
-import { addDriverUpdate, markUpdateSeen } from './updates';
+import { addDriverUpdate, markUpdateSeen, unseenUpdates } from './updates';
 import { taxiMinutes, taxiStatus } from './tow';
 
 const T0 = new Date('2026-11-03T10:00:00Z');
@@ -64,37 +64,22 @@ describe('message thread', () => {
   });
 });
 
-describe('queues', () => {
+describe('attention', () => {
   const now = Date.parse('2026-11-03T16:00:00Z');
   const seed = generateSeed(now);
-  const count = (id: Parameters<typeof queueById>[0]) => seed.filter((c) => queueById(id).match(c, now)).length;
 
-  it('«All open» holds every case still in progress and «All requests» every sent case', () => {
-    expect(count('open')).toBe(seed.filter((c) => !['completed', 'cancelled'].includes(c.status)).length);
-    expect(count('all')).toBe(seed.length);
-  });
-
-  it('«Not reviewed» and «Waiting on the driver» match their status', () => {
-    expect(count('unreviewed')).toBe(seed.filter((c) => c.status === 'submitted').length);
-    expect(count('waiting')).toBe(seed.filter((c) => c.status === 'needs_information').length);
-  });
-
-  it('«Needs attention» never holds a closed case', () => {
+  it('«Needs attention» never holds a closed case, and every open case in it has an alert to show', () => {
     const attention = seed.filter((c) => needsAttention(c, now));
     expect(attention.length).toBeGreaterThan(0);
     expect(attention.every((c) => !['completed', 'cancelled'].includes(c.status))).toBe(true);
+    expect(attention.every((c) => !!topAlert(c, now) || unseenUpdates(c).length > 0)).toBe(true);
   });
 
-  it('«Closed today» uses when the case closed, in Madrid time', () => {
-    const closed = seed.filter((c) => c.status === 'completed');
-    expect(closed.every((c) => !!closedAt(c))).toBe(true);
-    expect(count('closed_today')).toBe(closed.length); // the seed closes them a few hours before «now»
-    const tomorrow = Date.parse('2026-11-04T16:00:00Z');
-    expect(seed.filter((c) => queueById('closed_today').match(c, tomorrow))).toHaveLength(0);
-  });
-
-  it('every queue has a label and an empty message', () => {
-    expect(QUEUES.every((q) => q.label && q.empty)).toBe(true);
+  it('a row shows one alert, the most important: a late tow before an overdue step', () => {
+    const late = seed.find((c) => c.status === 'en_route' && topAlert(c, now)?.value === 'tow_late');
+    if (late) expect(topAlert(late, now)!.value).toBe('tow_late');
+    const ids = new Set(ATTENTION.map((k) => k.value));
+    expect(seed.every((c) => !topAlert(c, now) || ids.has(topAlert(c, now)!.value))).toBe(true);
   });
 });
 

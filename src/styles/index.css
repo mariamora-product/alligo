@@ -14,6 +14,7 @@
   --color-indigo-hover: #2e3666;
   --color-indigo-soft: #e6e8f0;
   --color-coral: #ff4848;
+  --color-counter: #d92d2d;        /* message counter: white figure on it 4.8:1 (coral would be 3.4:1) */
   --color-read: #1592d8;           /* read ticks, as in WhatsApp: 3.4:1 on white (graphics) */
   --color-taxi: #bf8a00;           /* the taxi on the map: white icon on it 3.1:1 (graphics). Never text or a warning */
   /* Coral is a brand accent only (logo, map pin, «New» marker). Actions are navy in both apps. */

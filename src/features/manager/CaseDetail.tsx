@@ -21,7 +21,7 @@ import { useNow } from '../../lib/useNow';
 import { repo, useCase, useCases } from '../../state/cases';
 import { byUrgency } from '../../domain/priority';
 import { IconCar, IconChevronLeft, IconChevronRight, IconClock, IconColumns, IconEdit, IconHeadset, IconPhone, IconPin, IconTruck } from '../../ui/icons';
-import { AttentionIndicator, Button, Dialog, LinkButton, Notice, Select, StatusTag, TextAction, TextArea, TextField, textActionCls } from '../../ui/primitives';
+import { AttentionIndicator, Button, Counter, Dialog, LinkButton, Notice, Select, StatusTag, TextAction, TextArea, TextField, textActionCls } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { MessageThread } from '../../ui/MessageThread';
 import { messageThread, unseenAnswers } from '../../domain/messages';
@@ -55,7 +55,7 @@ function useCaseAction(c: Case) {
   return { pending, error, run, clearError: () => setError(undefined) };
 }
 
-export function CaseDetail({ id, queueLabel, queueOpen, onToggleQueue }: { id: string; queueLabel?: string; queueOpen?: boolean; onToggleQueue?: () => void }) {
+export function CaseDetail({ id, queueOpen, onToggleQueue }: { id: string; queueOpen?: boolean; onToggleQueue?: () => void }) {
   const c = useCase(id);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -108,7 +108,6 @@ export function CaseDetail({ id, queueLabel, queueOpen, onToggleQueue }: { id: s
               <nav aria-label="Breadcrumb">
                 <ol className="flex items-center gap-1.5 text-[14px] text-ink-2">
                   <li><Link to="/console" className="rounded-[3px] hover:text-ink hover:underline">Requests</Link></li>
-                  {queueLabel && <li className="flex items-center gap-1.5"><span aria-hidden="true">/</span><Link to="/console" className="rounded-[3px] hover:text-ink hover:underline">{queueLabel}</Link></li>}
                   <li className="flex items-center gap-1.5"><span aria-hidden="true">/</span><span aria-current="page" className="font-medium text-ink tabular">{c.id}</span></li>
                 </ol>
               </nav>
@@ -658,7 +657,7 @@ function Messages({ c, id, className, headingClass = 'text-[16px]' }: { c: Case;
   const count = messageThread(c).length;
   return (
     <section aria-labelledby={id} className={className}>
-      <h2 id={id} className={clsx(headingClass, 'font-bold')}>Messages{count > 0 && <span className="ml-1.5 font-normal text-ink-2 tabular">{count}</span>}</h2>
+      <h2 id={id} className={clsx(headingClass, 'font-bold')}><span className="inline-flex items-center gap-2">Messages{count > 0 && <Counter n={count} label={count === 1 ? 'message' : 'messages'} />}</span></h2>
       {count === 0 && <p className="mt-1 text-[15px] text-ink-2">No messages yet. Questions you ask and notices from {name} appear here.</p>}
       <MessageThread c={c} audience="manager" className="mt-3" />
       {canAsk && (

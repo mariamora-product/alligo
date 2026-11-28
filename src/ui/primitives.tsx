@@ -392,18 +392,19 @@ export function VisuallyHidden({ children }: { children: ReactNode }) {
 }
 
 export type AttentionKind = 'urgent' | 'overdue' | 'late' | 'soon' | 'policy';
+/**
+ * Two levels, so the most important reads first and a list of alerts doesn't read as alarm:
+ * - Critical (a person on the road is affected now: an urgent notice, a late tow): red on a soft red fill.
+ * - Warning (our own deadlines and checks: overdue, no arrival time, expired policy): amber text, no fill.
+ */
 const ATTENTION: Record<AttentionKind, { Icon: (p: { size?: number; className?: string }) => ReactNode; tone: string }> = {
-  urgent: { Icon: IconMessageAlert, tone: 'text-[var(--color-attn-critical)]' },
-  overdue: { Icon: IconClock, tone: 'text-[var(--color-attn-critical)]' },
-  late: { Icon: IconTruck, tone: 'text-[var(--color-attn-critical)]' },
-  policy: { Icon: IconShield, tone: 'text-[var(--color-attn-critical)]' },
+  urgent: { Icon: IconMessageAlert, tone: 'rounded-[4px] bg-[var(--color-danger-bg)] px-1.5 py-0.5 font-semibold text-[var(--color-attn-critical)]' },
+  late: { Icon: IconTruck, tone: 'rounded-[4px] bg-[var(--color-danger-bg)] px-1.5 py-0.5 font-semibold text-[var(--color-attn-critical)]' },
+  overdue: { Icon: IconClock, tone: 'text-[var(--color-attn-warning)]' },
+  policy: { Icon: IconShield, tone: 'text-[var(--color-attn-warning)]' },
   soon: { Icon: IconTimer, tone: 'text-[var(--color-attn-warning)]' },
 };
 
-/**
- * Something that needs the agent: an outline icon for the kind of alert + the words, in one colour.
- * Only for things that need attention; plain information stays plain text.
- */
 export function AttentionIndicator({ kind, children, className }: { kind: AttentionKind; children: ReactNode; className?: string }) {
   const { Icon, tone } = ATTENTION[kind];
   return (
@@ -414,3 +415,15 @@ export function AttentionIndicator({ kind, children, className }: { kind: Attent
   );
 }
 
+
+/**
+ * A count, as in messaging apps: white figure on red (#D92D2D, 4.8:1). The same in both apps, for messages and
+ * for cases that need attention, so a red counter always means «there is something to look at».
+ */
+export function Counter({ n, label, className }: { n: number; label: string; className?: string }) {
+  return (
+    <span className={clsx('inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-counter px-1.5 text-[12px] font-bold leading-none text-white tabular', className)}>
+      {n}<span className="sr-only"> {label}</span>
+    </span>
+  );
+}

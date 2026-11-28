@@ -1,7 +1,6 @@
 import clsx from 'clsx';
 import { useEffect, useState } from 'react';
 import { navigate, useRoute } from '../../lib/router';
-import { queueById } from '../../domain/queues';
 import { CaseDetail } from './CaseDetail';
 import { Inbox, useInboxFilters, useInboxRows } from './Inbox';
 import { markSeen, useDriverActivity } from './activity';
@@ -59,7 +58,7 @@ export function ManagerApp() {
         <Inbox selectedId={selected} compact f={filters} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <CaseDetail id={selected} queueLabel={queueById(filters.queue).label} queueOpen={queueOpen} onToggleQueue={() => setQueueOpen((o) => !o)} />
+        <CaseDetail id={selected} queueOpen={queueOpen} onToggleQueue={() => setQueueOpen((o) => !o)} />
       </div>
     </div>
   );

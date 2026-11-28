@@ -186,9 +186,14 @@ children are travelling. If there are children, or more people than fit in the t
 console suggests sending a taxi too and explains why. The agent decides, and the driver sees that a taxi is
 coming. Cab capacity is an assumption to validate with providers (`src/domain/occupants.ts`).
 
-### 12e. Who is coming: driver, truck and plate
-As in ride-hailing apps, assignment shows the tow driver ("Sergio M."), the truck type and its plate (see 17i-c0:
-no call button now; they call her). Calls go through a relay line (masked number), so the tow driver's phone is never exposed.
+### 12e. Who is coming: vehicle and plate, no names
+The tow card lists who is coming, one row each with the same shape: the tow ("Flatbed tow truck · 7421 KXB",
+the company under it) and, when one goes, the taxi ("Taxi · Taxi Norte Servicios", "Arrives around 12:17 · child
+seat", later "Arrived at 12:17"). The avatars match the map pins: navy square with the truck, round taxi yellow
+with the taxi icon. **No names** (the earlier "Sergio M." with initials): on the road she recognises the vehicle
+and its plate, and they call her, so a name added nothing and gave her one more thing to read. One line says
+they'll call her, and the workshop note is one sentence ("Prefer your own workshop? Tell the tow driver
+(covered up to 150 km)."). The console keeps the crew's names: the agent coordinates with them by phone.
 Each provider's crews are fictional (`src/domain/providers.ts`).
 
 ### 12f. No signal on the road
@@ -435,7 +440,7 @@ first thing after "I need help".
   they repeated the filter counts.
 
 ### 14b. Filters like Jira
-**Since 16c** it narrows whatever the queue shows.
+**Since 16c** it is the only way to narrow the list (no queues), with a "Needs attention" shortcut.
 **Context.** Several dropdowns side by side were hard to use and read as a form.
 **Decision.** Taken from Jira's list view: a "Search list" field and one "Filter" button that opens a single
 panel with Status (checkboxes with the status lozenge and a count), Attention (checkboxes) and Order (radios:
@@ -503,7 +508,8 @@ in another block; the driver saw her notices under "What you sent" and the quest
 - Driver: a "Messages" card right under "Add or correct something". **Collapsed by default**, like "What you
   sent", because the thread can grow: the summary shows the count and the latest message ("You: Traffic lane"),
   and it opens by itself right after she sends something, so she sees it land. No icon tile (the avatars inside
-  say who writes); the count is a coral counter next to the title, navy figure on coral (4.7:1). Her open question is not repeated
+  say who writes); the count is a red counter next to the title, as in messaging apps: white figure on #D92D2D (4.8:1). Coral
+  was tried and failed: white on it 3.4:1, navy on it 4.3:1. Her open question is not repeated
   in it: it is shown once, where she answers it. "Added after sending" left "What you sent".
 - **Read ticks as in WhatsApp** on every message she writes, next to the time: one grey tick when sent, two blue
   ticks (#1592D8, 3.4:1 on white) once the agent has read it. A notice is read when the agent marks it (as
@@ -513,18 +519,19 @@ in another block; the driver saw her notices under "What you sent" and the quest
 **Cost.** No free text from the agent outside a question. If the insurer wants "we're on it" messages, that is a new
 kind, not chat.
 
-### 16c. Queues, as in Jira Service Management
-- On a computer, the inbox has a queue sidebar with counts: "All open" (default), "Needs attention", "Not reviewed",
-  "Waiting on the driver", then "Closed today" and "All requests". Below 1024 px, and in the queue pane beside an
-  open case, the same queues are one dropdown.
-- Queues are saved views, not folders: a case can be in two. "Needs attention" is any open case with an alert in
-  the Attention column or an unread notice. "Closed today" goes by when it closed, in Madrid time.
-- **The Filter panel stays (14b) and narrows the queue:** status as its lozenges (only the statuses that queue can
-  hold; none ticked means all of them), the attention alerts, and the order. A version without it (only a plain
-  order dropdown) was tried and dropped: the labels read faster than words. What was really repeated went: the Age
-  header no longer sorts (the order lives in Filter), there is one "Clear filters" (in the panel and in the empty
-  state), and the count line no longer repeats the queue's name. Search and Filter share one row at every width.
-- Definitions live in `src/domain/queues.ts` and are tested.
+### 16c. One Filter, no queues
+Queues (a sidebar with "All open", "Needs attention", "Not reviewed", "Waiting on the driver", "Closed today",
+"All requests") were built, as in Jira Service Management, and taken out. In Jira and Zendesk, queues or views are
+the team's prepared to-do lists and Filter is a temporary narrowing; that pays off with many agents and many
+views. Here, with one kind of agent and a few dozen cases, our queues were the filter under other names ("Not
+reviewed" = Received, "Waiting on the driver" = Awaiting reply, "Needs attention" = the Attention section).
+- **One way to narrow:** search, and one Filter with the statuses as their lozenges (the open ones ticked by
+  default; tick Completed or Cancelled to see closed cases), the alerts, and the order.
+- **One shortcut:** "Needs attention" with a red counter, next to Filter. It ticks every alert in Filter (one
+  source of truth) and unticks them when pressed again. An unread notice counts as an alert ("Unread notice").
+- On phones the search has its own row and Filter and "Needs attention" sit under it.
+- What was repeated went: the Age header doesn't sort (the order is in Filter), there is one "Clear filters", and
+  the count line doesn't repeat a queue's name.
 
 **One alert per row.** A row in the inbox (card on a phone, Attention column, queue pane) shows only its most
 important alert: an urgent notice, then a late tow, an overdue step, an expired policy, a missing arrival time
@@ -547,7 +554,7 @@ changed in bulk.
 ### 16e. The key first, a breadcrumb and J/K
 - The table's first column is **Key** (AG-0141) alone, as in Jira: it is what the driver reads out and what
   everyone searches by. Age moved to its own column at the end (sorting is the order dropdown, see 16c).
-- With a case open, a breadcrumb "Requests / All open / AG-0137" replaces the empty space above the case on large
+- With a case open, a breadcrumb "Requests / AG-0137" replaces the empty space above the case on large
   screens; phones keep "‹ Requests".
 - **J / K** open the next / previous case of the current list (queue, filters and order included). Never while
   typing or with a dialog open. The queue pane shows the hint.
@@ -622,13 +629,16 @@ component. The text stays dark on every fill for contrast; the icon carries the 
 **Context.** Status says where the case stands; attention says something is wrong with it. Mixing both in tags
 made the list noisy. Several options were tried and audited: tags, coloured dots, circles, grouping the list
 by urgency.
-**Decision.** Each row has one status lozenge and, in a separate "Attention" column, at most a short red text
-with an icon: "Urgent notice" (message), "Overdue" (clock), "Tow running late" (truck), "Policy expired"
-(shield). "Due soon" is the only yellow one. The icon is not the only cue: the words are always there. On phone cards the alert sits next to the lozenge,
-top right, instead of at the end of the details line, where it jumped from line to line depending on how much
-text the case had. If it does not fit, it wraps under the lozenge, still in that corner. The
-same items can be filtered in the Filter panel. Inbox metadata is text ("3 people, 1 child in a child seat",
-"2 photos").
+**Decision.** Each row has one status lozenge and, in a separate "Attention" column, **one** alert: the most
+important it has (`topAlert`: an urgent notice, a late tow, an overdue step, an expired policy, a missing arrival
+time); the case shows all of them. **Two levels**, so a list doesn't read as alarm and the worst stands out:
+- Critical, red on a soft red fill, semibold: what affects a person on the road right now ("Urgent notice",
+  "Tow running late").
+- Warning, amber text (#725500), no fill: our own deadlines and checks ("Overdue", "No arrival time", "Policy
+  expired").
+The icon is not the only cue: the words are always there. On phone cards the alert sits next to the lozenge, top
+right; if it doesn't fit, it wraps under it, still in that corner. Inbox metadata is text ("3 people, 1 child in
+a child seat", "2 photos").
 **Open.** "Overdue" counts time since the step's deadline, and the targets are assumptions (12b), so the
 minutes measure our delay, not the driver's real wait. The wording could say so more honestly.
 
@@ -737,12 +747,12 @@ without photos" and the failures (send, photo, no signal, expired policy). The c
 machine as the app.
 
 ### 22. Tests that check behaviour
-- **Vitest (44):** valid and invalid transitions, role, single assignment, clarification, photos and status,
+- **Vitest (41):** valid and invalid transitions, role, single assignment, clarification, photos and status,
   seed data, idempotency, races between requests, notices, corrections, rating, cancellation (including on the
-  driver's behalf and reopening) and late tows; the message thread, the queues and the taxi's position.
+  driver's behalf and reopening) and late tows; the message thread, attention and the taxi's position.
 - **Playwright (24):** the full acceptance journey with two synced tabs (including a double click on assign),
   plus help without photos; send error and retry without duplicates; location without geolocation; data kept
-  when going back and switching views; the emergency branch; photo failure without a status change; queues, the order, J/K and the message thread; and axe.
+  when going back and switching views; the emergency branch; photo failure without a status change; Filter and its Needs attention shortcut, J/K and the message thread; and axe.
 
 ---
 

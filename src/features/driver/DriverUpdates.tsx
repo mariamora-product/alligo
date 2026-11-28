@@ -7,7 +7,7 @@ import type { Case } from '../../domain/types';
 import { track } from '../../lib/analytics';
 import { repo } from '../../state/cases';
 import { IconCamera, IconChevronLeft, IconChevronDown, IconChevronRight, IconEdit, IconMessage, IconPhone, IconPin } from '../../ui/icons';
-import { Button, Sheet, TextAction, TextArea } from '../../ui/primitives';
+import { Button, Counter, Sheet, TextAction, TextArea } from '../../ui/primitives';
 import { toast } from '../../ui/toast';
 import { MessageThread, threadFor } from '../../ui/MessageThread';
 
@@ -143,12 +143,10 @@ function MessagesCard({ c, className }: { c: Case; className?: string }) {
     <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className={clsx('group rounded-[var(--radius-ui)] border border-line bg-surface', className)}>
       <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-[var(--radius-ui)] px-4 py-3 hover:bg-hover [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1">
-          {/* No icon tile: the avatars inside say who writes. The count as a coral counter, as in messaging apps. */}
+          {/* No icon tile: the avatars inside say who writes. The count as a red counter, as in messaging apps. */}
           <span className="flex items-center gap-2 text-[17px] font-bold">
             Messages
-            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-coral px-1.5 text-[13px] font-bold leading-none text-ink tabular">
-              {thread.length}<span className="sr-only"> {thread.length === 1 ? 'message' : 'messages'}</span>
-            </span>
+            <Counter n={thread.length} label={thread.length === 1 ? 'message' : 'messages'} className="h-6 min-w-6 text-[13px]" />
           </span>
           <span className="block truncate text-[14px] text-ink-2">{who}: {last.text}</span>
         </span>

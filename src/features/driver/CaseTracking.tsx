@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { canEditPhotos, canReopen, FINAL_STATUSES, MAX_MESSAGE, openClarification } from '../../domain/machine';
 import { NO_REASON, REOPEN_WINDOW_MIN } from '../../domain/cancellation';
 import { isTowLate, nextStepDeadline, TARGET_COPY } from '../../domain/sla';
-import { taxiStatus, towStatus } from '../../domain/tow';
+import { taxiMinutes, taxiStatus, towStatus } from '../../domain/tow';
 import { occupantsLabel, seatsNeeded } from '../../domain/occupants';
 import { TowMap } from './TowMap';
 import { askPermission, usePermission } from './notify';
@@ -15,7 +15,7 @@ import { track } from '../../lib/analytics';
 import { fmtDateTime, fmtTime } from '../../lib/time';
 import { repo, useCase } from '../../state/cases';
 import { driverActions, useDriver } from '../../state/driver';
-import { IconSummary, IconChevronDown, IconBell, IconCar, IconCheck, IconChevronRight, IconClock, IconTruck, IconX } from '../../ui/icons';
+import { IconSummary, IconChevronDown, IconBell, IconCheck, IconChevronRight, IconClock, IconTaxi, IconTruck, IconX } from '../../ui/icons';
 import { AttentionIndicator, Button, Dialog, Notice, Spinner, TextArea } from '../../ui/primitives';
 import { INSURER_PHONE, telHref } from '../../domain/providers';
 import { PhotoThumb } from '../../ui/PhotoThumb';
@@ -171,6 +171,16 @@ function ClarificationAnswer({ c }: { c: Case }) {
   );
 }
 
+/** The taxi's one line: when it comes, or that it came; the child seats only while it is coming. */
+function taxiLine(c: Case, tx: ReturnType<typeof taxiStatus>) {
+  const seats = seatsNeeded(c);
+  const seatText = seats > 0 ? (seats === 1 ? 'child seat' : `${seats} child seats`) : '';
+  const arrives = new Date(Date.parse(c.assignment!.assignedAt) + taxiMinutes(c) * 60_000).toISOString();
+  if (c.status === 'completed' || c.status === 'cancelled') return 'Came for you and your passengers';
+  if (tx?.phase === 'arrived') return `Arrived at ${fmtTime(arrives)}`;
+  return [`Arrives around ${fmtTime(arrives)}`, seatText].filter(Boolean).join(' · ');
+}
+
 function AssignmentCard({ c }: { c: Case }) {
   const a = c.assignment!;
   // Every second while the tow is on its way, so the truck is seen moving; every 10 s otherwise.
@@ -189,7 +199,7 @@ function AssignmentCard({ c }: { c: Case }) {
                 {/* Honest, not a countdown stuck at zero: say it is late and that a new time is coming. */}
                 <p className="text-[28px] font-bold leading-8" style={{ fontFamily: 'var(--font-display)' }}>Running late</p>
                 <p className="mt-1 text-[15px]">
-                  It was due around {fmtTime(a.eta!)}. Solana Mutual is confirming the new time{a.crew ? ` with ${a.crew.driverName.split(' ')[0]}` : ''} and will let you know here.
+                  It was due around {fmtTime(a.eta!)}. Solana Mutual is confirming the new time with the tow company and will let you know here.
                 </p>
               </>
             ) : t.phase === 'arriving' ? (
@@ -215,43 +225,33 @@ function AssignmentCard({ c }: { c: Case }) {
               : <>Setting off shortly. <span className="font-semibold">Arrival time to be confirmed</span>: you’ll see it here as soon as the tow gives it.</>}
           </p>
         )}
-        {a.crew ? (
-          <div className="mt-4 flex items-center gap-3 border-t border-line pt-4">
-            <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo text-[15px] font-semibold text-white">
-              {a.crew.driverName.split(' ').map((w) => w[0]).join('').slice(0, 2)}
-            </span>
+        {/* Who is coming, one row each, the same shape: what to look for and when. No names: on the road she
+            recognises the vehicle and its plate, and they call her. Avatars match the map pins. */}
+        <ul className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
+          <li className="flex items-center gap-3">
+            <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-indigo text-white"><IconTruck size={22} /></span>
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold">{a.crew.driverName}</span>
-              <span className="block text-[14px] text-ink-2">{a.crew.truckType} · <span className="tabular">{a.crew.truckPlate}</span></span>
-              <span className="block text-[13px] text-ink-2">{a.providerName}</span>
+              <span className="block font-semibold">{a.crew ? <>{a.crew.truckType} · <span className="tabular">{a.crew.truckPlate}</span></> : 'Tow'}</span>
+              <span className="block text-[14px] text-ink-2">{a.providerName}</span>
             </span>
-          </div>
-        ) : (
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
-            <dt className="text-ink-2">Provider</dt><dd className="font-semibold">{a.providerName}</dd>
-          </dl>
-        )}
-        {/* She doesn't call the tow or the taxi: they call her (a driver at the wheel shouldn't be picking up
-            calls from customers). Anything else goes through Solana Mutual, whose number is on this screen. */}
+          </li>
+          {a.taxi && (
+            <li className="flex items-center gap-3">
+              <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-taxi text-white"><IconTaxi size={22} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">Taxi{a.taxiCompany ? ` · ${a.taxiCompany}` : ''}</span>
+                <span className="block text-[14px] text-ink-2">{taxiLine(c, tx)}</span>
+              </span>
+            </li>
+          )}
+        </ul>
+        {/* She doesn't call the tow or the taxi: they call her. */}
         {(c.status === 'assigned' || c.status === 'en_route') && (
-          <p className="mt-3 text-[14px] text-ink-2">{a.crew ? a.crew.driverName.split(' ')[0] : 'The tow driver'}{a.taxi ? ' and the taxi will' : ' will'} call you on <span className="tabular">{c.contact.phone}</span> if they need to find you.</p>
+          <p className="mt-3 text-[14px] text-ink-2">{a.taxi && tx?.phase !== 'arrived' ? 'They’ll' : 'The tow will'} call you on <span className="tabular">{c.contact.phone}</span> if they need to find you.</p>
         )}
         {/* Where the car goes is agreed with the tow driver on the spot, not asked in the form. */}
         {c.status !== 'completed' && c.status !== 'cancelled' && c.incident.canContinue !== 'si' && (
-          <p className="mt-3 text-[14px] text-ink-2">Want it taken to your own workshop? Tell the tow driver when they arrive{c.policy.coverage ? ` (covered up to ${c.policy.coverage.towKm} km)` : ''}. If not, they take it to the nearest suitable one.</p>
-        )}
-        {/* The taxi reads like the tow driver above: who and what for. */}
-        {a.taxi && (
-          <div className="mt-4 flex items-center gap-3 border-t border-line pt-4">
-            <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-soft text-indigo"><IconCar size={22} /></span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold">Taxi{a.taxiCompany ? ` · ${a.taxiCompany}` : ''}</span>
-              <span className="block text-[14px] text-ink-2">
-                {c.status === 'completed' ? 'Came for you and your passengers' : 'For you and your passengers'}
-                {seatsNeeded(c) > 0 && `, with ${seatsNeeded(c) === 1 ? 'a child seat' : `${seatsNeeded(c)} child seats`}`}
-              </span>
-            </span>
-          </div>
+          <p className="mt-2 text-[14px] text-ink-2">Prefer your own workshop? Tell the tow driver{c.policy.coverage ? ` (covered up to ${c.policy.coverage.towKm} km)` : ''}.</p>
         )}
       </div>
       {showMap && (

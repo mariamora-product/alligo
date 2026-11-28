@@ -12,12 +12,12 @@ import { isTowLate, nextStepDeadline } from '../../domain/sla';
 import { childrenOf, occupantsLabel, occupantsOf, taxiSuggested } from '../../domain/occupants';
 import { unseenUpdates } from '../../domain/updates';
 import { byUrgency } from '../../domain/priority';
-import { ATTENTION, queueById, queueStatuses, QUEUES, topAlert, type AttnKind, type QueueId } from '../../domain/queues';
-import { AttentionIndicator, Button, Select, StatusBadge } from '../../ui/primitives';
+import { ALL_STATUSES, ATTENTION, needsAttention, OPEN_STATUSES, topAlert, type AttnKind } from '../../domain/queues';
+import { AttentionIndicator, Button, Counter, StatusBadge } from '../../ui/primitives';
 
 /**
- * The inbox, in the shape of Jira Service Management: queues on the left (saved views with counts), a search box
- * and one «Filter» button on top: the queue says which cases, Filter narrows them by status or alert and sets the order.
+ * The inbox: a search box, one «Filter» (statuses as their labels, alerts, order) and one shortcut,
+ * «Needs attention», which ticks every alert in Filter. One way to narrow the list, not two.
  */
 const sameSet = <T,>(a: Set<T>, b: T[]) => a.size === b.length && b.every((x) => a.has(x));
 
@@ -27,22 +27,20 @@ const SORTS: Array<{ value: SortMode; label: string; summary: string }> = [
   { value: 'old', label: 'Oldest first', summary: 'oldest first' },
   { value: 'new', label: 'Newest first', summary: 'newest first' },
 ];
+const ALL_ATTN = ATTENTION.map((k) => k.value);
 
 const normalise = (s: string) => s.toLowerCase().replace(/[\s-]/g, '');
 
-/** Kept by the console (not the inbox), so the queue and filters survive opening a case. */
+/** Kept by the console (not the inbox), so the filters survive opening a case. */
 export function useInboxFilters() {
-  const [queue, setQueue] = useState<QueueId>('open');
   const [query, setQuery] = useState('');
-  // Empty = every status the queue holds. Ticking statuses narrows the queue, as in Jira.
-  const [statuses, setStatuses] = useState<Set<CaseStatus>>(new Set());
+  // Open cases by default; tick Completed or Cancelled to see closed ones.
+  const [statuses, setStatuses] = useState<Set<CaseStatus>>(new Set(OPEN_STATUSES));
   const [attn, setAttn] = useState<Set<AttnKind>>(new Set());
   const [sort, setSort] = useState<SortMode>('urgent');
-  const isDefault = !query && statuses.size === 0 && attn.size === 0 && sort === 'urgent';
-  // Clearing filters never leaves the queue: the queue is where you are, filters are how you look at it.
-  const reset = () => { setQuery(''); setStatuses(new Set()); setAttn(new Set()); setSort('urgent'); };
-  const chooseQueue = (q: QueueId) => { setQueue(q); setStatuses(new Set()); };
-  return { queue, setQueue: chooseQueue, query, setQuery, statuses, setStatuses, attn, setAttn, sort, setSort, isDefault, reset };
+  const isDefault = !query && sameSet(statuses, OPEN_STATUSES) && attn.size === 0 && sort === 'urgent';
+  const reset = () => { setQuery(''); setStatuses(new Set(OPEN_STATUSES)); setAttn(new Set()); setSort('urgent'); };
+  return { query, setQuery, statuses, setStatuses, attn, setAttn, sort, setSort, isDefault, reset };
 }
 export type InboxFilters = ReturnType<typeof useInboxFilters>;
 
@@ -53,10 +51,8 @@ export function useInboxRows(f: InboxFilters) {
   const minute = Math.floor(now / 60_000);
   return useMemo(() => {
     const live = all.filter((c) => c.status !== 'draft');
-    const queue = queueById(f.queue);
-    const scope = live.filter((c) => queue.match(c, now));
     const q = normalise(f.query);
-    const rows = scope
+    const rows = live
       .filter((c) => f.statuses.size === 0 || f.statuses.has(c.status))
       .filter((c) => f.attn.size === 0 || ATTENTION.some((k) => f.attn.has(k.value) && k.match(c, now)))
       .filter((c) => !q || normalise(c.id).includes(q) || normalise(c.vehicle.plate).includes(q))
@@ -65,28 +61,24 @@ export function useInboxRows(f: InboxFilters) {
         const d = Date.parse(a.submittedAt ?? a.createdAt) - Date.parse(b.submittedAt ?? b.createdAt);
         return f.sort === 'old' ? d : -d;
       });
-    return { live, scope, rows, now };
-  }, [all, f.queue, f.query, f.statuses, f.attn, f.sort, minute]); // eslint-disable-line react-hooks/exhaustive-deps
+    return { live, rows, now };
+  }, [all, f.query, f.statuses, f.attn, f.sort, minute]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact?: boolean; f: InboxFilters }) {
-  const { live, scope, rows, now } = useInboxRows(f);
+  const { live, rows, now } = useInboxRows(f);
   const { query, setQuery, statuses, setStatuses, attn, setAttn, sort, setSort, isDefault, reset } = f;
-  const queue = queueById(f.queue);
-  const inQueue = queueStatuses(f.queue);
+  const attentionCount = live.filter((c) => needsAttention(c, now)).length;
+  const attentionOn = sameSet(attn, ALL_ATTN);
 
   return (
-    <div className={clsx(compact ? 'flex min-h-0 flex-col' : 'lg:grid lg:grid-cols-[208px_minmax(0,1fr)] lg:gap-8')}>
-      {!compact && <QueueNav f={f} live={live} now={now} />}
+    <div className={clsx(compact && 'flex min-h-0 flex-col')}>
       <section aria-labelledby="inbox-h" className="flex min-h-0 min-w-0 flex-col">
         <h1 id="inbox-h" className={clsx('font-bold', compact ? 'text-[22px] leading-8' : 'text-[28px] leading-9')}>Requests</h1>
 
-        {/* Phones, tablets and the queue pane beside an open case: the queues as one dropdown. */}
-        <QueueSelect f={f} live={live} now={now} className={clsx('mt-3', !compact && 'lg:hidden')} />
-
-        {/* Search and Filter on one row at every width: two rows of controls before the first case, not three. */}
-        <div className="mt-3 flex items-center gap-1.5">
-          <div className={clsx('relative min-w-0 flex-1', !compact && 'sm:max-w-[320px]')}>
+        {/* Phones: search on its own row, Filter and the shortcut under it. Wider: all three on one row. */}
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <div className={clsx('relative min-w-0 basis-full', !compact && 'sm:max-w-[320px] sm:flex-1 sm:basis-auto')}>
             <label htmlFor="q" className="sr-only">Search by case or plate</label>
             <IconSearch size={16} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-2" />
             <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Case or plate"
@@ -100,15 +92,21 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
               </button>
             )}
           </div>
-          <FilterPanel activeCount={(statuses.size ? 1 : 0) + (attn.size ? 1 : 0) + (sort !== 'urgent' ? 1 : 0)} onClear={reset}
+          <FilterPanel activeCount={(sameSet(statuses, OPEN_STATUSES) ? 0 : 1) + (attn.size ? 1 : 0) + (sort !== 'urgent' ? 1 : 0)} onClear={reset}
             sort={{ value: sort, onChange: (v) => setSort(v as SortMode), options: SORTS }}
             sections={[
-              // Only the statuses this queue can hold; a queue of one status needs no status filter.
-              ...(inQueue.length > 1 ? [{ label: 'Status', selected: statuses as Set<string>, onChange: (v: Set<string>) => setStatuses(sameSet(v, inQueue) ? new Set() : v as Set<CaseStatus>),
-                options: inQueue.map((st) => ({ value: st, node: <StatusBadge status={st} />, count: scope.filter((c) => c.status === st).length, divider: st === 'completed' && inQueue.length > 2 })) }] : []),
+              { label: 'Status', selected: statuses as Set<string>, onChange: (v: Set<string>) => setStatuses(v as Set<CaseStatus>),
+                options: ALL_STATUSES.map((st) => ({ value: st, node: <StatusBadge status={st} />, count: live.filter((c) => c.status === st).length, divider: st === 'completed' })) },
               { label: 'Attention', selected: attn as Set<string>, onChange: (v: Set<string>) => setAttn(v as Set<AttnKind>),
-                options: ATTENTION.map((k) => ({ value: k.value, node: <span>{k.label}</span>, count: scope.filter((c) => k.match(c, now)).length })) },
+                options: ATTENTION.map((k) => ({ value: k.value, node: <span>{k.label}</span>, count: live.filter((c) => k.match(c, now)).length })) },
             ]} />
+          {/* The one shortcut: every alert at once. It ticks the Attention section, so there is one source of truth. */}
+          <button type="button" aria-pressed={attentionOn} onClick={() => setAttn(attentionOn ? new Set() : new Set(ALL_ATTN))}
+            className={clsx('inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-[4px] border px-3 text-[15px] font-medium sm:min-h-9 sm:text-[14px]',
+              attentionOn ? 'border-accent/35 bg-selected text-accent hover:bg-selected-hover' : 'border-[#8590a2] bg-surface text-ink hover:bg-hover active:bg-pressed')}>
+            Needs attention
+            <Counter n={attentionCount} label={attentionCount === 1 ? 'case' : 'cases'} />
+          </button>
         </div>
 
         <p className="mt-3 text-[13px] text-ink-2" aria-live="polite">
@@ -117,7 +115,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
 
         {rows.length === 0 ? (
           <div className="mt-3 rounded-[var(--radius-ui)] border border-dashed border-line-strong bg-surface p-8 text-center">
-            <p className="font-semibold">{query ? `No case matches “${query}”.` : !isDefault ? 'No cases with these filters.' : queue.empty}</p>
+            <p className="font-semibold">{query ? `No case matches “${query}”.` : !isDefault ? 'No cases with these filters.' : 'No open requests.'}</p>
             {!isDefault && <Button variant="secondary" className="mt-3" onClick={reset}>Clear filters</Button>}
           </div>
         ) : compact ? (
@@ -159,39 +157,6 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
         )}
       </section>
     </div>
-  );
-}
-
-/** Jira's queue sidebar, without the rest of it (projects, starred, apps): allígo has one kind of work. */
-function QueueNav({ f, live, now }: { f: InboxFilters; live: Case[]; now: number }) {
-  return (
-    <nav aria-label="Queues" className="hidden lg:block">
-      <p className="px-3 pb-2 pt-2 text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-2">Queues</p>
-      <ul className="flex flex-col gap-0.5">
-        {QUEUES.map((q) => {
-          const active = f.queue === q.id;
-          const n = live.filter((c) => q.match(c, now)).length;
-          return (
-            <li key={q.id} className={clsx(q.id === 'closed_today' && 'mt-2 border-t border-line pt-2')}>
-              <button type="button" aria-current={active ? 'true' : undefined} onClick={() => f.setQueue(q.id)}
-                className={clsx('flex min-h-10 w-full items-center justify-between gap-2 rounded-[4px] px-3 text-left text-[14px]',
-                  active ? 'bg-selected font-semibold text-ink shadow-[inset_3px_0_0_var(--color-accent)] hover:bg-selected-hover' : 'font-medium text-ink hover:bg-hover active:bg-pressed')}>
-                {q.label}
-                <span className="tabular text-[13px] font-normal text-ink-2">{n}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
-}
-
-function QueueSelect({ f, live, now, className }: { f: InboxFilters; live: Case[]; now: number; className?: string }) {
-  return (
-    <Select label="Queue" hideLabel className={className} value={f.queue} onChange={(e) => f.setQueue(e.target.value as QueueId)}>
-      {QUEUES.map((q) => <option key={q.id} value={q.id}>{q.label} ({live.filter((c) => q.match(c, now)).length})</option>)}
-    </Select>
   );
 }
 
@@ -378,7 +343,7 @@ function Row({ c, now, selected }: { c: Case; now: number; selected: boolean }) 
  * Everything that needs the agent, in ONE column: alerts first (warm colour), then the time to the next deadline.
  * Nothing else in the row uses the alert colour, so scanning this column is enough.
  */
-const ALERT_KIND = { urgent: 'urgent', tow_late: 'late', overdue: 'overdue', policy: 'policy', no_eta: 'soon' } as const;
+const ALERT_KIND = { urgent: 'urgent', unread: 'soon', tow_late: 'late', overdue: 'overdue', policy: 'policy', no_eta: 'soon' } as const;
 
 /** Only the most important alert (see topAlert); the case shows all of them. */
 function TopAlert({ c, now }: { c: Case; now: number }) {

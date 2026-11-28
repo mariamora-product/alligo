@@ -103,9 +103,9 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
 
   await expect(driver.getByRole('heading', { name: /^Assigned/ })).toBeVisible();
   await expect(driver.getByText('North Madrid Towing').first()).toBeVisible();
-  await expect(driver.getByText(/For you and your passengers, with 2 child seats/)).toBeVisible();
-  // The crew is shown like a ride-hailing app: driver, truck and plate, with a call button.
-  await expect(driver.getByText(/will call you on 600 000 000/)).toBeVisible(); // they call her, not the other way round
+  await expect(driver.getByText(/Arrives around \d\d:\d\d · 2 child seats/)).toBeVisible();
+  // Who is coming, one row each: vehicle and plate, or taxi and when. No names.
+  await expect(driver.getByText(/call you on 600 000 000/)).toBeVisible(); // they call her, not the other way round
   await expect(driver.getByText(/(Flatbed|Wheel-lift) tow truck · \d{4} [A-Z]{3}/)).toBeVisible();
   await expect(driver.getByText(/around \d\d:\d\d/i).first()).toBeVisible();
 
@@ -445,39 +445,43 @@ test('the console opens signed in; signing out shows the sign-in screen and sign
   await expect(page.getByRole('heading', { name: 'Requests' })).toBeVisible();
 });
 
-test('queues, the key column, Filter and J/K', async ({ page }) => {
+test('one Filter with a Needs attention shortcut, the key column and J/K', async ({ page }) => {
   await fresh(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/index.html#/console');
   await signIn(page);
-  const queues = page.getByRole('navigation', { name: 'Queues' });
-  // The key is the first column; Filter narrows the queue by status (as labels) and sets the order.
+  await expect(page.getByRole('navigation', { name: 'Queues' })).toHaveCount(0); // no queues: one way to narrow
   await expect(page.getByRole('columnheader').first()).toHaveText('Key');
-  await expect(page.getByRole('group', { name: 'View' })).toHaveCount(0);
+
+  // The shortcut ticks every alert in Filter; pressing it again clears them.
+  const attention = page.getByRole('button', { name: /^Needs attention/ });
+  await attention.click();
+  await expect(attention).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: /^Filter/ }).click();
-  await page.getByRole('group', { name: 'Status' }).getByRole('checkbox', { name: /Received/ }).check();
+  await expect(page.getByRole('group', { name: 'Attention' }).getByRole('checkbox', { name: /Tow running late/ })).toBeChecked();
+  await page.keyboard.press('Escape');
+  await attention.click();
+  await expect(attention).toHaveAttribute('aria-pressed', 'false');
+
+  // Status as labels; closed cases by ticking Completed.
+  await page.getByRole('button', { name: /^Filter/ }).click();
+  await page.getByRole('group', { name: 'Status' }).getByRole('checkbox', { name: /Completed/ }).check();
   await page.getByRole('radio', { name: 'Oldest first' }).check();
   await page.keyboard.press('Escape');
   await expect(page.getByText(/oldest first$/)).toBeVisible();
-  await expect(page.locator('tbody tr').filter({ hasNotText: 'RECEIVED' })).toHaveCount(0);
+  await expect(page.getByRole('row').filter({ hasText: 'COMPLETED' }).first()).toBeVisible();
   await page.getByRole('button', { name: /^Filter/ }).click();
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await page.keyboard.press('Escape');
-
-  // A queue says which cases.
-  await queues.getByRole('button', { name: /Waiting on the driver/ }).click();
-  await expect(page.getByText(/^1 case · /)).toBeVisible();
-  await queues.getByRole('button', { name: /Closed today/ }).click();
-  await expect(page.getByRole('row').filter({ hasText: 'COMPLETED' }).first()).toBeVisible();
-  await queues.getByRole('button', { name: /All open/ }).click();
+  await expect(page.getByRole('row').filter({ hasText: 'COMPLETED' })).toHaveCount(0);
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(r.violations.map((v) => v.id)).toEqual([]);
 
-  // J opens the first case of the list, then moves on; K goes back. Breadcrumb names the queue.
+  // J opens the first case of the list, then moves on; K goes back. The breadcrumb leads back.
   const ids = await page.locator('tbody tr td:first-child a').allTextContents();
   await page.locator('body').press('j');
   await expect(page).toHaveURL(new RegExp(`#/console/${ids[0]}$`));
-  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText(`Requests/All open/${ids[0]}`);
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText(`Requests/${ids[0]}`);
   await page.locator('body').press('j');
   await expect(page).toHaveURL(new RegExp(`#/console/${ids[1]}$`));
   await page.locator('body').press('k');
