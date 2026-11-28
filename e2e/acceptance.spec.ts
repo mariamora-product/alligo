@@ -336,7 +336,7 @@ test('when things go wrong: late tow, no tow available and cancellation', async 
   await manager.goto(`/index.html#/console/${id}`);
   await expect(manager.getByText('The tow is running late')).toBeVisible();
   await manager.getByLabel('New arrival, in minutes').fill('10');
-  await manager.getByRole('button', { name: 'Send new time' }).click();
+  await manager.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(driver.getByText(/Running late/).first()).toBeVisible();
   await expect(driver.getByText(/new time: around \d\d:\d\d/)).toBeVisible();
 

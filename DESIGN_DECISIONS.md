@@ -502,7 +502,8 @@ in another block; the driver saw her notices under "What you sent" and the quest
   "Read at 19:58 · location updated" under each notice and "Waiting for Elena's answer" under an open question. The "Questions" panel is gone.
 - Driver: a "Messages" card right under "Add or correct something". **Collapsed by default**, like "What you
   sent", because the thread can grow: the summary shows the count and the latest message ("You: Traffic lane"),
-  and it opens by itself right after she sends something, so she sees it land. Her open question is not repeated
+  and it opens by itself right after she sends something, so she sees it land. No icon tile (the avatars inside
+  say who writes); the count is a coral counter next to the title, navy figure on coral (4.7:1). Her open question is not repeated
   in it: it is shown once, where she answers it. "Added after sending" left "What you sent".
 - **Read ticks as in WhatsApp** on every message she writes, next to the time: one grey tick when sent, two blue
   ticks (#1592D8, 3.4:1 on white) once the agent has read it. A notice is read when the agent marks it (as
@@ -524,6 +525,11 @@ kind, not chat.
   header no longer sorts (the order lives in Filter), there is one "Clear filters" (in the panel and in the empty
   state), and the count line no longer repeats the queue's name. Search and Filter share one row at every width.
 - Definitions live in `src/domain/queues.ts` and are tested.
+
+**One alert per row.** A row in the inbox (card on a phone, Attention column, queue pane) shows only its most
+important alert: an urgent notice, then a late tow, an overdue step, an expired policy, a missing arrival time
+(`topAlert` in `src/domain/queues.ts`). The case shows all of them. Two tags side by side read as noise and push
+the status lozenge around.
 
 ### 16d. Board and Map: built, then taken out
 Both were tried as Jira-style views of the same list and removed after review.
@@ -659,7 +665,7 @@ It gets a fill instead: neutral grey (`#F0F1F6`) for something to do, navy for t
 - A block that needs doing inside the step (the tow is late, the question sent, still looking for a provider)
   sits on a neutral grey fill (`#F0F1F6`) with dark text. The words say what is wrong; yellow and red stay for the
   inbox's attention column and for errors.
-- One primary button per card. While the tow is late, "Send new time" is the primary and "Complete" steps back
+- One primary button per card. While the tow is late, "Send" (the new arrival time, on one row with its field) is the primary and "Complete" steps back
   to an outline button.
 - The main action and "Cancel" always share one row. On a phone each takes half the width with short labels
   ("Complete", "Cancel"); from 640 px they read in full.

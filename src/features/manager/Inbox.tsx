@@ -8,12 +8,11 @@ import { fmtAge } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { useCases } from '../../state/cases';
 import { IconChevronDown, IconChevronRight, IconSearch, IconX } from '../../ui/icons';
-import { isOverdue, isTowLate, nextStepDeadline } from '../../domain/sla';
+import { isTowLate, nextStepDeadline } from '../../domain/sla';
 import { childrenOf, occupantsLabel, occupantsOf, taxiSuggested } from '../../domain/occupants';
 import { unseenUpdates } from '../../domain/updates';
 import { byUrgency } from '../../domain/priority';
-import { policyActive } from '../../domain/policy';
-import { ATTENTION, noEta, queueById, queueStatuses, QUEUES, type AttnKind, type QueueId } from '../../domain/queues';
+import { ATTENTION, queueById, queueStatuses, QUEUES, topAlert, type AttnKind, type QueueId } from '../../domain/queues';
 import { AttentionIndicator, Button, Select, StatusBadge } from '../../ui/primitives';
 
 /**
@@ -310,9 +309,7 @@ function CardRow({ c, now }: { c: Case; now: number }) {
               lozenge stays pinned top-right and any alert that doesn't fit wraps under it, never into the text. */}
           <span className="flex flex-row-reverse flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
             <StatusBadge status={c.status} />
-            {isOverdue(c, now) && (isTowLate(c, now) ? <AttentionIndicator kind="late">Tow running late</AttentionIndicator> : <AttentionIndicator kind="overdue">Overdue</AttentionIndicator>)}
-            {c.policy.coverage && !policyActive(c.policy) && <AttentionIndicator kind="policy">Policy expired</AttentionIndicator>}
-            {noEta(c) && <AttentionIndicator kind="soon">No arrival time</AttentionIndicator>}
+            <TopAlert c={c} now={now} />
           </span>
         </span>
         <span className="mt-2 block text-[15px]">
@@ -381,15 +378,21 @@ function Row({ c, now, selected }: { c: Case; now: number; selected: boolean }) 
  * Everything that needs the agent, in ONE column: alerts first (warm colour), then the time to the next deadline.
  * Nothing else in the row uses the alert colour, so scanning this column is enough.
  */
-function Attention({ c, now, quiet }: { c: Case; now: number; quiet?: boolean }) {
-  const urgent = unseenUpdates(c).some((u) => u.urgent);
-  const expired = !!c.policy.coverage && !policyActive(c.policy);
+const ALERT_KIND = { urgent: 'urgent', tow_late: 'late', overdue: 'overdue', policy: 'policy', no_eta: 'soon' } as const;
+
+/** Only the most important alert (see topAlert); the case shows all of them. */
+function TopAlert({ c, now }: { c: Case; now: number }) {
+  const a = topAlert(c, now);
+  if (!a) return null;
+  return <AttentionIndicator kind={ALERT_KIND[a.value]}>{a.value === 'tow_late' ? 'Tow running late' : a.label}</AttentionIndicator>;
+}
+
+/** Attention column: the top alert, with the minutes when it is about time; otherwise the time left, quietly. */
+function Attention({ c, now }: { c: Case; now: number }) {
+  const a = topAlert(c, now);
   return (
     <span className="flex flex-col gap-0.5 text-[14px]">
-      {urgent && <AttentionIndicator kind="urgent">Urgent notice</AttentionIndicator>}
-      {expired && <AttentionIndicator kind="policy">Policy expired</AttentionIndicator>}
-      {noEta(c) && <AttentionIndicator kind="soon">No arrival time</AttentionIndicator>}
-      {(!quiet || isOverdue(c, now)) && <DueChip c={c} now={now} />}
+      {!a || a.value === 'overdue' || a.value === 'tow_late' ? <DueChip c={c} now={now} /> : <TopAlert c={c} now={now} />}
       {c.searching && c.status === 'reviewing' && <span className="text-[13px] text-ink-2">Looking for a provider</span>}
     </span>
   );

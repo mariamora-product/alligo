@@ -60,3 +60,17 @@ export function queueStatuses(id: QueueId): CaseStatus[] {
   if (id === 'waiting') return ['needs_information'];
   return OPEN_STATUSES;
 }
+
+/**
+ * The one alert a row shows, when it has several: the inbox says the most important thing and the case says the
+ * rest. Order: an urgent notice (the driver changed something with the tow on its way), a late tow, an overdue
+ * step, an expired policy (decides whether help is covered), then a missing arrival time.
+ */
+const ALERT_ORDER: AttnKind[] = ['urgent', 'tow_late', 'overdue', 'policy', 'no_eta'];
+export function topAlert(c: Case, now: number) {
+  for (const k of ALERT_ORDER) {
+    const a = ATTENTION.find((x) => x.value === k)!;
+    if (a.match(c, now)) return a;
+  }
+  return undefined;
+}

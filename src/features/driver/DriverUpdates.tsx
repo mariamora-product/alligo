@@ -142,9 +142,14 @@ function MessagesCard({ c, className }: { c: Case; className?: string }) {
   return (
     <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className={clsx('group rounded-[var(--radius-ui)] border border-line bg-surface', className)}>
       <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-[var(--radius-ui)] px-4 py-3 hover:bg-hover [&::-webkit-details-marker]:hidden">
-        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-indigo-soft text-indigo"><IconMessage size={20} /></span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-bold">Messages <span className="font-normal text-ink-2 tabular">{thread.length}</span></span>
+          {/* No icon tile: the avatars inside say who writes. The count as a coral counter, as in messaging apps. */}
+          <span className="flex items-center gap-2 text-[17px] font-bold">
+            Messages
+            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-coral px-1.5 text-[13px] font-bold leading-none text-ink tabular">
+              {thread.length}<span className="sr-only"> {thread.length === 1 ? 'message' : 'messages'}</span>
+            </span>
+          </span>
           <span className="block truncate text-[14px] text-ink-2">{who}: {last.text}</span>
         </span>
         <IconChevronDown size={20} aria-hidden="true" className="shrink-0 text-ink-2 transition-transform group-open:rotate-180" />

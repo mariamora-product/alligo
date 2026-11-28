@@ -37,10 +37,11 @@ export function ReviseEta({ c, inline = false }: { c: Case; inline?: boolean }) 
   };
 
   const form = (
-    <form onSubmit={save} noValidate className={clsx('flex basis-full flex-wrap items-end gap-x-4 gap-y-2', prominent ? 'mt-3' : 'my-2')}>
-      <TextField className="w-48" label={missing ? 'Arrival, in minutes' : 'New arrival, in minutes'} inputMode="numeric" value={mins} error={error}
+    // Field and button on one row, at every width: the short «Send» leaves room for the field on a phone.
+    <form onSubmit={save} noValidate className={clsx('flex basis-full items-end gap-x-3', prominent ? 'mt-3' : 'my-2')}>
+      <TextField className="min-w-0 flex-1 sm:w-48 sm:flex-none" label={missing ? 'Arrival, in minutes' : 'New arrival, in minutes'} inputMode="numeric" value={mins} error={error}
         onChange={(e) => { setMins(e.target.value); setError(undefined); }} />
-      <Button type="submit" variant={prominent ? 'dark' : 'secondary'} loading={saving} className="mb-[1px]">{missing ? 'Send the time' : 'Send new time'}</Button>
+      <Button type="submit" variant={prominent ? 'dark' : 'secondary'} loading={saving} className="mb-[1px] shrink-0">Send</Button>
       {!prominent && <TextAction className="mb-[1px]" onClick={() => { setOpen(false); setMins(''); setError(undefined); }}>Don’t change</TextAction>}
     </form>
   );
