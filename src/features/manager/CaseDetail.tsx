@@ -161,6 +161,7 @@ function UpdatesNotice({ c }: { c: Case }) {
             <span className="text-ink-2">{fmtTime(u.at)}</span>
           </p>
           <p className="mt-1 text-[18px] leading-7">“{u.text}”</p>
+          {u.photoId ? <PhotoMistake c={c} updateId={u.id} photoId={u.photoId} /> : <>
           <p className="mt-1 text-[13px] text-ink-2">Changes you save show up in {name}’s tracking.</p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Button variant="dark" loading={busy === u.id} onClick={async () => {
@@ -174,10 +175,37 @@ function UpdatesNotice({ c }: { c: Case }) {
               Call {name}
             </LinkButton>
           </div>
+          </>}
         </div>
       ))}
       <CorrectionDialog c={c} open={!!fixing} updateId={fixing ?? undefined} onClose={() => setFixing(null)} />
     </section>
+  );
+}
+
+/**
+ * «A photo was sent by mistake»: the agent sees it and decides. Remove it if it adds nothing; keep it if it is part
+ * of the claim (an accident). Either way the notice is read and the driver sees what was done.
+ */
+function PhotoMistake({ c, updateId, photoId }: { c: Case; updateId: string; photoId: string }) {
+  const [busy, setBusy] = useState<'remove' | 'keep' | null>(null);
+  const photo = c.photos.find((p) => p.id === photoId);
+  const done = async (kind: 'remove' | 'keep') => {
+    setBusy(kind);
+    if (kind === 'remove') await repo.removePhoto(c.id, photoId, 'gestor');
+    await repo.markUpdateSeen(c.id, updateId, kind === 'remove' ? 'Photo removed' : 'Photo kept: it’s needed for the claim');
+    setBusy(null);
+    toast(`${c.id}: ${kind === 'remove' ? 'photo removed' : 'photo kept'}`);
+  };
+  return (
+    <>
+      {photo && <PhotoThumb photo={photo} className="mt-3 size-24 rounded-[6px]" alt={`The photo: ${PHOTO_VIEW_LABEL[photo.view]}`} />}
+      <p className="mt-2 text-[13px] text-ink-2">Remove it if it adds nothing. Keep it if it’s part of the claim; {c.contact.name.split(' ')[0]} sees which.</p>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <Button variant="dark" loading={busy === 'remove'} onClick={() => done('remove')}>{photo ? 'Remove the photo' : 'Mark as read'}</Button>
+        {photo && <Button variant="secondary" loading={busy === 'keep'} onClick={() => done('keep')}>Keep it</Button>}
+      </div>
+    </>
   );
 }
 
@@ -287,10 +315,25 @@ function NextStep({ c }: { c: Case }) {
 
       {c.status === 'en_route' && (
         <>
-          <p className="mt-1 text-[15px]">When the provider confirms the job is done, close the case.</p>
+          {/* In production the arrival is automatic (the truck enters a radius around her); here the agent marks it
+              when the provider calls. Completing comes after, only once the tow is there. */}
+          <p className="mt-1 text-[15px]">When the provider tells you the tow is with {c.contact.name.split(' ')[0]}, mark it as arrived.</p>
           <ReviseEta c={c} />
           <div className={ACTION_ROW}>
-            <Button variant={towLate ? 'secondary' : 'dark'} className={ROW_BTN} onClick={() => setConfirmDone(true)}>Complete the service</Button>
+            <Button variant={towLate ? 'secondary' : 'dark'} className={ROW_BTN} icon={<IconPin />} loading={act.pending === 'mark_on_scene'}
+              onClick={() => act.run({ type: 'mark_on_scene' }, `${c.id}: the tow has arrived`, 'tow_on_scene')}>
+              The tow has arrived
+            </Button>
+            <CancelCase c={c} asButton />
+          </div>
+        </>
+      )}
+
+      {c.status === 'on_scene' && (
+        <>
+          <p className="mt-1 text-[15px]">The tow is with {c.contact.name.split(' ')[0]}. When the provider confirms the job is done, close the case.</p>
+          <div className={ACTION_ROW}>
+            <Button variant="dark" className={ROW_BTN} onClick={() => setConfirmDone(true)}>Complete the service</Button>
             <CancelCase c={c} asButton />
           </div>
           <Dialog open={confirmDone} onClose={() => setConfirmDone(false)} title={`Complete ${c.id}?`}
@@ -539,7 +582,7 @@ function Details({ c }: { c: Case }) {
             {c.location.coords && ` · ${c.location.coords.lat.toFixed(5)}, ${c.location.coords.lng.toFixed(5)}`}
           </p>
           {c.location.coords && (
-            <TowMap driver={c.location.coords} truck={c.status === 'en_route' ? tow.truck : undefined} start={tow.start} route={tow.route} ahead={tow.ahead} taxi={taxi?.taxi} taxiAhead={taxi?.ahead}
+            <TowMap driver={c.location.coords} here={c.status === 'on_scene'} truck={c.status === 'en_route' || c.status === 'on_scene' ? tow.truck : undefined} start={tow.start} route={tow.route} ahead={tow.ahead} taxi={taxi?.taxi} taxiAhead={taxi?.ahead}
               className="mt-3 h-56 w-full rounded-[6px] border border-line" label="Map with the driver’s position" />
           )}
       </Panel>

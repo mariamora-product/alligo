@@ -19,6 +19,7 @@ function message(c: Case): string | null {
     needs_information: 'We need one more detail. Reply so we can carry on.',
     assigned: `Tow assigned${a?.eta ? `: arriving around ${fmtTime(a.eta)}` : ''}.`,
     en_route: a?.crew ? `Your tow is on its way: ${a.crew.truckType.toLowerCase()} ${a.crew.truckPlate}.` : 'Your tow is on its way.',
+    on_scene: a?.crew ? `Your tow is here: ${a.crew.truckType.toLowerCase()} ${a.crew.truckPlate}.` : 'Your tow is here.',
     completed: 'Service completed.',
     cancelled: 'Solana Mutual has cancelled your request.',
   };

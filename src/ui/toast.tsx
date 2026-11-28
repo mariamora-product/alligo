@@ -16,7 +16,7 @@ const dismiss = (id: number) => store.set((s) => ({ items: s.items.filter((x) =>
 export function Toaster() {
   const items = useStore(store, (s) => s.items);
   return (
-    <div className="pointer-events-none fixed bottom-4 left-1/2 z-50 flex w-[min(420px,calc(100vw-24px))] -translate-x-1/2 flex-col gap-2 md:left-auto md:right-4 md:translate-x-0"
+    <div className="pointer-events-none fixed bottom-4 left-1/2 z-[1100] flex w-[min(420px,calc(100vw-24px))] -translate-x-1/2 flex-col gap-2 md:left-auto md:right-4 md:translate-x-0"
       role="status" aria-live="polite">
       {items.map((t) => (
         <div key={t.id} className="anim-in on-dark pointer-events-auto flex items-center gap-3 rounded-[var(--radius-ui)] bg-indigo px-4 py-3 text-[15px] text-white">

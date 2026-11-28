@@ -45,6 +45,12 @@ export const STATUS_COPY: Record<CaseStatus, { driver: string; manager: string; 
     next: 'Stay somewhere safe, off the road, until it arrives.',
     icon: 'truck',
   },
+  on_scene: {
+    driver: 'Arrived',
+    manager: 'Arrived',
+    next: 'Your tow is with you. If you want the car taken to your own workshop, tell the driver now.',
+    icon: 'here',
+  },
   completed: {
     driver: 'Completed',
     manager: 'Completed',
@@ -59,10 +65,10 @@ export const STATUS_COPY: Record<CaseStatus, { driver: string; manager: string; 
   },
 };
 
-export type StatusIcon = 'draft' | 'inbox' | 'review' | 'question' | 'assigned' | 'truck' | 'done' | 'cancelled';
+export type StatusIcon = 'draft' | 'inbox' | 'review' | 'question' | 'assigned' | 'truck' | 'here' | 'done' | 'cancelled';
 
 /** Order used for the driver's progress indicator. needs_information is a detour of reviewing. */
-export const DRIVER_PROGRESS: CaseStatus[] = ['submitted', 'reviewing', 'assigned', 'en_route', 'completed'];
+export const DRIVER_PROGRESS: CaseStatus[] = ['submitted', 'reviewing', 'assigned', 'en_route', 'on_scene', 'completed'];
 
 export const INCIDENT_LABEL: Record<IncidentType, string> = {
   averia: 'Breakdown',

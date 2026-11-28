@@ -3,7 +3,7 @@ import {
   ArrowRight, Bell, Camera, Car, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Clock,
   ClipboardList, Columns3, Copy, Eye, EyeOff, FilePen, FlaskConical, Headset, House, Inbox, Info, Laptop, List, LocateFixed,
   MapPin, MessageCircleQuestion, MessageSquareWarning, Pencil, Phone, Plus, Repeat, RotateCcw, Search, Send, ShieldCheck,
-  CarTaxiFront, Lock, MessageSquare, Timer, Trash2, TriangleAlert, Truck, User, UserCheck, WifiOff, X,
+  CarTaxiFront, ImageOff, Lock, MessageSquare, Timer, Trash2, TriangleAlert, Truck, User, UserCheck, WifiOff, X,
 } from 'lucide-react';
 import type { StatusIcon } from '../domain/labels';
 
@@ -57,6 +57,7 @@ export const IconCopy = wrap(Copy);
 export const IconMessageAlert = wrap(MessageSquareWarning);
 export const IconLaptop = wrap(Laptop);
 export const IconTaxi = wrap(CarTaxiFront);
+export const IconImageOff = wrap(ImageOff);
 
 // Status glyphs, still used outside the console’s status badges (driver app, overview cards).
 export const IconDraft = wrap(FilePen);
@@ -72,5 +73,5 @@ export const IconDone = wrap(CircleCheck);
 
 export const STATUS_ICON: Record<StatusIcon, (p: P) => React.ReactElement> = {
   draft: IconDraft, inbox: IconInbox, review: IconReview, question: IconQuestion,
-  assigned: IconAssigned, truck: IconTruck, done: IconDone, cancelled: IconX,
+  assigned: IconAssigned, truck: IconTruck, here: IconPin, done: IconDone, cancelled: IconX,
 };

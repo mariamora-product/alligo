@@ -47,6 +47,7 @@
   --color-badge-assigned-bg: #c4d9fc;  --color-badge-assigned-fg: #244e91;  /* Blue */
   --color-badge-onway-bg: #afe6f3;     --color-badge-onway-fg: #12576c;     /* Cyan */
   --color-badge-waiting-bg: #ffeb9e;   --color-badge-waiting-fg: #725500;   /* Yellow */
+  --color-badge-here-bg: #f6d0ea;     --color-badge-here-fg: #8a1f63;     /* Magenta: 6.2:1 */
   --color-badge-done-bg: #c4e2da;      --color-badge-done-fg: #204e47;      /* Teal */
   --color-badge-cancelled-bg: #ffc6c6; --color-badge-cancelled-fg: #a32222; /* Coral */
 
@@ -141,3 +142,8 @@ html { scroll-padding-bottom: 96px; }
 input[type='search']::-webkit-search-cancel-button,
 input[type='search']::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
 
+
+/* The tow has arrived: one soft pulse on her pin, then still. Nothing under reduced motion. */
+@keyframes pin-arrived { 0% { box-shadow: 0 0 0 0 rgb(255 72 72 / 0.45); } 100% { box-shadow: 0 0 0 18px rgb(255 72 72 / 0); } }
+.pin-arrived > * { animation: pin-arrived 1.2s ease-out 2; border-radius: 9999px; }
+@media (prefers-reduced-motion: reduce) { .pin-arrived > * { animation: none; } }

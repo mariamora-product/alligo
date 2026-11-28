@@ -31,6 +31,7 @@ export type AnalyticsEvent =
   | 'driver_update_seen'
   | 'assistance_assigned'
   | 'assistance_en_route'
+  | 'tow_on_scene'
   | 'case_completed';
 
 export interface TrackedEvent { name: AnalyticsEvent; at: string; props: Record<string, string | number | boolean | undefined> }

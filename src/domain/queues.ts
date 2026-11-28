@@ -8,7 +8,7 @@ import { unseenUpdates } from './updates';
  * What the inbox filters on: statuses and alerts. (Queues, Jira's saved views, were tried and taken out: with one
  * kind of agent and a few dozen cases they repeated the filter under other names. See DESIGN_DECISIONS 16c.)
  */
-export const OPEN_STATUSES: CaseStatus[] = ['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route'];
+export const OPEN_STATUSES: CaseStatus[] = ['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route', 'on_scene'];
 export const ALL_STATUSES: CaseStatus[] = [...OPEN_STATUSES, 'completed', 'cancelled'];
 
 export type AttnKind = 'urgent' | 'unread' | 'tow_late' | 'overdue' | 'policy' | 'no_eta';

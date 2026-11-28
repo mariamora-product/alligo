@@ -104,8 +104,8 @@ export function DriverHome() {
   );
 }
 
-/** Where each open status sits in the five steps the driver sees in tracking (the fifth is «Completed»). */
-const STEP: Partial<Record<Case['status'], number>> = { submitted: 1, reviewing: 2, needs_information: 2, assigned: 3, en_route: 4 };
+/** Where each open status sits in the six steps the driver sees in tracking (the sixth is «Completed»). */
+const STEP: Partial<Record<Case['status'], number>> = { submitted: 1, reviewing: 2, needs_information: 2, assigned: 3, en_route: 4, on_scene: 5 };
 
 /**
  * The one thing on the home that is happening now, so it is the one dark surface: navy like the header, white
@@ -124,11 +124,11 @@ function ActiveRequest({ c, now }: { c: Case; now: number }) {
           <span className="rounded-[4px] bg-white/12 px-1.5 py-0.5 text-[14px] font-semibold tracking-[0.04em] text-white tabular">{c.id}</span>
         </span>
         <span className="mt-2 block text-[20px] font-semibold leading-tight">{STATUS_COPY[c.status].driver}</span>
-        <span aria-hidden="true" className="mt-4 grid grid-cols-5 gap-1.5">
-          {[1, 2, 3, 4, 5].map((i) => <span key={i} className={clsx('h-1 rounded-full', i <= step ? 'bg-coral' : 'bg-white/20')} />)}
+        <span aria-hidden="true" className="mt-4 grid grid-cols-6 gap-1.5">
+          {[1, 2, 3, 4, 5, 6].map((i) => <span key={i} className={clsx('h-1 rounded-full', i <= step ? 'bg-coral' : 'bg-white/20')} />)}
         </span>
         <span className={clsx('mt-2.5 block text-[14px]', asks ? 'font-semibold' : 'text-white/75')}>
-          {asks ? 'Solana Mutual needs an answer from you' : <>Step {step} of 5 · sent {fmtAge(c.submittedAt ?? c.createdAt, now)}</>}
+          {asks ? 'Solana Mutual needs an answer from you' : <>Step {step} of 6 · sent {fmtAge(c.submittedAt ?? c.createdAt, now)}</>}
         </span>
       </span>
       <IconChevronRight aria-hidden="true" className="shrink-0 text-white/80 transition-transform group-hover:translate-x-0.5" />

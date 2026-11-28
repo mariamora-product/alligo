@@ -407,7 +407,7 @@ function DueChip({ c, now }: { c: Case; now: number }) {
 /** The verb of the next step, so the row says what to do, not just where the case is. */
 function actionLabel(c: Case) {
   if (unseenUpdates(c).length) return 'Read notice';
-  return ({ submitted: 'Start review', reviewing: 'Assign', assigned: 'Mark on the way', en_route: 'Follow up', needs_information: 'Open', completed: 'Open', cancelled: 'Open', draft: 'Open' } as Record<CaseStatus, string>)[c.status];
+  return ({ submitted: 'Start review', reviewing: 'Assign', assigned: 'Mark on the way', en_route: 'Follow up', on_scene: 'Complete', needs_information: 'Open', completed: 'Open', cancelled: 'Open', draft: 'Open' } as Record<CaseStatus, string>)[c.status];
 }
 
 /** Its own column, so it reads at a glance: the number, then children who need a seat and whether a taxi is needed. */

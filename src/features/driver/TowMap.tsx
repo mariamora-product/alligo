@@ -64,10 +64,12 @@ function drawLine(m: L.Map, current: Line | undefined, pts: LatLng[] | undefined
   };
 }
 
-export function TowMap({ driver, truck, start, ahead, taxi, taxiAhead, className, label = 'Map showing your position and the tow truck’s' }: {
+export function TowMap({ driver, truck, start, ahead, taxi, taxiAhead, here, className, label = 'Map showing your position and the tow truck’s' }: {
   driver: LatLng; truck?: LatLng; start?: LatLng; route?: LatLng[]; ahead?: LatLng[];
   /** The taxi, while it is on its way, and its road still ahead. */
   taxi?: LatLng; taxiAhead?: LatLng[];
+  /** The tow has arrived: no route, the truck parked beside her, and one soft pulse on her pin. */
+  here?: boolean;
   className?: string; label?: string;
 }) {
   const el = useRef<HTMLDivElement>(null);
@@ -96,9 +98,10 @@ export function TowMap({ driver, truck, start, ahead, taxi, taxiAhead, className
     const l = layers.current;
     if (!l.driver) l.driver = L.marker(ll(driver), { icon: DRIVER_ICON, title: 'Your position', keyboard: false, zIndexOffset: 400 }).addTo(m);
     else l.driver.setLatLng(ll(driver));
+    l.driver.getElement()?.classList.toggle('pin-arrived', !!here);
 
     // Frame once per situation (not on every tick, or the map would jump while the truck moves).
-    const key = `${driver.lat},${driver.lng}|${truck ? 'moving' : start ? 'base' : 'alone'}|${taxi ? 'taxi' : ''}`;
+    const key = `${driver.lat},${driver.lng}|${here ? 'here' : truck ? 'moving' : start ? 'base' : 'alone'}|${taxi ? 'taxi' : ''}`;
     if (l.framed !== key) {
       l.framed = key;
       const pts: L.LatLngTuple[] = [ll(driver)];
@@ -111,7 +114,7 @@ export function TowMap({ driver, truck, start, ahead, taxi, taxiAhead, className
     // Lines are drawn in screen pixels (the lanes), so they are redrawn when the zoom changes.
     draw.current = () => {
       const both = !!(truck && taxi);
-      const towPath = truck ? (ahead ?? [truck, driver]) : undefined;
+      const towPath = truck && !here ? (ahead ?? [truck, driver]) : undefined;
       const taxiPath = taxi ? (taxiAhead ?? [taxi, driver]) : undefined;
       // Casings under both lines: re-adding the tow first keeps the order casing, casing, line, line.
       l.towLine = drawLine(m, l.towLine, towPath, TOW_COLOUR, both ? -LANE_PX : 0);
@@ -132,7 +135,7 @@ export function TowMap({ driver, truck, start, ahead, taxi, taxiAhead, className
         l.taxi.getElement()?.classList.add('tow-glide');
       } else l.taxi.setLatLng(ll(taxi));
     } else if (l.taxi) { l.taxi.remove(); l.taxi = undefined; }
-  }, [driver.lat, driver.lng, truck?.lat, truck?.lng, start?.lat, start?.lng, ahead, taxi?.lat, taxi?.lng, taxiAhead]);
+  }, [driver.lat, driver.lng, truck?.lat, truck?.lng, start?.lat, start?.lng, ahead, taxi?.lat, taxi?.lng, taxiAhead, here]);
 
   useEffect(() => {
     const m = map.current;

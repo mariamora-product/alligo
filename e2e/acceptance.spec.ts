@@ -114,6 +114,11 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
   await expect(driver.getByText(/Your tow is on its way/)).toBeVisible(); // notice of the manager's change
   await expect(driver.getByText(/Arriving in \d+ min/)).toBeVisible();
 
+  // Arrival first (no confetti: a calm «Your tow is here»), then the service can be completed.
+  await expect(manager.getByRole('button', { name: 'Complete the service' })).toHaveCount(0);
+  await manager.getByRole('button', { name: 'The tow has arrived' }).click();
+  await expect(driver.getByRole('heading', { name: /^Arrived/ })).toBeVisible();
+  await expect(driver.getByText('Your tow is here', { exact: true })).toBeVisible();
   await manager.getByRole('button', { name: 'Complete the service' }).click();
   await manager.getByRole('button', { name: 'Yes, complete' }).click();
   await expect(driver.getByRole('heading', { name: /^Completed/ })).toBeVisible();
@@ -354,7 +359,7 @@ test('when things go wrong: late tow, no tow available and cancellation', async 
   await expect(driver.getByRole('heading', { name: 'Still looking for a tow' })).toBeVisible();
 });
 
-test('a failed photo upload doesn’t change the status', async ({ context, page }) => {
+test('a failed photo upload doesn’t change the status; a photo sent by mistake goes through the agent', async ({ context, page }) => {
   await fresh(page);
   await page.setViewportSize(MOBILE);
   await page.goto('/driver.html#/driver');
@@ -369,11 +374,21 @@ test('a failed photo upload doesn’t change the status', async ({ context, page
   await expect(page.getByRole('heading', { name: /^Received/ })).toBeVisible();
   await page.locator('input[type=file]').first().setInputFiles(PHOTO);
   await expect(page.getByRole('img', { name: 'Photo: Other photo' })).toBeVisible();
-  // Her own photos can be removed, with a confirmation.
-  await page.getByRole('button', { name: 'Remove photo: Other photo' }).click();
-  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  // Once sent she can't delete it herself: she tells the agent, who decides.
+  await expect(page.getByRole('button', { name: /^Remove photo/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Add or correct something' }).click();
+  await page.getByRole('button', { name: /^A photo was sent by mistake/ }).click();
+  await page.getByRole('button', { name: 'Send to the agent' }).click(); // her only photo is already chosen
+  await expect(page.getByText('Photo sent by mistake: Other photo', { exact: true })).toBeVisible();
+
+  const manager = await context.newPage();
+  await manager.setViewportSize({ width: 1440, height: 900 });
+  await manager.goto('/index.html#/console/AG-0141');
+  await signIn(manager);
+  await manager.getByRole('button', { name: 'Remove the photo' }).click();
+  await expect(manager.getByRole('button', { name: 'Remove the photo' })).toHaveCount(0);
   await expect(page.getByRole('img', { name: 'Photo: Other photo' })).toHaveCount(0);
-  void context;
+  await expect(page.getByText('Photo removed', { exact: true })).toBeVisible();
 });
 
 test('start screen: each option opens its product; the console opens signed in', async ({ page }) => {

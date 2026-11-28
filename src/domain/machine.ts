@@ -18,10 +18,13 @@ export const TRANSITIONS: Record<CaseActionType, { from: CaseStatus[]; to: CaseS
   answer_information: { from: ['needs_information'], to: 'reviewing', role: 'conductor' },
   assign: { from: ['reviewing'], to: 'assigned', role: 'gestor' },
   mark_en_route: { from: ['assigned'], to: 'en_route', role: 'gestor' },
-  complete: { from: ['en_route'], to: 'completed', role: 'gestor' },
+  // Arrival is marked on the provider's side (in production, when the truck enters a radius around the driver;
+  // here, the agent after the provider's call). The service can only be completed once the tow has arrived.
+  mark_on_scene: { from: ['en_route'], to: 'on_scene', role: 'gestor' },
+  complete: { from: ['on_scene'], to: 'completed', role: 'gestor' },
   // Either side can stop a request that no longer makes sense.
-  withdraw: { from: ['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route'], to: 'cancelled', role: 'conductor' },
-  cancel: { from: ['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route'], to: 'cancelled', role: 'gestor' },
+  withdraw: { from: ['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route', 'on_scene'], to: 'cancelled', role: 'conductor' },
+  cancel: { from: ['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route', 'on_scene'], to: 'cancelled', role: 'gestor' },
   // Cancelled by mistake: either side can bring it back for a few minutes, without starting again.
   // It returns to review (a tow that was stood down has to be assigned again).
   reopen: { from: ['cancelled'], to: 'reviewing', role: ['conductor', 'gestor'] },
@@ -119,6 +122,10 @@ export function applyAction(c: Case, action: CaseAction, role: Role, now: Date =
     }
     case 'mark_en_route': {
       timeline.push(statusEvent(at, role, c.status, t.to, 'Help on the way'));
+      return { ok: true, value: { ...base, timeline } };
+    }
+    case 'mark_on_scene': {
+      timeline.push(statusEvent(at, role, c.status, t.to, 'The tow has arrived'));
       return { ok: true, value: { ...base, timeline } };
     }
     case 'complete': {

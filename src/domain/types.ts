@@ -8,6 +8,7 @@ export type CaseStatus =
   | 'needs_information'
   | 'assigned'
   | 'en_route'
+  | 'on_scene'
   | 'completed'
   | 'cancelled';
 
@@ -166,6 +167,8 @@ export interface DriverUpdate {
   seenAt?: string;
   /** What the manager changed because of it, shown to the driver («Location updated»). */
   resolution?: string;
+  /** «A photo was sent by mistake»: which one. The agent decides whether to remove it. */
+  photoId?: string;
 }
 
 /** Fields the manager may correct after sending (after a notice or a call). */
@@ -212,6 +215,7 @@ export type CaseAction =
   | { type: 'answer_information'; answer: string }
   | { type: 'assign'; providerId: string; providerName: string; etaMinutes?: number | null; taxi?: boolean; taxiCompany?: string }
   | { type: 'mark_en_route' }
+  | { type: 'mark_on_scene' }
   | { type: 'complete' }
   | { type: 'withdraw'; reason: string; code?: import('./cancellation').CancelCode }
   | { type: 'cancel'; reason: string; code?: import('./cancellation').CancelCode }

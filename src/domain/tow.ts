@@ -66,7 +66,7 @@ export function alongRoute(pts: LatLng[], progress: number): { at: LatLng; ahead
 export const departedAt = (c: Case) => c.timeline.find((e) => e.to === 'en_route')?.at;
 
 export interface TowStatus {
-  phase: 'waiting' | 'en_route' | 'arriving' | 'done';
+  phase: 'waiting' | 'en_route' | 'arriving' | 'here' | 'done';
   /** Whole minutes until the ETA (en_route only, when there is an ETA). */
   minutesLeft?: number;
   /** 0 at departure, 1 at the driver. */
@@ -85,6 +85,11 @@ export function towStatus(c: Case, now = Date.now()): TowStatus {
   const start = driver ? towStart(c, driver) : undefined;
   const route = driver && start ? towRoute(start, driver) : undefined;
   if (c.status === 'completed' || c.status === 'cancelled') return { phase: 'done', progress: 1, driver, truck: driver, start, kmLeft: 0, route };
+  // Arrived: the truck stays on the map, parked just beside her (a few metres back along its road), no route.
+  if (c.status === 'on_scene') {
+    const beside = route ? alongRoute(route, 0.985).at : driver;
+    return { phase: 'here', progress: 1, driver, truck: beside, start, kmLeft: 0, route };
+  }
   if (c.status !== 'en_route') return { phase: 'waiting', progress: 0, driver, truck: start, start, kmLeft: route ? pathKm(route) : undefined, route, ahead: route };
 
   const eta = c.assignment?.eta ? Date.parse(c.assignment.eta) : undefined;
@@ -132,7 +137,7 @@ export function taxiMinutes(c: Case) {
 
 export function taxiStatus(c: Case, now = Date.now()): TaxiStatus | undefined {
   const a = c.assignment;
-  if (!a?.taxi || (c.status !== 'assigned' && c.status !== 'en_route')) return undefined;
+  if (!a?.taxi || (c.status !== 'assigned' && c.status !== 'en_route' && c.status !== 'on_scene')) return undefined;
   const leftAt = Date.parse(a.assignedAt);
   const arrivesAt = leftAt + taxiMinutes(c) * 60_000;
   const minutesLeft = Math.max(0, Math.ceil((arrivesAt - now) / 60_000));

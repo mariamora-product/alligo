@@ -6,6 +6,7 @@ import { EXAMPLE_DRAFT, generateSeed, newDraft } from './seed';
 import type { Case, CaseAction, Role } from './types';
 import { addDriverUpdate, markUpdateSeen, unseenUpdates } from './updates';
 import { taxiMinutes, taxiStatus } from './tow';
+import { isTowLate } from './sla';
 
 const T0 = new Date('2026-11-03T10:00:00Z');
 const at = (min: number) => new Date(T0.getTime() + min * 60_000);
@@ -108,7 +109,7 @@ describe('taxi on the map', () => {
     const noTaxi = run(draft(), [[{ type: 'submit' }, 'conductor', 1], [{ type: 'start_review' }, 'gestor', 2],
       [{ type: 'assign', providerId: 'PR-1', providerName: 'North Madrid Towing', etaMinutes: 30 }, 'gestor', 3]]);
     expect(taxiStatus(noTaxi, at(5).getTime())).toBeUndefined();
-    const done = run(base(), [[{ type: 'mark_en_route' }, 'gestor', 4], [{ type: 'complete' }, 'gestor', 5]]);
+    const done = run(base(), [[{ type: 'mark_en_route' }, 'gestor', 4], [{ type: 'mark_on_scene' }, 'gestor', 5], [{ type: 'complete' }, 'gestor', 6]]);
     expect(taxiStatus(done, at(6).getTime())).toBeUndefined();
   });
 });
@@ -127,5 +128,33 @@ describe('read ticks for answers', () => {
     expect(unseenAnswers(c)).toHaveLength(0);
     expect(messageThread(c).find((m) => m.kind === 'answer')!.seenAt).toBe(at(5).toISOString());
     expect(markAnswersSeen(c, at(9))).toBe(c); // reading again changes nothing
+  });
+});
+
+describe('arrival', () => {
+  const tow = () => run(draft(), [
+    [{ type: 'submit' }, 'conductor', 1],
+    [{ type: 'start_review' }, 'gestor', 2],
+    [{ type: 'assign', providerId: 'PR-1', providerName: 'North Madrid Towing', etaMinutes: 30 }, 'gestor', 3],
+    [{ type: 'mark_en_route' }, 'gestor', 4],
+  ]);
+
+  it('the service can only be completed once the tow has arrived', () => {
+    expect(applyAction(tow(), { type: 'complete' }, 'gestor', at(10)).ok).toBe(false);
+    const here = run(tow(), [[{ type: 'mark_on_scene' }, 'gestor', 30]]);
+    expect(here.status).toBe('on_scene');
+    expect(here.timeline.at(-1)!.text).toBe('The tow has arrived');
+    expect(run(here, [[{ type: 'complete' }, 'gestor', 60]]).status).toBe('completed');
+  });
+
+  it('only the agent marks the arrival, and an arrived tow is never «late»', () => {
+    expect(applyAction(tow(), { type: 'mark_on_scene' }, 'conductor', at(30)).ok).toBe(false);
+    const here = run(tow(), [[{ type: 'mark_on_scene' }, 'gestor', 30]]);
+    expect(isTowLate(here, at(500).getTime())).toBe(false);
+  });
+
+  it('a photo sent by mistake travels with the notice', () => {
+    const c = ok(addDriverUpdate(tow(), 'Photo sent by mistake: Other photo', at(5), 'P-1'));
+    expect(c.updates!.at(-1)!.photoId).toBe('P-1');
   });
 });

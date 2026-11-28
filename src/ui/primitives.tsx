@@ -288,6 +288,7 @@ const BADGE: Record<CaseStatus, string> = {
   reviewing: 'bg-[var(--color-badge-review-bg)] text-[var(--color-badge-review-fg)]',
   assigned: 'bg-[var(--color-badge-assigned-bg)] text-[var(--color-badge-assigned-fg)]',
   en_route: 'bg-[var(--color-badge-onway-bg)] text-[var(--color-badge-onway-fg)]',
+  on_scene: 'bg-[var(--color-badge-here-bg)] text-[var(--color-badge-here-fg)]',
   needs_information: 'bg-[var(--color-badge-waiting-bg)] text-[var(--color-badge-waiting-fg)]',
   completed: 'bg-[var(--color-badge-done-bg)] text-[var(--color-badge-done-fg)]',
   cancelled: 'bg-[var(--color-badge-cancelled-bg)] text-[var(--color-badge-cancelled-fg)]',

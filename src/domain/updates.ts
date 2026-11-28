@@ -14,13 +14,13 @@ export function canSendUpdate(c: Case) {
 
 export const unseenUpdates = (c: Case) => (c.updates ?? []).filter((u) => !u.seenAt);
 
-export function addDriverUpdate(c: Case, text: string, now = new Date()): Result<Case> {
+export function addDriverUpdate(c: Case, text: string, now = new Date(), photoId?: string): Result<Case> {
   const t = text.trim();
   if (!canSendUpdate(c)) return { ok: false, error: 'This request is already closed.' };
   if (t.length < 3) return { ok: false, error: 'Tell us what has changed.' };
   if (t.length > MAX_MESSAGE) return { ok: false, error: `Use ${MAX_MESSAGE} characters at most.` };
   const at = now.toISOString();
-  const u: DriverUpdate = { id: `UP-${Date.parse(at).toString(36)}-${(c.updates?.length ?? 0) + 1}`, at, text: t, urgent: c.status === 'en_route' };
+  const u: DriverUpdate = { id: `UP-${Date.parse(at).toString(36)}-${(c.updates?.length ?? 0) + 1}`, at, text: t, urgent: c.status === 'en_route', ...(photoId ? { photoId } : {}) };
   return {
     ok: true,
     value: {

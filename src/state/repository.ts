@@ -24,8 +24,8 @@ export interface CaseRepository {
   apply(id: string, action: CaseAction, role: Role): Promise<Result<Case>>;
   addPhoto(id: string, photo: PhotoRef, role: Role): Promise<Result<Case>>;
   removePhoto(id: string, photoId: string, role: Role): Promise<Result<Case>>;
-  addUpdate(id: string, text: string): Promise<Result<Case>>;
-  markUpdateSeen(id: string, updateId: string): Promise<Result<Case>>;
+  addUpdate(id: string, text: string, photoId?: string): Promise<Result<Case>>;
+  markUpdateSeen(id: string, updateId: string, resolution?: string): Promise<Result<Case>>;
   /** The agent opened the case: the driver's answers are read. */
   markAnswersSeen(id: string): Promise<Result<Case>>;
   /** Manager corrections; when made because of a notice, that notice is marked as seen with what changed. */
@@ -134,11 +134,11 @@ export class LocalCaseRepository implements CaseRepository {
     return { ok: true, value: next };
   }
 
-  async addUpdate(id: string, text: string): Promise<Result<Case>> {
+  async addUpdate(id: string, text: string, photoId?: string): Promise<Result<Case>> {
     await this.latency();
     const c = this.get(id);
     if (!c) return { ok: false, error: 'We can’t find that case.' };
-    const r = addDriverUpdate(c, text);
+    const r = addDriverUpdate(c, text, new Date(), photoId);
     if (r.ok) this.write(r.value);
     return r;
   }
@@ -152,10 +152,10 @@ export class LocalCaseRepository implements CaseRepository {
     return { ok: true, value: next };
   }
 
-  async markUpdateSeen(id: string, updateId: string): Promise<Result<Case>> {
+  async markUpdateSeen(id: string, updateId: string, resolution?: string): Promise<Result<Case>> {
     const c = this.get(id);
     if (!c) return { ok: false, error: 'We can’t find that case.' };
-    const r = markUpdateSeen(c, updateId);
+    const r = markUpdateSeen(c, updateId, new Date(), resolution);
     if (r.ok) this.write(r.value);
     return r;
   }

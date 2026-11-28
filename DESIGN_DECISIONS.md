@@ -56,9 +56,10 @@ and the screen states that the question is not a diagnosis or a guarantee of saf
 - The copy warns people not to approach traffic to take photos.
 - There is no AI diagnosing damage, estimating costs or deciding cover.
 - **A photo that isn't of the car** is accepted: nothing checks what it shows, on purpose (no automatic judgement,
-  and a wrong rejection would block someone on the road). The agent sees it and ignores it. The driver can remove
-  any of her own photos while the case is open, with the ✕ on the thumbnail and a confirmation ("The agent may
-  already have seen it"); the removal is in the timeline. In production, a basic check (file type, size,
+  and a wrong rejection would block someone on the road). The agent sees it and ignores it. Before sending she can
+  remove any photo with its ✕. **After sending she can't delete one herself** (16f): she tells the agent "A photo
+  was sent by mistake" and the agent removes it or keeps it if it is part of the claim; either is in the
+  timeline. In production, a basic check (file type, size,
   duplicates) would be enough; recognising cars would be a decision for the insurer, not a default.
 
 ### 5. Fictional data
@@ -372,7 +373,7 @@ wrong arrival time is changed with "Change arrival time".
 - **What can change after sending** is what really changes on the road: where the car is and the phone to call
   (a battery running out). People and the problem were answered in the form and don't change on the hard
   shoulder: a car that starts again is "I no longer need help", one that gets worse is 112. A mistake in them
-  goes as "Something else". Photos stay hers to add or remove.
+  goes as "Something else". She can add photos; one sent by mistake goes to the agent (16f).
 - **Photos: the usual uploader.** Three empty boxes read as three things to do. The step shows one large
   "Add a photo"; each photo then appears as a thumbnail with a ✕, next to an "Add more" tile (up to five). The
   copy says one is enough and it's optional.
@@ -401,11 +402,8 @@ The home card's progress has the same five steps as the tracking.
 3. Tracking (and, once assigned, who is coming and the map).
 4. "What you sent", collapsed, **read-only**: location, problem, people, description, phone, car, when it was
    sent and the photos. Every change starts from one place, "Add or correct something" (location, phone,
-   something else, add a photo); the summary repeats none of it. The only direct action in it is the ✕ on her
-   own photos: a photo is removed where it is seen. What she adds after sending also lives here, under "Added
-   after sending", with ticks as in messaging apps: one grey tick "Sent at 19:53 · not read yet", two navy ticks
-   "Read by the agent at 19:58 · location updated". The card opens by
-   itself right after she sends something and while it is still unread, so she sees it landed.
+   something else, a photo sent by mistake, add a photo); the summary repeats none of it and has no actions,
+   photos included (16f). What she sends after the request lives in "Messages" (16b).
 5. "I no longer need help", a full-width button with a soft red fill and red text (no outline): as a red text
    link it got lost at the bottom; as a filled red button it would compete with the main action.
 6. The insurer's phone and 112, as text.
@@ -560,6 +558,35 @@ changed in bulk.
   typing or with a dialog open. The queue pane shows the hint.
 
 ---
+
+### 16f. A photo sent by mistake
+**Context.** After sending, her photos had a ✕ to delete them. Once sent, a photo can be part of the claim (an
+accident), the agent may already have used it, and a ✕ in a read-only summary is easy to tap by accident on a phone.
+**Decision.** Before sending, the ✕ stays (the photos are still a draft). After sending, the summary only shows
+them. "Add or correct something" has "A photo was sent by mistake": she picks the photo (her only one is already
+picked), can add a line, and it reaches the agent as a notice in the thread. The agent sees the photo and decides:
+"Remove the photo" if it adds nothing, "Keep it" if it is part of the claim; she reads which ("Photo removed" or
+"Photo kept: it's needed for the claim"). Both go in the timeline.
+**To confirm with the insurer's legal team:** which photos may be deleted and when. Asking for data to be erased
+doesn't usually oblige an insurer to delete what it needs for a claim.
+
+### 16g. Arrived: the tow is with her
+**Context.** Nothing recorded the arrival itself: a tow already with her could still read "Running late", and the
+case went from "On the way" straight to "Completed". Roadside services mark arrival on the provider's side (Agero
+moves the job to "on scene" when the truck enters a radius around the breakdown; HONK only lets a job be completed
+after "arriving on scene"); the person waiting isn't asked to confirm.
+**Decision.**
+- A new step, **Arrived** (magenta lozenge, 6.2:1), between "On the way" and "Completed". In production it is
+  automatic (the truck's position enters a radius around her); here the agent marks it, "The tow has arrived",
+  when the provider calls. **Completing is only possible after it**, as in HONK.
+- Driver: six tracking steps. The tow card says "Your tow is here" with a check and the time, the truck stays
+  parked beside her on the map (no route), and her pin pulses softly once (nothing under reduced motion). The
+  status line says what to do now: "If you want the car taken to your own workshop, tell the driver now." An
+  in-app notice and, if allowed, a system notification: "Your tow is here: wheel-lift tow truck 4402 LHJ".
+- **No confetti, here or at completion.** She is on a hard shoulder, maybe shaken, and arrival isn't the end of the
+  job; a celebration would read as frivolous, the more so from an insurer.
+- An arrived tow is never "late"; the late-tow alert and the countdown stop on both sides.
+- She is not asked to confirm. Closing stays with the agent once the provider confirms the job is done.
 
 ## Identity and accessibility
 
@@ -747,9 +774,9 @@ without photos" and the failures (send, photo, no signal, expired policy). The c
 machine as the app.
 
 ### 22. Tests that check behaviour
-- **Vitest (41):** valid and invalid transitions, role, single assignment, clarification, photos and status,
+- **Vitest (44):** valid and invalid transitions, role, single assignment, clarification, photos and status,
   seed data, idempotency, races between requests, notices, corrections, rating, cancellation (including on the
-  driver's behalf and reopening) and late tows; the message thread, attention and the taxi's position.
+  driver's behalf and reopening) and late tows; the message thread, attention, the taxi's position, arrival and a photo sent by mistake.
 - **Playwright (24):** the full acceptance journey with two synced tabs (including a double click on assign),
   plus help without photos; send error and retry without duplicates; location without geolocation; data kept
   when going back and switching views; the emergency branch; photo failure without a status change; Filter and its Needs attention shortcut, J/K and the message thread; and axe.

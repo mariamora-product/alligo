@@ -21,7 +21,7 @@ function run(c: Case, steps: Array<[CaseAction, Role]>): Case {
 const assign: CaseAction = { type: 'assign', providerId: 'PR-1', providerName: 'North Madrid Towing', etaMinutes: 30 };
 
 describe('state machine', () => {
-  it('runs the acceptance path: submit → review → clarification → answer → assign → en route → completed', () => {
+  it('runs the acceptance path: submit → review → clarification → answer → assign → en route → arrived → completed', () => {
     const c = run(draft(), [
       [{ type: 'submit' }, 'conductor'],
       [{ type: 'start_review' }, 'gestor'],
@@ -29,6 +29,7 @@ describe('state machine', () => {
       [{ type: 'answer_information', answer: 'No, voy sola.' }, 'conductor'],
       [assign, 'gestor'],
       [{ type: 'mark_en_route' }, 'gestor'],
+      [{ type: 'mark_on_scene' }, 'gestor'],
       [{ type: 'complete' }, 'gestor'],
     ]);
     expect(c.status).toBe('completed');
@@ -38,7 +39,7 @@ describe('state machine', () => {
     // Every change is logged with the role that made it, in order.
     expect(c.timeline.map((e) => [e.role, e.to])).toEqual([
       ['conductor', 'submitted'], ['gestor', 'reviewing'], ['gestor', 'needs_information'],
-      ['conductor', 'reviewing'], ['gestor', 'assigned'], ['gestor', 'en_route'], ['gestor', 'completed'],
+      ['conductor', 'reviewing'], ['gestor', 'assigned'], ['gestor', 'en_route'], ['gestor', 'on_scene'], ['gestor', 'completed'],
     ]);
     expect(new Set(c.timeline.map((e) => e.at)).size).toBe(c.timeline.length);
   });
@@ -110,7 +111,7 @@ describe('state machine', () => {
 
   it('every transition target is reachable and completed is final', () => {
     const targets = new Set(Object.values(TRANSITIONS).map((t) => t.to));
-    const all: CaseStatus[] = ['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route', 'completed'];
+    const all: CaseStatus[] = ['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route', 'on_scene', 'completed'];
     all.forEach((s) => expect(targets.has(s)).toBe(true));
     expect(Object.values(TRANSITIONS).some((t) => t.from.includes('completed'))).toBe(false);
   });

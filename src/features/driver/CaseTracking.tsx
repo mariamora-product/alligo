@@ -15,8 +15,8 @@ import { track } from '../../lib/analytics';
 import { fmtDateTime, fmtTime } from '../../lib/time';
 import { repo, useCase } from '../../state/cases';
 import { driverActions, useDriver } from '../../state/driver';
-import { IconSummary, IconChevronDown, IconBell, IconCheck, IconChevronRight, IconClock, IconTaxi, IconTruck, IconX } from '../../ui/icons';
-import { AttentionIndicator, Button, Dialog, Notice, Spinner, TextArea } from '../../ui/primitives';
+import { IconSummary, IconChevronDown, IconBell, IconCheck, IconChevronRight, IconClock, IconTaxi, IconTruck } from '../../ui/icons';
+import { AttentionIndicator, Button, Notice, Spinner, TextArea } from '../../ui/primitives';
 import { INSURER_PHONE, telHref } from '../../domain/providers';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
@@ -218,6 +218,16 @@ function AssignmentCard({ c }: { c: Case }) {
             </p>
           </div>
         )}
+        {/* Arrived: a calm, clear moment. No confetti: she is on a hard shoulder and the job isn't done yet. */}
+        {c.status === 'on_scene' && (
+          <div className="mt-3">
+            <p className="flex items-center gap-2 text-[28px] font-bold leading-8" style={{ fontFamily: 'var(--font-display)' }}>
+              <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-badge-done-fg)] text-white"><IconCheck size={20} /></span>
+              Your tow is here
+            </p>
+            <p className="mt-1 text-[15px] text-ink-2">Arrived at {fmtTime(c.timeline.findLast((e) => e.to === 'on_scene')?.at ?? c.updatedAt)}</p>
+          </div>
+        )}
         {c.status === 'assigned' && (
           <p className="mt-2 text-[15px]">
             {a.eta
@@ -250,17 +260,18 @@ function AssignmentCard({ c }: { c: Case }) {
           <p className="mt-3 text-[14px] text-ink-2">{a.taxi && tx?.phase !== 'arrived' ? 'They’ll' : 'The tow will'} call you on <span className="tabular">{c.contact.phone}</span> if they need to find you.</p>
         )}
         {/* Where the car goes is agreed with the tow driver on the spot, not asked in the form. */}
-        {c.status !== 'completed' && c.status !== 'cancelled' && c.incident.canContinue !== 'si' && (
+        {/* Once it has arrived, the status line above says it (and says «now»). */}
+        {c.status !== 'completed' && c.status !== 'cancelled' && c.status !== 'on_scene' && c.incident.canContinue !== 'si' && (
           <p className="mt-2 text-[14px] text-ink-2">Prefer your own workshop? Tell the tow driver{c.policy.coverage ? ` (covered up to ${c.policy.coverage.towKm} km)` : ''}.</p>
         )}
       </div>
       {showMap && (
         <>
-          <TowMap driver={t.driver!} truck={c.status === 'en_route' ? t.truck : undefined} start={t.start} route={t.route} ahead={t.ahead}
-            taxi={tx?.taxi} taxiAhead={tx?.ahead} label={`Map showing your position${c.status === 'en_route' ? ', the tow truck' : ''}${tx?.taxi ? ' and the taxi' : ''}`} className="h-56 w-full border-t border-line" />
+          <TowMap driver={t.driver!} here={c.status === 'on_scene'} truck={c.status === 'en_route' || c.status === 'on_scene' ? t.truck : undefined} start={t.start} route={t.route} ahead={t.ahead}
+            taxi={tx?.taxi} taxiAhead={tx?.ahead} label={`Map showing your position${c.status === 'en_route' || c.status === 'on_scene' ? ', the tow truck' : ''}${tx?.taxi ? ' and the taxi' : ''}`} className="h-56 w-full border-t border-line" />
           <ul className="flex gap-4 border-t border-line px-4 py-2 text-[13px] text-ink-2">
             <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-full border-2 border-white bg-coral shadow-[0_0_0_1px_var(--color-line)]" /> You</li>
-            {c.status === 'en_route' && <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-[3px] bg-indigo" /> Tow</li>}
+            {(c.status === 'en_route' || c.status === 'on_scene') && <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-[3px] bg-indigo" /> Tow</li>}
             {tx?.taxi && <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-full bg-taxi" /> Taxi</li>}
           </ul>
         </>
@@ -276,7 +287,8 @@ function AssignmentCard({ c }: { c: Case }) {
  */
 function stepHint(c: Case, s: CaseStatus, isNext: boolean, now: number): string | null {
   const eta = c.assignment?.eta;
-  if (s === 'completed') return eta && c.status !== 'en_route' ? `The tow arrives around ${fmtTime(eta)}` : null;
+  if (s === 'completed') return null;
+  if (s === 'on_scene') return eta && c.status === 'assigned' ? `Around ${fmtTime(eta)}` : null;
   if (s === 'reviewing' && c.status === 'needs_information') return null;
   if (s === 'assigned' && c.searching && c.status === 'reviewing') return 'Looking for an available tow nearby';
   if (isNext) {
@@ -372,51 +384,24 @@ function PhotoAdder({ c }: { c: Case }) {
   );
 }
 
-/** Photos in the summary: see them, and remove her own with the ✕. */
+/**
+ * Photos in the summary: to see, not to change. Once sent, a photo may be part of the claim, so she can't delete
+ * it here; «Add or correct something › A photo was sent by mistake» asks the agent to remove it.
+ */
 function PhotosSection({ c }: { c: Case }) {
-  const [error, setError] = useState<string>();
-  const editable = canEditPhotos(c);
-  const [removing, setRemoving] = useState<string>();
-  const [deleting, setDeleting] = useState(false);
-  const remove = async () => {
-    if (!removing) return;
-    setDeleting(true);
-    const r = await repo.removePhoto(c.id, removing, 'conductor');
-    setDeleting(false);
-    setRemoving(undefined);
-    if (!r.ok) return setError(r.error);
-    track('photo_removed', { stage: 'case' });
-    toast('Photo removed from your request.');
-  };
-
   return (
     <div>
       {c.photos.length ? (
         <ul className="flex flex-wrap gap-3 pt-1">
           {c.photos.map((p) => (
-            <li key={p.id} className="relative">
+            <li key={p.id}>
               <PhotoThumb photo={p} className="size-20 rounded-[6px]" alt={`Photo: ${PHOTO_VIEW_LABEL[p.view]}`} />
-              {/* Only her own photos, while the case is open. 32 px visible, 44 px to tap (the ::after). */}
-              {editable && p.addedBy !== 'gestor' && (
-                <button type="button" onClick={() => setRemoving(p.id)} aria-label={`Remove photo: ${PHOTO_VIEW_LABEL[p.view]}`}
-                  className="absolute -right-2 -top-2 flex size-7 items-center justify-center rounded-full border-2 border-canvas bg-ink text-white shadow-sm after:absolute after:-inset-2 after:content-[''] hover:bg-indigo-hover">
-                  <IconX size={14} strokeWidth={2.5} />
-                </button>
-              )}
             </li>
           ))}
         </ul>
       ) : (
         <span>None</span>
       )}
-      {error && <Notice tone="error" className="mt-3">{error}</Notice>}
-      <Dialog open={!!removing} onClose={() => setRemoving(undefined)} title="Remove this photo?"
-        footer={<>
-          <Button variant="secondary" onClick={() => setRemoving(undefined)}>Keep it</Button>
-          <Button variant="danger" loading={deleting} onClick={remove}>Remove</Button>
-        </>}>
-        <p>It will no longer be part of your request. The agent may already have seen it.</p>
-      </Dialog>
     </div>
   );
 }
