@@ -68,7 +68,7 @@ in with a work account (simulated sign-in, pre-filled). Presentation tools live 
 - A single state machine (`src/domain/machine.ts`) validates every status change. Notices, corrections,
   photos and ratings never change the status.
 - Persistence in localStorage (cases) and IndexedDB (photos), synced across tabs.
-- Tests: 43 unit tests (Vitest) and 24 end-to-end tests with a WCAG 2.1 AA audit (Playwright + axe).
+- Tests: 44 unit tests (Vitest) and 24 end-to-end tests with a WCAG 2.1 AA audit (Playwright + axe).
 
 **Scenarios**
 - Console: a new request arrives, case in progress, urgent notice from the driver, tow running late, no tow available.

@@ -275,8 +275,8 @@ test('after sending, the driver reports a change and the agent corrects the deta
   await driver.getByRole('button', { name: /^Location/ }).click();
   await driver.getByLabel('Where is the car now?').pressSequentially('I’m at exit 24');
   await driver.getByRole('button', { name: 'Send to the agent' }).click();
-  await expect(driver.getByText('Location: I’m at exit 24')).toBeVisible();
-  await expect(driver.getByText(/not read yet/)).toBeVisible();
+  await expect(driver.getByText('Location: I’m at exit 24', { exact: true })).toBeVisible();
+  await expect(driver.getByText('Sent, not read yet')).toBeAttached(); // one grey tick
 
   const manager = await context.newPage();
   await manager.setViewportSize({ width: 1440, height: 900 });
@@ -292,7 +292,8 @@ test('after sending, the driver reports a change and the agent corrects the deta
   await expect(manager.getByRole('button', { name: 'Mark as read' })).toHaveCount(0);
   await expect(manager.getByText('Edited by the agent')).toBeVisible();
 
-  await expect(driver.getByText(/Read by the agent at \d\d:\d\d · location updated/)).toBeVisible();
+  await expect(driver.getByText(/^Read by the agent at \d\d:\d\d$/)).toBeAttached(); // two blue ticks
+  await expect(driver.getByText('Location updated')).toBeVisible();
 });
 
 test('with an expired policy the driver is warned and can still ask for help', async ({ context, page }) => {

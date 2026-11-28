@@ -99,6 +99,8 @@ export interface Clarification {
   requestedAt: string;
   answer?: string;
   answeredAt?: string;
+  /** When the agent first opened the case after the answer: the driver's two blue ticks. */
+  answerSeenAt?: string;
 }
 
 /** The tow truck and the person driving it. */

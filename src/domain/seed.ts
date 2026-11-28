@@ -207,6 +207,8 @@ export function generateSeed(nowMs = Date.now()): Case[] {
       if (!r.ok) throw new Error(`Seed ${id}: ${r.error}`);
       c = r.value;
     }
+    // The agent opened the case a minute after each answer (two blue ticks on the driver's side).
+    c = { ...c, clarifications: c.clarifications.map((q) => (q.answeredAt ? { ...q, answerSeenAt: new Date(Date.parse(q.answeredAt) + 60_000).toISOString() } : q)) };
     return c;
   });
 }

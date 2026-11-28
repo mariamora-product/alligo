@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from './machine';
-import { messageThread, pendingMessages } from './messages';
+import { markAnswersSeen, messageThread, pendingMessages, unseenAnswers } from './messages';
 import { closedAt, needsAttention, QUEUES, queueById } from './queues';
 import { EXAMPLE_DRAFT, generateSeed, newDraft } from './seed';
 import type { Case, CaseAction, Role } from './types';
@@ -125,5 +125,22 @@ describe('taxi on the map', () => {
     expect(taxiStatus(noTaxi, at(5).getTime())).toBeUndefined();
     const done = run(base(), [[{ type: 'mark_en_route' }, 'gestor', 4], [{ type: 'complete' }, 'gestor', 5]]);
     expect(taxiStatus(done, at(6).getTime())).toBeUndefined();
+  });
+});
+
+describe('read ticks for answers', () => {
+  it('an answer is read once the agent opens the case after it, not before', () => {
+    let c = run(draft(), [
+      [{ type: 'submit' }, 'conductor', 1],
+      [{ type: 'start_review' }, 'gestor', 2],
+      [{ type: 'request_information', message: 'Hard shoulder or traffic lane?' }, 'gestor', 3],
+      [{ type: 'answer_information', answer: 'Traffic lane' }, 'conductor', 4],
+    ]);
+    expect(unseenAnswers(c)).toHaveLength(1);
+    expect(messageThread(c).find((m) => m.kind === 'answer')!.seenAt).toBeUndefined();
+    c = markAnswersSeen(c, at(5));
+    expect(unseenAnswers(c)).toHaveLength(0);
+    expect(messageThread(c).find((m) => m.kind === 'answer')!.seenAt).toBe(at(5).toISOString());
+    expect(markAnswersSeen(c, at(9))).toBe(c); // reading again changes nothing
   });
 });

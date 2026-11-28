@@ -498,9 +498,15 @@ in another block; the driver saw her notices under "What you sent" and the quest
   driver answers in the block at the top of her tracking and adds notices from "Add or correct something".
 - Console: in the right rail, between Driver and Tow, with "Not read yet" or "Read at 19:58 · location updated"
   under each notice and "Waiting for Elena's answer" under an open question. The "Questions" panel is gone.
-- Driver: a "Messages" card right under "Add or correct something", with the ticks of 12v. Her open question is
-  not repeated in it: it is shown once, where she answers it. "Added after sending" left "What you sent", which no
-  longer opens by itself.
+- Driver: a "Messages" card right under "Add or correct something". **Collapsed by default**, like "What you
+  sent", because the thread can grow: the summary shows the count and the latest message ("You: Traffic lane"),
+  and it opens by itself right after she sends something, so she sees it land. Her open question is not repeated
+  in it: it is shown once, where she answers it. "Added after sending" left "What you sent".
+- **Read ticks as in WhatsApp** on every message she writes, next to the time: one grey tick when sent, two blue
+  ticks (#1592D8, 3.4:1 on white) once the agent has read it. A notice is read when the agent marks it (as
+  before); an answer is read when the agent opens the case after it (`answerSeenAt`), as opening a chat reads it.
+  The words ("Read by the agent at 08:42") are there for screen readers and as a tooltip; what the agent changed
+  because of a notice shows as a line under it ("Location updated"). Replaces the tick sentences of 12v.
 **Cost.** No free text from the agent outside a question. If the insurer wants "we're on it" messages, that is a new
 kind, not chat.
 
@@ -721,7 +727,7 @@ without photos" and the failures (send, photo, no signal, expired policy). The c
 machine as the app.
 
 ### 22. Tests that check behaviour
-- **Vitest (43):** valid and invalid transitions, role, single assignment, clarification, photos and status,
+- **Vitest (44):** valid and invalid transitions, role, single assignment, clarification, photos and status,
   seed data, idempotency, races between requests, notices, corrections, rating, cancellation (including on the
   driver's behalf and reopening) and late tows; the message thread, the queues and the taxi's position.
 - **Playwright (24):** the full acceptance journey with two synced tabs (including a double click on assign),

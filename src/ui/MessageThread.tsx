@@ -40,6 +40,7 @@ export function MessageThread({ c, audience, className }: { c: Case; audience: A
                 : <span>{m.urgent ? 'Urgent notice' : KIND[m.kind]}</span>}
               <span aria-hidden="true">·</span>
               <time dateTime={m.at} className="tabular">{fmtTime(m.at)}</time>
+              {audience === 'driver' && m.author === 'conductor' && <Ticks m={m} />}
             </p>
             <p className="mt-0.5 text-[15px] leading-6 [overflow-wrap:anywhere]">{m.text}</p>
             <State m={m} audience={audience} name={name} />
@@ -61,14 +62,21 @@ function State({ m, audience, name }: { m: ThreadMessage; audience: Audience; na
       ? <p className="mt-0.5 text-[13px] text-ink-2">Read at {fmtTime(m.seenAt)}{resolution}</p>
       : <p className="mt-0.5 text-[13px] font-semibold text-ink">Not read yet</p>;
   }
-  // Ticks, as in messaging apps: one grey tick when sent, two navy ticks once the agent has read it.
+  // The ticks next to the time say sent or read; below, only what the agent changed because of it.
+  return m.resolution ? <p className="mt-0.5 text-[13px] text-ink-2">{m.resolution}</p> : null;
+}
+
+/**
+ * As in WhatsApp: one grey tick when sent, two blue ticks once the agent has read it (opened the case after an
+ * answer, or marked a notice as read). The words are there for screen readers and as a tooltip.
+ */
+function Ticks({ m }: { m: ThreadMessage }) {
+  const label = m.seenAt ? `Read by the agent at ${fmtTime(m.seenAt)}` : 'Sent, not read yet';
   return (
-    <p className={clsx('mt-0.5 flex items-center gap-1.5 text-[13px]', m.seenAt ? 'text-indigo' : 'text-ink-2')}>
-      {m.seenAt ? <IconCheckCheck size={16} /> : <IconCheck size={16} />}
-      <span className={m.seenAt ? 'font-medium' : undefined}>
-        {m.seenAt ? `Read by the agent at ${fmtTime(m.seenAt)}${resolution}` : `Sent at ${fmtTime(m.at)} · not read yet`}
-      </span>
-    </p>
+    <span title={label} className={clsx('inline-flex items-center', m.seenAt ? 'text-read' : 'text-ink-2')}>
+      {m.seenAt ? <IconCheckCheck size={17} strokeWidth={2.25} aria-hidden="true" /> : <IconCheck size={17} strokeWidth={2.25} aria-hidden="true" />}
+      <span className="sr-only">{label}</span>
+    </span>
   );
 }
 

@@ -1,4 +1,5 @@
 import { addDriverUpdate, correctCase, markSearching, markUpdateSeen, reviseEta } from '../domain/updates';
+import { markAnswersSeen, unseenAnswers } from '../domain/messages';
 import { rateCase } from '../domain/rating';
 import { applyAction, canEditPhotos } from '../domain/machine';
 import { caseNumber, FIRST_LIVE_NUMBER, generateSeed } from '../domain/seed';
@@ -25,6 +26,8 @@ export interface CaseRepository {
   removePhoto(id: string, photoId: string, role: Role): Promise<Result<Case>>;
   addUpdate(id: string, text: string): Promise<Result<Case>>;
   markUpdateSeen(id: string, updateId: string): Promise<Result<Case>>;
+  /** The agent opened the case: the driver's answers are read. */
+  markAnswersSeen(id: string): Promise<Result<Case>>;
   /** Manager corrections; when made because of a notice, that notice is marked as seen with what changed. */
   correct(id: string, patch: CasePatch, updateId?: string): Promise<Result<Case>>;
   rate(id: string, score: number, comment?: string): Promise<Result<Case>>;
@@ -138,6 +141,15 @@ export class LocalCaseRepository implements CaseRepository {
     const r = addDriverUpdate(c, text);
     if (r.ok) this.write(r.value);
     return r;
+  }
+
+  async markAnswersSeen(id: string): Promise<Result<Case>> {
+    const c = this.get(id);
+    if (!c) return { ok: false, error: 'We can’t find that case.' };
+    if (!unseenAnswers(c).length) return { ok: true, value: c };
+    const next = markAnswersSeen(c);
+    this.write(next);
+    return { ok: true, value: next };
   }
 
   async markUpdateSeen(id: string, updateId: string): Promise<Result<Case>> {

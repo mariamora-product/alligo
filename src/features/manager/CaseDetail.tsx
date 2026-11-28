@@ -24,7 +24,7 @@ import { IconCar, IconChevronLeft, IconChevronRight, IconClock, IconColumns, Ico
 import { AttentionIndicator, Button, Dialog, LinkButton, Notice, Select, StatusTag, TextAction, TextArea, TextField, textActionCls } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { MessageThread } from '../../ui/MessageThread';
-import { messageThread } from '../../domain/messages';
+import { messageThread, unseenAnswers } from '../../domain/messages';
 import { toast } from '../../ui/toast';
 
 const QUICK_QUESTIONS = [
@@ -60,6 +60,9 @@ export function CaseDetail({ id, queueLabel, queueOpen, onToggleQueue }: { id: s
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => { headingRef.current?.focus(); setScrolled(false); }, [id]);
+  // Opening the case reads the driver's answers: she sees two blue ticks, as when a chat is opened.
+  const unseen = c ? unseenAnswers(c).length : 0;
+  useEffect(() => { if (unseen) void repo.markAnswersSeen(id); }, [id, unseen]);
   // After an action the button that was pressed disappears: move focus to the new next step instead of losing it.
   const stepKey = c ? `${c.status}:${unseenUpdates(c).length}` : '';
   const prev = useRef({ id, stepKey });
