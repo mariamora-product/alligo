@@ -435,7 +435,7 @@ first thing after "I need help".
   they repeated the filter counts.
 
 ### 14b. Filters like Jira
-**Superseded by 16c:** the queues took over status and attention, and the panel went; only search and the order remain.
+**Since 16c** it narrows whatever the queue shows.
 **Context.** Several dropdowns side by side were hard to use and read as a form.
 **Decision.** Taken from Jira's list view: a "Search list" field and one "Filter" button that opens a single
 panel with Status (checkboxes with the status lozenge and a count), Attention (checkboxes) and Order (radios:
@@ -518,11 +518,11 @@ kind, not chat.
   open case, the same queues are one dropdown.
 - Queues are saved views, not folders: a case can be in two. "Needs attention" is any open case with an alert in
   the Attention column or an unread notice. "Closed today" goes by when it closed, in Madrid time.
-- **Three controls, one job each:** the queue says which cases, search finds one, the order sorts them. The Filter
-  panel (status and attention checkboxes) went: its status filter repeated the queues ("Not reviewed", "Waiting on
-  the driver"), its attention filter repeated "Needs attention", and the Age header repeated the order. The order is
-  a plain dropdown ("Most urgent", "Oldest", "Newest"), on the same row as search at every width, so a phone shows
-  two rows of controls before the first case, not three. The count line no longer repeats the queue's name.
+- **The Filter panel stays (14b) and narrows the queue:** status as its lozenges (only the statuses that queue can
+  hold; none ticked means all of them), the attention alerts, and the order. A version without it (only a plain
+  order dropdown) was tried and dropped: the labels read faster than words. What was really repeated went: the Age
+  header no longer sorts (the order lives in Filter), there is one "Clear filters" (in the panel and in the empty
+  state), and the count line no longer repeats the queue's name. Search and Filter share one row at every width.
 - Definitions live in `src/domain/queues.ts` and are tested.
 
 ### 16d. Board and Map: built, then taken out

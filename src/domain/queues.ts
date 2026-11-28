@@ -7,6 +7,7 @@ import { unseenUpdates } from './updates';
 /**
  * Queues, as in Jira Service Management: saved views of the same cases, each answering one question an agent
  * asks during a shift. They are not folders: a case can be in several («Not reviewed» and «Needs attention»).
+ * The Filter panel narrows whatever the queue shows.
  */
 export const OPEN_STATUSES: CaseStatus[] = ['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route'];
 export const ALL_STATUSES: CaseStatus[] = [...OPEN_STATUSES, 'completed', 'cancelled'];
@@ -50,3 +51,12 @@ export const QUEUES: Array<{ id: QueueId; label: string; empty: string; match: (
 ];
 
 export const queueById = (id: QueueId) => QUEUES.find((q) => q.id === id)!;
+
+/** The statuses a queue can contain, for the board's columns and the Filter panel. */
+export function queueStatuses(id: QueueId): CaseStatus[] {
+  if (id === 'closed_today') return ['completed', 'cancelled'];
+  if (id === 'all') return ALL_STATUSES;
+  if (id === 'unreviewed') return ['submitted'];
+  if (id === 'waiting') return ['needs_information'];
+  return OPEN_STATUSES;
+}

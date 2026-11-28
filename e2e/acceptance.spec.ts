@@ -445,19 +445,24 @@ test('the console opens signed in; signing out shows the sign-in screen and sign
   await expect(page.getByRole('heading', { name: 'Requests' })).toBeVisible();
 });
 
-test('queues, the key column, one order control and J/K', async ({ page }) => {
+test('queues, the key column, Filter and J/K', async ({ page }) => {
   await fresh(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/index.html#/console');
   await signIn(page);
   const queues = page.getByRole('navigation', { name: 'Queues' });
-  // The key is the first column; the order is one dropdown (no Board or Map, no status filter).
+  // The key is the first column; Filter narrows the queue by status (as labels) and sets the order.
   await expect(page.getByRole('columnheader').first()).toHaveText('Key');
   await expect(page.getByRole('group', { name: 'View' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /^Filter/ })).toHaveCount(0);
-  await page.getByLabel('Order').selectOption('old');
+  await page.getByRole('button', { name: /^Filter/ }).click();
+  await page.getByRole('group', { name: 'Status' }).getByRole('checkbox', { name: /Received/ }).check();
+  await page.getByRole('radio', { name: 'Oldest first' }).check();
+  await page.keyboard.press('Escape');
   await expect(page.getByText(/oldest first$/)).toBeVisible();
-  await page.getByLabel('Order').selectOption('urgent');
+  await expect(page.locator('tbody tr').filter({ hasNotText: 'RECEIVED' })).toHaveCount(0);
+  await page.getByRole('button', { name: /^Filter/ }).click();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await page.keyboard.press('Escape');
 
   // A queue says which cases.
   await queues.getByRole('button', { name: /Waiting on the driver/ }).click();

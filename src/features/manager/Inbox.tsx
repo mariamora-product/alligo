@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useFreshIds } from './activity';
 import clsx from 'clsx';
 import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, vehicleTypeLabel } from '../../domain/labels';
@@ -7,39 +7,43 @@ import { navigate, Link } from '../../lib/router';
 import { fmtAge } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { useCases } from '../../state/cases';
-import { IconChevronRight, IconSearch, IconX } from '../../ui/icons';
+import { IconChevronDown, IconChevronRight, IconSearch, IconX } from '../../ui/icons';
 import { isOverdue, isTowLate, nextStepDeadline } from '../../domain/sla';
 import { childrenOf, occupantsLabel, occupantsOf, taxiSuggested } from '../../domain/occupants';
 import { unseenUpdates } from '../../domain/updates';
 import { byUrgency } from '../../domain/priority';
 import { policyActive } from '../../domain/policy';
-import { noEta, queueById, QUEUES, type QueueId } from '../../domain/queues';
+import { ATTENTION, noEta, queueById, queueStatuses, QUEUES, type AttnKind, type QueueId } from '../../domain/queues';
 import { AttentionIndicator, Button, Select, StatusBadge } from '../../ui/primitives';
 
 /**
  * The inbox, in the shape of Jira Service Management: queues on the left (saved views with counts), a search box
- * a search box and the order on top.
+ * and one «Filter» button on top: the queue says which cases, Filter narrows them by status or alert and sets the order.
  */
+const sameSet = <T,>(a: Set<T>, b: T[]) => a.size === b.length && b.every((x) => a.has(x));
 
 export type SortMode = 'urgent' | 'old' | 'new';
 const SORTS: Array<{ value: SortMode; label: string; summary: string }> = [
-  { value: 'urgent', label: 'Most urgent', summary: 'most urgent first' },
-  { value: 'old', label: 'Oldest', summary: 'oldest first' },
-  { value: 'new', label: 'Newest', summary: 'newest first' },
+  { value: 'urgent', label: 'Most urgent first', summary: 'most urgent first' },
+  { value: 'old', label: 'Oldest first', summary: 'oldest first' },
+  { value: 'new', label: 'Newest first', summary: 'newest first' },
 ];
 
 const normalise = (s: string) => s.toLowerCase().replace(/[\s-]/g, '');
 
-/**
- * Kept by the console (not the inbox), so the queue, search and order survive opening a case.
- * Three controls, one job each: the queue says which cases, search finds one, the order sorts them.
- * (A status filter and an attention filter used to repeat what the queues already say.)
- */
+/** Kept by the console (not the inbox), so the queue and filters survive opening a case. */
 export function useInboxFilters() {
   const [queue, setQueue] = useState<QueueId>('open');
   const [query, setQuery] = useState('');
+  // Empty = every status the queue holds. Ticking statuses narrows the queue, as in Jira.
+  const [statuses, setStatuses] = useState<Set<CaseStatus>>(new Set());
+  const [attn, setAttn] = useState<Set<AttnKind>>(new Set());
   const [sort, setSort] = useState<SortMode>('urgent');
-  return { queue, setQueue, query, setQuery, sort, setSort };
+  const isDefault = !query && statuses.size === 0 && attn.size === 0 && sort === 'urgent';
+  // Clearing filters never leaves the queue: the queue is where you are, filters are how you look at it.
+  const reset = () => { setQuery(''); setStatuses(new Set()); setAttn(new Set()); setSort('urgent'); };
+  const chooseQueue = (q: QueueId) => { setQueue(q); setStatuses(new Set()); };
+  return { queue, setQueue: chooseQueue, query, setQuery, statuses, setStatuses, attn, setAttn, sort, setSort, isDefault, reset };
 }
 export type InboxFilters = ReturnType<typeof useInboxFilters>;
 
@@ -54,20 +58,23 @@ export function useInboxRows(f: InboxFilters) {
     const scope = live.filter((c) => queue.match(c, now));
     const q = normalise(f.query);
     const rows = scope
+      .filter((c) => f.statuses.size === 0 || f.statuses.has(c.status))
+      .filter((c) => f.attn.size === 0 || ATTENTION.some((k) => f.attn.has(k.value) && k.match(c, now)))
       .filter((c) => !q || normalise(c.id).includes(q) || normalise(c.vehicle.plate).includes(q))
       .sort((a, b) => {
         if (f.sort === 'urgent') return byUrgency(a, b);
         const d = Date.parse(a.submittedAt ?? a.createdAt) - Date.parse(b.submittedAt ?? b.createdAt);
         return f.sort === 'old' ? d : -d;
       });
-    return { live, rows, now };
-  }, [all, f.queue, f.query, f.sort, minute]); // eslint-disable-line react-hooks/exhaustive-deps
+    return { live, scope, rows, now };
+  }, [all, f.queue, f.query, f.statuses, f.attn, f.sort, minute]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact?: boolean; f: InboxFilters }) {
-  const { live, rows, now } = useInboxRows(f);
-  const { query, setQuery, sort, setSort } = f;
+  const { live, scope, rows, now } = useInboxRows(f);
+  const { query, setQuery, statuses, setStatuses, attn, setAttn, sort, setSort, isDefault, reset } = f;
   const queue = queueById(f.queue);
+  const inQueue = queueStatuses(f.queue);
 
   return (
     <div className={clsx(compact ? 'flex min-h-0 flex-col' : 'lg:grid lg:grid-cols-[208px_minmax(0,1fr)] lg:gap-8')}>
@@ -78,7 +85,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
         {/* Phones, tablets and the queue pane beside an open case: the queues as one dropdown. */}
         <QueueSelect f={f} live={live} now={now} className={clsx('mt-3', !compact && 'lg:hidden')} />
 
-        {/* Search and order on one row, at every width. */}
+        {/* Search and Filter on one row at every width: two rows of controls before the first case, not three. */}
         <div className="mt-3 flex items-center gap-1.5">
           <div className={clsx('relative min-w-0 flex-1', !compact && 'sm:max-w-[320px]')}>
             <label htmlFor="q" className="sr-only">Search by case or plate</label>
@@ -94,7 +101,15 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
               </button>
             )}
           </div>
-          <OrderSelect value={sort} onChange={setSort} />
+          <FilterPanel activeCount={(statuses.size ? 1 : 0) + (attn.size ? 1 : 0) + (sort !== 'urgent' ? 1 : 0)} onClear={reset}
+            sort={{ value: sort, onChange: (v) => setSort(v as SortMode), options: SORTS }}
+            sections={[
+              // Only the statuses this queue can hold; a queue of one status needs no status filter.
+              ...(inQueue.length > 1 ? [{ label: 'Status', selected: statuses as Set<string>, onChange: (v: Set<string>) => setStatuses(sameSet(v, inQueue) ? new Set() : v as Set<CaseStatus>),
+                options: inQueue.map((st) => ({ value: st, node: <StatusBadge status={st} />, count: scope.filter((c) => c.status === st).length, divider: st === 'completed' && inQueue.length > 2 })) }] : []),
+              { label: 'Attention', selected: attn as Set<string>, onChange: (v: Set<string>) => setAttn(v as Set<AttnKind>),
+                options: ATTENTION.map((k) => ({ value: k.value, node: <span>{k.label}</span>, count: scope.filter((c) => k.match(c, now)).length })) },
+            ]} />
         </div>
 
         <p className="mt-3 text-[13px] text-ink-2" aria-live="polite">
@@ -103,8 +118,8 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
 
         {rows.length === 0 ? (
           <div className="mt-3 rounded-[var(--radius-ui)] border border-dashed border-line-strong bg-surface p-8 text-center">
-            <p className="font-semibold">{query ? `No case matches “${query}”.` : queue.empty}</p>
-            {query && <Button variant="secondary" className="mt-3" onClick={() => setQuery('')}>Clear search</Button>}
+            <p className="font-semibold">{query ? `No case matches “${query}”.` : !isDefault ? 'No cases with these filters.' : queue.empty}</p>
+            {!isDefault && <Button variant="secondary" className="mt-3" onClick={reset}>Clear filters</Button>}
           </div>
         ) : compact ? (
           <>
@@ -123,7 +138,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
             </ul>
             <div className="mt-2 overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface scrollbar-thin max-md:hidden">
               <table className="w-full border-collapse text-left text-[15px]">
-                <caption className="sr-only">Solana Mutual cases, in the order chosen above the list.</caption>
+                <caption className="sr-only">Solana Mutual cases, in the order chosen in Filter.</caption>
                 <thead className="border-b border-line bg-soft text-[13px] text-ink-2">
                   <tr>
                     <th scope="col" className="px-3 py-2 font-semibold">Key</th>
@@ -181,12 +196,77 @@ function QueueSelect({ f, live, now, className }: { f: InboxFilters; live: Case[
   );
 }
 
-/** The order, as a plain dropdown (the same Select as every other dropdown in the console). */
-function OrderSelect({ value, onChange }: { value: SortMode; onChange: (v: SortMode) => void }) {
+type Opt = { value: string; node: ReactNode; count: number; divider?: boolean };
+
+/**
+ * Jira-style «Filter» button: one quiet outlined button that opens a panel with every filter
+ * (status, attention) as checkbox lists. Once something narrows the list it turns light blue and shows how many.
+ */
+function FilterPanel({ sections, sort, activeCount, onClear }: {
+  sections: Array<{ label: string; options: Opt[]; selected: Set<string>; onChange: (v: Set<string>) => void }>;
+  sort: { value: string; onChange: (v: string) => void; options: Array<{ value: string; label: string }> };
+  activeCount: number; onClear: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', close); document.addEventListener('keydown', close);
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', close); };
+  }, [open]);
+  const on = activeCount > 0;
   return (
-    <Select label="Order" hideLabel value={value} onChange={(e) => onChange(e.target.value as SortMode)} className="w-[9.5rem] shrink-0">
-      {SORTS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-    </Select>
+    <div ref={ref} className="relative">
+      <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}
+        className={clsx('inline-flex min-h-12 items-center gap-1.5 rounded-[4px] border px-3.5 text-[16px] font-medium transition-colors sm:min-h-9 sm:px-3 sm:text-[14px]',
+          on ? 'border-accent/35 bg-selected text-accent hover:bg-selected-hover' : 'border-[#8590a2] bg-surface text-ink hover:bg-hover active:bg-pressed')}>
+        Filter
+        {on && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[12px] font-semibold leading-none text-white tabular">{activeCount}</span>}
+        <IconChevronDown size={16} className={clsx('transition-transform duration-150', open && 'rotate-180')} />
+      </button>
+      {open && <div aria-hidden="true" className="fixed inset-0 z-30 bg-[rgb(34_39_73/0.4)] sm:hidden" onClick={() => setOpen(false)} />}
+      {open && (
+        /* Phones: a bottom sheet across the full width (thumb reach, nothing cut off). Larger screens: a dropdown. */
+        <div className={clsx('z-40 border-line bg-surface py-2',
+          'fixed inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-[12px] border-t pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(34,39,73,0.18)]',
+          'sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-1 sm:max-h-none sm:w-[300px] sm:rounded-[4px] sm:border sm:pb-2 sm:shadow-[0_8px_16px_-4px_rgba(9,30,66,0.25),0_0_1px_rgba(9,30,66,0.31)]')}>
+          <div className="flex items-center justify-between px-4 pb-1 pt-1 sm:hidden">
+            <p className="text-[17px] font-bold">Filter</p>
+            <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-[4px] px-3 text-[15px] font-semibold text-ink hover:bg-hover">Done</button>
+          </div>
+          {sections.map((sec, si) => (
+            <div key={sec.label} role="group" aria-label={sec.label} className={clsx(si > 0 && 'mt-2 border-t border-line pt-2')}>
+              <p className="px-4 pb-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-2 sm:px-3">{sec.label}</p>
+              {sec.options.map((o) => (
+                <label key={o.value} className={clsx('flex min-h-12 cursor-pointer items-center gap-3 px-4 text-[16px] hover:bg-hover active:bg-pressed sm:min-h-9 sm:gap-2.5 sm:px-3 sm:text-[14px]', o.divider && 'mt-1 border-t border-dashed border-line pt-1')}>
+                  <input type="checkbox" checked={sec.selected.has(o.value)}
+                    onChange={() => { const n = new Set(sec.selected); if (n.has(o.value)) n.delete(o.value); else n.add(o.value); sec.onChange(n); }}
+                    className="size-5 accent-[var(--color-indigo)] sm:size-4" />
+                  {o.node}
+                  <span className="ml-auto pl-4 tabular text-[13px] text-ink-2">{o.count}</span>
+                </label>
+              ))}
+            </div>
+          ))}
+          <div role="radiogroup" aria-label="Order" className="mt-2 border-t border-line pt-2">
+            <p className="px-4 pb-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-2 sm:px-3">Order</p>
+            {sort.options.map((o) => (
+              <label key={o.value} className="flex min-h-12 cursor-pointer items-center gap-3 px-4 text-[16px] hover:bg-hover active:bg-pressed sm:min-h-9 sm:gap-2.5 sm:px-3 sm:text-[14px]">
+                <input type="radio" name="inbox-order" checked={sort.value === o.value} onChange={() => sort.onChange(o.value)}
+                  className="size-5 accent-[var(--color-indigo)] sm:size-4" />
+                {o.label}
+              </label>
+            ))}
+          </div>
+          <div className="mt-2 border-t border-line px-1.5 pt-1.5">
+            <button type="button" onClick={onClear} className="min-h-8 rounded-[4px] px-2 text-[13px] font-medium text-ink-2 hover:bg-hover active:bg-pressed hover:text-ink">Clear filters</button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
