@@ -435,7 +435,8 @@ first thing after "I need help".
   they repeated the filter counts.
 
 ### 14b. Filters like Jira
-**Context.** Several dropdowns side by side were hard to use and read as a form. (Since 16c, the panel narrows a queue.)
+**Superseded by 16c:** the queues took over status and attention, and the panel went; only search and the order remain.
+**Context.** Several dropdowns side by side were hard to use and read as a form.
 **Decision.** Taken from Jira's list view: a "Search list" field and one "Filter" button that opens a single
 panel with Status (checkboxes with the status lozenge and a count), Attention (checkboxes) and Order (radios:
 most urgent, oldest, newest first). By default it shows the open statuses. When filters differ from the
@@ -496,8 +497,9 @@ in another block; the driver saw her notices under "What you sent" and the quest
 - **Structured, not chat.** Every message is a question, an answer or a notice, and each leads to an action. Writing
   stays where the action is: the agent asks from "Next step" (the rail's "Ask … a question" opens that form), the
   driver answers in the block at the top of her tracking and adds notices from "Add or correct something".
-- Console: in the right rail, between Driver and Tow, with "Not read yet" or "Read at 19:58 · location updated"
-  under each notice and "Waiting for Elena's answer" under an open question. The "Questions" panel is gone.
+- Console: on a computer, in the right rail, between Driver and Tow; below 1024 px, where the rail falls to the
+  end of the page, right after "Next step", so it isn't below details and photos. In both, "Not read yet" or
+  "Read at 19:58 · location updated" under each notice and "Waiting for Elena's answer" under an open question. The "Questions" panel is gone.
 - Driver: a "Messages" card right under "Add or correct something". **Collapsed by default**, like "What you
   sent", because the thread can grow: the summary shows the count and the latest message ("You: Traffic lane"),
   and it opens by itself right after she sends something, so she sees it land. Her open question is not repeated
@@ -516,27 +518,29 @@ kind, not chat.
   open case, the same queues are one dropdown.
 - Queues are saved views, not folders: a case can be in two. "Needs attention" is any open case with an alert in
   the Attention column or an unread notice. "Closed today" goes by when it closed, in Madrid time.
-- The Filter panel now narrows the queue: no status ticked means every status the queue holds (it used to tick
-  the open statuses by default), and it only lists the statuses that queue can hold. "Clear filters" never leaves
-  the queue. "No arrival time" joined the Attention filter, since it was already in the column.
+- **Three controls, one job each:** the queue says which cases, search finds one, the order sorts them. The Filter
+  panel (status and attention checkboxes) went: its status filter repeated the queues ("Not reviewed", "Waiting on
+  the driver"), its attention filter repeated "Needs attention", and the Age header repeated the order. The order is
+  a plain dropdown ("Most urgent", "Oldest", "Newest"), on the same row as search at every width, so a phone shows
+  two rows of controls before the first case, not three. The count line no longer repeats the queue's name.
 - Definitions live in `src/domain/queues.ts` and are tested.
 
-### 16d. List, Board, Map
-- A segmented "List / Board / Map" switch next to the title, as in Jira. The three show the same rows, with the same
-  queue, search and filters.
-- **Board:** one column per status the queue holds, cards with the problem, vehicle, plate, age, alerts and key.
-  **No drag and drop**: every change of status is an action with its own checks and its own message to the
-  driver (6, 15), so it happens inside the case.
-- **Map:** each open case as a navy label with its key (red edge if it needs attention); clicking opens the case.
-  The same cases are listed beside it, which is what keyboards and screen readers use, and cases with a typed
-  address are listed apart as "Typed address, no position" instead of being placed on a guess. Most seed cases
-  now have a GPS position for this (and show the map in their detail).
-**Limit.** In the claude.ai viewer the tiles don't load and the drawn street pattern stands in (12c), so the map
-there shows relative positions only.
+### 16d. Board and Map: built, then taken out
+Both were tried as Jira-style views of the same list and removed after review.
+- **Map:** it showed where the open cases are, but no decision in allígo depends on that: the agent picks a provider
+  from a list and the provider sends the truck, so there are no trucks or providers to place next to the cases.
+  Without tiles (as in the claude.ai viewer) it was labels on a drawn grid, and they overlapped. The map stays where
+  it helps: inside each case, with the driver and the tow (and taxi) coming.
+- **Board:** a board earns its place when cards are dragged between columns. Here they can't be (every change of
+  status is an action with its own checks and its own message to the driver), so it was the list grouped by status,
+  and what it added (how many cases are at each step) the queue counts already say. On a phone it showed a column
+  and a half with sideways scrolling.
+**Would come back if:** allígo dispatches by proximity (then a map of cases and free trucks), or statuses can be
+changed in bulk.
 
 ### 16e. The key first, a breadcrumb and J/K
 - The table's first column is **Key** (AG-0141) alone, as in Jira: it is what the driver reads out and what
-  everyone searches by. Age moved to its own column at the end, and its header sorts (oldest, then newest).
+  everyone searches by. Age moved to its own column at the end (sorting is the order dropdown, see 16c).
 - With a case open, a breadcrumb "Requests / All open / AG-0137" replaces the empty space above the case on large
   screens; phones keep "‹ Requests".
 - **J / K** open the next / previous case of the current list (queue, filters and order included). Never while
@@ -732,7 +736,7 @@ machine as the app.
   driver's behalf and reopening) and late tows; the message thread, the queues and the taxi's position.
 - **Playwright (24):** the full acceptance journey with two synced tabs (including a double click on assign),
   plus help without photos; send error and retry without duplicates; location without geolocation; data kept
-  when going back and switching views; the emergency branch; photo failure without a status change; queues, views, J/K and the message thread; and axe (List, Board and Map included).
+  when going back and switching views; the emergency branch; photo failure without a status change; queues, the order, J/K and the message thread; and axe.
 
 ---
 

@@ -57,9 +57,9 @@ in with a work account (simulated sign-in, pre-filled). Presentation tools live 
 - Browser notifications for changes made by the agent.
 
 **Agent (desktop and mobile)**
-- Inbox in the shape of Jira: queues with counts (All open, Needs attention, Not reviewed, Waiting on the
-  driver, Closed today, All requests), search and one Filter panel, List / Board / Map views, the case key as
-  the first column, "Most urgent" (default), "Oldest" or "Newest" order, and J / K to move between cases.
+- Inbox with queues and counts (All open, Needs attention, Not reviewed, Waiting on the driver, Closed today,
+  All requests), search by case or plate, "Most urgent" (default), "Oldest" or "Newest" order, the case key as
+  the first column, and J / K to move between cases.
 - Detail: next step with its deadline; assignment with each provider's estimate and a taxi suggestion;
   clarifications with frequent questions; one message thread with the driver (questions, answers, notices) in the rail and in her app; driver notices with "Mark as read", "Edit details" and "Call";
   location with a map; policy cover; late-tow and no-provider actions; cancellation; rating; timeline with role and time.

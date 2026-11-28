@@ -126,6 +126,8 @@ export function CaseDetail({ id, queueLabel, queueOpen, onToggleQueue }: { id: s
         <div className="flex flex-col gap-4 px-4 py-5 md:px-8">
           {/* An unread notice IS the next step: one protagonist, one primary action. */}
           {unseenUpdates(c).length ? <UpdatesNotice c={c} /> : <NextStep c={c} />}
+          {/* Below 1024 px the rail falls to the end of the page: the conversation comes up, right after the next step. */}
+          <Messages c={c} id="msg-main" className="rounded-[var(--radius-ui)] border border-line bg-surface p-5 lg:hidden" headingClass="text-[18px]" />
           <Details c={c} />
         </div>
       </div>
@@ -603,7 +605,7 @@ function Rail({ c }: { c: Case }) {
           <dt className="text-ink-2">Phone</dt><dd><PhoneLink n={c.contact.phone} /></dd>
         </dl>
       </section>
-      <Messages c={c} />
+      <Messages c={c} id="msg-rail" className="hidden border-t border-line pt-5 lg:block" />
       <section aria-labelledby="assist-h" className="border-t border-line pt-5">
         <h2 id="assist-h" className="text-[16px] font-bold">Tow</h2>
         {c.assignment ? (
@@ -650,13 +652,13 @@ function Rail({ c }: { c: Case }) {
  * The conversation with the driver, in one thread: questions, answers and notices, oldest first.
  * Read-only here; writing stays where the action is (Next step), so this only offers the way there.
  */
-function Messages({ c }: { c: Case }) {
+function Messages({ c, id, className, headingClass = 'text-[16px]' }: { c: Case; id: string; className: string; headingClass?: string }) {
   const name = c.contact.name.split(' ')[0];
   const canAsk = availableActions(c, 'gestor').includes('request_information');
   const count = messageThread(c).length;
   return (
-    <section aria-labelledby="msg-h" className="border-t border-line pt-5">
-      <h2 id="msg-h" className="text-[16px] font-bold">Messages{count > 0 && <span className="ml-1.5 font-normal text-ink-2 tabular">{count}</span>}</h2>
+    <section aria-labelledby={id} className={className}>
+      <h2 id={id} className={clsx(headingClass, 'font-bold')}>Messages{count > 0 && <span className="ml-1.5 font-normal text-ink-2 tabular">{count}</span>}</h2>
       {count === 0 && <p className="mt-1 text-[15px] text-ink-2">No messages yet. Questions you ask and notices from {name} appear here.</p>}
       <MessageThread c={c} audience="manager" className="mt-3" />
       {canAsk && (

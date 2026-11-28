@@ -1,58 +1,45 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { useFreshIds } from './activity';
 import clsx from 'clsx';
-import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, STATUS_COPY, vehicleTypeLabel } from '../../domain/labels';
+import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, vehicleTypeLabel } from '../../domain/labels';
 import type { Case, CaseStatus } from '../../domain/types';
 import { navigate, Link } from '../../lib/router';
 import { fmtAge } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { useCases } from '../../state/cases';
-import { IconBoard, IconChevronDown, IconChevronRight, IconList, IconMap, IconSearch, IconX } from '../../ui/icons';
+import { IconChevronRight, IconSearch, IconX } from '../../ui/icons';
 import { isOverdue, isTowLate, nextStepDeadline } from '../../domain/sla';
 import { childrenOf, occupantsLabel, occupantsOf, taxiSuggested } from '../../domain/occupants';
 import { unseenUpdates } from '../../domain/updates';
 import { byUrgency } from '../../domain/priority';
 import { policyActive } from '../../domain/policy';
-import { ATTENTION, noEta, queueById, queueStatuses, QUEUES, type AttnKind, type QueueId } from '../../domain/queues';
+import { noEta, queueById, QUEUES, type QueueId } from '../../domain/queues';
 import { AttentionIndicator, Button, Select, StatusBadge } from '../../ui/primitives';
-import { CasesMap } from './CasesMap';
 
 /**
  * The inbox, in the shape of Jira Service Management: queues on the left (saved views with counts), a search box
- * and one «Filter» button on top, and three ways to look at the same rows (List, Board, Map).
+ * a search box and the order on top.
  */
-const sameSet = <T,>(a: Set<T>, b: T[]) => a.size === b.length && b.every((x) => a.has(x));
 
 export type SortMode = 'urgent' | 'old' | 'new';
 const SORTS: Array<{ value: SortMode; label: string; summary: string }> = [
-  { value: 'urgent', label: 'Most urgent first', summary: 'most urgent first' },
-  { value: 'old', label: 'Oldest first', summary: 'oldest first' },
-  { value: 'new', label: 'Newest first', summary: 'newest first' },
-];
-
-export type ViewMode = 'list' | 'board' | 'map';
-const VIEWS: Array<{ id: ViewMode; label: string; Icon: typeof IconList }> = [
-  { id: 'list', label: 'List', Icon: IconList },
-  { id: 'board', label: 'Board', Icon: IconBoard },
-  { id: 'map', label: 'Map', Icon: IconMap },
+  { value: 'urgent', label: 'Most urgent', summary: 'most urgent first' },
+  { value: 'old', label: 'Oldest', summary: 'oldest first' },
+  { value: 'new', label: 'Newest', summary: 'newest first' },
 ];
 
 const normalise = (s: string) => s.toLowerCase().replace(/[\s-]/g, '');
 
-/** Kept by the console (not the inbox), so the queue, view and filters survive opening a case. */
+/**
+ * Kept by the console (not the inbox), so the queue, search and order survive opening a case.
+ * Three controls, one job each: the queue says which cases, search finds one, the order sorts them.
+ * (A status filter and an attention filter used to repeat what the queues already say.)
+ */
 export function useInboxFilters() {
   const [queue, setQueue] = useState<QueueId>('open');
-  const [view, setView] = useState<ViewMode>('list');
   const [query, setQuery] = useState('');
-  // Empty = every status the queue holds. Ticking statuses narrows the queue, as in Jira.
-  const [statuses, setStatuses] = useState<Set<CaseStatus>>(new Set());
-  const [attn, setAttn] = useState<Set<AttnKind>>(new Set());
   const [sort, setSort] = useState<SortMode>('urgent');
-  const isDefault = !query && statuses.size === 0 && attn.size === 0 && sort === 'urgent';
-  // Clearing filters never leaves the queue: the queue is where you are, filters are how you look at it.
-  const reset = () => { setQuery(''); setStatuses(new Set()); setAttn(new Set()); setSort('urgent'); };
-  const chooseQueue = (q: QueueId) => { setQueue(q); setStatuses(new Set()); };
-  return { queue, setQueue: chooseQueue, view, setView, query, setQuery, statuses, setStatuses, attn, setAttn, sort, setSort, isDefault, reset };
+  return { queue, setQueue, query, setQuery, sort, setSort };
 }
 export type InboxFilters = ReturnType<typeof useInboxFilters>;
 
@@ -67,42 +54,36 @@ export function useInboxRows(f: InboxFilters) {
     const scope = live.filter((c) => queue.match(c, now));
     const q = normalise(f.query);
     const rows = scope
-      .filter((c) => f.statuses.size === 0 || f.statuses.has(c.status))
-      .filter((c) => f.attn.size === 0 || ATTENTION.some((k) => f.attn.has(k.value) && k.match(c, now)))
       .filter((c) => !q || normalise(c.id).includes(q) || normalise(c.vehicle.plate).includes(q))
       .sort((a, b) => {
         if (f.sort === 'urgent') return byUrgency(a, b);
         const d = Date.parse(a.submittedAt ?? a.createdAt) - Date.parse(b.submittedAt ?? b.createdAt);
         return f.sort === 'old' ? d : -d;
       });
-    return { live, scope, rows, now };
-  }, [all, f.queue, f.query, f.statuses, f.attn, f.sort, minute]); // eslint-disable-line react-hooks/exhaustive-deps
+    return { live, rows, now };
+  }, [all, f.queue, f.query, f.sort, minute]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact?: boolean; f: InboxFilters }) {
-  const { live, scope, rows, now } = useInboxRows(f);
-  const { query, setQuery, statuses, setStatuses, attn, setAttn, sort, setSort, isDefault, reset } = f;
+  const { live, rows, now } = useInboxRows(f);
+  const { query, setQuery, sort, setSort } = f;
   const queue = queueById(f.queue);
-  const inQueue = queueStatuses(f.queue);
-  const view: ViewMode = compact ? 'list' : f.view;
 
   return (
     <div className={clsx(compact ? 'flex min-h-0 flex-col' : 'lg:grid lg:grid-cols-[208px_minmax(0,1fr)] lg:gap-8')}>
       {!compact && <QueueNav f={f} live={live} now={now} />}
       <section aria-labelledby="inbox-h" className="flex min-h-0 min-w-0 flex-col">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h1 id="inbox-h" className={clsx('font-bold', compact ? 'text-[22px] leading-8' : 'text-[28px] leading-9')}>Requests</h1>
-          {!compact && <ViewSwitch view={f.view} onChange={f.setView} />}
-        </div>
+        <h1 id="inbox-h" className={clsx('font-bold', compact ? 'text-[22px] leading-8' : 'text-[28px] leading-9')}>Requests</h1>
 
         {/* Phones, tablets and the queue pane beside an open case: the queues as one dropdown. */}
         <QueueSelect f={f} live={live} now={now} className={clsx('mt-3', !compact && 'lg:hidden')} />
 
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <div className={clsx('relative min-w-0', compact ? 'w-full' : 'w-full sm:w-[260px]')}>
+        {/* Search and order on one row, at every width. */}
+        <div className="mt-3 flex items-center gap-1.5">
+          <div className={clsx('relative min-w-0 flex-1', !compact && 'sm:max-w-[320px]')}>
             <label htmlFor="q" className="sr-only">Search by case or plate</label>
             <IconSearch size={16} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-2" />
-            <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search list"
+            <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Case or plate"
               spellCheck={false} autoComplete="off"
               onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.preventDefault(); setQuery(''); } }}
               className={clsx('block min-h-12 w-full rounded-[4px] border border-[#8590a2] bg-surface pl-8 text-[16px] sm:min-h-9 sm:text-[14px] text-ink placeholder:text-ink-2 focus:border-indigo focus:outline-1 focus:outline-indigo focus:outline-offset-0', query ? 'pr-9' : 'pr-2')} />
@@ -113,30 +94,17 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
               </button>
             )}
           </div>
-          <FilterPanel activeCount={(statuses.size ? 1 : 0) + (attn.size ? 1 : 0) + (sort !== 'urgent' ? 1 : 0)} onClear={reset}
-            sort={{ value: sort, onChange: (v) => setSort(v as SortMode), options: SORTS }}
-            sections={[
-              // Only the statuses this queue can hold; a queue of one status needs no status filter.
-              ...(inQueue.length > 1 ? [{ label: 'Status', selected: statuses as Set<string>, onChange: (v: Set<string>) => setStatuses(sameSet(v, inQueue) ? new Set() : v as Set<CaseStatus>),
-                options: inQueue.map((st) => ({ value: st, node: <StatusBadge status={st} />, count: scope.filter((c) => c.status === st).length, divider: st === 'completed' && inQueue.length > 2 })) }] : []),
-              { label: 'Attention', selected: attn as Set<string>, onChange: (v: Set<string>) => setAttn(v as Set<AttnKind>),
-                options: ATTENTION.map((k) => ({ value: k.value, node: <span>{k.label}</span>, count: scope.filter((c) => k.match(c, now)).length })) },
-            ]} />
-          {!isDefault && (
-            <button type="button" onClick={reset} className="min-h-12 rounded-[4px] px-2 text-[15px] font-medium text-ink-2 hover:bg-hover active:bg-pressed hover:text-ink sm:min-h-9 sm:text-[14px]">
-              Clear filters
-            </button>
-          )}
+          <OrderSelect value={sort} onChange={setSort} />
         </div>
 
         <p className="mt-3 text-[13px] text-ink-2" aria-live="polite">
-          <span className="font-semibold text-ink">{queue.label}</span> · {rows.length} {rows.length === 1 ? 'case' : 'cases'} · {SORTS.find((o) => o.value === sort)!.summary}
+          {rows.length} {rows.length === 1 ? 'case' : 'cases'} · {SORTS.find((o) => o.value === sort)!.summary}
         </p>
 
         {rows.length === 0 ? (
           <div className="mt-3 rounded-[var(--radius-ui)] border border-dashed border-line-strong bg-surface p-8 text-center">
-            <p className="font-semibold">{query ? `No case matches “${query}”.` : !isDefault ? 'No cases with these filters.' : queue.empty}</p>
-            {!isDefault && <Button variant="secondary" className="mt-3" onClick={reset}>Clear filters</Button>}
+            <p className="font-semibold">{query ? `No case matches “${query}”.` : queue.empty}</p>
+            {query && <Button variant="secondary" className="mt-3" onClick={() => setQuery('')}>Clear search</Button>}
           </div>
         ) : compact ? (
           <>
@@ -148,10 +116,6 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
               <kbd className="rounded-[3px] border border-line-strong bg-surface px-1 font-sans text-[11px] font-semibold text-ink">K</kbd> previous case in this list
             </p>
           </>
-        ) : view === 'board' ? (
-          <Board rows={rows} now={now} statuses={statuses.size ? inQueue.filter((s) => statuses.has(s)) : inQueue} />
-        ) : view === 'map' ? (
-          <CasesMap rows={rows} now={now} />
         ) : (
           <>
             <ul className="mt-2 flex flex-col gap-2 md:hidden">
@@ -159,7 +123,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
             </ul>
             <div className="mt-2 overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface scrollbar-thin max-md:hidden">
               <table className="w-full border-collapse text-left text-[15px]">
-                <caption className="sr-only">Solana Mutual cases. Use the Age header to change the order.</caption>
+                <caption className="sr-only">Solana Mutual cases, in the order chosen above the list.</caption>
                 <thead className="border-b border-line bg-soft text-[13px] text-ink-2">
                   <tr>
                     <th scope="col" className="px-3 py-2 font-semibold">Key</th>
@@ -168,15 +132,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
                     <th scope="col" className="px-3 py-2 font-semibold">Vehicle</th>
                     <th scope="col" className="px-3 py-2 font-semibold">People</th>
                     <th scope="col" className="px-3 py-2 font-semibold">Status</th>
-                    <th scope="col" aria-sort={sort === 'old' ? 'ascending' : sort === 'new' ? 'descending' : undefined} className="px-1.5 py-1 font-semibold">
-                      {/* Like Jira's column headers: click to sort by age; again to flip it. */}
-                      <button type="button" onClick={() => setSort(sort === 'old' ? 'new' : 'old')}
-                        className="inline-flex min-h-8 items-center gap-1 whitespace-nowrap rounded-[4px] px-1.5 hover:bg-hover hover:text-ink active:bg-pressed">
-                        Age
-                        {sort !== 'urgent' && <IconChevronDown size={14} className={clsx(sort === 'new' && 'rotate-180')} />}
-                        <span className="sr-only">{sort === 'old' ? ', oldest first. Select for newest first' : sort === 'new' ? ', newest first. Select for oldest first' : ', select to sort by age'}</span>
-                      </button>
-                    </th>
+                    <th scope="col" aria-sort={sort === 'old' ? 'ascending' : sort === 'new' ? 'descending' : undefined} className="px-3 py-2 font-semibold">Age</th>
                     <th scope="col" className="px-3 py-2 font-semibold"><span className="sr-only">Action</span></th>
                   </tr>
                 </thead>
@@ -225,140 +181,12 @@ function QueueSelect({ f, live, now, className }: { f: InboxFilters; live: Case[
   );
 }
 
-/** List, Board or Map: the same rows, three shapes. A segmented control, as in Jira's view switcher. */
-function ViewSwitch({ view, onChange }: { view: ViewMode; onChange: (v: ViewMode) => void }) {
+/** The order, as a plain dropdown (the same Select as every other dropdown in the console). */
+function OrderSelect({ value, onChange }: { value: SortMode; onChange: (v: SortMode) => void }) {
   return (
-    <div role="group" aria-label="View" className="inline-flex rounded-[4px] border border-[#8590a2] bg-surface p-0.5">
-      {VIEWS.map(({ id, label, Icon }) => (
-        <button key={id} type="button" aria-pressed={view === id} onClick={() => onChange(id)}
-          className={clsx('inline-flex min-h-11 items-center gap-1.5 rounded-[3px] px-3 text-[14px] font-medium sm:min-h-8',
-            view === id ? 'bg-selected font-semibold text-accent' : 'text-ink hover:bg-hover active:bg-pressed')}>
-          <Icon size={16} />{label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/**
- * Board: one column per status, like a Jira board. Cards can't be dragged: every change of status is an action
- * with its own checks and its own message to the driver, so it happens inside the case.
- */
-function Board({ rows, now, statuses }: { rows: Case[]; now: number; statuses: CaseStatus[] }) {
-  return (
-    <div className="mt-2 overflow-x-auto pb-2 scrollbar-thin">
-      <div className="grid auto-cols-[minmax(200px,1fr)] grid-flow-col gap-3">
-        {statuses.map((st) => {
-          const col = rows.filter((c) => c.status === st);
-          return (
-            <section key={st} aria-labelledby={`col-${st}`} className="flex min-h-48 flex-col rounded-[var(--radius-ui)] bg-soft p-2">
-              <h2 id={`col-${st}`} className="flex items-center justify-between gap-2 px-1 pb-2 pt-1">
-                <StatusBadge status={st} />
-                <span className="text-[13px] font-medium text-ink-2 tabular"><span className="sr-only">{STATUS_COPY[st].manager}: </span>{col.length}<span className="sr-only"> {col.length === 1 ? 'case' : 'cases'}</span></span>
-              </h2>
-              <ul className="flex flex-col gap-2">
-                {col.map((c) => <BoardCard key={c.id} c={c} now={now} />)}
-              </ul>
-              {!col.length && <p className="px-1 py-2 text-[13px] text-ink-2">None</p>}
-            </section>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function BoardCard({ c, now }: { c: Case; now: number }) {
-  const isFresh = useFreshIds().includes(c.id);
-  return (
-    <li>
-      <Link to={`/console/${c.id}`}
-        className={clsx('block rounded-[var(--radius-ui)] border bg-surface p-3 shadow-[0_1px_1px_rgba(9,30,66,0.12)] hover:bg-hover active:bg-pressed',
-          isFresh ? 'border-coral shadow-[inset_3px_0_0_var(--color-coral)]' : 'border-line')}>
-        <span className="block text-[15px]">{c.incident.type && INCIDENT_LABEL[c.incident.type]} · {vehicleTypeLabel(c.vehicle)}</span>
-        <span className="block text-[13px] text-ink-2 tabular">{c.vehicle.plate} · {fmtAge(c.submittedAt ?? c.createdAt, now)}</span>
-        <span className="mt-2 block empty:hidden"><Attention c={c} now={now} quiet /></span>
-        <UpdateLine c={c} className="mt-1.5" />
-        <span className="mt-2 flex items-center gap-2">
-          <span className={clsx('tabular text-[13px]', c.status === 'submitted' ? 'font-bold' : 'font-semibold')}>{c.id}</span>
-          {isFresh && <span className="rounded-[4px] bg-coral px-1.5 text-[12px] font-semibold text-on-coral">New</span>}
-        </span>
-      </Link>
-    </li>
-  );
-}
-
-type Opt = { value: string; node: ReactNode; count: number; divider?: boolean };
-
-/**
- * Jira-style «Filter» button: one quiet outlined button that opens a panel with every filter
- * (status, attention) as checkbox lists. Once something narrows the list it turns light blue and shows how many.
- */
-function FilterPanel({ sections, sort, activeCount, onClear }: {
-  sections: Array<{ label: string; options: Opt[]; selected: Set<string>; onChange: (v: Set<string>) => void }>;
-  sort: { value: string; onChange: (v: string) => void; options: Array<{ value: string; label: string }> };
-  activeCount: number; onClear: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: PointerEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', close); document.addEventListener('keydown', close);
-    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', close); };
-  }, [open]);
-  const on = activeCount > 0;
-  return (
-    <div ref={ref} className="relative">
-      <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}
-        className={clsx('inline-flex min-h-12 items-center gap-1.5 rounded-[4px] border px-3.5 text-[16px] font-medium transition-colors sm:min-h-9 sm:px-3 sm:text-[14px]',
-          on ? 'border-accent/35 bg-selected text-accent hover:bg-selected-hover' : 'border-[#8590a2] bg-surface text-ink hover:bg-hover active:bg-pressed')}>
-        Filter
-        {on && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[12px] font-semibold leading-none text-white tabular">{activeCount}</span>}
-        <IconChevronDown size={16} className={clsx('transition-transform duration-150', open && 'rotate-180')} />
-      </button>
-      {open && <div aria-hidden="true" className="fixed inset-0 z-30 bg-[rgb(34_39_73/0.4)] sm:hidden" onClick={() => setOpen(false)} />}
-      {open && (
-        /* Phones: a bottom sheet across the full width (thumb reach, nothing cut off). Larger screens: a dropdown. */
-        <div className={clsx('z-40 border-line bg-surface py-2',
-          'fixed inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-[12px] border-t pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(34,39,73,0.18)]',
-          'sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-1 sm:max-h-none sm:w-[300px] sm:rounded-[4px] sm:border sm:pb-2 sm:shadow-[0_8px_16px_-4px_rgba(9,30,66,0.25),0_0_1px_rgba(9,30,66,0.31)]')}>
-          <div className="flex items-center justify-between px-4 pb-1 pt-1 sm:hidden">
-            <p className="text-[17px] font-bold">Filter</p>
-            <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-[4px] px-3 text-[15px] font-semibold text-ink hover:bg-hover">Done</button>
-          </div>
-          {sections.map((sec, si) => (
-            <div key={sec.label} role="group" aria-label={sec.label} className={clsx(si > 0 && 'mt-2 border-t border-line pt-2')}>
-              <p className="px-4 pb-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-2 sm:px-3">{sec.label}</p>
-              {sec.options.map((o) => (
-                <label key={o.value} className={clsx('flex min-h-12 cursor-pointer items-center gap-3 px-4 text-[16px] hover:bg-hover active:bg-pressed sm:min-h-9 sm:gap-2.5 sm:px-3 sm:text-[14px]', o.divider && 'mt-1 border-t border-dashed border-line pt-1')}>
-                  <input type="checkbox" checked={sec.selected.has(o.value)}
-                    onChange={() => { const n = new Set(sec.selected); if (n.has(o.value)) n.delete(o.value); else n.add(o.value); sec.onChange(n); }}
-                    className="size-5 accent-[var(--color-indigo)] sm:size-4" />
-                  {o.node}
-                  <span className="ml-auto pl-4 tabular text-[13px] text-ink-2">{o.count}</span>
-                </label>
-              ))}
-            </div>
-          ))}
-          <div role="radiogroup" aria-label="Order" className="mt-2 border-t border-line pt-2">
-            <p className="px-4 pb-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-2 sm:px-3">Order</p>
-            {sort.options.map((o) => (
-              <label key={o.value} className="flex min-h-12 cursor-pointer items-center gap-3 px-4 text-[16px] hover:bg-hover active:bg-pressed sm:min-h-9 sm:gap-2.5 sm:px-3 sm:text-[14px]">
-                <input type="radio" name="inbox-order" checked={sort.value === o.value} onChange={() => sort.onChange(o.value)}
-                  className="size-5 accent-[var(--color-indigo)] sm:size-4" />
-                {o.label}
-              </label>
-            ))}
-          </div>
-          <div className="mt-2 border-t border-line px-1.5 pt-1.5">
-            <button type="button" onClick={onClear} className="min-h-8 rounded-[4px] px-2 text-[13px] font-medium text-ink-2 hover:bg-hover active:bg-pressed hover:text-ink">Reset filters</button>
-          </div>
-        </div>
-      )}
-    </div>
+    <Select label="Order" hideLabel value={value} onChange={(e) => onChange(e.target.value as SortMode)} className="w-[9.5rem] shrink-0">
+      {SORTS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+    </Select>
   );
 }
 

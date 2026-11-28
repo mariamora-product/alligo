@@ -89,7 +89,7 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
   await driver.getByRole('button', { name: 'Send answer' }).click();
   await expect(driver.getByRole('heading', { name: /^In review/ })).toBeVisible();
 
-  await expect(manager.getByText('Towards Madrid, just past the bridge.').first()).toBeVisible();
+  await expect(manager.getByRole('region', { name: /^Messages/ }).getByText('Towards Madrid, just past the bridge.')).toBeVisible();
   await expect(manager.getByText('AG-0141: María has replied')).toBeVisible();
   await manager.getByLabel('Provider').selectOption('PR-1');
   await manager.getByLabel(/Estimated arrival, in minutes/).fill('25');
@@ -445,35 +445,28 @@ test('the console opens signed in; signing out shows the sign-in screen and sign
   await expect(page.getByRole('heading', { name: 'Requests' })).toBeVisible();
 });
 
-test('queues, views, the key column and J/K, as in Jira', async ({ page }) => {
+test('queues, the key column, one order control and J/K', async ({ page }) => {
   await fresh(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/index.html#/console');
   await signIn(page);
   const queues = page.getByRole('navigation', { name: 'Queues' });
-  // The key is the first column; age has its own sortable header.
+  // The key is the first column; the order is one dropdown (no Board or Map, no status filter).
   await expect(page.getByRole('columnheader').first()).toHaveText('Key');
-  await page.getByRole('button', { name: /^Age/ }).click();
+  await expect(page.getByRole('group', { name: 'View' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Filter/ })).toHaveCount(0);
+  await page.getByLabel('Order').selectOption('old');
   await expect(page.getByText(/oldest first$/)).toBeVisible();
-  await page.getByRole('button', { name: /^Age/ }).click();
-  await expect(page.getByText(/newest first$/)).toBeVisible();
+  await page.getByLabel('Order').selectOption('urgent');
 
-  // A queue narrows the list; clearing filters keeps the queue.
+  // A queue says which cases.
   await queues.getByRole('button', { name: /Waiting on the driver/ }).click();
-  await expect(page.getByText(/^Waiting on the driver · 1 case/)).toBeVisible();
+  await expect(page.getByText(/^1 case · /)).toBeVisible();
   await queues.getByRole('button', { name: /Closed today/ }).click();
   await expect(page.getByRole('row').filter({ hasText: 'COMPLETED' }).first()).toBeVisible();
   await queues.getByRole('button', { name: /All open/ }).click();
-
-  // Board and map show the same rows; both pass axe.
-  for (const view of ['Board', 'Map'] as const) {
-    await page.getByRole('group', { name: 'View' }).getByRole('button', { name: view }).click();
-    if (view === 'Board') await expect(page.getByRole('heading', { name: /In review/ })).toBeVisible();
-    else await expect(page.getByRole('region', { name: 'On the map' })).toBeVisible();
-    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-    expect(r.violations.map((v) => v.id)).toEqual([]);
-  }
-  await page.getByRole('group', { name: 'View' }).getByRole('button', { name: 'List' }).click();
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(r.violations.map((v) => v.id)).toEqual([]);
 
   // J opens the first case of the list, then moves on; K goes back. Breadcrumb names the queue.
   const ids = await page.locator('tbody tr td:first-child a').allTextContents();
