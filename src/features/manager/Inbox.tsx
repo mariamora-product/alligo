@@ -417,7 +417,7 @@ const SOON_MIN = 3;
 /** Time to the next deadline. Plain text until it needs the agent; then an attention indicator. */
 function DueChip({ c, now }: { c: Case; now: number }) {
   const plain = (t: string) => <span className="text-[14px] text-ink tabular">{t}</span>;
-  const attn = (kind: 'overdue' | 'late' | 'soon', t: string) => <AttentionIndicator kind={kind} className={clsx('tabular', kind !== 'late' && 'text-[14px]')}>{t}</AttentionIndicator>;
+  const attn = (kind: 'overdue' | 'late' | 'soon', t: string) => <AttentionIndicator kind={kind} className="text-[14px] tabular">{t}</AttentionIndicator>;
   if (c.status === 'en_route' && c.assignment?.eta) {
     const left = Date.parse(c.assignment.eta) - now;
     return isTowLate(c, now) ? attn('late', `Tow ${mins(left)} late`) : plain(left > 0 ? `Arrives in ${mins(left)}` : 'Arriving now');

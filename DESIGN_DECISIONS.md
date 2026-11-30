@@ -535,11 +535,11 @@ reviewed" = Received, "Waiting on the driver" = Awaiting reply, "Needs attention
 - What was repeated went: the Age header doesn't sort (the order is in Filter), there is one "Clear filters", and
   the count line doesn't repeat a queue's name.
 
-**Alerts and statuses share one lozenge.** A critical alert (a late tow, an urgent notice) used to be a pill in
-sentence case at 14px with a 4px radius, next to a status lozenge in capitals at 12px with a 3px radius: two kinds
-of tag in one row. Both now use the same anatomy (12px, bold, capitals, 3px radius, same height); only the colour
-and the icon differ. Warnings (overdue, no arrival time, expired policy) stay as amber text without a fill. On a
-phone card the alert reads "Tow late" so it fits beside the status.
+**Only statuses are tags.** A critical alert (a late tow, an urgent notice) was briefly a filled red pill, first in
+sentence case and then with the status lozenge's anatomy. Either way the row had two filled tags fighting for the
+eye, and the alerts in the same column didn't match each other (red filled, amber plain). Now every alert is an
+icon and words without a fill: red when a person on the road is affected now, amber for our own deadlines and
+checks. The filled lozenge is for the status only. On a phone card a late tow reads "Tow late".
 
 **One alert per row.** A row in the inbox (card on a phone, Attention column, queue pane) shows only its most
 important alert: an urgent notice, then a late tow, an overdue step, an expired policy, a missing arrival time
