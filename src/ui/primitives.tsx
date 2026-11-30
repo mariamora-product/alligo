@@ -282,6 +282,9 @@ export function Notice({ tone = 'neutral', title, children, action, className, l
 }
 
 /** Status lozenge (Jira-style): Color System fill + text, uppercase. It says where the request is, never how urgent. */
+/** One tag anatomy for every lozenge: a status and a critical alert share height, radius, size and case. */
+export const LOZENGE = 'inline-flex items-center whitespace-nowrap rounded-[3px] px-1.5 py-0.5 text-[12px] font-bold uppercase leading-4 tracking-[0.02em]';
+
 const BADGE: Record<CaseStatus, string> = {
   draft: 'bg-[var(--color-badge-received-bg)] text-[var(--color-badge-received-fg)]',
   submitted: 'bg-[var(--color-badge-received-bg)] text-[var(--color-badge-received-fg)]',
@@ -297,7 +300,7 @@ export const statusTint = (s: CaseStatus) => BADGE[s];
 
 export function StatusBadge({ status, label, className }: { status: CaseStatus; label?: string; className?: string }) {
   return (
-    <span className={clsx('inline-flex items-center whitespace-nowrap rounded-[3px] px-1.5 py-0.5 text-[12px] font-bold uppercase leading-4 tracking-[0.02em]', BADGE[status], className)}>
+    <span className={clsx(LOZENGE, BADGE[status], className)}>
       {label ?? STATUS_COPY[status].manager}
     </span>
   );
@@ -395,22 +398,24 @@ export function VisuallyHidden({ children }: { children: ReactNode }) {
 export type AttentionKind = 'urgent' | 'overdue' | 'late' | 'soon' | 'policy';
 /**
  * Two levels, so the most important reads first and a list of alerts doesn't read as alarm:
- * - Critical (a person on the road is affected now: an urgent notice, a late tow): red on a soft red fill.
+ * - Critical (a person on the road is affected now: an urgent notice, a late tow): a red lozenge, the same anatomy
+ *   as the status lozenge next to it (12px, bold, capitals, 3px radius), so the row has one kind of tag.
  * - Warning (our own deadlines and checks: overdue, no arrival time, expired policy): amber text, no fill.
  */
-const ATTENTION: Record<AttentionKind, { Icon: (p: { size?: number; className?: string }) => ReactNode; tone: string }> = {
-  urgent: { Icon: IconMessageAlert, tone: 'rounded-[4px] bg-[var(--color-danger-bg)] px-1.5 py-0.5 font-semibold text-[var(--color-attn-critical)]' },
-  late: { Icon: IconTruck, tone: 'rounded-[4px] bg-[var(--color-danger-bg)] px-1.5 py-0.5 font-semibold text-[var(--color-attn-critical)]' },
+const CRITICAL = `${LOZENGE} gap-1 bg-[var(--color-danger-bg)] text-[var(--color-attn-critical)]`;
+const ATTENTION: Record<AttentionKind, { Icon: (p: { size?: number; className?: string }) => ReactNode; tone: string; critical?: boolean }> = {
+  urgent: { Icon: IconMessageAlert, tone: CRITICAL, critical: true },
+  late: { Icon: IconTruck, tone: CRITICAL, critical: true },
   overdue: { Icon: IconClock, tone: 'text-[var(--color-attn-warning)]' },
   policy: { Icon: IconShield, tone: 'text-[var(--color-attn-warning)]' },
   soon: { Icon: IconTimer, tone: 'text-[var(--color-attn-warning)]' },
 };
 
 export function AttentionIndicator({ kind, children, className }: { kind: AttentionKind; children: ReactNode; className?: string }) {
-  const { Icon, tone } = ATTENTION[kind];
+  const { Icon, tone, critical } = ATTENTION[kind];
   return (
-    <span className={clsx('inline-flex items-center gap-1.5 font-medium', tone, className)}>
-      <Icon size={15} className="shrink-0" />
+    <span className={clsx(!critical && 'inline-flex items-center gap-1.5 font-medium', tone, className)}>
+      <Icon size={critical ? 13 : 15} className="shrink-0" />
       {children}
     </span>
   );

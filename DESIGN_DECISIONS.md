@@ -525,11 +525,21 @@ views. Here, with one kind of agent and a few dozen cases, our queues were the f
 reviewed" = Received, "Waiting on the driver" = Awaiting reply, "Needs attention" = the Attention section).
 - **One way to narrow:** search, and one Filter with the statuses as their lozenges (the open ones ticked by
   default; tick Completed or Cancelled to see closed cases), the alerts, and the order.
-- **One shortcut:** "Needs attention" with a red counter, next to Filter. It ticks every alert in Filter (one
-  source of truth) and unticks them when pressed again. An unread notice counts as an alert ("Unread notice").
-- On phones the search has its own row and Filter and "Needs attention" sit under it.
+- **"Needs attention" lives in the list, not the toolbar.** A first version had it as a shortcut button with a red
+  counter next to Filter. A second control beside Filter competed with it and read as a filter of its own. Now,
+  with "Most urgent first" (the default), the list itself is grouped: a "Needs attention" heading with the red
+  counter, its cases, then "Everything else" with a plain count. The same groups on phone cards and in the queue
+  pane; J/K follow the same order. To see only those cases, Filter's Attention section still does it.
+  An unread notice counts as an alert ("Unread notice").
+- On phones the search has its own row and Filter sits under it.
 - What was repeated went: the Age header doesn't sort (the order is in Filter), there is one "Clear filters", and
   the count line doesn't repeat a queue's name.
+
+**Alerts and statuses share one lozenge.** A critical alert (a late tow, an urgent notice) used to be a pill in
+sentence case at 14px with a 4px radius, next to a status lozenge in capitals at 12px with a 3px radius: two kinds
+of tag in one row. Both now use the same anatomy (12px, bold, capitals, 3px radius, same height); only the colour
+and the icon differ. Warnings (overdue, no arrival time, expired policy) stay as amber text without a fill. On a
+phone card the alert reads "Tow late" so it fits beside the status.
 
 **One alert per row.** A row in the inbox (card on a phone, Attention column, queue pane) shows only its most
 important alert: an urgent notice, then a late tow, an overdue step, an expired policy, a missing arrival time

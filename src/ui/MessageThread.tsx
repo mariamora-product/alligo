@@ -36,7 +36,7 @@ export function MessageThread({ c, audience, className }: { c: Case; audience: A
               <span aria-hidden="true">·</span>
               {/* An unread urgent notice keeps its alert colour for the agent; once read, it reads like any other. */}
               {m.urgent && m.pending && audience === 'manager'
-                ? <AttentionIndicator kind="urgent" className="text-[13px]">Urgent notice</AttentionIndicator>
+                ? <AttentionIndicator kind="urgent">Urgent notice</AttentionIndicator>
                 : <span>{m.urgent ? 'Urgent notice' : KIND[m.kind]}</span>}
               <span aria-hidden="true">·</span>
               <time dateTime={m.at} className="tabular">{fmtTime(m.at)}</time>

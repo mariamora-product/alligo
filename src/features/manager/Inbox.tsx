@@ -16,8 +16,8 @@ import { ALL_STATUSES, ATTENTION, needsAttention, OPEN_STATUSES, topAlert, type 
 import { AttentionIndicator, Button, Counter, StatusBadge } from '../../ui/primitives';
 
 /**
- * The inbox: a search box, one «Filter» (statuses as their labels, alerts, order) and one shortcut,
- * «Needs attention», which ticks every alert in Filter. One way to narrow the list, not two.
+ * The inbox: a search box and one «Filter» (statuses as their labels, alerts, order). With «Most urgent first»
+ * the list itself is grouped: «Needs attention» (with its count) on top, then «Everything else».
  */
 const sameSet = <T,>(a: Set<T>, b: T[]) => a.size === b.length && b.every((x) => a.has(x));
 
@@ -27,7 +27,6 @@ const SORTS: Array<{ value: SortMode; label: string; summary: string }> = [
   { value: 'old', label: 'Oldest first', summary: 'oldest first' },
   { value: 'new', label: 'Newest first', summary: 'newest first' },
 ];
-const ALL_ATTN = ATTENTION.map((k) => k.value);
 
 const normalise = (s: string) => s.toLowerCase().replace(/[\s-]/g, '');
 
@@ -61,22 +60,30 @@ export function useInboxRows(f: InboxFilters) {
         const d = Date.parse(a.submittedAt ?? a.createdAt) - Date.parse(b.submittedAt ?? b.createdAt);
         return f.sort === 'old' ? d : -d;
       });
-    return { live, rows, now };
+    // «Most urgent first» groups the table: what needs the agent, then everything else. J/K follow this order.
+    if (f.sort === 'urgent') {
+      const first = rows.filter((c) => needsAttention(c, now));
+      return { live, rows: [...first, ...rows.filter((c) => !needsAttention(c, now))], groups: [first.length, rows.length - first.length] as const, now };
+    }
+    return { live, rows, groups: null, now };
   }, [all, f.query, f.statuses, f.attn, f.sort, minute]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact?: boolean; f: InboxFilters }) {
-  const { live, rows, now } = useInboxRows(f);
+  const { live, rows, groups, now } = useInboxRows(f);
   const { query, setQuery, statuses, setStatuses, attn, setAttn, sort, setSort, isDefault, reset } = f;
-  const attentionCount = live.filter((c) => needsAttention(c, now)).length;
-  const attentionOn = sameSet(attn, ALL_ATTN);
+  // [label, rows] per group; one unnamed group when the order is by age.
+  const sections: Array<{ key: string; head?: ReactNode; rows: Case[] }> = groups && groups[0] > 0
+    ? [{ key: 'attn', head: <GroupHead n={groups[0]} attention />, rows: rows.slice(0, groups[0]) },
+       ...(groups[1] > 0 ? [{ key: 'rest', head: <GroupHead n={groups[1]} />, rows: rows.slice(groups[0]) }] : [])]
+    : [{ key: 'all', rows }];
 
   return (
     <div className={clsx(compact && 'flex min-h-0 flex-col')}>
       <section aria-labelledby="inbox-h" className="flex min-h-0 min-w-0 flex-col">
         <h1 id="inbox-h" className={clsx('font-bold', compact ? 'text-[22px] leading-8' : 'text-[28px] leading-9')}>Requests</h1>
 
-        {/* Phones: search on its own row, Filter and the shortcut under it. Wider: all three on one row. */}
+        {/* Phones: search on its own row, Filter under it. Wider: both on one row. */}
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <div className={clsx('relative min-w-0 basis-full', !compact && 'sm:max-w-[320px] sm:flex-1 sm:basis-auto')}>
             <label htmlFor="q" className="sr-only">Search by case or plate</label>
@@ -100,13 +107,6 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
               { label: 'Attention', selected: attn as Set<string>, onChange: (v: Set<string>) => setAttn(v as Set<AttnKind>),
                 options: ATTENTION.map((k) => ({ value: k.value, node: <span>{k.label}</span>, count: live.filter((c) => k.match(c, now)).length })) },
             ]} />
-          {/* The one shortcut: every alert at once. It ticks the Attention section, so there is one source of truth. */}
-          <button type="button" aria-pressed={attentionOn} onClick={() => setAttn(attentionOn ? new Set() : new Set(ALL_ATTN))}
-            className={clsx('inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-[4px] border px-3 text-[15px] font-medium sm:min-h-9 sm:text-[14px]',
-              attentionOn ? 'border-accent/35 bg-selected text-accent hover:bg-selected-hover' : 'border-[#8590a2] bg-surface text-ink hover:bg-hover active:bg-pressed')}>
-            Needs attention
-            <Counter n={attentionCount} label={attentionCount === 1 ? 'case' : 'cases'} />
-          </button>
         </div>
 
         <p className="mt-3 text-[13px] text-ink-2" aria-live="polite">
@@ -120,9 +120,14 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
           </div>
         ) : compact ? (
           <>
-            <ul className="mt-2 flex flex-col overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">
-              {rows.map((c) => <QueueItem key={c.id} c={c} now={now} selected={c.id === selectedId} />)}
-            </ul>
+            {sections.map((g) => (
+              <section key={g.key} aria-label={g.key === 'attn' ? 'Needs attention' : g.key === 'rest' ? 'Everything else' : undefined}>
+                {g.head && <h2 className="mt-3 flex items-center gap-1.5 text-[13px] font-semibold text-ink">{g.head}</h2>}
+                <ul className="mt-1.5 flex flex-col overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">
+                  {g.rows.map((c) => <QueueItem key={c.id} c={c} now={now} selected={c.id === selectedId} />)}
+                </ul>
+              </section>
+            ))}
             <p className="mt-3 text-[12px] text-ink-2">
               <kbd className="rounded-[3px] border border-line-strong bg-surface px-1 font-sans text-[11px] font-semibold text-ink">J</kbd> next ·{' '}
               <kbd className="rounded-[3px] border border-line-strong bg-surface px-1 font-sans text-[11px] font-semibold text-ink">K</kbd> previous case in this list
@@ -130,9 +135,14 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
           </>
         ) : (
           <>
-            <ul className="mt-2 flex flex-col gap-2 md:hidden">
-              {rows.map((c) => <CardRow key={c.id} c={c} now={now} />)}
-            </ul>
+            {sections.map((g) => (
+              <section key={g.key} className="md:hidden" aria-label={g.key === 'attn' ? 'Needs attention' : g.key === 'rest' ? 'Everything else' : undefined}>
+                {g.head && <h2 className="mt-4 flex items-center gap-1.5 text-[14px] font-semibold text-ink">{g.head}</h2>}
+                <ul className="mt-2 flex flex-col gap-2">
+                  {g.rows.map((c) => <CardRow key={c.id} c={c} now={now} />)}
+                </ul>
+              </section>
+            ))}
             <div className="mt-2 overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface scrollbar-thin max-md:hidden">
               <table className="w-full border-collapse text-left text-[15px]">
                 <caption className="sr-only">Solana Mutual cases, in the order chosen in Filter.</caption>
@@ -148,9 +158,18 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
                     <th scope="col" className="px-3 py-2 font-semibold"><span className="sr-only">Action</span></th>
                   </tr>
                 </thead>
-                <tbody>
-                  {rows.map((c) => <Row key={c.id} c={c} now={now} selected={c.id === selectedId} />)}
-                </tbody>
+                {sections.map((g) => (
+                  <tbody key={g.key} className="border-b border-line last:border-0">
+                    {g.head && (
+                      <tr className="border-b border-line">
+                        <th scope="colgroup" colSpan={8} className="px-3 pb-1.5 pt-3 text-left text-[13px] font-semibold text-ink">
+                          <span className="inline-flex items-center gap-1.5">{g.head}</span>
+                        </th>
+                      </tr>
+                    )}
+                    {g.rows.map((c) => <Row key={c.id} c={c} now={now} selected={c.id === selectedId} />)}
+                  </tbody>
+                ))}
               </table>
             </div>
           </>
@@ -158,6 +177,13 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
       </section>
     </div>
   );
+}
+
+/** A group heading inside the list: «Needs attention» with the red counter, then «Everything else» with a plain count. */
+function GroupHead({ n, attention }: { n: number; attention?: boolean }) {
+  return attention
+    ? <>Needs attention <Counter n={n} label={n === 1 ? 'case' : 'cases'} /></>
+    : <>Everything else <span className="font-normal text-ink-2 tabular">· {n}</span></>;
 }
 
 type Opt = { value: string; node: ReactNode; count: number; divider?: boolean };
@@ -349,14 +375,14 @@ const ALERT_KIND = { urgent: 'urgent', unread: 'soon', tow_late: 'late', overdue
 function TopAlert({ c, now }: { c: Case; now: number }) {
   const a = topAlert(c, now);
   if (!a) return null;
-  return <AttentionIndicator kind={ALERT_KIND[a.value]}>{a.value === 'tow_late' ? 'Tow running late' : a.label}</AttentionIndicator>;
+  return <AttentionIndicator kind={ALERT_KIND[a.value]}>{a.value === 'tow_late' ? 'Tow late' : a.label}</AttentionIndicator>;
 }
 
 /** Attention column: the top alert, with the minutes when it is about time; otherwise the time left, quietly. */
 function Attention({ c, now }: { c: Case; now: number }) {
   const a = topAlert(c, now);
   return (
-    <span className="flex flex-col gap-0.5 text-[14px]">
+    <span className="flex flex-col items-start gap-0.5 text-[14px]">
       {!a || a.value === 'overdue' || a.value === 'tow_late' ? <DueChip c={c} now={now} /> : <TopAlert c={c} now={now} />}
       {c.searching && c.status === 'reviewing' && <span className="text-[13px] text-ink-2">Looking for a provider</span>}
     </span>
@@ -391,7 +417,7 @@ const SOON_MIN = 3;
 /** Time to the next deadline. Plain text until it needs the agent; then an attention indicator. */
 function DueChip({ c, now }: { c: Case; now: number }) {
   const plain = (t: string) => <span className="text-[14px] text-ink tabular">{t}</span>;
-  const attn = (kind: 'overdue' | 'late' | 'soon', t: string) => <AttentionIndicator kind={kind} className="text-[14px] tabular">{t}</AttentionIndicator>;
+  const attn = (kind: 'overdue' | 'late' | 'soon', t: string) => <AttentionIndicator kind={kind} className={clsx('tabular', kind !== 'late' && 'text-[14px]')}>{t}</AttentionIndicator>;
   if (c.status === 'en_route' && c.assignment?.eta) {
     const left = Date.parse(c.assignment.eta) - now;
     return isTowLate(c, now) ? attn('late', `Tow ${mins(left)} late`) : plain(left > 0 ? `Arrives in ${mins(left)}` : 'Arriving now');

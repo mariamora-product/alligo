@@ -460,7 +460,7 @@ test('the console opens signed in; signing out shows the sign-in screen and sign
   await expect(page.getByRole('heading', { name: 'Requests' })).toBeVisible();
 });
 
-test('one Filter with a Needs attention shortcut, the key column and J/K', async ({ page }) => {
+test('one Filter, the list grouped by attention, the key column and J/K', async ({ page }) => {
   await fresh(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/index.html#/console');
@@ -468,15 +468,11 @@ test('one Filter with a Needs attention shortcut, the key column and J/K', async
   await expect(page.getByRole('navigation', { name: 'Queues' })).toHaveCount(0); // no queues: one way to narrow
   await expect(page.getByRole('columnheader').first()).toHaveText('Key');
 
-  // The shortcut ticks every alert in Filter; pressing it again clears them.
-  const attention = page.getByRole('button', { name: /^Needs attention/ });
-  await attention.click();
-  await expect(attention).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: /^Filter/ }).click();
-  await expect(page.getByRole('group', { name: 'Attention' }).getByRole('checkbox', { name: /Tow running late/ })).toBeChecked();
-  await page.keyboard.press('Escape');
-  await attention.click();
-  await expect(attention).toHaveAttribute('aria-pressed', 'false');
+  // No shortcut next to Filter: the table itself starts with «Needs attention», then «Everything else».
+  await expect(page.getByRole('button', { name: /^Needs attention/ })).toHaveCount(0);
+  const heads = page.getByRole('columnheader').filter({ hasText: /Needs attention|Everything else/ });
+  await expect(heads.first()).toContainText('Needs attention');
+  await expect(heads.last()).toContainText('Everything else');
 
   // Status as labels; closed cases by ticking Completed.
   await page.getByRole('button', { name: /^Filter/ }).click();
