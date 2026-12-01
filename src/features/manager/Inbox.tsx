@@ -84,7 +84,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
               sort={{ value: sort, onChange: (v) => setSort(v as SortMode), options: SORTS }}
               sections={[
                 { label: 'Status', selected: statuses as ReadonlySet<string>, onChange: (v) => setStatuses(v as Set<CaseStatus>),
-                  options: ALL_STATUSES.map((st) => ({ value: st, node: <StatusBadge status={st} />, count: counts.status[st], divider: st === 'completed' })) },
+                  options: ALL_STATUSES.map((st) => ({ value: st, node: <StatusBadge status={st} />, count: counts.status[st] })) },
                 { label: 'Attention', selected: attn as ReadonlySet<string>, onChange: (v) => setAttn(v as Set<AttnKind>),
                   options: ATTENTION.map((k) => ({ value: k.value, node: <span>{k.label}</span>, count: counts.attn[k.value] })) },
               ]} />
@@ -210,7 +210,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return <>{parts.map((p, i) => (p.on ? <mark key={i} className="rounded-[2px] bg-[#fff3c4] px-px text-ink">{p.t}</mark> : <span key={i}>{p.t}</span>))}</>;
 }
 
-type Opt = { value: string; node: ReactNode; count: number; divider?: boolean };
+type Opt = { value: string; node: ReactNode; count: number };
 
 /**
  * Jira-style «Filter» button: one quiet outlined button that opens a panel with every filter
@@ -258,7 +258,7 @@ function FilterPanel({ sections, sort, activeCount, align = 'left' }: {
             <div key={sec.label} role="group" aria-label={sec.label} className={clsx(si > 0 && 'mt-2 border-t border-line pt-2')}>
               <p className="px-4 pb-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-2 sm:px-3">{sec.label}</p>
               {sec.options.map((o) => (
-                <label key={o.value} className={clsx('flex min-h-12 cursor-pointer items-center gap-3 px-4 text-[16px] hover:bg-hover active:bg-pressed sm:min-h-9 sm:gap-2.5 sm:px-3 sm:text-[14px]', o.divider && 'mt-1 border-t border-line pt-1')}>
+                <label key={o.value} className="flex min-h-12 cursor-pointer items-center gap-3 px-4 text-[16px] hover:bg-hover active:bg-pressed sm:min-h-9 sm:gap-2.5 sm:px-3 sm:text-[14px]">
                   <input type="checkbox" checked={sec.selected.has(o.value)}
                     onChange={() => { const n = new Set(sec.selected); if (n.has(o.value)) n.delete(o.value); else n.add(o.value); sec.onChange(n); }}
                     className="size-5 accent-[var(--color-indigo)] sm:size-4" />

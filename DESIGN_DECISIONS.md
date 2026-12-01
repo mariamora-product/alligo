@@ -532,8 +532,9 @@ reviewed" = Received, "Waiting on the driver" = Awaiting reply, "Needs attention
   say it row by row; Filter's Attention section narrows to alerts when needed.
 - **Nothing ticked by default.** All six open statuses used to start ticked, so narrowing to one meant unticking
   five, and the panel opened looking busy. Now no box is ticked and the list shows every open case ("7 open
-  cases"); ticking narrows to exactly those statuses, Completed or Cancelled included. The divider between open
-  and closed statuses is a plain line (it was dashed, the only dashed line in the panel).
+  cases"); ticking narrows to exactly those statuses, Completed or Cancelled included. The 8 statuses are one
+  list with no divider: Completed and Cancelled are statuses like the rest (a line between open and closed was tried,
+  dashed and then plain, and taken out).
 - **Status tooltips.** Hovering a status in the table explains it in one line ("A tow is booked but hasn't set
   off yet."). Useful for a new agent; the words are also there for screen readers.
 - **People column in plain words:** the number, then "1 child" and "Needs a taxi" on their own lines (was "1 child · taxi").
