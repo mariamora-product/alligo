@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useFreshIds } from './activity';
 import clsx from 'clsx';
-import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, vehicleTypeLabel } from '../../domain/labels';
+import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, STATUS_COPY, vehicleTypeLabel } from '../../domain/labels';
 import type { Case, CaseStatus } from '../../domain/types';
 import { navigate, Link } from '../../lib/router';
 import { fmtAge } from '../../lib/time';
@@ -12,35 +12,25 @@ import { isTowLate, nextStepDeadline } from '../../domain/sla';
 import { childrenOf, occupantsLabel, occupantsOf, taxiSuggested } from '../../domain/occupants';
 import { unseenUpdates } from '../../domain/updates';
 import { byUrgency } from '../../domain/priority';
-import { ALL_STATUSES, ATTENTION, OPEN_STATUSES, topAlert, type AttnKind } from '../../domain/queues';
+import { ALL_STATUSES, ATTENTION, topAlert, type AttnKind } from '../../domain/queues';
+import { byFilter, facetCounts, matchReason, matchesQuery, type SortMode } from '../../domain/inboxFilter';
+import { useInboxFilters, type InboxFilters } from './filterStore';
 import { AttentionIndicator, Button, StatusBadge } from '../../ui/primitives';
 
 /**
- * The inbox: a search box and one «Filter» (statuses as their labels, alerts, order). No «Needs attention» group:
+ * The inbox: a search box (key, plate, name, phone, address, tow, policy), one «Filter» (statuses as their labels,
+ * alerts, order) and the applied filters as removable chips under them. No «Needs attention» group:
  * it would lump a late tow with a form overdue by a minute. The order and the Attention column say which comes first.
  */
 
-export type SortMode = 'urgent' | 'old' | 'new';
 const SORTS: Array<{ value: SortMode; label: string; summary: string }> = [
   { value: 'urgent', label: 'Most urgent first', summary: 'most urgent first' },
   { value: 'old', label: 'Oldest first', summary: 'oldest first' },
   { value: 'new', label: 'Newest first', summary: 'newest first' },
 ];
 
-const normalise = (s: string) => s.toLowerCase().replace(/[\s-]/g, '');
-
-/** Kept by the console (not the inbox), so the filters survive opening a case. */
-export function useInboxFilters() {
-  const [query, setQuery] = useState('');
-  // Nothing ticked = every open case. Ticking narrows to exactly those statuses (Completed or Cancelled included).
-  const [statuses, setStatuses] = useState<Set<CaseStatus>>(new Set());
-  const [attn, setAttn] = useState<Set<AttnKind>>(new Set());
-  const [sort, setSort] = useState<SortMode>('urgent');
-  const isDefault = !query && statuses.size === 0 && attn.size === 0 && sort === 'urgent';
-  const reset = () => { setQuery(''); setStatuses(new Set()); setAttn(new Set()); setSort('urgent'); };
-  return { query, setQuery, statuses, setStatuses, attn, setAttn, sort, setSort, isDefault, reset };
-}
-export type InboxFilters = ReturnType<typeof useInboxFilters>;
+export { useInboxFilters };
+export type { InboxFilters, SortMode };
 
 /** The rows the agent sees, in order. Shared by the inbox and the J/K shortcuts, so both agree on «next». */
 export function useInboxRows(f: InboxFilters) {
@@ -49,68 +39,98 @@ export function useInboxRows(f: InboxFilters) {
   const minute = Math.floor(now / 60_000);
   return useMemo(() => {
     const live = all.filter((c) => c.status !== 'draft');
-    const q = normalise(f.query);
-    const rows = live
-      .filter((c) => (f.statuses.size === 0 ? OPEN_STATUSES.includes(c.status) : f.statuses.has(c.status)))
-      .filter((c) => f.attn.size === 0 || ATTENTION.some((k) => f.attn.has(k.value) && k.match(c, now)))
-      .filter((c) => !q || normalise(c.id).includes(q) || normalise(c.vehicle.plate).includes(q))
-      .sort((a, b) => {
-        if (f.sort === 'urgent') return byUrgency(a, b);
-        const d = Date.parse(a.submittedAt ?? a.createdAt) - Date.parse(b.submittedAt ?? b.createdAt);
-        return f.sort === 'old' ? d : -d;
-      });
-    return { live, rows, now };
+    const rows = byFilter(live, f, now).sort((a, b) => {
+      if (f.sort === 'urgent') return byUrgency(a, b);
+      const d = Date.parse(a.submittedAt ?? a.createdAt) - Date.parse(b.submittedAt ?? b.createdAt);
+      return f.sort === 'old' ? d : -d;
+    });
+    const counts = facetCounts(live, f, now);
+    // When the search finds nothing here, how many it would find in every status with no alert ticked.
+    const elsewhere = f.query.trim() && !rows.length ? live.filter((c) => matchesQuery(c, f.query)).length : 0;
+    return { live, rows, now, counts, elsewhere };
   }, [all, f.query, f.statuses, f.attn, f.sort, minute]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact?: boolean; f: InboxFilters }) {
-  const { live, rows, now } = useInboxRows(f);
-  const { query, setQuery, statuses, setStatuses, attn, setAttn, sort, setSort, isDefault, reset } = f;
+  const { rows, now, counts, elsewhere } = useInboxRows(f);
+  const { query, setQuery, statuses, setStatuses, attn, setAttn, sort, setSort, isDefault, reset, widen } = f;
+  const toggle = <T,>(set: ReadonlySet<T>, v: T) => { const n = new Set(set); if (n.has(v)) n.delete(v); else n.add(v); return n; };
 
   return (
     <div className={clsx(compact && 'flex min-h-0 flex-col')}>
       <section aria-labelledby="inbox-h" className="flex min-h-0 min-w-0 flex-col">
-        <h1 id="inbox-h" className={clsx('font-bold', compact ? 'text-[22px] leading-8' : 'text-[28px] leading-9')}>Requests</h1>
+        {/* Next to an open case the queue scrolls, but the search, Filter and what is applied stay in view. */}
+        <div className={clsx(compact && 'sticky top-0 z-20 -mx-4 -mt-5 border-b border-line bg-canvas px-4 pb-3 pt-5')}>
+          <h1 id="inbox-h" className={clsx('font-bold', compact ? 'text-[22px] leading-8' : 'text-[28px] leading-9')}>Requests</h1>
 
-        {/* Phones: search on its own row, Filter under it. Wider: both on one row. */}
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <div className={clsx('relative min-w-0 basis-full', !compact && 'sm:max-w-[320px] sm:flex-1 sm:basis-auto')}>
-            <label htmlFor="q" className="sr-only">Search by case or plate</label>
-            <IconSearch size={16} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-2" />
-            <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Case or plate"
-              spellCheck={false} autoComplete="off"
-              onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.preventDefault(); setQuery(''); } }}
-              className={clsx('block min-h-12 w-full rounded-[4px] border border-[#8590a2] bg-surface pl-8 text-[16px] sm:min-h-9 sm:text-[14px] text-ink placeholder:text-ink-2 focus:border-indigo focus:outline-1 focus:outline-indigo focus:outline-offset-0', query ? 'pr-9' : 'pr-2')} />
-            {query && (
-              <button type="button" aria-label="Clear search" onClick={() => setQuery('')}
-                className="absolute right-1 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-[4px] text-ink-2 hover:bg-hover active:bg-pressed hover:text-ink">
-                <IconX size={14} />
-              </button>
-            )}
+          {/* Phones: search on its own row, Filter under it. Wider, and in the queue pane: both on one row. */}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <div className={clsx('relative min-w-0 basis-full sm:flex-1 sm:basis-0', !compact && 'sm:max-w-[400px]')}>
+              <label htmlFor="q" className="sr-only">Search by key, plate, name, phone, address, tow or policy</label>
+              <IconSearch size={16} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-2" />
+              <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+                placeholder={compact ? 'Key, plate, name…' : 'Key, plate, name, phone, address, tow, policy'}
+                spellCheck={false} autoComplete="off"
+                onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.preventDefault(); setQuery(''); } }}
+                className={clsx('block min-h-12 w-full rounded-[4px] border border-[#8590a2] bg-surface pl-8 text-[16px] sm:min-h-9 sm:text-[14px] text-ink placeholder:text-ink-2 focus:border-indigo focus:outline-1 focus:outline-indigo focus:outline-offset-0', query ? 'pr-9' : 'pr-2')} />
+              {query && (
+                <button type="button" aria-label="Clear search" onClick={() => setQuery('')}
+                  className="absolute right-1 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-[4px] text-ink-2 hover:bg-hover active:bg-pressed hover:text-ink">
+                  <IconX size={14} />
+                </button>
+              )}
+            </div>
+            <FilterPanel align={compact ? 'right' : 'left'} activeCount={statuses.size + attn.size + (sort !== 'urgent' ? 1 : 0)}
+              sort={{ value: sort, onChange: (v) => setSort(v as SortMode), options: SORTS }}
+              sections={[
+                { label: 'Status', selected: statuses as ReadonlySet<string>, onChange: (v) => setStatuses(v as Set<CaseStatus>),
+                  options: ALL_STATUSES.map((st) => ({ value: st, node: <StatusBadge status={st} />, count: counts.status[st], divider: st === 'completed' })) },
+                { label: 'Attention', selected: attn as ReadonlySet<string>, onChange: (v) => setAttn(v as Set<AttnKind>),
+                  options: ATTENTION.map((k) => ({ value: k.value, node: <span>{k.label}</span>, count: counts.attn[k.value] })) },
+              ]} />
           </div>
-          <FilterPanel activeCount={(statuses.size ? 1 : 0) + (attn.size ? 1 : 0) + (sort !== 'urgent' ? 1 : 0)} onClear={reset}
-            sort={{ value: sort, onChange: (v) => setSort(v as SortMode), options: SORTS }}
-            sections={[
-              { label: 'Status', selected: statuses as Set<string>, onChange: (v: Set<string>) => setStatuses(v as Set<CaseStatus>),
-                options: ALL_STATUSES.map((st) => ({ value: st, node: <StatusBadge status={st} />, count: live.filter((c) => c.status === st).length, divider: st === 'completed' })) },
-              { label: 'Attention', selected: attn as Set<string>, onChange: (v: Set<string>) => setAttn(v as Set<AttnKind>),
-                options: ATTENTION.map((k) => ({ value: k.value, node: <span>{k.label}</span>, count: live.filter((c) => k.match(c, now)).length })) },
-            ]} />
-        </div>
 
-        <p className="mt-3 text-[13px] text-ink-2" aria-live="polite">
-          {rows.length} {statuses.size === 0 ? 'open ' : ''}{rows.length === 1 ? 'case' : 'cases'} · {SORTS.find((o) => o.value === sort)!.summary}
-        </p>
+          {/* What is applied, each removable on its own. Nothing ticked (every open case) shows nothing here. */}
+          {(statuses.size > 0 || attn.size > 0 || sort !== 'urgent') && (
+            <ul aria-label="Applied filters" className="mt-2 flex flex-wrap items-center gap-1.5">
+              {ALL_STATUSES.filter((st) => statuses.has(st)).map((st) => (
+                <Chip key={st} group="Status" label={STATUS_COPY[st].manager} onRemove={() => setStatuses(toggle(statuses, st))} />
+              ))}
+              {ATTENTION.filter((k) => attn.has(k.value)).map((k) => (
+                <Chip key={k.value} group="Attention" label={k.label} onRemove={() => setAttn(toggle(attn, k.value))} />
+              ))}
+              {sort !== 'urgent' && <Chip group="Order" label={SORTS.find((o) => o.value === sort)!.label} onRemove={() => setSort('urgent')} />}
+              <li>
+                <button type="button" onClick={reset}
+                  className="min-h-7 rounded-[4px] px-1.5 text-[13px] font-medium text-ink-2 underline-offset-2 hover:bg-hover hover:text-ink">Clear filters</button>
+              </li>
+            </ul>
+          )}
+
+          <p className={clsx('text-[13px] text-ink-2', compact ? 'mt-2' : 'mt-3')} aria-live="polite">
+            {rows.length} {statuses.size === 0 ? 'open ' : ''}{rows.length === 1 ? 'case' : 'cases'}{query.trim() ? ` matching “${query.trim()}”` : ''} · {SORTS.find((o) => o.value === sort)!.summary}
+          </p>
+        </div>
 
         {rows.length === 0 ? (
           <div className="mt-3 rounded-[var(--radius-ui)] border border-line bg-surface p-8 text-center">
-            <p className="font-semibold">{query ? `No case matches “${query}”.` : !isDefault ? 'No cases with these filters.' : 'No open requests.'}</p>
-            {!isDefault && <Button variant="secondary" className="mt-3" onClick={reset}>Clear filters</Button>}
+            <p className="font-semibold">
+              {query.trim() ? `No ${statuses.size === 0 && attn.size === 0 ? 'open case' : 'case with these filters'} matches “${query.trim()}”.` : !isDefault ? 'No cases with these filters.' : 'No open requests.'}
+            </p>
+            {/* Plates and phones are often searched for a case that is already closed. */}
+            {elsewhere > 0 ? (
+              <Button variant="secondary" className="mt-3" onClick={() => widen(new Set(ALL_STATUSES))}>
+                Search all cases ({elsewhere})
+              </Button>
+            ) : query.trim() && statuses.size === 0 && attn.size === 0 && sort === 'urgent' && (
+              /* Only the search narrows: clear it here. Otherwise «Clear filters» is next to the chips (one of it, 16c). */
+              <Button variant="secondary" className="mt-3" onClick={() => setQuery('')}>Clear search</Button>
+            )}
           </div>
         ) : compact ? (
           <>
-            <ul className="mt-2 flex flex-col overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">
-              {rows.map((c) => <QueueItem key={c.id} c={c} now={now} selected={c.id === selectedId} />)}
+            <ul className="mt-3 flex flex-col overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">
+              {rows.map((c) => <QueueItem key={c.id} c={c} now={now} selected={c.id === selectedId} query={query} />)}
             </ul>
             <p className="mt-3 text-[12px] text-ink-2">
               <kbd className="rounded-[3px] border border-line-strong bg-surface px-1 font-sans text-[11px] font-semibold text-ink">J</kbd> next ·{' '}
@@ -120,7 +140,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
         ) : (
           <>
             <ul className="mt-2 flex flex-col gap-2 md:hidden">
-              {rows.map((c) => <CardRow key={c.id} c={c} now={now} />)}
+              {rows.map((c) => <CardRow key={c.id} c={c} now={now} query={query} />)}
             </ul>
             <div className="mt-2 overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface scrollbar-thin max-md:hidden">
               <table className="w-full border-collapse text-left text-[15px]">
@@ -137,7 +157,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((c) => <Row key={c.id} c={c} now={now} selected={c.id === selectedId} />)}
+                  {rows.map((c) => <Row key={c.id} c={c} now={now} selected={c.id === selectedId} query={query} />)}
                 </tbody>
               </table>
             </div>
@@ -148,16 +168,61 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
   );
 }
 
+/** One applied filter, removable. Outlined, not filled: the only filled tags are status lozenges (16c). */
+function Chip({ group, label, onRemove }: { group: string; label: string; onRemove: () => void }) {
+  return (
+    <li className="inline-flex min-h-7 items-center gap-0.5 rounded-[4px] border border-[#8590a2] bg-surface pl-2 text-[13px] font-medium text-ink">
+      <span><span className="sr-only">{group}: </span>{label}</span>
+      <button type="button" aria-label={`Remove filter ${group}: ${label}`} onClick={onRemove}
+        className="grid size-7 place-items-center rounded-[3px] text-ink-2 hover:bg-hover active:bg-pressed hover:text-ink">
+        <IconX size={12} />
+      </button>
+    </li>
+  );
+}
+
+/** Why a row is here when the key and plate don't say it: «Driver: Elena Ruiz», with the words found marked. */
+function MatchLine({ c, query, className }: { c: Case; query: string; className?: string }) {
+  const m = matchReason(c, query);
+  if (!m) return null;
+  return (
+    <span className={clsx('block truncate text-[13px] text-ink-2', className)}>
+      {m.label}: <Highlight text={m.value} query={query} />
+    </span>
+  );
+}
+
+function Highlight({ text, query }: { text: string; query: string }) {
+  const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const folded = fold(text);
+  const words = fold(query).split(/\s+/).filter((w) => w.length > 1);
+  // Accents fold one-to-one for the letters we see in names and streets; if not, show the text unmarked.
+  if (!words.length || folded.length !== text.length) return <>{text}</>;
+  const marks = new Array<boolean>(text.length).fill(false);
+  for (const w of words) for (let i = folded.indexOf(w); i >= 0; i = folded.indexOf(w, i + 1)) marks.fill(true, i, i + w.length);
+  // «North Madrid» reads as one mark, not two with a gap.
+  for (let i = 1; i < text.length - 1; i++) if (text[i] === ' ' && marks[i - 1] && marks[i + 1]) marks[i] = true;
+  const parts: Array<{ t: string; on: boolean }> = [];
+  for (let i = 0; i < text.length; i++) {
+    const last = parts[parts.length - 1];
+    if (last && last.on === marks[i]) last.t += text[i]; else parts.push({ t: text[i], on: marks[i] });
+  }
+  return <>{parts.map((p, i) => (p.on ? <mark key={i} className="rounded-[2px] bg-[#fff3c4] px-px text-ink">{p.t}</mark> : <span key={i}>{p.t}</span>))}</>;
+}
+
 type Opt = { value: string; node: ReactNode; count: number; divider?: boolean };
 
 /**
  * Jira-style «Filter» button: one quiet outlined button that opens a panel with every filter
  * (status, attention) as checkbox lists. Once something narrows the list it turns light blue and shows how many.
+ * «Clear filters» lives next to the chips, not in here: there is one of it (16c).
  */
-function FilterPanel({ sections, sort, activeCount, onClear }: {
-  sections: Array<{ label: string; options: Opt[]; selected: Set<string>; onChange: (v: Set<string>) => void }>;
+function FilterPanel({ sections, sort, activeCount, align = 'left' }: {
+  sections: Array<{ label: string; options: Opt[]; selected: ReadonlySet<string>; onChange: (v: Set<string>) => void }>;
   sort: { value: string; onChange: (v: string) => void; options: Array<{ value: string; label: string }> };
-  activeCount: number; onClear: () => void;
+  activeCount: number;
+  /** In the queue pane Filter sits at the right edge, so the panel opens leftwards and stays inside the pane. */
+  align?: 'left' | 'right';
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -184,7 +249,7 @@ function FilterPanel({ sections, sort, activeCount, onClear }: {
         /* Phones: a bottom sheet across the full width (thumb reach, nothing cut off). Larger screens: a dropdown. */
         <div className={clsx('z-40 border-line bg-surface py-2',
           'fixed inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-[12px] border-t pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(34,39,73,0.18)]',
-          'sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-1 sm:max-h-none sm:w-[300px] sm:rounded-[4px] sm:border sm:pb-2 sm:shadow-[0_8px_16px_-4px_rgba(9,30,66,0.25),0_0_1px_rgba(9,30,66,0.31)]')}>
+          align === 'right' ? 'sm:right-0' : 'sm:left-0', 'sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-full sm:mt-1 sm:max-h-none sm:w-[300px] sm:rounded-[4px] sm:border sm:pb-2 sm:shadow-[0_8px_16px_-4px_rgba(9,30,66,0.25),0_0_1px_rgba(9,30,66,0.31)]')}>
           <div className="flex items-center justify-between px-4 pb-1 pt-1 sm:hidden">
             <p className="text-[17px] font-bold">Filter</p>
             <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-[4px] px-3 text-[15px] font-semibold text-ink hover:bg-hover">Done</button>
@@ -213,9 +278,6 @@ function FilterPanel({ sections, sort, activeCount, onClear }: {
               </label>
             ))}
           </div>
-          <div className="mt-2 border-t border-line px-1.5 pt-1.5">
-            <button type="button" onClick={onClear} className="min-h-8 rounded-[4px] px-2 text-[13px] font-medium text-ink-2 hover:bg-hover active:bg-pressed hover:text-ink">Clear filters</button>
-          </div>
         </div>
       )}
     </div>
@@ -223,7 +285,7 @@ function FilterPanel({ sections, sort, activeCount, onClear }: {
 }
 
 /** Queue pane next to an open case: two short lines per case, the open one marked. */
-function QueueItem({ c, now, selected }: { c: Case; now: number; selected: boolean }) {
+function QueueItem({ c, now, selected, query }: { c: Case; now: number; selected: boolean; query: string }) {
   const isFresh = useFreshIds().includes(c.id);
   return (
     <li className="border-b border-line last:border-0">
@@ -239,6 +301,7 @@ function QueueItem({ c, now, selected }: { c: Case; now: number; selected: boole
           <StatusBadge status={c.status} />
         </span>
         <span className="mt-0.5 block text-[13px] text-ink-2 tabular">{vehicleTypeLabel(c.vehicle)} · {c.vehicle.plate} · {fmtAge(c.submittedAt ?? c.createdAt, now)}</span>
+        <MatchLine c={c} query={query} className="mt-0.5" />
         <span className="mt-1.5 block"><Attention c={c} now={now} /></span>
       </Link>
     </li>
@@ -246,7 +309,7 @@ function QueueItem({ c, now, selected }: { c: Case; now: number; selected: boole
 }
 
 /** Small screens: one card per case, nothing cut off. */
-function CardRow({ c, now }: { c: Case; now: number }) {
+function CardRow({ c, now, query }: { c: Case; now: number; query: string }) {
   const isFresh = useFreshIds().includes(c.id);
   const taxi = taxiSuggested(c).suggested;
   return (
@@ -275,13 +338,14 @@ function CardRow({ c, now }: { c: Case; now: number }) {
           {c.photos.length > 0 && <span>{c.photos.length === 1 ? '1 photo' : `${c.photos.length} photos`}</span>}
           {c.searching && c.status === 'reviewing' && <span className="font-medium text-ink">Looking for a provider</span>}
         </span>
+        <MatchLine c={c} query={query} className="mt-1" />
         <UpdateLine c={c} className="mt-2" />
       </Link>
     </li>
   );
 }
 
-function Row({ c, now, selected }: { c: Case; now: number; selected: boolean }) {
+function Row({ c, now, selected, query }: { c: Case; now: number; selected: boolean; query: string }) {
   const unreviewed = c.status === 'submitted';
   const isFresh = useFreshIds().includes(c.id);
   return (
@@ -294,6 +358,7 @@ function Row({ c, now, selected }: { c: Case; now: number; selected: boolean }) 
           {c.id}
         </Link>
         {isFresh && <span className="ml-2 inline-flex items-center gap-1 rounded-[4px] bg-coral px-1.5 text-[12px] font-semibold text-on-coral">New</span>}
+        <MatchLine c={c} query={query} className="mt-0.5 max-w-[220px] whitespace-normal" />
       </td>
       <td className="whitespace-nowrap px-3 py-3 align-top"><Attention c={c} now={now} /></td>
       <td className="px-3 py-3 align-top">

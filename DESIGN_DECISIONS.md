@@ -615,6 +615,35 @@ after "arriving on scene"); the person waiting isn't asked to confirm.
 - An arrived tow is never "late"; the late-tow alert and the countdown stop on both sides.
 - She is not asked to confirm. Closing stays with the agent once the provider confirms the job is done.
 
+### 16h. Search and Filter, sharper (still one Filter, no queues)
+**Context.** The search only looked at the key and the plate; what was applied was hidden inside Filter, with a
+count of sections on the button; the counts in Filter ignored the search and the other filters; reloading or
+sending a link lost everything; and next to an open case the search and Filter scrolled away with the queue.
+**Decision.** Same model as 16c (one Filter, nothing ticked = every open case, no queues or quick views):
+- **Search** looks at the key, plate, driver and policyholder, phone, address and landmark, tow company, tow
+  driver and truck, taxi company and policy number. No accents and in any case ("pena" finds Peña), every word must
+  appear somewhere ("elena 690"), and spaces and hyphens don't matter ("4821lkm", "690413903"). Pure, in
+  `src/domain/inboxFilter.ts`.
+- **Why a row is there.** When the match isn't the key or plate (both are on every row), one grey line under the
+  key says where: "Driver: Jorge **Peña**", "Tow driver: **Rocío** T.", with the words found marked.
+- **Applied filters as chips** under the search: one per status, alert and a non-default order, each with its ×,
+  and "Clear filters" after them (the only one: it left the panel). Nothing ticked shows no chips, as nothing is
+  narrowing. Chips are outlined, never filled: only status lozenges are filled tags.
+- **The button counts values**, not sections ("Filter 3" = Assigned, Completed, Oldest first).
+- **Counts in Filter say what you'd get by ticking**, given everything else: Status counts follow the search and
+  the alerts; Attention counts follow the search and the statuses. A section never shrinks its own counts, since
+  ticking within it widens (OR).
+- **Search a closed case.** Plates and phones are often searched after the case closed. When the search finds no
+  open case but finds closed ones: "No open case matches "7702 MFT"." and "Search all cases (1)", which ticks every
+  status and keeps the search.
+- **In the address:** `#/console/AG-0136?q=north+madrid&status=assigned,completed&alert=tow_late&order=old`.
+  Survives a reload and can be sent as a link; only what differs from the default is written, so the plain inbox
+  stays `#/console`. Each change replaces the history entry (Back doesn't step through keystrokes). Memory leads
+  while typing and the address leads when it carries a filter (a pasted link, Back); a link without one gets the
+  current filter put back, so going to a case never loses it (`src/features/manager/filterStore.ts`).
+- **Queue pane next to a case:** search and Filter on one row, the chips and the count under them, all sticky at
+  the top while the queue scrolls; the Filter panel opens leftwards so it stays inside the pane.
+
 ## Identity and accessibility
 
 ### 17. One system for both apps, from the brand's Color System

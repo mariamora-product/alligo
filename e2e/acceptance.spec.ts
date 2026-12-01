@@ -164,7 +164,7 @@ test('asking for help without photos and recovering a failed send without duplic
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/index.html#/console');
   await signIn(page);
-  await page.getByLabel('Search by case or plate').fill('4821 LKM');
+  await page.getByLabel(/^Search by key, plate/).fill('4821 LKM');
   await expect(page.locator('tbody tr')).toHaveCount(1);
 
   // Help can be assigned without photos.
@@ -476,9 +476,7 @@ test('one Filter, open cases by default, the key column and J/K', async ({ page 
   await page.keyboard.press('Escape');
   await expect(page.getByText(/oldest first$/)).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: 'COMPLETED' }).first()).toBeVisible();
-  await page.getByRole('button', { name: /^Filter/ }).click();
-  await page.getByRole('button', { name: 'Clear filters' }).click();
-  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Clear filters' }).click(); // next to the chips, the only one
   await expect(page.getByRole('row').filter({ hasText: 'COMPLETED' })).toHaveCount(0);
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(r.violations.map((v) => v.id)).toEqual([]);
@@ -492,6 +490,52 @@ test('one Filter, open cases by default, the key column and J/K', async ({ page 
   await expect(page).toHaveURL(new RegExp(`#/console/${ids[1]}$`));
   await page.locator('body').press('k');
   await expect(page).toHaveURL(new RegExp(`#/console/${ids[0]}$`));
+});
+
+test('search beyond key and plate, applied filters as chips, the filter in the address and in the queue pane', async ({ page }) => {
+  await fresh(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/index.html#/console');
+  await signIn(page);
+  const search = page.getByLabel(/^Search by key, plate/);
+
+  // A name without its accent finds the driver, and the row says why it is there.
+  await search.fill('pena');
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await expect(page.locator('tbody tr').first()).toContainText('Driver: Jorge Peña');
+  await expect(page).toHaveURL(/#\/console\?q=pena$/);
+
+  // A closed case isn't among the open ones, but the empty list offers to look everywhere.
+  await search.fill('7702 MFT');
+  await expect(page.getByText('No open case matches “7702 MFT”.')).toBeVisible();
+  await page.getByRole('button', { name: 'Search all cases (1)' }).click();
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await expect(page.getByRole('list', { name: 'Applied filters' }).getByRole('listitem')).toHaveCount(9); // 8 statuses + Clear
+
+  // Nothing ticked shows no chips; a ticked status shows one, removable on its own. Counts follow the search.
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page.getByRole('list', { name: 'Applied filters' })).toHaveCount(0);
+  await search.fill('north madrid');
+  await page.getByRole('button', { name: /^Filter/ }).click();
+  const status = page.getByRole('group', { name: 'Status' });
+  await expect(status.getByRole('checkbox', { name: /Completed/ }).locator('xpath=..')).toContainText('1');
+  await status.getByRole('checkbox', { name: /Completed/ }).check();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/q=north\+madrid&status=completed$/);
+  await expect(page.getByRole('button', { name: 'Remove filter Status: Completed' })).toBeVisible();
+
+  // The filter survives a reload and opening a case: the queue pane shows the same list, with the same chips.
+  await page.reload();
+  await expect(search).toHaveValue('north madrid');
+  await page.locator('tbody tr td:first-child a').first().click();
+  const queue = page.getByRole('complementary', { name: 'Request queue' });
+  await expect(queue.getByLabel(/^Search by key, plate/)).toHaveValue('north madrid');
+  await expect(queue.getByRole('button', { name: 'Remove filter Status: Completed' })).toBeVisible();
+  await expect(page).toHaveURL(/#\/console\/AG-\d+\?q=north\+madrid&status=completed$/);
+  await queue.getByRole('button', { name: 'Remove filter Status: Completed' }).click();
+  await expect(page).toHaveURL(/#\/console\/AG-\d+\?q=north\+madrid$/);
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(r.violations.map((v) => v.id)).toEqual([]);
 });
 
 test('one message thread: the agent asks from the rail and the question lands in the thread', async ({ page }) => {
