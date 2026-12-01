@@ -401,10 +401,6 @@ test('start screen: each option opens its product; the console opens signed in',
   await page.getByRole('button', { name: 'Scenarios' }).click();
   await page.getByRole('button', { name: 'A new request arrives' }).click();
   await expect(page.getByRole('link', { name: 'AG-0141' })).toBeVisible();
-  // Signing out returns to the sign-in screen.
-  await page.getByRole('button', { name: /Javier Navarro/ }).click();
-  await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('heading', { name: 'Assistance console' })).toBeVisible();
 
   await page.goto('/index.html');
   await page.getByRole('link', { name: /María, driver/ }).click();
@@ -450,17 +446,18 @@ test.describe('accessibility (axe, WCAG 2.1 AA)', () => {
   }
 });
 
-test('the console opens signed in; signing out shows the sign-in screen and signing in returns', async ({ page }) => {
+test('the console opens signed in; Sign out is switched off in the demo', async ({ page }) => {
   await page.goto('/index.html#/console');
   await expect(page.getByRole('heading', { name: 'Requests' })).toBeVisible();
   await page.getByRole('button', { name: /Javier Navarro/ }).click();
-  await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('heading', { name: 'Assistance console' })).toBeVisible();
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  const out = page.getByRole('button', { name: /Sign out/ });
+  await expect(out).toHaveAttribute('aria-disabled', 'true');
+  await expect(out).toHaveAccessibleDescription('Not available in the demo');
+  await out.click({ force: true }); // Playwright won't click an aria-disabled button unless forced
   await expect(page.getByRole('heading', { name: 'Requests' })).toBeVisible();
 });
 
-test('one Filter, the list grouped by attention, the key column and J/K', async ({ page }) => {
+test('one Filter, open cases by default, the key column and J/K', async ({ page }) => {
   await fresh(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/index.html#/console');
@@ -468,11 +465,9 @@ test('one Filter, the list grouped by attention, the key column and J/K', async 
   await expect(page.getByRole('navigation', { name: 'Queues' })).toHaveCount(0); // no queues: one way to narrow
   await expect(page.getByRole('columnheader').first()).toHaveText('Key');
 
-  // No shortcut next to Filter: the table itself starts with «Needs attention», then «Everything else».
+  // No «Needs attention» shortcut or group: the order and the Attention column carry it. Nothing ticked = open cases.
   await expect(page.getByRole('button', { name: /^Needs attention/ })).toHaveCount(0);
-  const heads = page.getByRole('columnheader').filter({ hasText: /Needs attention|Everything else/ });
-  await expect(heads.first()).toContainText('Needs attention');
-  await expect(heads.last()).toContainText('Everything else');
+  await expect(page.getByText(/open cases · most urgent first$/)).toBeVisible();
 
   // Status as labels; closed cases by ticking Completed.
   await page.getByRole('button', { name: /^Filter/ }).click();

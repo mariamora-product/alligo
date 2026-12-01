@@ -1,10 +1,10 @@
 import clsx from 'clsx';
 import {
-  forwardRef, useEffect, useId, useRef,
+  forwardRef, useEffect, useId, useRef, useState,
   type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
 } from 'react';
 import type { CaseStatus } from '../domain/types';
-import { STATUS_COPY } from '../domain/labels';
+import { STATUS_COPY, STATUS_MEANING } from '../domain/labels';
 import { IconAlertCircle, IconChevronDown, IconClock, IconInfo, IconMessageAlert, IconShield, IconTimer, IconTruck, IconX, IconAlert, IconDone } from './icons';
 
 // ── Buttons ────────────────────────────────────────────────────────────────
@@ -298,10 +298,34 @@ const BADGE: Record<CaseStatus, string> = {
 };
 export const statusTint = (s: CaseStatus) => BADGE[s];
 
-export function StatusBadge({ status, label, className }: { status: CaseStatus; label?: string; className?: string }) {
-  return (
+export function StatusBadge({ status, label, className, explain }: { status: CaseStatus; label?: string; className?: string; explain?: boolean }) {
+  const badge = (
     <span className={clsx(LOZENGE, BADGE[status], className)}>
       {label ?? STATUS_COPY[status].manager}
+    </span>
+  );
+  const meaning = STATUS_MEANING[status];
+  return explain && meaning ? <Tooltip text={meaning}>{badge}</Tooltip> : badge;
+}
+
+/**
+ * A short explanation on hover. Positioned against the window, so a table's scroll box doesn't clip it.
+ * The words are also in the page for screen readers (visually hidden), so nothing lives only in the tooltip.
+ */
+export function Tooltip({ text, children }: { text: string; children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  const show = () => { const r = ref.current?.getBoundingClientRect(); if (r) setAt({ x: r.left + r.width / 2, y: r.bottom + 8 }); };
+  return (
+    <span ref={ref} className="inline-flex" onPointerEnter={show} onPointerLeave={() => setAt(null)}>
+      {children}
+      <span className="sr-only">. {text}</span>
+      {at && (
+        <span aria-hidden="true" style={{ left: at.x, top: at.y }}
+          className="anim-in pointer-events-none fixed z-50 w-max max-w-64 -translate-x-1/2 rounded-[6px] bg-indigo px-2.5 py-1.5 text-[13px] font-medium leading-5 text-white shadow-[0_4px_12px_rgba(34,39,73,0.25)]">
+          {text}
+        </span>
+      )}
     </span>
   );
 }

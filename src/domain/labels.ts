@@ -113,3 +113,15 @@ export const ROLE_LABEL: Record<Role, string> = {
   gestor: 'Agent',
   sistema: 'System',
 };
+
+/** What each status means for the agent, in one line: the tooltip on a status in the inbox. */
+export const STATUS_MEANING: Partial<Record<CaseStatus, string>> = {
+  submitted: 'New request. Nobody has looked at it yet.',
+  reviewing: 'An agent is checking the cover and the details.',
+  needs_information: 'We asked the driver something and are waiting for her answer.',
+  assigned: 'A tow is booked but hasn’t set off yet.',
+  en_route: 'The tow is driving to the car.',
+  on_scene: 'The tow is with the car.',
+  completed: 'The service is done.',
+  cancelled: 'Closed without a service.',
+};

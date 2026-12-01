@@ -12,14 +12,13 @@ import { isTowLate, nextStepDeadline } from '../../domain/sla';
 import { childrenOf, occupantsLabel, occupantsOf, taxiSuggested } from '../../domain/occupants';
 import { unseenUpdates } from '../../domain/updates';
 import { byUrgency } from '../../domain/priority';
-import { ALL_STATUSES, ATTENTION, needsAttention, OPEN_STATUSES, topAlert, type AttnKind } from '../../domain/queues';
-import { AttentionIndicator, Button, Counter, StatusBadge } from '../../ui/primitives';
+import { ALL_STATUSES, ATTENTION, OPEN_STATUSES, topAlert, type AttnKind } from '../../domain/queues';
+import { AttentionIndicator, Button, StatusBadge } from '../../ui/primitives';
 
 /**
- * The inbox: a search box and one «Filter» (statuses as their labels, alerts, order). With «Most urgent first»
- * the list itself is grouped: «Needs attention» (with its count) on top, then «Everything else».
+ * The inbox: a search box and one «Filter» (statuses as their labels, alerts, order). No «Needs attention» group:
+ * it would lump a late tow with a form overdue by a minute. The order and the Attention column say which comes first.
  */
-const sameSet = <T,>(a: Set<T>, b: T[]) => a.size === b.length && b.every((x) => a.has(x));
 
 export type SortMode = 'urgent' | 'old' | 'new';
 const SORTS: Array<{ value: SortMode; label: string; summary: string }> = [
@@ -33,12 +32,12 @@ const normalise = (s: string) => s.toLowerCase().replace(/[\s-]/g, '');
 /** Kept by the console (not the inbox), so the filters survive opening a case. */
 export function useInboxFilters() {
   const [query, setQuery] = useState('');
-  // Open cases by default; tick Completed or Cancelled to see closed ones.
-  const [statuses, setStatuses] = useState<Set<CaseStatus>>(new Set(OPEN_STATUSES));
+  // Nothing ticked = every open case. Ticking narrows to exactly those statuses (Completed or Cancelled included).
+  const [statuses, setStatuses] = useState<Set<CaseStatus>>(new Set());
   const [attn, setAttn] = useState<Set<AttnKind>>(new Set());
   const [sort, setSort] = useState<SortMode>('urgent');
-  const isDefault = !query && sameSet(statuses, OPEN_STATUSES) && attn.size === 0 && sort === 'urgent';
-  const reset = () => { setQuery(''); setStatuses(new Set(OPEN_STATUSES)); setAttn(new Set()); setSort('urgent'); };
+  const isDefault = !query && statuses.size === 0 && attn.size === 0 && sort === 'urgent';
+  const reset = () => { setQuery(''); setStatuses(new Set()); setAttn(new Set()); setSort('urgent'); };
   return { query, setQuery, statuses, setStatuses, attn, setAttn, sort, setSort, isDefault, reset };
 }
 export type InboxFilters = ReturnType<typeof useInboxFilters>;
@@ -52,7 +51,7 @@ export function useInboxRows(f: InboxFilters) {
     const live = all.filter((c) => c.status !== 'draft');
     const q = normalise(f.query);
     const rows = live
-      .filter((c) => f.statuses.size === 0 || f.statuses.has(c.status))
+      .filter((c) => (f.statuses.size === 0 ? OPEN_STATUSES.includes(c.status) : f.statuses.has(c.status)))
       .filter((c) => f.attn.size === 0 || ATTENTION.some((k) => f.attn.has(k.value) && k.match(c, now)))
       .filter((c) => !q || normalise(c.id).includes(q) || normalise(c.vehicle.plate).includes(q))
       .sort((a, b) => {
@@ -60,23 +59,13 @@ export function useInboxRows(f: InboxFilters) {
         const d = Date.parse(a.submittedAt ?? a.createdAt) - Date.parse(b.submittedAt ?? b.createdAt);
         return f.sort === 'old' ? d : -d;
       });
-    // «Most urgent first» groups the table: what needs the agent, then everything else. J/K follow this order.
-    if (f.sort === 'urgent') {
-      const first = rows.filter((c) => needsAttention(c, now));
-      return { live, rows: [...first, ...rows.filter((c) => !needsAttention(c, now))], groups: [first.length, rows.length - first.length] as const, now };
-    }
-    return { live, rows, groups: null, now };
+    return { live, rows, now };
   }, [all, f.query, f.statuses, f.attn, f.sort, minute]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact?: boolean; f: InboxFilters }) {
-  const { live, rows, groups, now } = useInboxRows(f);
+  const { live, rows, now } = useInboxRows(f);
   const { query, setQuery, statuses, setStatuses, attn, setAttn, sort, setSort, isDefault, reset } = f;
-  // [label, rows] per group; one unnamed group when the order is by age.
-  const sections: Array<{ key: string; head?: ReactNode; rows: Case[] }> = groups && groups[0] > 0
-    ? [{ key: 'attn', head: <GroupHead n={groups[0]} attention />, rows: rows.slice(0, groups[0]) },
-       ...(groups[1] > 0 ? [{ key: 'rest', head: <GroupHead n={groups[1]} />, rows: rows.slice(groups[0]) }] : [])]
-    : [{ key: 'all', rows }];
 
   return (
     <div className={clsx(compact && 'flex min-h-0 flex-col')}>
@@ -99,7 +88,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
               </button>
             )}
           </div>
-          <FilterPanel activeCount={(sameSet(statuses, OPEN_STATUSES) ? 0 : 1) + (attn.size ? 1 : 0) + (sort !== 'urgent' ? 1 : 0)} onClear={reset}
+          <FilterPanel activeCount={(statuses.size ? 1 : 0) + (attn.size ? 1 : 0) + (sort !== 'urgent' ? 1 : 0)} onClear={reset}
             sort={{ value: sort, onChange: (v) => setSort(v as SortMode), options: SORTS }}
             sections={[
               { label: 'Status', selected: statuses as Set<string>, onChange: (v: Set<string>) => setStatuses(v as Set<CaseStatus>),
@@ -110,24 +99,19 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
         </div>
 
         <p className="mt-3 text-[13px] text-ink-2" aria-live="polite">
-          {rows.length} {rows.length === 1 ? 'case' : 'cases'} · {SORTS.find((o) => o.value === sort)!.summary}
+          {rows.length} {statuses.size === 0 ? 'open ' : ''}{rows.length === 1 ? 'case' : 'cases'} · {SORTS.find((o) => o.value === sort)!.summary}
         </p>
 
         {rows.length === 0 ? (
-          <div className="mt-3 rounded-[var(--radius-ui)] border border-dashed border-line-strong bg-surface p-8 text-center">
+          <div className="mt-3 rounded-[var(--radius-ui)] border border-line bg-surface p-8 text-center">
             <p className="font-semibold">{query ? `No case matches “${query}”.` : !isDefault ? 'No cases with these filters.' : 'No open requests.'}</p>
             {!isDefault && <Button variant="secondary" className="mt-3" onClick={reset}>Clear filters</Button>}
           </div>
         ) : compact ? (
           <>
-            {sections.map((g) => (
-              <section key={g.key} aria-label={g.key === 'attn' ? 'Needs attention' : g.key === 'rest' ? 'Everything else' : undefined}>
-                {g.head && <h2 className="mt-3 flex items-center gap-1.5 text-[13px] font-semibold text-ink">{g.head}</h2>}
-                <ul className="mt-1.5 flex flex-col overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">
-                  {g.rows.map((c) => <QueueItem key={c.id} c={c} now={now} selected={c.id === selectedId} />)}
-                </ul>
-              </section>
-            ))}
+            <ul className="mt-2 flex flex-col overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">
+              {rows.map((c) => <QueueItem key={c.id} c={c} now={now} selected={c.id === selectedId} />)}
+            </ul>
             <p className="mt-3 text-[12px] text-ink-2">
               <kbd className="rounded-[3px] border border-line-strong bg-surface px-1 font-sans text-[11px] font-semibold text-ink">J</kbd> next ·{' '}
               <kbd className="rounded-[3px] border border-line-strong bg-surface px-1 font-sans text-[11px] font-semibold text-ink">K</kbd> previous case in this list
@@ -135,14 +119,9 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
           </>
         ) : (
           <>
-            {sections.map((g) => (
-              <section key={g.key} className="md:hidden" aria-label={g.key === 'attn' ? 'Needs attention' : g.key === 'rest' ? 'Everything else' : undefined}>
-                {g.head && <h2 className="mt-4 flex items-center gap-1.5 text-[14px] font-semibold text-ink">{g.head}</h2>}
-                <ul className="mt-2 flex flex-col gap-2">
-                  {g.rows.map((c) => <CardRow key={c.id} c={c} now={now} />)}
-                </ul>
-              </section>
-            ))}
+            <ul className="mt-2 flex flex-col gap-2 md:hidden">
+              {rows.map((c) => <CardRow key={c.id} c={c} now={now} />)}
+            </ul>
             <div className="mt-2 overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface scrollbar-thin max-md:hidden">
               <table className="w-full border-collapse text-left text-[15px]">
                 <caption className="sr-only">Solana Mutual cases, in the order chosen in Filter.</caption>
@@ -158,18 +137,9 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
                     <th scope="col" className="px-3 py-2 font-semibold"><span className="sr-only">Action</span></th>
                   </tr>
                 </thead>
-                {sections.map((g) => (
-                  <tbody key={g.key} className="border-b border-line last:border-0">
-                    {g.head && (
-                      <tr className="border-b border-line">
-                        <th scope="colgroup" colSpan={8} className="px-3 pb-1.5 pt-3 text-left text-[13px] font-semibold text-ink">
-                          <span className="inline-flex items-center gap-1.5">{g.head}</span>
-                        </th>
-                      </tr>
-                    )}
-                    {g.rows.map((c) => <Row key={c.id} c={c} now={now} selected={c.id === selectedId} />)}
-                  </tbody>
-                ))}
+                <tbody>
+                  {rows.map((c) => <Row key={c.id} c={c} now={now} selected={c.id === selectedId} />)}
+                </tbody>
               </table>
             </div>
           </>
@@ -177,13 +147,6 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
       </section>
     </div>
   );
-}
-
-/** A group heading inside the list: «Needs attention» with the red counter, then «Everything else» with a plain count. */
-function GroupHead({ n, attention }: { n: number; attention?: boolean }) {
-  return attention
-    ? <>Needs attention <Counter n={n} label={n === 1 ? 'case' : 'cases'} /></>
-    : <>Everything else <span className="font-normal text-ink-2 tabular">· {n}</span></>;
 }
 
 type Opt = { value: string; node: ReactNode; count: number; divider?: boolean };
@@ -231,7 +194,7 @@ function FilterPanel({ sections, sort, activeCount, onClear }: {
             <div key={sec.label} role="group" aria-label={sec.label} className={clsx(si > 0 && 'mt-2 border-t border-line pt-2')}>
               <p className="px-4 pb-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-2 sm:px-3">{sec.label}</p>
               {sec.options.map((o) => (
-                <label key={o.value} className={clsx('flex min-h-12 cursor-pointer items-center gap-3 px-4 text-[16px] hover:bg-hover active:bg-pressed sm:min-h-9 sm:gap-2.5 sm:px-3 sm:text-[14px]', o.divider && 'mt-1 border-t border-dashed border-line pt-1')}>
+                <label key={o.value} className={clsx('flex min-h-12 cursor-pointer items-center gap-3 px-4 text-[16px] hover:bg-hover active:bg-pressed sm:min-h-9 sm:gap-2.5 sm:px-3 sm:text-[14px]', o.divider && 'mt-1 border-t border-line pt-1')}>
                   <input type="checkbox" checked={sec.selected.has(o.value)}
                     onChange={() => { const n = new Set(sec.selected); if (n.has(o.value)) n.delete(o.value); else n.add(o.value); sec.onChange(n); }}
                     className="size-5 accent-[var(--color-indigo)] sm:size-4" />
@@ -347,16 +310,17 @@ function Row({ c, now, selected }: { c: Case; now: number; selected: boolean }) 
         <span className="block text-[13px] text-ink-2"><span className="font-medium text-ink">{vehicleTypeLabel(c.vehicle)}</span> · {c.vehicle.make} {c.vehicle.model}</span>
       </td>
       <PeopleCell c={c} />
-      <td className="px-3 py-3 align-top"><StatusBadge status={c.status} /></td>
+      <td className="px-3 py-3 align-top"><StatusBadge status={c.status} explain /></td>
       <td className="whitespace-nowrap px-3 py-3 align-top text-[14px] text-ink-2 tabular">{fmtAge(c.submittedAt ?? c.createdAt, now)}</td>
       <td className="px-3 py-2.5 align-top text-right">
         <Link to={`/console/${c.id}`} onClick={(e) => e.stopPropagation()}
           className={clsx(
             // Always a visible edge (3.4:1 on white, 3.2:1 on the hover row). Row hover: the button wakes up
-            // (navy border, a touch of shadow). Pointer on the button itself: filled navy, so the target is unmistakable.
+            // (navy border, a touch of shadow). Pointer on the button itself: a light grey fill, like every secondary
+            // button. Not filled navy: that is the primary's look, and a row action is never the primary.
             'inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-[var(--radius-ui)] border bg-surface px-3 text-[14px] font-semibold text-ink transition-colors duration-150',
             'border-[#868b9e] group-hover:border-accent group-hover:shadow-[0_1px_2px_rgba(34,39,73,0.18)]',
-            'hover:bg-accent hover:text-white active:bg-indigo-hover',
+            'hover:bg-pressed active:bg-line',
           )}>
           {actionLabel(c)} <IconChevronRight size={16} />
         </Link>
@@ -441,14 +405,12 @@ function PeopleCell({ c }: { c: Case }) {
   const n = occupantsOf(c);
   const kids = childrenOf(c);
   const taxi = taxiSuggested(c).suggested;
+  // Plain words under the number: «1 child» and «Needs a taxi», each on its own line.
   return (
     <td className="whitespace-nowrap px-3 py-3 align-top">
       <span className="block tabular">{n}</span>
-      {(kids > 0 || taxi) && (
-        <span className="block text-[13px] text-ink-2">
-          {kids > 0 && `${kids} ${kids === 1 ? 'child' : 'children'}`}{kids > 0 && taxi && ' · '}{taxi && <span className="font-medium text-ink">{kids > 0 ? 'taxi' : 'Taxi'}</span>}
-        </span>
-      )}
+      {kids > 0 && <span className="block text-[13px] text-ink-2">{kids} {kids === 1 ? 'child' : 'children'}</span>}
+      {taxi && <span className="block text-[13px] text-ink-2">Needs a taxi</span>}
     </td>
   );
 }

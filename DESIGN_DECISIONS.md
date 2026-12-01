@@ -525,12 +525,22 @@ views. Here, with one kind of agent and a few dozen cases, our queues were the f
 reviewed" = Received, "Waiting on the driver" = Awaiting reply, "Needs attention" = the Attention section).
 - **One way to narrow:** search, and one Filter with the statuses as their lozenges (the open ones ticked by
   default; tick Completed or Cancelled to see closed cases), the alerts, and the order.
-- **"Needs attention" lives in the list, not the toolbar.** A first version had it as a shortcut button with a red
-  counter next to Filter. A second control beside Filter competed with it and read as a filter of its own. Now,
-  with "Most urgent first" (the default), the list itself is grouped: a "Needs attention" heading with the red
-  counter, its cases, then "Everything else" with a plain count. The same groups on phone cards and in the queue
-  pane; J/K follow the same order. To see only those cases, Filter's Attention section still does it.
-  An unread notice counts as an alert ("Unread notice").
+- **No "Needs attention", neither as a shortcut nor as a group.** It was a button with a red counter beside Filter
+  (a second control competing with Filter), then a group heading in the table with that counter (a notification
+  shape on a heading), then a plain group heading. Taken out: one bucket lumps a late tow with a form overdue by a
+  minute, so it says nothing about which case is urgent. "Most urgent first" and the Attention column already
+  say it row by row; Filter's Attention section narrows to alerts when needed.
+- **Nothing ticked by default.** All six open statuses used to start ticked, so narrowing to one meant unticking
+  five, and the panel opened looking busy. Now no box is ticked and the list shows every open case ("7 open
+  cases"); ticking narrows to exactly those statuses, Completed or Cancelled included. The divider between open
+  and closed statuses is a plain line (it was dashed, the only dashed line in the panel).
+- **Status tooltips.** Hovering a status in the table explains it in one line ("A tow is booked but hasn't set
+  off yet."). Useful for a new agent; the words are also there for screen readers.
+- **People column in plain words:** the number, then "1 child" and "Needs a taxi" on their own lines (was "1 child · taxi").
+- **Row action hover:** a light grey fill like any secondary button. It used to fill navy, the primary's look.
+- **Sign out is switched off** in the demo, with "Not available in the demo" under it: the console opens signed
+  in, and signing out only led to a fake sign-in screen.
+- **Empty list:** a plain bordered panel (it was dashed), with room for an illustration.
 - On phones the search has its own row and Filter sits under it.
 - What was repeated went: the Age header doesn't sort (the order is in Filter), there is one "Clear filters", and
   the count line doesn't repeat a queue's name.
