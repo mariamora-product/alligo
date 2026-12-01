@@ -627,9 +627,12 @@ sending a link lost everything; and next to an open case the search and Filter s
   `src/domain/inboxFilter.ts`.
 - **Why a row is there.** When the match isn't the key or plate (both are on every row), one grey line under the
   key says where: "Driver: Jorge **Peña**", "Tow driver: **Rocío** T.", with the words found marked.
-- **Applied filters as chips** under the search: one per status, alert and a non-default order, each with its ×,
-  and "Clear filters" after them (the only one: it left the panel). Nothing ticked shows no chips, as nothing is
-  narrowing. Chips are outlined, never filled: only status lozenges are filled tags.
+- **Applied filters as chips** under the search, one per section, never one per option: with everything ticked
+  there would be 15 and, in the queue pane, the sticky header would cover the list. One or two options are named
+  ("Status: Assigned, Completed"), three or more are counted ("Status: 5"), all of them read "All statuses" or
+  "Any alert"; a non-default order is its own chip ("Oldest first"). The chip's text opens Filter to adjust it, its ×
+  clears that section; "Clear filters" follows them (the only one: it left the panel). Nothing ticked shows no chips,
+  as nothing is narrowing. Chips are outlined, never filled: only status lozenges are filled tags.
 - **The button counts values**, not sections ("Filter 3" = Assigned, Completed, Oldest first).
 - **Counts in Filter say what you'd get by ticking**, given everything else: Status counts follow the search and
   the alerts; Attention counts follow the search and the statuses. A section never shrinks its own counts, since

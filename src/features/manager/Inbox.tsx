@@ -54,7 +54,8 @@ export function useInboxRows(f: InboxFilters) {
 export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact?: boolean; f: InboxFilters }) {
   const { rows, now, counts, elsewhere } = useInboxRows(f);
   const { query, setQuery, statuses, setStatuses, attn, setAttn, sort, setSort, isDefault, reset, widen } = f;
-  const toggle = <T,>(set: ReadonlySet<T>, v: T) => { const n = new Set(set); if (n.has(v)) n.delete(v); else n.add(v); return n; };
+  // Open here, not inside Filter, so a chip can open it.
+  const [filterOpen, setFilterOpen] = useState(false);
 
   return (
     <div className={clsx(compact && 'flex min-h-0 flex-col')}>
@@ -80,7 +81,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
                 </button>
               )}
             </div>
-            <FilterPanel align={compact ? 'right' : 'left'} activeCount={statuses.size + attn.size + (sort !== 'urgent' ? 1 : 0)}
+            <FilterPanel open={filterOpen} setOpen={setFilterOpen} align={compact ? 'right' : 'left'} activeCount={statuses.size + attn.size + (sort !== 'urgent' ? 1 : 0)}
               sort={{ value: sort, onChange: (v) => setSort(v as SortMode), options: SORTS }}
               sections={[
                 { label: 'Status', selected: statuses as ReadonlySet<string>, onChange: (v) => setStatuses(v as Set<CaseStatus>),
@@ -93,13 +94,15 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
           {/* What is applied, each removable on its own. Nothing ticked (every open case) shows nothing here. */}
           {(statuses.size > 0 || attn.size > 0 || sort !== 'urgent') && (
             <ul aria-label="Applied filters" className="mt-2 flex flex-wrap items-center gap-1.5">
-              {ALL_STATUSES.filter((st) => statuses.has(st)).map((st) => (
-                <Chip key={st} group="Status" label={STATUS_COPY[st].manager} onRemove={() => setStatuses(toggle(statuses, st))} />
-              ))}
-              {ATTENTION.filter((k) => attn.has(k.value)).map((k) => (
-                <Chip key={k.value} group="Attention" label={k.label} onRemove={() => setAttn(toggle(attn, k.value))} />
-              ))}
-              {sort !== 'urgent' && <Chip group="Order" label={SORTS.find((o) => o.value === sort)!.label} onRemove={() => setSort('urgent')} />}
+              {statuses.size > 0 && (
+                <Chip text={sectionSummary('Status', 'All statuses', ALL_STATUSES.filter((st) => statuses.has(st)).map((st) => STATUS_COPY[st].manager), ALL_STATUSES.length)}
+                  onEdit={() => setFilterOpen(true)} onRemove={() => setStatuses(new Set())} />
+              )}
+              {attn.size > 0 && (
+                <Chip text={sectionSummary('Attention', 'Any alert', ATTENTION.filter((k) => attn.has(k.value)).map((k) => k.label), ATTENTION.length)}
+                  onEdit={() => setFilterOpen(true)} onRemove={() => setAttn(new Set())} />
+              )}
+              {sort !== 'urgent' && <Chip text={SORTS.find((o) => o.value === sort)!.label} onEdit={() => setFilterOpen(true)} onRemove={() => setSort('urgent')} />}
               <li>
                 <button type="button" onClick={reset}
                   className="min-h-7 rounded-[4px] px-1.5 text-[13px] font-medium text-ink-2 underline-offset-2 hover:bg-hover hover:text-ink">Clear filters</button>
@@ -168,13 +171,24 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
   );
 }
 
-/** One applied filter, removable. Outlined, not filled: the only filled tags are status lozenges (16c). */
-function Chip({ group, label, onRemove }: { group: string; label: string; onRemove: () => void }) {
+/**
+ * One chip per section, not per option, so even with everything ticked there are at most three (Status, Attention,
+ * Order) and they fit on one line in the queue pane: one or two options are named («Status: Assigned, Completed»),
+ * three or more are counted («Status: 5»), all of them read «All statuses». The text opens Filter to adjust; the ×
+ * clears that section. Outlined, not filled: the only filled tags are status lozenges (16c).
+ */
+function sectionSummary(group: string, all: string, labels: string[], total: number) {
+  if (labels.length === total) return all;
+  return `${group}: ${labels.length <= 2 ? labels.join(', ') : labels.length}`;
+}
+
+function Chip({ text, onEdit, onRemove }: { text: string; onEdit: () => void; onRemove: () => void }) {
   return (
-    <li className="inline-flex min-h-7 items-center gap-0.5 rounded-[4px] border border-[#8590a2] bg-surface pl-2 text-[13px] font-medium text-ink">
-      <span><span className="sr-only">{group}: </span>{label}</span>
-      <button type="button" aria-label={`Remove filter ${group}: ${label}`} onClick={onRemove}
-        className="grid size-7 place-items-center rounded-[3px] text-ink-2 hover:bg-hover active:bg-pressed hover:text-ink">
+    <li className="inline-flex min-h-7 max-w-full items-center rounded-[4px] border border-[#8590a2] bg-surface text-[13px] font-medium text-ink">
+      <button type="button" onClick={onEdit} aria-label={`${text}. Change in Filter`}
+        className="min-h-7 truncate rounded-l-[3px] pl-2 pr-1 text-left hover:bg-hover active:bg-pressed">{text}</button>
+      <button type="button" aria-label={`Remove filter ${text}`} onClick={onRemove}
+        className="grid size-7 shrink-0 place-items-center rounded-r-[3px] text-ink-2 hover:bg-hover active:bg-pressed hover:text-ink">
         <IconX size={12} />
       </button>
     </li>
@@ -217,14 +231,14 @@ type Opt = { value: string; node: ReactNode; count: number };
  * (status, attention) as checkbox lists. Once something narrows the list it turns light blue and shows how many.
  * «Clear filters» lives next to the chips, not in here: there is one of it (16c).
  */
-function FilterPanel({ sections, sort, activeCount, align = 'left' }: {
+function FilterPanel({ sections, sort, activeCount, align = 'left', open, setOpen }: {
   sections: Array<{ label: string; options: Opt[]; selected: ReadonlySet<string>; onChange: (v: Set<string>) => void }>;
   sort: { value: string; onChange: (v: string) => void; options: Array<{ value: string; label: string }> };
   activeCount: number;
+  open: boolean; setOpen: (o: boolean | ((o: boolean) => boolean)) => void;
   /** In the queue pane Filter sits at the right edge, so the panel opens leftwards and stays inside the pane. */
   align?: 'left' | 'right';
 }) {
-  const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;

@@ -510,11 +510,20 @@ test('search beyond key and plate, applied filters as chips, the filter in the a
   await expect(page.getByText('No open case matches “7702 MFT”.')).toBeVisible();
   await page.getByRole('button', { name: 'Search all cases (1)' }).click();
   await expect(page.locator('tbody tr')).toHaveCount(1);
-  await expect(page.getByRole('list', { name: 'Applied filters' }).getByRole('listitem')).toHaveCount(9); // 8 statuses + Clear
+  // One chip per section: every status ticked reads «All statuses», not eight chips.
+  const applied = page.getByRole('list', { name: 'Applied filters' });
+  await expect(applied.getByRole('listitem')).toHaveCount(2); // All statuses + Clear filters
+  await expect(applied).toContainText('All statuses');
+  // Three or more are counted; the chip's text opens Filter, its × clears the section.
+  await page.getByRole('button', { name: 'All statuses. Change in Filter' }).click();
+  const statusGroup = page.getByRole('group', { name: 'Status' });
+  for (const s of ['Received', 'In review', 'Awaiting reply', 'Assigned', 'On the way']) await statusGroup.getByRole('checkbox', { name: new RegExp(s) }).uncheck();
+  await page.keyboard.press('Escape');
+  await expect(applied).toContainText('Status: 3');
+  await page.getByRole('button', { name: 'Remove filter Status: 3' }).click();
+  await expect(applied).toHaveCount(0);
 
-  // Nothing ticked shows no chips; a ticked status shows one, removable on its own. Counts follow the search.
-  await page.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(page.getByRole('list', { name: 'Applied filters' })).toHaveCount(0);
+  // Nothing ticked shows no chips; one ticked status is named on its chip. Counts follow the search.
   await search.fill('north madrid');
   await page.getByRole('button', { name: /^Filter/ }).click();
   const status = page.getByRole('group', { name: 'Status' });
