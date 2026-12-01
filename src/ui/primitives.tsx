@@ -11,13 +11,15 @@ import { IconAlertCircle, IconChevronDown, IconClock, IconInfo, IconMessageAlert
 // Coral is reserved for the one primary action on a screen; text on coral is
 // #14182F for contrast. Every button is at least 44 px tall.
 
-type Variant = 'primary' | 'dark' | 'secondary' | 'ghost' | 'danger' | 'danger-outline' | 'danger-soft';
+type Variant = 'primary' | 'dark' | 'secondary' | 'ghost' | 'ghost-danger' | 'danger' | 'danger-outline' | 'danger-soft';
 const btn: Record<Variant, string> = {
   // One primary for both apps: navy. Coral is the brand accent, never an action.
   primary: 'bg-indigo text-white hover:bg-indigo-hover',
   dark: 'bg-indigo text-white hover:bg-indigo-hover',
   secondary: 'bg-surface text-ink border border-line-strong hover:bg-hover active:bg-pressed',
   ghost: 'text-ink hover:bg-hover active:bg-pressed',
+  // A destructive way out beside the main action: red words, no fill until the pointer is on it (soft red), no underline.
+  'ghost-danger': 'text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)] active:bg-[var(--color-danger-bg-hover)]',
   // Only for the final step of something that can't be undone (white on #c4261d: 5.9:1).
   danger: 'bg-[var(--color-danger)] text-white hover:bg-[var(--color-danger-hover)]',
   // A destructive action shown beside the main one: red, but quieter than it (border 4:1, text 5.8:1).

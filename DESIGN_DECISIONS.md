@@ -537,7 +537,14 @@ reviewed" = Received, "Waiting on the driver" = Awaiting reply, "Needs attention
 - **Status tooltips.** Hovering a status in the table explains it in one line ("A tow is booked but hasn't set
   off yet."). Useful for a new agent; the words are also there for screen readers.
 - **People column in plain words:** the number, then "1 child" and "Needs a taxi" on their own lines (was "1 child · taxi").
-- **Row action hover:** a light grey fill like any secondary button. It used to fill navy, the primary's look.
+- **No button on each row, as in Jira.** Each row ended with a button naming the next step ("Start review", "Mark
+  on the way", "Follow up"). They all only opened the case, so "Mark on the way" promised an action it didn't do,
+  the status already says what comes next, and seven different labels made a column of noise. Now, as in Jira's
+  lists, the key is the link and the whole row opens the case (hover tints the row). The next step is a button
+  inside the case, where its context is.
+- **"Cancel the service": no underline on hover.** It is red words beside the main button (one primary per card),
+  and now behaves like a quiet button: a soft red fill under the pointer instead of an underline, which read as a
+  link next to a button.
 - **Sign out is switched off** in the demo, with "Not available in the demo" under it: the console opens signed
   in, and signing out only led to a fake sign-in screen.
 - **Empty list:** a plain bordered panel (it was dashed), with room for an illustration.

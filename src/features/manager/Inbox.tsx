@@ -7,7 +7,7 @@ import { navigate, Link } from '../../lib/router';
 import { fmtAge } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { useCases } from '../../state/cases';
-import { IconChevronDown, IconChevronRight, IconSearch, IconX } from '../../ui/icons';
+import { IconChevronDown, IconSearch, IconX } from '../../ui/icons';
 import { isTowLate, nextStepDeadline } from '../../domain/sla';
 import { childrenOf, occupantsLabel, occupantsOf, taxiSuggested } from '../../domain/occupants';
 import { unseenUpdates } from '../../domain/updates';
@@ -134,7 +134,6 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
                     <th scope="col" className="px-3 py-2 font-semibold">People</th>
                     <th scope="col" className="px-3 py-2 font-semibold">Status</th>
                     <th scope="col" aria-sort={sort === 'old' ? 'ascending' : sort === 'new' ? 'descending' : undefined} className="px-3 py-2 font-semibold">Age</th>
-                    <th scope="col" className="px-3 py-2 font-semibold"><span className="sr-only">Action</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -312,19 +311,6 @@ function Row({ c, now, selected }: { c: Case; now: number; selected: boolean }) 
       <PeopleCell c={c} />
       <td className="px-3 py-3 align-top"><StatusBadge status={c.status} explain /></td>
       <td className="whitespace-nowrap px-3 py-3 align-top text-[14px] text-ink-2 tabular">{fmtAge(c.submittedAt ?? c.createdAt, now)}</td>
-      <td className="px-3 py-2.5 align-top text-right">
-        <Link to={`/console/${c.id}`} onClick={(e) => e.stopPropagation()}
-          className={clsx(
-            // Always a visible edge (3.4:1 on white, 3.2:1 on the hover row). Row hover: the button wakes up
-            // (navy border, a touch of shadow). Pointer on the button itself: a light grey fill, like every secondary
-            // button. Not filled navy: that is the primary's look, and a row action is never the primary.
-            'inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-[var(--radius-ui)] border bg-surface px-3 text-[14px] font-semibold text-ink transition-colors duration-150',
-            'border-[#868b9e] group-hover:border-accent group-hover:shadow-[0_1px_2px_rgba(34,39,73,0.18)]',
-            'hover:bg-pressed active:bg-line',
-          )}>
-          {actionLabel(c)} <IconChevronRight size={16} />
-        </Link>
-      </td>
     </tr>
   );
 }
@@ -392,12 +378,6 @@ function DueChip({ c, now }: { c: Case; now: number }) {
   const left = d.dueAt - now;
   if (left < 0) return attn('overdue', `${mins(left)} overdue`);
   return left <= SOON_MIN * 60_000 ? attn('soon', `${mins(left)} left`) : plain(`${mins(left)} left`);
-}
-
-/** The verb of the next step, so the row says what to do, not just where the case is. */
-function actionLabel(c: Case) {
-  if (unseenUpdates(c).length) return 'Read notice';
-  return ({ submitted: 'Start review', reviewing: 'Assign', assigned: 'Mark on the way', en_route: 'Follow up', on_scene: 'Complete', needs_information: 'Open', completed: 'Open', cancelled: 'Open', draft: 'Open' } as Record<CaseStatus, string>)[c.status];
 }
 
 /** Its own column, so it reads at a glance: the number, then children who need a seat and whether a taxi is needed. */
