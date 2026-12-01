@@ -32,7 +32,7 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
 | `src/ui/` | `primitives.tsx` (Button, TextAction, Notice, Sheet/Dialog, StatusBadge, AttentionIndicator, Tooltip, Counter, campos), `MessageThread.tsx`, `icons.tsx`. |
 | `src/app/` | `ConsoleShell`, `DemoControls` (el botón «Scenarios»). |
 | `src/styles/index.css` | Todos los tokens de color y los estados de interacción. |
-| `e2e/acceptance.spec.ts` | 24 pruebas: el recorrido completo con dos pestañas sincronizadas y axe. Vitest tiene unas 44 o más. |
+| `e2e/acceptance.spec.ts` | 24 pruebas: el recorrido completo con dos pestañas sincronizadas y axe. Vitest tiene 54. |
 
 **Recorrido que funciona de principio a fin:** la conductora pide ayuda → el agente revisa → pregunta un detalle → ella responde → el agente asigna grúa (y taxi si hace falta) → la grúa va en camino, con mapa y hora de llegada → llega → avisos y correcciones → completado → valoración por email.
 
