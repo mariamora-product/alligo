@@ -397,7 +397,7 @@ function Row({ c, now, selected, query }: { c: Case; now: number; selected: bool
  * Everything that needs the agent, in ONE column: alerts first (warm colour), then the time to the next deadline.
  * Nothing else in the row uses the alert colour, so scanning this column is enough.
  */
-const ALERT_KIND = { hurt: 'hurt', urgent: 'urgent', unread: 'soon', tow_late: 'late', overdue: 'overdue', policy: 'policy', no_eta: 'soon' } as const;
+const ALERT_KIND = { hurt: 'hurt', urgent: 'urgent', unread: 'soon', tow_late: 'late', overdue: 'overdue', policy: 'policy', no_eta: 'noeta' } as const;
 
 /** The time part of an alert (minutes overdue, a tow's lateness) or, with no alert, the time left, quietly. */
 function Attention({ c, now }: { c: Case; now: number }) {
