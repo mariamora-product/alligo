@@ -319,7 +319,9 @@ export function Tooltip({ text, children }: { text: string; children: ReactNode 
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const show = () => { const r = ref.current?.getBoundingClientRect(); if (r) setAt({ x: r.left + r.width / 2, y: r.bottom + 8 }); };
   return (
-    <span ref={ref} className="inline-flex" onPointerEnter={show} onPointerLeave={() => setAt(null)}>
+    // Also on keyboard focus: the lozenge can take focus, so the explanation isn't only for the mouse.
+    <span ref={ref} tabIndex={0} className="inline-flex rounded-[3px]" onPointerEnter={show} onPointerLeave={() => setAt(null)}
+      onFocus={show} onBlur={() => setAt(null)}>
       {children}
       <span className="sr-only">. {text}</span>
       {at && (

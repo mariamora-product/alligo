@@ -21,3 +21,9 @@ export function fmtAge(iso: string, now = Date.now()): string {
 export function minutesSince(iso: string, now = Date.now()) {
   return Math.max(0, Math.round((now - new Date(iso).getTime()) / 60_000));
 }
+
+/** A duration for the agent: «9 min», «1 h 3 min». Never less than 1 min. */
+export const fmtMins = (ms: number) => {
+  const m = Math.max(1, Math.round(Math.abs(ms) / 60_000));
+  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+};

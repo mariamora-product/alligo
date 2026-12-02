@@ -8,7 +8,7 @@ import { useNow } from '../../lib/useNow';
 import { repo } from '../../state/cases';
 import { Button, Option, Options, Dialog, TextAction, TextField } from '../../ui/primitives';
 import { toast } from '../../ui/toast';
-import { IconTimer, IconTruck } from '../../ui/icons';
+import { IconClockFading, IconTruck } from '../../ui/icons';
 import { AGENT_GROUPS, CANCEL_REASONS, REOPEN_WINDOW_MIN, cancellationFacts, type CancelCode } from '../../domain/cancellation';
 import { canReopen } from '../../domain/machine';
 
@@ -51,7 +51,7 @@ export function ReviseEta({ c, inline = false }: { c: Case; inline?: boolean }) 
   if (missing) {
     return (
       <div className="mt-4 rounded-[var(--radius-ui)] bg-[var(--color-accent-bg)] p-4">
-        <p className="flex items-center gap-2 text-[15px] font-semibold"><IconTimer size={18} className="shrink-0" />No arrival time yet</p>
+        <p className="flex items-center gap-2 text-[15px] font-semibold"><IconClockFading size={18} className="shrink-0" />No arrival time yet</p>
         <p className="mt-1 text-[15px]">{c.assignment!.providerName} hasn’t given one. {name} sees “Arrival time to be confirmed”: ask them and send it to her.</p>
         {form}
       </div>
@@ -116,14 +116,14 @@ export function CancelCase({ c, asButton, className }: { c: Case; asButton?: boo
     <>
       {/* Destructive: red text so it never reads as just another option. */}
       {/* Red words that look like a quiet button: a soft red fill on hover, never an underline. */}
-      <Button variant="ghost-danger" className={clsx('-ml-3', asButton ? className : 'self-start')}
+      <Button variant="ghost-danger" className={clsx('-ml-4', asButton ? className : 'self-start')}
         onClick={() => { setOpen(true); setCode(undefined); setOther(''); setError(undefined); }}>Cancel the service</Button>
       <Dialog open={open} onClose={() => setOpen(false)} title={`Are you sure you want to cancel the service for ${c.id}?`}
         footer={<>
           <Button variant="secondary" onClick={() => setOpen(false)}>No, keep it</Button>
           <Button variant="danger" loading={saving} onClick={confirm}>Yes, cancel the service</Button>
         </>}>
-        <p><strong>Help stops now.</strong> {name} will see that the request is cancelled and why.{c.assignment ? ` Let ${c.assignment.providerName} know so they don’t go.` : ''} If it was a mistake, it can be reopened in the next {REOPEN_WINDOW_MIN} minutes.</p>
+        <p><strong>Help stops now.</strong> {name} will see that the service is cancelled and why.{c.assignment ? ` Let ${c.assignment.providerName} know so they don’t go.` : ''} If it was a mistake, it can be reopened in the next {REOPEN_WINDOW_MIN} minutes.</p>
         <div className="mt-4" role="group" aria-labelledby="cancel-reason">
           <p id="cancel-reason" className="mb-1 text-[14px] font-semibold">Reason</p>
           <Options labelledBy="cancel-reason" className="gap-1.5!">
@@ -153,7 +153,7 @@ export function ReopenCase({ c }: { c: Case }) {
       setBusy(false);
       if (r.ok) { track('request_reopened', { caseId: c.id, by: 'agent' }); toast(`${c.id} reopened`); }
     }}>
-      Reopen the request
+      Reopen the case
     </TextAction>
   );
 }

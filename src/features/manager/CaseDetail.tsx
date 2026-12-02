@@ -4,10 +4,10 @@ import { availableActions, FINAL_STATUSES, MAX_MESSAGE, openClarification } from
 import { CancelCase, NoProvider, ReopenCase, ReviseEta } from './CaseOps';
 import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, PHOTO_VIEW_LABEL, ROLE_LABEL, vehicleTypeLabel } from '../../domain/labels';
 import { PROVIDERS } from '../../domain/seed';
-import { CREW_RELAY_PHONE, PROVIDERS as PROVIDER_LIST, TAXI_COMPANIES, TAXI_RELAY_PHONE, providerEstimate, taxiCompany, taxiPhone, telHref } from '../../domain/providers';
+import { CREW_RELAY_PHONE, crewFor, PROVIDERS as PROVIDER_LIST, TAXI_COMPANIES, TAXI_RELAY_PHONE, providerEstimate, taxiCompany, taxiPhone, telHref } from '../../domain/providers';
 import { RATING_LABEL } from '../../domain/rating';
-import type { Case, CaseAction, CaseStatus, PhotoRef } from '../../domain/types';
-import { isTowLate, nextStepDeadline } from '../../domain/sla';
+import type { Case, CaseAction, PhotoRef } from '../../domain/types';
+import { isTowLate, nextStepDeadline, STEP_NAME } from '../../domain/sla';
 import { taxiStatus, towStatus } from '../../domain/tow';
 import { TowMap } from '../driver/TowMap';
 import { occupantsLabel, taxiLabel, taxiSuggested } from '../../domain/occupants';
@@ -16,7 +16,7 @@ import { canSendUpdate, unseenUpdates } from '../../domain/updates';
 import { CoverageSummary } from '../../ui/Coverage';
 import { track, type AnalyticsEvent } from '../../lib/analytics';
 import { Link } from '../../lib/router';
-import { fmtAge, fmtDateTime, fmtTime } from '../../lib/time';
+import { fmtAge, fmtDateTime, fmtTime, fmtMins } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { repo, useCase, useCases } from '../../state/cases';
 import { byUrgency, HURT_LABEL } from '../../domain/priority';
@@ -75,7 +75,7 @@ export function CaseDetail({ id, queueOpen, onToggleQueue }: { id: string; queue
   if (!c) {
     return (
       <div className="px-4 py-6 md:px-8">
-        <Link to="/console" className="inline-flex min-h-11 items-center gap-1 font-medium"><IconChevronLeft size={18} /> Requests</Link>
+        <Link to="/console" className="inline-flex min-h-11 items-center gap-1 font-medium"><IconChevronLeft size={18} /> Cases</Link>
         <h1 className="mt-2 text-[24px] font-bold">We can’t find case {id}</h1>
         <p className="mt-1 text-ink-2">Check the ID or go back to the inbox.</p>
       </div>
@@ -94,20 +94,20 @@ export function CaseDetail({ id, queueOpen, onToggleQueue }: { id: string; queue
             : 'border-line bg-canvas')}>
           <div className="mb-1 flex min-h-11 flex-wrap items-center justify-between gap-x-6">
             <Link to="/console" className={clsx(textActionCls, 'gap-1 lg:hidden')}>
-              <IconChevronLeft size={18} /> Requests
+              <IconChevronLeft size={18} /> Cases
             </Link>
             <span className="hidden items-center gap-x-6 lg:flex">
               {onToggleQueue && (
                 <span className="xl:hidden">
                   <TextAction icon={<IconColumns size={18} />} aria-expanded={queueOpen} onClick={onToggleQueue}>
-                    {queueOpen ? 'Hide requests' : 'Show requests'}
+                    {queueOpen ? 'Hide cases' : 'Show cases'}
                   </TextAction>
                 </span>
               )}
               {/* Jira's breadcrumb: where this case sits, and the way back to that list. */}
               <nav aria-label="Breadcrumb">
                 <ol className="flex items-center gap-1.5 text-[14px] text-ink-2">
-                  <li><Link to="/console" className="rounded-[3px] hover:text-ink hover:underline">Requests</Link></li>
+                  <li><Link to="/console" className="rounded-[3px] hover:text-ink hover:underline">Cases</Link></li>
                   <li className="flex items-center gap-1.5"><span aria-hidden="true">/</span><span aria-current="page" className="font-medium text-ink tabular">{c.id}</span></li>
                 </ol>
               </nav>
@@ -121,6 +121,9 @@ export function CaseDetail({ id, queueOpen, onToggleQueue }: { id: string; queue
               {vehicleTypeLabel(c.vehicle)} · {c.vehicle.plate} · {c.incident.type && INCIDENT_LABEL[c.incident.type]} · received {fmtAge(c.submittedAt ?? c.createdAt)}
             </p>
             {c.incident.emergencyCalled && <AttentionIndicator kind="hurt" className="text-[14px]">{HURT_LABEL}</AttentionIndicator>}
+            {/* Below 1024 px the rail falls to the end of the page: the driver's phone comes up here, where the agent
+                needs it first (they are usually on a call). From 1024 px it is the first thing in the rail. */}
+            <p className="w-full text-[15px] lg:hidden"><span className="font-medium">{c.contact.name}</span> · <PhoneLink n={c.contact.phone} /></p>
           </header>
         </div>
         <div className="flex flex-col gap-4 px-4 py-5 md:px-8">
@@ -273,7 +276,7 @@ function NextStep({ c }: { c: Case }) {
 
       {c.status === 'submitted' && (
         <>
-          <p className="mt-1 text-[15px]">Nobody has reviewed this request yet. When you start the review, the driver’s phone shows “In review” too.</p>
+          <p className="mt-1 text-[15px]">Nobody has reviewed this case yet. When you start the review, the driver’s phone shows “In review” too.</p>
           <div className={ACTION_ROW}>
             <Button variant="dark" className={ROW_BTN} loading={act.pending === 'start_review'}
               onClick={() => act.run({ type: 'start_review' }, `Review started on ${c.id}`)}>
@@ -302,11 +305,11 @@ function NextStep({ c }: { c: Case }) {
 
       {c.status === 'assigned' && (
         <>
-          <p className="mt-1 text-[15px]">{c.assignment?.providerName} has the job. Confirm when the provider has set off.</p>
+          <p className="mt-1 text-[15px]">{c.assignment?.providerName} has the job. Confirm when the tow has set off.</p>
           <div className={ACTION_ROW}>
             <Button variant={towLate ? "secondary" : "dark"} className={ROW_BTN} icon={<IconTruck />} loading={act.pending === "mark_en_route"}
-              onClick={() => act.run({ type: 'mark_en_route' }, `${c.id}: help on the way`, 'assistance_en_route')}>
-              Mark help as on the way
+              onClick={() => act.run({ type: 'mark_en_route' }, `${c.id}: tow on its way`, 'assistance_en_route')}>
+              Mark the tow as on its way
             </Button>
             <CancelCase c={c} asButton />
           </div>
@@ -353,7 +356,7 @@ function NextStep({ c }: { c: Case }) {
       )}
 
       {c.status === 'completed' && <p className="mt-1 text-[15px]">The service is complete. Nothing else to do here.</p>}
-      {FINAL_STATUSES.includes(c.status) && <NextCaseLink currentId={c.id} prominent />}
+      {/* The next case is already offered at the top of the page; not repeated here. */}
       {c.status === 'cancelled' && c.cancellation && (
         <p className="mt-1 text-[15px]">
           {c.cancellation.by === 'conductor' ? `${c.contact.name.split(' ')[0]} no longer needs help` : c.cancellation.onBehalf ? `Cancelled by the agent at ${c.contact.name.split(' ')[0]}’s request` : 'Cancelled by the agent'}: “{c.cancellation.reason}”.
@@ -380,7 +383,6 @@ function NextStep({ c }: { c: Case }) {
   );
 }
 
-const DEADLINE_LABEL: Partial<Record<CaseStatus, string>> = { reviewing: 'Start review', assigned: 'Assign', en_route: 'Provider sets off' };
 
 /** Service target for the step this case is waiting on, as the driver also sees it. */
 function Deadline({ c }: { c: Case }) {
@@ -391,8 +393,11 @@ function Deadline({ c }: { c: Case }) {
   const due = fmtTime(new Date(d.dueAt).toISOString());
   return (
     <p className="mt-1 text-[14px] text-ink-2">
-      {late && <AttentionIndicator kind="overdue" className="mr-2 align-[-2px]">Overdue</AttentionIndicator>}
-      {DEADLINE_LABEL[d.step]} by <span className="font-semibold text-ink tabular">{due}</span> · target {d.targetMin} min
+      {/* The same words as the inbox: «Set-off 43 min overdue», then when it was due and the target. */}
+      {late
+        ? <><AttentionIndicator kind="overdue" className="mr-2 align-[-2px]">{STEP_NAME[d.step]} {fmtMins(now - d.dueAt)} overdue</AttentionIndicator>due <span className="font-semibold text-ink tabular">{due}</span></>
+        : <>{STEP_NAME[d.step]} due by <span className="font-semibold text-ink tabular">{due}</span></>}
+      {' '}· target {d.targetMin} min
     </p>
   );
 }
@@ -422,7 +427,7 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
 
   return (
     <form onSubmit={submit} noValidate aria-labelledby="assign-h" className="flex flex-col gap-3">
-      <h3 id="assign-h" className="font-sans text-[16px] font-semibold">Assign help</h3>
+      <h3 id="assign-h" className="font-sans text-[16px] font-semibold">Assign a provider</h3>
       {c.photos.length === 0 && <p className="text-[14px] text-ink-2">No photos. They aren’t needed to assign.</p>}
       <Select label="Provider" value={provider} error={errors.provider}
         onChange={(e) => {
@@ -433,9 +438,9 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
           setProvider(id);
           if (id) setErrors((x) => ({ ...x, provider: undefined }));
         }}
-        hint="Tow companies in the Solana Mutual assistance network.">
+        hint="Tow companies in the Solana Mutual network, with the vehicle each sends for this case.">
         <option value="">Choose a provider</option>
-        {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name} · about {providerEstimate(p.id, c.id)} min</option>)}
+        {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name} · {crewFor(p.id, c)?.truckType ?? 'Tow'} · about {providerEstimate(p.id, c.id)} min</option>)}
       </Select>
       {c.vehicle.type === 'motorbike' && <p className="-mt-1 text-[14px] font-medium">Motorbike: ask for a truck that can carry motorbikes (with wheel chocks).</p>}
       {c.vehicle.type === 'van' && <p className="-mt-1 text-[14px] font-medium">Van: check its weight with the provider; a light flatbed may not take it.</p>}
@@ -479,7 +484,6 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
 /** Asking the driver is the exception, not a second form competing with «Assign». */
 function AskDriver({ c, act }: { c: Case; act: Act }) {
   const [open, setOpen] = useState(false);
-  const name = c.contact.name.split(' ')[0];
   // «Ask … a question» in the Messages rail opens this form, in the step where the action lives.
   useEffect(() => {
     const on = () => {
@@ -493,7 +497,8 @@ function AskDriver({ c, act }: { c: Case; act: Act }) {
     window.addEventListener('alligo:ask-driver', on);
     return () => window.removeEventListener('alligo:ask-driver', on);
   }, []);
-  if (!open) return <TextAction className="mt-1" onClick={() => setOpen(true)}>Missing a detail? Ask {name} a question</TextAction>;
+  // Asking starts from Messages («Ask … a question»), the only place it is offered; the form opens here.
+  if (!open) return null;
   return <div className="mt-4 border-t border-line pt-4"><ClarifyForm c={c} act={act} onCancel={() => setOpen(false)} /></div>;
 }
 
@@ -561,7 +566,7 @@ function Panel({ title, children, aside }: { title: string; children: ReactNode;
   );
 }
 
-const SOURCE_LABEL = { manual: 'Typed in the request', geolocation: 'Phone GPS position', demo: 'Shared location', gestor: 'Edited by the agent' } as const;
+const SOURCE_LABEL = { manual: 'Typed by the driver', geolocation: 'Phone GPS position', demo: 'Shared location', gestor: 'Edited by the agent' } as const;
 
 function Details({ c }: { c: Case }) {
   const [zoom, setZoom] = useState<PhotoRef | null>(null);
@@ -610,7 +615,7 @@ function Details({ c }: { c: Case }) {
             ))}
           </ul>
         ) : (
-          <p className="text-[15px] text-ink-2">No photos provided. Help can still be assigned.</p>
+          <p className="text-[15px] text-ink-2">{['submitted', 'reviewing', 'needs_information'].includes(c.status) ? 'No photos. They aren’t needed to assign a provider.' : 'No photos.'}</p>
         )}
         <Dialog open={!!zoom} onClose={() => setZoom(null)} title={zoom ? PHOTO_VIEW_LABEL[zoom.view] : ''}
           footer={<Button variant="secondary" onClick={() => setZoom(null)}>Close</Button>}>
@@ -641,7 +646,7 @@ function Rail({ c }: { c: Case }) {
   return (
     <div className="flex flex-col gap-6">
       {/* Every value says who or what it is: an agent reads this while on the phone with one of them. */}
-      <section aria-labelledby="contact-h">
+      <section aria-labelledby="contact-h" className="hidden lg:block">
         <h2 id="contact-h" className="text-[16px] font-bold">Driver</h2>
         <dl className={DL}>
           <dt className="text-ink-2">Name</dt><dd className="font-medium">{c.contact.name}</dd>
@@ -658,7 +663,7 @@ function Rail({ c }: { c: Case }) {
               {providerPhone && <><dt className="text-ink-2">Dispatch</dt><dd><PhoneLink n={providerPhone} /></dd></>}
               {c.assignment.crew && <>
                 <dt className="text-ink-2">Tow driver</dt><dd>{c.assignment.crew.driverName}</dd>
-                <dt className="text-ink-2">Their phone</dt><dd><PhoneLink n={CREW_RELAY_PHONE} /></dd>
+                <dt className="text-ink-2">Phone</dt><dd><PhoneLink n={CREW_RELAY_PHONE} /><span className="block text-[13px] text-ink-2">Relay line</span></dd>
                 <dt className="text-ink-2">Truck</dt><dd>{c.assignment.crew.truckType} · <span className="tabular whitespace-nowrap">{c.assignment.crew.truckPlate}</span></dd>
               </>}
               <dt className="text-ink-2">Arrival</dt><dd className="tabular">{c.assignment.eta ? `Around ${fmtTime(c.assignment.eta)}` : 'To be confirmed'}</dd>
@@ -669,7 +674,7 @@ function Rail({ c }: { c: Case }) {
                 <dl className={DL}>
                   <dt className="text-ink-2">Company</dt><dd className="font-medium">{taxiCo}</dd>
                   {taxiPhone(taxiCo) && <><dt className="text-ink-2">Bookings</dt><dd><PhoneLink n={taxiPhone(taxiCo)!} /></dd></>}
-                  <dt className="text-ink-2">Driver’s phone</dt><dd><PhoneLink n={TAXI_RELAY_PHONE} /></dd>
+                  <dt className="text-ink-2">Driver’s phone</dt><dd><PhoneLink n={TAXI_RELAY_PHONE} /><span className="block text-[13px] text-ink-2">Relay line</span></dd>
                   <dt className="text-ink-2">Passengers</dt><dd>{occupantsLabel(c)}</dd>
                 </dl>
               </section>
@@ -699,9 +704,11 @@ function Messages({ c, id, className, headingClass = 'text-[16px]' }: { c: Case;
   const name = c.contact.name.split(' ')[0];
   const canAsk = availableActions(c, 'gestor').includes('request_information');
   const count = messageThread(c).length;
+  // The red counter means «unread»: the driver's notices and answers the agent hasn't opened, never the agent's own question.
+  const unread = messageThread(c).filter((m) => m.author === 'conductor' && !m.seenAt).length;
   return (
     <section aria-labelledby={id} className={className}>
-      <h2 id={id} className={clsx(headingClass, 'font-bold')}><span className="inline-flex items-center gap-2">Messages{count > 0 && <Counter n={count} label={count === 1 ? 'message' : 'messages'} />}</span></h2>
+      <h2 id={id} className={clsx(headingClass, 'font-bold')}><span className="inline-flex items-center gap-2">Messages{unread > 0 && <Counter n={unread} label={unread === 1 ? 'unread message' : 'unread messages'} />}</span></h2>
       {count === 0 && <p className="mt-1 text-[15px] text-ink-2">No messages yet. Questions you ask and notices from {name} appear here.</p>}
       <MessageThread c={c} audience="manager" className="mt-3" />
       {canAsk && (

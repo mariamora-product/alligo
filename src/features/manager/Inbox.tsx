@@ -4,11 +4,11 @@ import clsx from 'clsx';
 import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, STATUS_COPY, vehicleTypeLabel } from '../../domain/labels';
 import type { Case, CaseStatus } from '../../domain/types';
 import { navigate, Link } from '../../lib/router';
-import { fmtAge } from '../../lib/time';
+import { fmtAge, fmtMins } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { useCases } from '../../state/cases';
 import { IconChevronDown, IconSearch, IconX } from '../../ui/icons';
-import { isTowLate, nextStepDeadline } from '../../domain/sla';
+import { isTowLate, nextStepDeadline, STEP_NAME } from '../../domain/sla';
 import { childrenOf, occupantsLabel, occupantsOf, taxiSuggested } from '../../domain/occupants';
 import { unseenUpdates } from '../../domain/updates';
 import { byUrgency } from '../../domain/priority';
@@ -62,7 +62,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
       <section aria-labelledby="inbox-h" className="flex min-h-0 min-w-0 flex-col">
         {/* Next to an open case the queue scrolls, but the search, Filter and what is applied stay in view. */}
         <div className={clsx(compact && 'sticky top-0 z-20 -mx-4 -mt-5 border-b border-line bg-canvas px-4 pb-3 pt-5')}>
-          <h1 id="inbox-h" className={clsx('font-bold', compact ? 'text-[22px] leading-8' : 'text-[28px] leading-9')}>Requests</h1>
+          <h1 id="inbox-h" className={clsx('font-bold', compact ? 'text-[22px] leading-8' : 'text-[28px] leading-9')}>Cases</h1>
 
           {/* Phones: search on its own row, Filter under it. Wider, and in the queue pane: both on one row. */}
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -111,7 +111,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
           )}
 
           <p className={clsx('text-[13px] text-ink-2', compact ? 'mt-2' : 'mt-3')} aria-live="polite">
-            {rows.length} {statuses.size === 0 ? 'open ' : ''}{rows.length === 1 ? 'case' : 'cases'}{query.trim() ? ` matching “${query.trim()}”` : ''} · {SORTS.find((o) => o.value === sort)!.summary}
+            {rows.length} {statuses.size === 0 ? 'open ' : ''}{rows.length === 1 ? 'case' : 'cases'}{query.trim() ? ` matching “${query.trim()}”` : ''}{rows.length > 0 && ` · ${SORTS.find((o) => o.value === sort)!.summary}`}
           </p>
         </div>
 
@@ -174,7 +174,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
 /**
  * One chip per section, not per option, so even with everything ticked there are at most three (Status, Attention,
  * Order) and they fit on one line in the queue pane. No «Status:» on the chip: the text says it on its own. One
- * option is named («Assigned», «Tow running late»), two or more are counted («3 statuses», «2 alerts»), all of
+ * option is named («Assigned», «Tow late»), two or more are counted («3 statuses», «2 alerts»), all of
  * them read «All statuses» / «Any alert». Screen readers still hear the section («Status: Assigned»). The text opens
  * Filter to adjust; the × clears that section. Outlined, not filled: the only filled tags are status lozenges (16c).
  */
@@ -348,7 +348,6 @@ function CardRow({ c, now, query }: { c: Case; now: number; query: string }) {
           <span className="tabular">{fmtAge(c.submittedAt ?? c.createdAt, now)}</span>
           {c.incident.canContinue && <span>{CAN_CONTINUE_LABEL[c.incident.canContinue]}</span>}
           {taxi && <span className="font-medium text-ink">{occupantsLabel(c)}</span>}
-          {c.photos.length > 0 && <span>{c.photos.length === 1 ? '1 photo' : `${c.photos.length} photos`}</span>}
           {c.searching && c.status === 'reviewing' && <span className="font-medium text-ink">Looking for a provider</span>}
         </span>
         <MatchLine c={c} query={query} className="mt-1" />
@@ -378,7 +377,6 @@ function Row({ c, now, selected, query }: { c: Case; now: number; selected: bool
         <span className="block">{c.incident.type && INCIDENT_LABEL[c.incident.type]}</span>
         <span className="flex items-center gap-2 text-[13px] text-ink-2">
           {c.incident.canContinue && CAN_CONTINUE_LABEL[c.incident.canContinue]}
-          {c.photos.length > 0 && <span>{c.photos.length === 1 ? '1 photo' : `${c.photos.length} photos`}</span>}
         </span>
         <UpdateLine c={c} className="mt-1" />
       </td>
@@ -432,10 +430,7 @@ function UpdateLine({ c, className }: { c: Case; className?: string }) {
 
 
 
-const mins = (ms: number) => {
-  const m = Math.max(1, Math.round(Math.abs(ms) / 60_000));
-  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
-};
+const mins = fmtMins;
 
 /** Minutes left at which a deadline turns into a warning. Before that, the time is plain information. */
 const SOON_MIN = 3;
@@ -448,12 +443,14 @@ function DueChip({ c, now }: { c: Case; now: number }) {
     const left = Date.parse(c.assignment.eta) - now;
     return isTowLate(c, now) ? attn('late', `Tow ${mins(left)} late`) : plain(left > 0 ? `Arrives in ${mins(left)}` : 'Arriving now');
   }
-  if (c.status === 'needs_information') return <span className="text-[14px] text-ink-2">With the driver</span>;
+  // Nothing when there is no deadline: «Awaiting reply» in Status already says the driver has it.
   const d = nextStepDeadline(c);
-  if (!d) return <span className="text-[14px] text-ink-2">—</span>;
+  if (!d) return null;
+  // Name the step, so nobody has to work it out from the status: «Review 9 min overdue», «Set-off due in 4 min».
+  const step = STEP_NAME[d.step] ?? 'Next step';
   const left = d.dueAt - now;
-  if (left < 0) return attn('overdue', `${mins(left)} overdue`);
-  return left <= SOON_MIN * 60_000 ? attn('soon', `${mins(left)} left`) : plain(`${mins(left)} left`);
+  if (left < 0) return attn('overdue', `${step} ${mins(left)} overdue`);
+  return left <= SOON_MIN * 60_000 ? attn('soon', `${step} due in ${mins(left)}`) : plain(`${step} due in ${mins(left)}`);
 }
 
 /** Its own column, so it reads at a glance: the number, then children who need a seat and whether a taxi is needed. */

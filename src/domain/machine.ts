@@ -113,7 +113,7 @@ export function applyAction(c: Case, action: CaseAction, role: Role, now: Date =
         return { ok: false, error: 'The estimate must be between 5 and 240 minutes.' };
       }
       const eta = mins != null ? new Date(now.getTime() + mins * 60_000).toISOString() : undefined;
-      const assignment = { providerId: action.providerId, providerName: action.providerName, assignedAt: at, eta, taxi: !!action.taxi, ...(action.taxi && action.taxiCompany ? { taxiCompany: action.taxiCompany } : {}), crew: crewFor(action.providerId, c.id) };
+      const assignment = { providerId: action.providerId, providerName: action.providerName, assignedAt: at, eta, taxi: !!action.taxi, ...(action.taxi && action.taxiCompany ? { taxiCompany: action.taxiCompany } : {}), crew: crewFor(action.providerId, c) };
       timeline.push(event(at, role, {
         kind: 'assigned', from: c.status, to: t.to,
         text: `Assigned to ${action.providerName}${mins != null ? ` · estimated arrival in ${mins} min` : ' · no estimate'}${action.taxi ? ` · ${taxiLabel(c).toLowerCase()}${action.taxiCompany ? ` (${action.taxiCompany})` : ''} for the passengers` : ''}`,
@@ -121,7 +121,7 @@ export function applyAction(c: Case, action: CaseAction, role: Role, now: Date =
       return { ok: true, value: { ...base, assignment, timeline, searching: undefined } };
     }
     case 'mark_en_route': {
-      timeline.push(statusEvent(at, role, c.status, t.to, 'Help on the way'));
+      timeline.push(statusEvent(at, role, c.status, t.to, 'Tow on its way'));
       return { ok: true, value: { ...base, timeline } };
     }
     case 'mark_on_scene': {

@@ -16,9 +16,9 @@ async function fresh(page: Page) {
 /** The demo opens the console signed in; the sign-in screen only appears after «Sign out». */
 async function signIn(page: Page) {
   const button = page.getByRole('button', { name: 'Sign in' });
-  await expect(page.getByRole('heading', { name: 'Requests' }).or(button)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cases' }).or(button)).toBeVisible();
   if (await button.isVisible()) await button.click(); // only after an explicit «Sign out»
-  await expect(page.getByRole('heading', { name: 'Requests' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cases' })).toBeVisible();
 }
 
 async function fillRequest(driver: Page, opts: { photo: boolean; family?: boolean }) {
@@ -78,7 +78,7 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
   await manager.getByRole('button', { name: 'Start review' }).click();
   await expect(driver.getByRole('heading', { name: /^In review/ })).toBeVisible();
 
-  await manager.getByRole('button', { name: /Missing a detail\? Ask/ }).click();
+  await manager.getByRole('button', { name: /^Ask \S+ a question$/ }).first().click(); // asked from Messages, the only place it is offered
   await manager.getByLabel('Question', { exact: true }).fill('Which direction of the road are you on exactly?');
   await manager.getByRole('button', { name: 'Ask the question' }).click();
   await expect(manager.getByText(/Waiting for a reply since/)).toBeVisible();
@@ -91,7 +91,7 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
 
   await expect(manager.getByRole('region', { name: /^Messages/ }).getByText('Towards Madrid, just past the bridge.')).toBeVisible();
   await expect(manager.getByText('AG-0141: María has replied')).toBeVisible();
-  await manager.getByLabel('Provider').selectOption('PR-1');
+  await manager.getByLabel('Provider', { exact: true }).selectOption('PR-1');
   await manager.getByLabel(/Estimated arrival, in minutes/).fill('25');
   // Children on board → the taxi comes pre-selected, with the reason.
   await expect(manager.getByText('2 children without a child seat: the taxi must bring 2 child seats.')).toBeVisible();
@@ -109,7 +109,7 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
   await expect(driver.getByText(/(Flatbed|Wheel-lift) tow truck · \d{4} [A-Z]{3}/)).toBeVisible();
   await expect(driver.getByText(/around \d\d:\d\d/i).first()).toBeVisible();
 
-  await manager.getByRole('button', { name: 'Mark help as on the way' }).click();
+  await manager.getByRole('button', { name: 'Mark the tow as on its way' }).click();
   await expect(driver.getByRole('heading', { name: /^On the way/ })).toBeVisible();
   await expect(driver.getByText(/Your tow is on its way/)).toBeVisible(); // notice of the manager's change
   await expect(driver.getByText(/Arriving in \d+ min/)).toBeVisible();
@@ -171,7 +171,7 @@ test('asking for help without photos and recovering a failed send without duplic
   await page.getByRole('link', { name: 'AG-0141' }).click();
   await page.getByRole('button', { name: 'Start review' }).click();
   // Choosing a provider fills in its own estimate; emptying it leaves the arrival «to be confirmed».
-  await page.getByLabel('Provider').selectOption({ index: 1 });
+  await page.getByLabel('Provider', { exact: true }).selectOption({ index: 1 });
   await expect(page.getByLabel(/Estimated arrival, in minutes/)).toHaveValue(/^\d+$/);
   await page.getByLabel(/Estimated arrival, in minutes/).fill('');
   await page.getByRole('button', { name: 'Assign provider' }).click();
@@ -399,7 +399,7 @@ test('start screen: each option opens its product; the console opens signed in',
   await signIn(page);
   // A request arriving from a presentation scenario shows up in the inbox.
   await page.getByRole('button', { name: 'Scenarios' }).click();
-  await page.getByRole('button', { name: 'A new request arrives' }).click();
+  await page.getByRole('button', { name: 'A new case arrives' }).click();
   await expect(page.getByRole('link', { name: 'AG-0141' })).toBeVisible();
 
   await page.goto('/index.html');
@@ -448,13 +448,13 @@ test.describe('accessibility (axe, WCAG 2.1 AA)', () => {
 
 test('the console opens signed in; Sign out is switched off in the demo', async ({ page }) => {
   await page.goto('/index.html#/console');
-  await expect(page.getByRole('heading', { name: 'Requests' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cases' })).toBeVisible();
   await page.getByRole('button', { name: /Javier Navarro/ }).click();
   const out = page.getByRole('button', { name: /Sign out/ });
   await expect(out).toHaveAttribute('aria-disabled', 'true');
   await expect(out).toHaveAccessibleDescription('Not available in the demo');
   await out.click({ force: true }); // Playwright won't click an aria-disabled button unless forced
-  await expect(page.getByRole('heading', { name: 'Requests' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cases' })).toBeVisible();
 });
 
 test('one Filter, open cases by default, the key column and J/K', async ({ page }) => {
@@ -485,7 +485,7 @@ test('one Filter, open cases by default, the key column and J/K', async ({ page 
   const ids = await page.locator('tbody tr td:first-child a').allTextContents();
   await page.locator('body').press('j');
   await expect(page).toHaveURL(new RegExp(`#/console/${ids[0]}$`));
-  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText(`Requests/${ids[0]}`);
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText(`Cases/${ids[0]}`);
   await page.locator('body').press('j');
   await expect(page).toHaveURL(new RegExp(`#/console/${ids[1]}$`));
   await page.locator('body').press('k');

@@ -12,6 +12,9 @@ export const STEP_TARGET_MIN: Partial<Record<CaseStatus, number>> = {
   en_route: 10,   // from assignment until the provider leaves
 };
 
+/** The agent's name for each step with a deadline: the same words in the inbox and in the case. */
+export const STEP_NAME: Partial<Record<CaseStatus, string>> = { reviewing: 'Review', assigned: 'Assignment', en_route: 'Set-off' };
+
 export const TARGET_COPY: Partial<Record<CaseStatus, string>> = {
   reviewing: 'Usually within 5 min',
   assigned: 'Usually within 15 min',

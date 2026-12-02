@@ -83,7 +83,7 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
 
           <Section title="Cases">
             {surface !== 'driver' && (
-              <ActionRow title="A new request arrives" hint="It lands in the inbox as if a driver had sent it."
+              <ActionRow title="A new case arrives" hint="It lands in the inbox as if a driver had sent it."
                 busy={busy === 'incoming'} onClick={() => run('incoming', async () => { await incomingRequest(); close(); })} />
             )}
             {surface === 'console' ? (

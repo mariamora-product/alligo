@@ -1,4 +1,4 @@
-import type { Crew, Provider } from './types';
+import type { Case, Crew, Provider } from './types';
 
 /**
  * Tow providers in the insurer's network and their crews. All fictional.
@@ -26,11 +26,19 @@ const CREWS: Record<string, Crew[]> = {
   ],
 };
 
-export function crewFor(providerId: string, caseId: string): Crew | undefined {
+/**
+ * The crew a provider sends for this case: one whose vehicle fits what the case needs. A mobile repair van only when
+ * it could be fixed on the spot; a motorbike or a van goes on a flatbed. Stable per case among the crews that fit.
+ */
+export function crewFor(providerId: string, c: Pick<Case, 'id' | 'incident' | 'vehicle'>): Crew | undefined {
   const list = CREWS[providerId];
   if (!list) return undefined;
-  const n = [...caseId].reduce((s, ch) => s + ch.charCodeAt(0), 0);
-  return list[n % list.length];
+  const needsTow = c.incident.canContinue !== 'si';
+  const fits = list.filter((k) => (needsTow ? k.truckType !== 'Mobile repair van' : true)
+    && (c.vehicle.type === 'motorbike' || c.vehicle.type === 'van' ? k.truckType === 'Flatbed tow truck' || k.truckType === 'Mobile repair van' && !needsTow : true));
+  const pool = fits.length ? fits : list;
+  const n = [...c.id].reduce((s, ch) => s + ch.charCodeAt(0), 0);
+  return pool[n % pool.length];
 }
 
 /** Calls go through the insurer's line (numbers are masked, as in ride-hailing apps). Fictional, unassigned-looking number. */
