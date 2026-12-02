@@ -186,11 +186,13 @@ function sectionSummary(s: { group: string; many: string; all: string }, labels:
 
 function Chip({ text, name, onEdit, onRemove }: { text: string; name: string; onEdit: () => void; onRemove: () => void }) {
   return (
-    <li className="inline-flex min-h-7 max-w-full items-center rounded-[4px] border border-[#8590a2] bg-surface text-[13px] font-medium text-ink">
+    // One chip, one hover: the fill covers the label and the ✕ together; the ✕ gets a slightly stronger fill of its
+    // own inside it. Focus: the label's ring is drawn around the whole chip; the ✕ keeps its own ring.
+    <li className="inline-flex min-h-7 max-w-full items-center rounded-[4px] border border-[#8590a2] bg-surface text-[13px] font-medium text-ink hover:bg-hover has-[button:first-child:active]:bg-pressed has-[button:first-child:focus-visible]:outline-2 has-[button:first-child:focus-visible]:outline-offset-2 has-[button:first-child:focus-visible]:outline-[var(--color-indigo)] has-[button:first-child:focus-visible]:outline-solid">
       <button type="button" onClick={onEdit} aria-label={`${name}. Change in Filter`}
-        className="min-h-7 truncate rounded-l-[3px] pl-2 pr-1 text-left hover:bg-hover active:bg-pressed">{text}</button>
+        className="min-h-7 truncate rounded-l-[3px] pl-2 pr-1 text-left focus-visible:outline-none">{text}</button>
       <button type="button" aria-label={`Remove filter ${name}`} onClick={onRemove}
-        className="grid size-7 shrink-0 place-items-center rounded-r-[3px] text-ink-2 hover:bg-hover active:bg-pressed hover:text-ink">
+        className="grid size-7 shrink-0 place-items-center rounded-r-[3px] text-ink-2 hover:bg-pressed hover:text-ink active:bg-line">
         <IconX size={12} />
       </button>
     </li>
