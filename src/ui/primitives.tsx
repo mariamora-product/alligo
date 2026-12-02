@@ -5,7 +5,7 @@ import {
 } from 'react';
 import type { CaseStatus } from '../domain/types';
 import { STATUS_COPY, STATUS_MEANING } from '../domain/labels';
-import { IconAlertCircle, IconChevronDown, IconClock, IconInfo, IconPhoneCall, IconNoticeAlert, IconClockFading, IconShieldAlert, IconTruck, IconX, IconAlert, IconDone } from './icons';
+import { IconAlertCircle, IconChevronDown, IconClock, IconInfo, IconPhone, IconNoticeAlert, IconClockFading, IconShieldAlert, IconTruck, IconX, IconAlert, IconDone } from './icons';
 
 // ── Buttons ────────────────────────────────────────────────────────────────
 // Coral is reserved for the one primary action on a screen; text on coral is
@@ -428,7 +428,7 @@ export type AttentionKind = 'hurt' | 'urgent' | 'overdue' | 'late' | 'soon' | 'n
  * - Warning (our own deadlines and checks: overdue, no arrival time, expired policy): amber.
  */
 const ATTENTION: Record<AttentionKind, { Icon: (p: { size?: number; className?: string }) => ReactNode; tone: string }> = {
-  hurt: { Icon: IconPhoneCall, tone: 'text-[var(--color-attn-critical)]' },
+  hurt: { Icon: IconPhone, tone: 'text-[var(--color-attn-critical)]' },
   urgent: { Icon: IconNoticeAlert, tone: 'text-[var(--color-attn-critical)]' },
   late: { Icon: IconTruck, tone: 'text-[var(--color-attn-critical)]' },
   overdue: { Icon: IconClock, tone: 'text-[var(--color-attn-warning)]' },

@@ -585,8 +585,8 @@ late tow, an overdue step, an expired policy, no arrival time. If there are two,
 in another column: Problem says the problem, People the people, Status the status. Two alerts that mean the same thing don't both show:
 "No arrival time" is left out when the step is already overdue (an assigned tow that hasn't set off): both say the
 tow isn't confirmed and the action is the same call to the provider.
-Alert icons are one family, the same size and weight (Lucide, 16 px): a phone for "112 called" (the same icon she
-tapped in "Call 112"), a speech bubble with "!" for an urgent notice, the truck for a late tow (it is the tow's icon
+Alert icons are one family, the same size and weight (Lucide, 16 px): a phone without waves for "112 called" (the same icon she
+tapped in "Call 112"; the one with waves looked bigger than the rest), a speech bubble with "!" for an urgent notice, the truck for a late tow (it is the tow's icon
 everywhere in the app; Lucide has no tow truck), a clock for overdue, a fading clock for no arrival time and a
 shield with "!" for an expired policy. Time is always a clock. An ambulance (read as the tow) and a siren (unclear
 at 16 px) were tried first.
