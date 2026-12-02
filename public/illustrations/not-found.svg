@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170" fill="none" role="img" aria-label="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 18 192 134" fill="none" role="img" aria-label="">
   <!-- allígo · empty state «Not found» (a case or request that doesn't exist). A case card with its key unreadable;
        the badge top left is a question mark. Same family as «No results» and «All clear»: navy line with round ends,
        grey blob #E6E8F0, white, light red #FFCCCC, grey #D9DCE6 for the blank lines, one coral accent #FF4848. -->
@@ -15,7 +15,7 @@
     <path d="M96 94h60M96 108h46M96 122h52" stroke="#D9DCE6" stroke-width="5"/>
   </g>
   <!-- badge: a question mark -->
-  <circle cx="66" cy="50" r="22" fill="#FFFFFF" stroke="#222749" stroke-width="3.5"/>
-  <path d="M59 44a7 7 0 1 1 10 6c-2 1-3 2.5-3 4.5v1.5" stroke="#222749" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="66" cy="63" r="2.4" fill="#222749"/>
+  <circle cx="72" cy="46" r="22" fill="#FFFFFF" stroke="#222749" stroke-width="3.5"/>
+  <path d="M65 40a7 7 0 1 1 10 6c-2 1-3 2.5-3 4.5v1.5" stroke="#222749" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="72" cy="59" r="2.4" fill="#222749"/>
 </svg>

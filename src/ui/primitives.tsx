@@ -308,9 +308,11 @@ export const statusTint = (s: CaseStatus) => BADGE[s];
 export function EmptyState({ art, title, children, className, small }: { art: 'no-results' | 'all-clear' | 'not-found'; title: ReactNode; children?: ReactNode; className?: string; small?: boolean }) {
   return (
     <div className={clsx('flex flex-col items-center text-center', className)}>
-      <img src={`./illustrations/${art}.svg`} alt="" aria-hidden="true" className={small ? 'w-[132px]' : 'w-[200px]'} />
+      {/* Sized to the words under it: about 10 title heights wide in a page, 8 in the narrow queue pane. The SVGs share
+          one tight canvas, so the three weigh the same and the gap to the title is the gap you see. */}
+      <img src={`./illustrations/${art}.svg`} alt="" aria-hidden="true" className={small ? 'w-[120px]' : 'w-[176px]'} />
       {/* A div, not a p: the title can be the page's heading. */}
-      <div className={clsx('font-semibold text-ink', small ? 'mt-2 text-[15px]' : 'mt-4 text-[17px]')}>{title}</div>
+      <div className={clsx('font-semibold text-ink', small ? 'mt-3 text-[15px]' : 'mt-5 text-[17px]')}>{title}</div>
       {children}
     </div>
   );

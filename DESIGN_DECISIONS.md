@@ -703,6 +703,8 @@ badge top left that names the state. They live in `public/illustrations/` and ar
 - **All clear** (no open cases at all): an empty road and a traffic cone, with a check. Calm, not "nothing found".
 - **Not found** (a case or request that doesn't exist, in the console and in the driver's app): a case card whose
   key can't be read, with a question mark.
+Sizes: the three share one tight canvas (viewBox 28 18 192 134, the badge in the same place), so they weigh the
+same; 176 px wide in a page (about ten title heights), 120 px in the narrow queue pane, 20 px above the title.
 Small inline states ("No photos", "No messages yet", "Not assigned yet", upload errors, the offline bar) stay text:
 a picture inside a card would be noise. Tried first: a grey-only truck (too faint), navy and coral blobs (coral read
 as an error), a long truck and a strong coral bed (it pulled the eye away from the message).

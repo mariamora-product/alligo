@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170" fill="none" role="img" aria-label="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 18 192 134" fill="none" role="img" aria-label="">
   <!-- allígo · empty state «All clear» (no open cases). An empty road and a traffic cone; the badge top left is a
        check. Same family as «No results» and «Not found»: navy line with round ends, grey blob #E6E8F0, white,
        light red #FFCCCC, one coral accent #FF4848 (the cone's tip). -->
@@ -13,6 +13,6 @@
     <path d="M176 138h36"/>
   </g>
   <!-- badge: a check -->
-  <circle cx="66" cy="50" r="22" fill="#FFFFFF" stroke="#222749" stroke-width="3.5"/>
-  <path d="m56 50 7 7 13-14" stroke="#222749" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="72" cy="46" r="22" fill="#FFFFFF" stroke="#222749" stroke-width="3.5"/>
+  <path d="m62 46 7 7 13-14" stroke="#222749" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
