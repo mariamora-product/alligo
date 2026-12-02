@@ -805,6 +805,12 @@ thumb reach); from 640 px it is a centred dialog. One component does both, so th
 A card that needs attention (the agent's question, the request in progress) is never marked with a thick border.
 It gets a fill instead: neutral grey (`#F0F1F6`) for something to do, navy for the request in progress.
 
+**"Next step" is lifted, not outlined (A3, "tint plus shadow").** It had a 3 px navy bar on its left, the only card
+with one. Now it is white with no border and a soft two-layer shadow (`--shadow-next-step`: 0 1px 2px and 0 8px
+24px, navy at 6% and 10%), with no hover effect. Every other card stays flat, with its thin grey border and no shadow,
+so this is the only one that rises: emphasis through depth, not lines. The same applies to the card that replaces
+it when the driver has sent a notice.
+
 ### 17i-b. Inside "Next step": one primary, a neutral fill, never warning colours
 - A block that needs doing inside the step (the tow is late, the question sent, still looking for a provider)
   sits on a neutral grey fill (`#F0F1F6`) with dark text. The words say what is wrong; yellow and red stay for the

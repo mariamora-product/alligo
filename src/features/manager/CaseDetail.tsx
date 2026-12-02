@@ -154,8 +154,7 @@ function UpdatesNotice({ c }: { c: Case }) {
   const name = c.contact.name.split(' ')[0];
   return (
     <section aria-labelledby="notice-h"
-      className={clsx('rounded-[var(--radius-ui)] border border-line bg-surface p-5',
-        pending.some((u) => u.urgent) ? 'shadow-[inset_3px_0_0_var(--color-attn-critical)]' : 'shadow-[inset_3px_0_0_var(--color-indigo)]')}>
+      className="rounded-[var(--radius-ui)] border border-transparent bg-surface p-5 shadow-[var(--shadow-next-step)]">
       <h2 id="notice-h" tabIndex={-1} className="text-[20px] font-bold outline-none">Next step</h2>
       <p className="mt-1 text-ink-2">Read {name}’s {pending.length > 1 ? 'notices' : 'notice'} before anything else.</p>
       {pending.map((u) => (
@@ -268,7 +267,7 @@ function NextStep({ c }: { c: Case }) {
   const towLate = isTowLate(c, useNow(15_000)) || ((c.status === 'assigned' || c.status === 'en_route') && !c.assignment?.eta);
 
   return (
-    <section aria-labelledby="next-h" className="rounded-[var(--radius-ui)] border border-line bg-surface p-5 shadow-[inset_3px_0_0_var(--color-indigo)]">
+    <section aria-labelledby="next-h" className="rounded-[var(--radius-ui)] border border-transparent bg-surface p-5 shadow-[var(--shadow-next-step)]">
       <h2 id="next-h" tabIndex={-1} className="text-[20px] font-bold outline-none">{FINAL_STATUSES.includes(c.status) ? 'Case closed' : 'Next step'}</h2>
       {/* No icon: the status tag above already says where the case is. One column, sub-sections hang from the title. */}
       <div>
