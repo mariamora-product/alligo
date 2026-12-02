@@ -23,7 +23,8 @@ export const ATTENTION: Array<{ value: AttnKind; label: string; match: (c: Case,
   { value: 'unread', label: 'Unread notice', match: (c) => unseenUpdates(c).some((u) => !u.urgent) },
   { value: 'tow_late', label: 'Tow running late', match: (c, now) => isTowLate(c, now) },
   { value: 'overdue', label: 'Overdue', match: (c, now) => isOverdue(c, now) && !isTowLate(c, now) },
-  { value: 'no_eta', label: 'No arrival time', match: (c) => noEta(c) },
+  // Not when the step is already overdue: both mean «the tow isn't confirmed» and the action is the same call.
+  { value: 'no_eta', label: 'No arrival time', match: (c, now) => noEta(c) && !isOverdue(c, now) },
   { value: 'policy', label: 'Policy expired', match: (c) => !FINAL_STATUSES.includes(c.status) && !!c.policy.coverage && !policyActive(c.policy) },
 ];
 

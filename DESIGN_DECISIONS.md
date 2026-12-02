@@ -582,7 +582,9 @@ checks. The filled lozenge is for the status only. On a phone card a late tow re
 the case the rest. Now the Attention column (and the phone card, on its own line under the key) lists every alert
 the case has, most important first (`alertsOf` in `src/domain/queues.ts`): hurt or in danger, an urgent notice, a
 late tow, an overdue step, an expired policy, no arrival time. If there are two, there are two. Alerts never go
-in another column: Problem says the problem, People the people, Status the status.
+in another column: Problem says the problem, People the people, Status the status. Two alerts that mean the same thing don't both show:
+"No arrival time" is left out when the step is already overdue (an assigned tow that hasn't set off): both say the
+tow isn't confirmed and the action is the same call to the provider.
 
 ### 16d. Board and Map: built, then taken out
 Both were tried as Jira-style views of the same list and removed after review.
