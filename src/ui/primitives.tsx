@@ -300,6 +300,22 @@ const BADGE: Record<CaseStatus, string> = {
 };
 export const statusTint = (s: CaseStatus) => BADGE[s];
 
+/**
+ * An empty or not-found state: a spot illustration from public/illustrations (one family: navy line, grey blob,
+ * light red, one coral accent; a badge top left says which state: X no results, check all clear, ? not found),
+ * then the message, then what to do. The picture is decoration: the words carry the meaning.
+ */
+export function EmptyState({ art, title, children, className, small }: { art: 'no-results' | 'all-clear' | 'not-found'; title: ReactNode; children?: ReactNode; className?: string; small?: boolean }) {
+  return (
+    <div className={clsx('flex flex-col items-center text-center', className)}>
+      <img src={`./illustrations/${art}.svg`} alt="" aria-hidden="true" className={small ? 'w-[132px]' : 'w-[200px]'} />
+      {/* A div, not a p: the title can be the page's heading. */}
+      <div className={clsx('font-semibold text-ink', small ? 'mt-2 text-[15px]' : 'mt-4 text-[17px]')}>{title}</div>
+      {children}
+    </div>
+  );
+}
+
 export function StatusBadge({ status, label, className, explain }: { status: CaseStatus; label?: string; className?: string; explain?: boolean }) {
   const badge = (
     <span className={clsx(LOZENGE, BADGE[status], className)}>

@@ -15,7 +15,7 @@ import { byUrgency } from '../../domain/priority';
 import { ALL_STATUSES, ATTENTION, alertsOf, type AttnKind } from '../../domain/queues';
 import { byFilter, facetCounts, matchReason, matchesQuery, type SortMode } from '../../domain/inboxFilter';
 import { useInboxFilters, type InboxFilters } from './filterStore';
-import { AttentionIndicator, Button, StatusBadge } from '../../ui/primitives';
+import { AttentionIndicator, Button, StatusBadge, EmptyState } from '../../ui/primitives';
 
 /**
  * The inbox: a search box (key, plate, name, phone, address, tow, policy), one «Filter» (statuses as their labels,
@@ -110,15 +110,18 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
             </ul>
           )}
 
-          <p className={clsx('text-[13px] text-ink-2', compact ? 'mt-2' : 'mt-3')} aria-live="polite">
+          {/* With no rows the empty state says it («No open cases»): the count isn't repeated above it. */}
+          <p className={clsx('text-[13px] text-ink-2', compact ? 'mt-2' : 'mt-3', rows.length === 0 && 'sr-only')} aria-live="polite">
             {rows.length} {statuses.size === 0 ? 'open ' : ''}{rows.length === 1 ? 'case' : 'cases'}{query.trim() ? ` matching “${query.trim()}”` : ''}{rows.length > 0 && ` · ${SORTS.find((o) => o.value === sort)!.summary}`}
           </p>
         </div>
 
         {rows.length === 0 ? (
-          <div className="mt-3 rounded-[var(--radius-ui)] border border-line bg-surface p-8 text-center">
-            <p className="font-semibold">
-              {query.trim() ? `No ${statuses.size === 0 && attn.size === 0 ? 'open case' : 'case with these filters'} matches “${query.trim()}”.` : !isDefault ? 'No cases with these filters.' : 'No open requests.'}
+          <EmptyState small={compact} className={clsx('mt-3 rounded-[var(--radius-ui)] border border-line bg-surface', compact ? 'px-4 py-6' : 'p-8')}
+            art={!query.trim() && isDefault ? 'all-clear' : 'no-results'}
+            title={query.trim() ? `No ${statuses.size === 0 && attn.size === 0 ? 'open case' : 'case with these filters'} matches “${query.trim()}”.` : !isDefault ? 'No cases with these filters.' : 'No open cases.'}>
+            <p className="mt-1 text-[14px] text-ink-2">
+              {!query.trim() && isDefault ? 'Everything is taken care of. New requests appear here.' : 'Try another search, status or alert.'}
             </p>
             {/* Plates and phones are often searched for a case that is already closed. */}
             {elsewhere > 0 ? (
@@ -129,7 +132,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
               /* Only the search narrows: clear it here. Otherwise «Clear filters» is next to the chips (one of it, 16c). */
               <Button variant="secondary" className="mt-3" onClick={() => setQuery('')}>Clear search</Button>
             )}
-          </div>
+          </EmptyState>
         ) : compact ? (
           <>
             <ul className="mt-3 flex flex-col overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">

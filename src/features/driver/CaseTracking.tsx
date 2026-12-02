@@ -16,7 +16,7 @@ import { fmtDateTime, fmtTime } from '../../lib/time';
 import { repo, useCase } from '../../state/cases';
 import { driverActions, useDriver } from '../../state/driver';
 import { IconSummary, IconChevronDown, IconBell, IconCheck, IconChevronRight, IconClock, IconTaxi, IconTruck } from '../../ui/icons';
-import { AttentionIndicator, Button, Notice, Spinner, TextArea } from '../../ui/primitives';
+import { AttentionIndicator, Button, Notice, Spinner, TextArea, EmptyState } from '../../ui/primitives';
 import { INSURER_PHONE, telHref } from '../../domain/providers';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { toast } from '../../ui/toast';
@@ -39,8 +39,9 @@ export function CaseTracking({ id }: { id: string }) {
     return (
       <>
         <BackLink to="/driver">Home</BackLink>
-        <PageHeading>We can’t find this request</PageHeading>
-        <p>Check the link or go back home to ask for help.</p>
+        <EmptyState art="not-found" className="mt-6" title={<PageHeading className="mb-0">We can’t find this request</PageHeading>}>
+          <p className="text-ink-2">Check the link or go back home to ask for help.</p>
+        </EmptyState>
       </>
     );
   }

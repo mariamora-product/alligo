@@ -695,6 +695,18 @@ several things said twice. Fixed:
 - **Phones:** the driver's name and phone sit under the case title (the rail falls to the end of the page there).
 - **Keyboard:** status tooltips also show on focus.
 
+### 16j. Empty states with an illustration
+Three spot illustrations, one family drawn in the style of the SRC prototype: one navy line weight with round ends,
+a soft grey blob behind (`#E6E8F0`), white and light red (`#FFCCCC`) fills, one coral accent (`#FF4848`), and a
+badge top left that names the state. They live in `public/illustrations/` and are shown by `EmptyState`.
+- **No results** (search or filters match nothing): a tow truck, its bed light red, with a magnifier and an X.
+- **All clear** (no open cases at all): an empty road and a traffic cone, with a check. Calm, not "nothing found".
+- **Not found** (a case or request that doesn't exist, in the console and in the driver's app): a case card whose
+  key can't be read, with a question mark.
+Small inline states ("No photos", "No messages yet", "Not assigned yet", upload errors, the offline bar) stay text:
+a picture inside a card would be noise. Tried first: a grey-only truck (too faint), navy and coral blobs (coral read
+as an error), a long truck and a strong coral bed (it pulled the eye away from the message).
+
 ## Identity and accessibility
 
 ### 17. One system for both apps, from the brand's Color System

@@ -21,7 +21,7 @@ import { useNow } from '../../lib/useNow';
 import { repo, useCase, useCases } from '../../state/cases';
 import { byUrgency, HURT_LABEL } from '../../domain/priority';
 import { IconCar, IconChevronLeft, IconChevronRight, IconClock, IconColumns, IconEdit, IconHeadset, IconPhone, IconPin, IconTruck } from '../../ui/icons';
-import { AttentionIndicator, Button, Counter, Dialog, LinkButton, Notice, Select, StatusTag, TextAction, TextArea, TextField, textActionCls } from '../../ui/primitives';
+import { AttentionIndicator, Button, Counter, Dialog, LinkButton, Notice, Select, StatusTag, TextAction, TextArea, TextField, textActionCls, EmptyState } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { MessageThread } from '../../ui/MessageThread';
 import { messageThread, unseenAnswers } from '../../domain/messages';
@@ -76,8 +76,9 @@ export function CaseDetail({ id, queueOpen, onToggleQueue }: { id: string; queue
     return (
       <div className="px-4 py-6 md:px-8">
         <Link to="/console" className="inline-flex min-h-11 items-center gap-1 font-medium"><IconChevronLeft size={18} /> Cases</Link>
-        <h1 className="mt-2 text-[24px] font-bold">We can’t find case {id}</h1>
-        <p className="mt-1 text-ink-2">Check the ID or go back to the inbox.</p>
+        <EmptyState art="not-found" className="mt-10" title={<h1 className="text-[22px] font-bold">We can’t find case {id}</h1>}>
+          <p className="mt-1 text-ink-2">Check the key or go back to the cases.</p>
+        </EmptyState>
       </div>
     );
   }
