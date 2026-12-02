@@ -43,6 +43,10 @@ export const driverActions = {
     driverStore.set((s) => ({ draft: { ...s.draft, ...patch, updatedAt: new Date().toISOString() } }));
   },
 
+  /** She tapped «Yes · Call 112». If she then asks for the tow, the case says someone was hurt. */
+  markEmergencyCalled() {
+    driverStore.set((s) => ({ draft: { ...s.draft, incident: { ...s.draft.incident, emergencyCalled: true } } }));
+  },
   passSafetyCheck() {
     driverStore.set({ safetyChecked: true });
     track('request_started');

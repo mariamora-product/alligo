@@ -32,7 +32,7 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
 | `src/ui/` | `primitives.tsx` (Button, TextAction, Notice, Sheet/Dialog, StatusBadge, AttentionIndicator, Tooltip, Counter, campos), `MessageThread.tsx`, `icons.tsx`. |
 | `src/app/` | `ConsoleShell`, `DemoControls` (el botón «Scenarios»). |
 | `src/styles/index.css` | Todos los tokens de color y los estados de interacción. |
-| `e2e/acceptance.spec.ts` | 24 pruebas: el recorrido completo con dos pestañas sincronizadas y axe. Vitest tiene 54. |
+| `e2e/acceptance.spec.ts` | 24 pruebas: el recorrido completo con dos pestañas sincronizadas y axe. Vitest tiene 55. |
 
 **Recorrido que funciona de principio a fin:** la conductora pide ayuda → el agente revisa → pregunta un detalle → ella responde → el agente asigna grúa (y taxi si hace falta) → la grúa va en camino, con mapa y hora de llegada → llega → avisos y correcciones → completado → valoración por email.
 
@@ -55,7 +55,7 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
 
 ### Consola
 - **Un único Filter, sin colas** (§16c, §16h). Por defecto no hay nada marcado, lo que equivale a todos los casos abiertos. La búsqueda es amplia: nombre, teléfono, dirección, grúa, póliza… Los filtros aplicados se ven como chips con contorno. Los contadores son facetados. El filtro se guarda en la URL.
-- **Orden «Most urgent first»** y una sola alerta por fila (`topAlert`).
+- **Orden «Most urgent first» por gravedad** (§15e): primero heridos o peligro (pulsó 112 antes de pedir ayuda), luego accidente, niños o moto, luego el resto; dentro, primero lo rojo (afectado ahora) y luego el retraso. Una sola alerta por fila (`topAlert`). Nada de flechas en las cabeceras: el orden también lo usan el panel, el móvil y J/K.
 - **La clave del caso es la primera columna**, la fila entera abre el caso y no hay botón por fila, como en Jira. J/K pasan al caso siguiente o al anterior.
 - **Tooltips en los estados** de la tabla, con una línea que explica cada uno.
 - **«Next step» va antes que la información**, con un único botón principal por tarjeta.

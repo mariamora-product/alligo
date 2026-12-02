@@ -61,7 +61,7 @@ export class LocalCaseRepository implements CaseRepository {
 
   constructor(opts: { persist?: boolean; now?: () => number } = {}) {
     const init = () => fresh(opts.now?.() ?? Date.now());
-    this.store = createStore<CasesState>(init, opts.persist === false ? undefined : { key: 'alligo-cases', version: 10, pick: (s) => s });
+    this.store = createStore<CasesState>(init, opts.persist === false ? undefined : { key: 'alligo-cases', version: 11, pick: (s) => s });
   }
 
   private latency() {

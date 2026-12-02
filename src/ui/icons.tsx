@@ -1,5 +1,6 @@
 import type { LucideIcon, LucideProps } from 'lucide-react';
 import {
+  Ambulance,
   ArrowRight, Bell, Camera, Car, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Clock,
   ClipboardList, Columns3, Copy, Eye, EyeOff, FilePen, FlaskConical, Headset, House, Inbox, Info, Laptop, List, LocateFixed,
   MapPin, MessageCircleQuestion, MessageSquareWarning, Pencil, Phone, Plus, Repeat, RotateCcw, Search, Send, ShieldCheck,
@@ -21,6 +22,7 @@ const wrap = (I: LucideIcon) => {
 export const IconPin = wrap(MapPin);
 export const IconLocate = wrap(LocateFixed);
 export const IconPhone = wrap(Phone);
+export const IconAmbulance = wrap(Ambulance);
 export const IconCamera = wrap(Camera);
 export const IconTrash = wrap(Trash2);
 export const IconReplace = wrap(Repeat);

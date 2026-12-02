@@ -11,7 +11,7 @@ import { IconChevronDown, IconSearch, IconX } from '../../ui/icons';
 import { isTowLate, nextStepDeadline } from '../../domain/sla';
 import { childrenOf, occupantsLabel, occupantsOf, taxiSuggested } from '../../domain/occupants';
 import { unseenUpdates } from '../../domain/updates';
-import { byUrgency } from '../../domain/priority';
+import { byUrgency, HURT_LABEL } from '../../domain/priority';
 import { ALL_STATUSES, ATTENTION, topAlert, type AttnKind } from '../../domain/queues';
 import { byFilter, facetCounts, matchReason, matchesQuery, type SortMode } from '../../domain/inboxFilter';
 import { useInboxFilters, type InboxFilters } from './filterStore';
@@ -318,11 +318,15 @@ function QueueItem({ c, now, selected, query }: { c: Case; now: number; selected
         </span>
         <span className="mt-0.5 block text-[13px] text-ink-2 tabular">{vehicleTypeLabel(c.vehicle)} · {c.vehicle.plate} · {fmtAge(c.submittedAt ?? c.createdAt, now)}</span>
         <MatchLine c={c} query={query} className="mt-0.5" />
+        {c.incident.emergencyCalled && <span className="mt-1.5 block"><Hurt /></span>}
         <span className="mt-1.5 block"><Attention c={c} now={now} /></span>
       </Link>
     </li>
   );
 }
+
+/** Someone was hurt: she called 112 before asking for help. Shown with the problem, always, not as an alert. */
+const Hurt = () => <AttentionIndicator kind="hurt" className="text-[14px]">{HURT_LABEL}</AttentionIndicator>;
 
 /** Small screens: one card per case, nothing cut off. */
 function CardRow({ c, now, query }: { c: Case; now: number; query: string }) {
@@ -347,6 +351,7 @@ function CardRow({ c, now, query }: { c: Case; now: number; query: string }) {
         <span className="mt-2 block text-[15px]">
           {c.incident.type && INCIDENT_LABEL[c.incident.type]} · {vehicleTypeLabel(c.vehicle)} · <span className="tabular">{c.vehicle.plate}</span> · {c.vehicle.make} {c.vehicle.model}
         </span>
+        {c.incident.emergencyCalled && <span className="mt-1 block"><Hurt /></span>}
         <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-ink-2">
           <span className="tabular">{fmtAge(c.submittedAt ?? c.createdAt, now)}</span>
           {c.incident.canContinue && <span>{CAN_CONTINUE_LABEL[c.incident.canContinue]}</span>}
@@ -379,6 +384,7 @@ function Row({ c, now, selected, query }: { c: Case; now: number; selected: bool
       <td className="whitespace-nowrap px-3 py-3 align-top"><Attention c={c} now={now} /></td>
       <td className="px-3 py-3 align-top">
         <span className="block">{c.incident.type && INCIDENT_LABEL[c.incident.type]}</span>
+        {c.incident.emergencyCalled && <span className="block"><Hurt /></span>}
         <span className="flex items-center gap-2 text-[13px] text-ink-2">
           {c.incident.canContinue && CAN_CONTINUE_LABEL[c.incident.canContinue]}
           {c.photos.length > 0 && <span>{c.photos.length === 1 ? '1 photo' : `${c.photos.length} photos`}</span>}

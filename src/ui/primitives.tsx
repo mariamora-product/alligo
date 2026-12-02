@@ -5,7 +5,7 @@ import {
 } from 'react';
 import type { CaseStatus } from '../domain/types';
 import { STATUS_COPY, STATUS_MEANING } from '../domain/labels';
-import { IconAlertCircle, IconChevronDown, IconClock, IconInfo, IconMessageAlert, IconShield, IconTimer, IconTruck, IconX, IconAlert, IconDone } from './icons';
+import { IconAlertCircle, IconChevronDown, IconClock, IconInfo, IconAmbulance, IconMessageAlert, IconShield, IconTimer, IconTruck, IconX, IconAlert, IconDone } from './icons';
 
 // ── Buttons ────────────────────────────────────────────────────────────────
 // Coral is reserved for the one primary action on a screen; text on coral is
@@ -421,13 +421,14 @@ export function VisuallyHidden({ children }: { children: ReactNode }) {
   return <span className="sr-only">{children}</span>;
 }
 
-export type AttentionKind = 'urgent' | 'overdue' | 'late' | 'soon' | 'policy';
+export type AttentionKind = 'hurt' | 'urgent' | 'overdue' | 'late' | 'soon' | 'policy';
 /**
  * Two levels, told apart by colour only; both are an icon and words, never a filled tag (tags are for statuses):
  * - Critical (a person on the road is affected now: an urgent notice, a late tow): red.
  * - Warning (our own deadlines and checks: overdue, no arrival time, expired policy): amber.
  */
 const ATTENTION: Record<AttentionKind, { Icon: (p: { size?: number; className?: string }) => ReactNode; tone: string }> = {
+  hurt: { Icon: IconAmbulance, tone: 'text-[var(--color-attn-critical)]' },
   urgent: { Icon: IconMessageAlert, tone: 'text-[var(--color-attn-critical)]' },
   late: { Icon: IconTruck, tone: 'text-[var(--color-attn-critical)]' },
   overdue: { Icon: IconClock, tone: 'text-[var(--color-attn-warning)]' },

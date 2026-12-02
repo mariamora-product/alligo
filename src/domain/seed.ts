@@ -96,7 +96,7 @@ const SPECS: SeedSpec[] = [
   {
     minutesAgo: 63, ...p('Nuria Campos', '6678 KWS', 'Kia', 'Ceed', 'White', 2022),
     location: { address: 'Paseo de la Castellana 95, Madrid', reference: 'Bus lane', source: 'geolocation', coords: { lat: 40.4485, lng: -3.6918 } },
-    incident: { type: 'accidente', canContinue: 'no', description: 'Side collision while merging. The other driver has the claim form.', occupants: 2 },
+    incident: { type: 'accidente', canContinue: 'no', description: 'Side collision while merging. My passenger hurt his neck; the ambulance has been and gone.', occupants: 2, emergencyCalled: true },
     photos: ['lateral', 'frontal'],
     steps: [
       [{ type: 'start_review' }, 'gestor', 4],

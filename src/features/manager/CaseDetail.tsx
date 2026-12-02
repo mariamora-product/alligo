@@ -19,7 +19,7 @@ import { Link } from '../../lib/router';
 import { fmtAge, fmtDateTime, fmtTime } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { repo, useCase, useCases } from '../../state/cases';
-import { byUrgency } from '../../domain/priority';
+import { byUrgency, HURT_LABEL } from '../../domain/priority';
 import { IconCar, IconChevronLeft, IconChevronRight, IconClock, IconColumns, IconEdit, IconHeadset, IconPhone, IconPin, IconTruck } from '../../ui/icons';
 import { AttentionIndicator, Button, Counter, Dialog, LinkButton, Notice, Select, StatusTag, TextAction, TextArea, TextField, textActionCls } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
@@ -120,6 +120,7 @@ export function CaseDetail({ id, queueOpen, onToggleQueue }: { id: string; queue
             <p className="text-[14px] text-ink-2">
               {vehicleTypeLabel(c.vehicle)} · {c.vehicle.plate} · {c.incident.type && INCIDENT_LABEL[c.incident.type]} · received {fmtAge(c.submittedAt ?? c.createdAt)}
             </p>
+            {c.incident.emergencyCalled && <AttentionIndicator kind="hurt" className="text-[14px]">{HURT_LABEL}</AttentionIndicator>}
           </header>
         </div>
         <div className="flex flex-col gap-4 px-4 py-5 md:px-8">
@@ -590,6 +591,7 @@ function Details({ c }: { c: Case }) {
       <Panel title="Problem">
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
           <dt className="text-ink-2">Type</dt><dd className="font-medium">{c.incident.type && INCIDENT_LABEL[c.incident.type]}</dd>
+          {c.incident.emergencyCalled && <><dt className="text-ink-2">Injuries</dt><dd><AttentionIndicator kind="hurt">She called 112 before asking for help: someone hurt or in danger</AttentionIndicator></dd></>}
           <dt className="text-ink-2">Needs</dt><dd className="font-medium">{c.incident.canContinue && CAN_CONTINUE_LABEL[c.incident.canContinue]}</dd>
           <dt className="text-ink-2">People</dt><dd className="font-medium">{occupantsLabel(c)}</dd>
           <dt className="text-ink-2">Description</dt><dd>{c.incident.description}</dd>

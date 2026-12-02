@@ -241,6 +241,32 @@ describe('most urgent first', () => {
     expect(sorted.map((c) => c.status)).toEqual(['en_route', 'submitted', 'submitted', 'needs_information', 'completed']);
     expect(sorted[1]).toBe(oldNew);
   });
+
+  it('ranks by gravity first: someone hurt, then accidents, children or motorbikes, then the rest; red alerts before overdue', async () => {
+    const { byUrgency, gravity } = await import('./priority');
+    const at = (m: number) => new Date(T0.getTime() + m * 60_000);
+    const sent = (m: number, patch: Partial<Case['incident']> = {}, vehicle?: Partial<Case['vehicle']>) => {
+      const c = draft();
+      const d = { ...c, incident: { ...c.incident, children: 0, ...patch }, vehicle: { ...c.vehicle, type: 'car' as const, ...vehicle } };
+      const r = applyAction(d, { type: 'submit' }, 'conductor', at(m));
+      if (!r.ok) throw new Error(r.error);
+      return r.value;
+    };
+    const breakdownOld = sent(-60, { type: 'averia' });                      // very overdue
+    const accident = sent(0, { type: 'accidente' });
+    const motorbike = sent(1, { type: 'averia' }, { type: 'motorbike' });
+    const hurt = sent(10, { type: 'accidente', emergencyCalled: true });     // newest, still first
+    expect([gravity(hurt), gravity(accident), gravity(motorbike), gravity(breakdownOld)]).toEqual([0, 1, 1, 2]);
+    const now = at(15).getTime();
+    const sorted = [breakdownOld, motorbike, accident, hurt].sort((a, b) => byUrgency(a, b, now));
+    expect(sorted).toEqual([hurt, accident, motorbike, breakdownOld]);
+
+    // Same gravity: a late tow (red) goes before a step overdue for longer (ochre).
+    const overdue = sent(-120, { type: 'averia' });
+    const lateTow = { ...sent(-30, { type: 'averia' }), status: 'en_route' as const,
+      assignment: { providerId: 'PR-1', providerName: 'North Madrid Towing', assignedAt: at(-25).toISOString(), eta: at(-5).toISOString() } } as Case;
+    expect([overdue, lateTow].sort((a, b) => byUrgency(a, b, now))[0]).toBe(lateTow);
+  });
 });
 
 describe('manager corrections', () => {

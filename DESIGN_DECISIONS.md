@@ -470,6 +470,24 @@ sentence: first unread urgent notices (the driver changed something with the tow
 depends on us by the deadline of its next step (overdue at the top), then what is waiting on the driver, and
 closed cases last. "Oldest first" and "Newest first" remain available in the Filter panel's "Order" section and the "Age" column header.
 
+### 15e. Gravity first, then who is affected now, then how late we are
+**Context.** "Most urgent first" ordered by the deadline of each case's next step. A late tow (a person waiting
+on the road, in red) could sit under a form overdue for longer (ochre), and nothing put an accident with injuries
+above a flat tyre. Arrows on the column headers were considered and rejected: only three columns have a useful
+order, and the order also drives the queue pane, phone cards and J/K, which have no headers (16c).
+**Decision.** One order, explainable in a sentence:
+1. **Gravity:** someone hurt or in danger (she tapped "Yes · Call 112" before asking for help), then an accident,
+   children in the car or a motorbike (a rider on the hard shoulder), then everything else (`gravity` in
+   `src/domain/priority.ts`).
+2. **Within the same gravity, whoever is affected right now:** an unread urgent notice or a late tow (the red alerts).
+3. **Then how late we are:** the deadline of the next step, then cases waiting on the driver. Closed cases last.
+- **The 112 tap is recorded.** The app stays on the safety screen after the call; the second option then reads
+  "I've called 112 · Ask for help with the car" ("We'll tell the agent you called 112") and the case carries
+  `emergencyCalled`. The console shows "Hurt or in danger · 112 called" in red under the problem (inbox and case),
+  always, not as an alert: it is a fact about the case, not something to fix.
+- No new visual marker: with the red cases on top, the order says it.
+**Assumption.** The gravity ladder is a proposal to agree with the insurer, like the SLA targets (12b).
+
 ### 15d. Who did what, at a glance
 Each timeline entry starts with a small avatar using the same icons as the start screen (car for the driver,
 headset for the agent, clock for the system) and the name or role ("María · Driver", "Agent"), so the two sides
@@ -836,7 +854,7 @@ without photos" and the failures (send, photo, no signal, expired policy). The c
 machine as the app.
 
 ### 22. Tests that check behaviour
-- **Vitest (44):** valid and invalid transitions, role, single assignment, clarification, photos and status,
+- **Vitest (55):** valid and invalid transitions, role, single assignment, clarification, photos and status,
   seed data, idempotency, races between requests, notices, corrections, rating, cancellation (including on the
   driver's behalf and reopening) and late tows; the message thread, attention, the taxi's position, arrival and a photo sent by mistake.
 - **Playwright (24):** the full acceptance journey with two synced tabs (including a double click on assign),
