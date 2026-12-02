@@ -95,14 +95,14 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
           {(statuses.size > 0 || attn.size > 0 || sort !== 'urgent') && (
             <ul aria-label="Applied filters" className="mt-2 flex flex-wrap items-center gap-1.5">
               {statuses.size > 0 && (
-                <Chip text={sectionSummary('Status', 'All statuses', ALL_STATUSES.filter((st) => statuses.has(st)).map((st) => STATUS_COPY[st].manager), ALL_STATUSES.length)}
+                <Chip {...sectionSummary({ group: 'Status', many: 'statuses', all: 'All statuses' }, ALL_STATUSES.filter((st) => statuses.has(st)).map((st) => STATUS_COPY[st].manager), ALL_STATUSES.length)}
                   onEdit={() => setFilterOpen(true)} onRemove={() => setStatuses(new Set())} />
               )}
               {attn.size > 0 && (
-                <Chip text={sectionSummary('Attention', 'Any alert', ATTENTION.filter((k) => attn.has(k.value)).map((k) => k.label), ATTENTION.length)}
+                <Chip {...sectionSummary({ group: 'Attention', many: 'alerts', all: 'Any alert' }, ATTENTION.filter((k) => attn.has(k.value)).map((k) => k.label), ATTENTION.length)}
                   onEdit={() => setFilterOpen(true)} onRemove={() => setAttn(new Set())} />
               )}
-              {sort !== 'urgent' && <Chip text={SORTS.find((o) => o.value === sort)!.label} onEdit={() => setFilterOpen(true)} onRemove={() => setSort('urgent')} />}
+              {sort !== 'urgent' && <Chip text={SORTS.find((o) => o.value === sort)!.label} name={`Order: ${SORTS.find((o) => o.value === sort)!.label}`} onEdit={() => setFilterOpen(true)} onRemove={() => setSort('urgent')} />}
               <li>
                 <button type="button" onClick={reset}
                   className="min-h-7 rounded-[4px] px-1.5 text-[13px] font-medium text-ink-2 underline-offset-2 hover:bg-hover hover:text-ink">Clear filters</button>
@@ -173,21 +173,23 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
 
 /**
  * One chip per section, not per option, so even with everything ticked there are at most three (Status, Attention,
- * Order) and they fit on one line in the queue pane: one or two options are named («Status: Assigned, Completed»),
- * three or more are counted («Status: 5»), all of them read «All statuses». The text opens Filter to adjust; the ×
- * clears that section. Outlined, not filled: the only filled tags are status lozenges (16c).
+ * Order) and they fit on one line in the queue pane. No «Status:» on the chip: the text says it on its own. One
+ * option is named («Assigned», «Tow running late»), two or more are counted («3 statuses», «2 alerts»), all of
+ * them read «All statuses» / «Any alert». Screen readers still hear the section («Status: Assigned»). The text opens
+ * Filter to adjust; the × clears that section. Outlined, not filled: the only filled tags are status lozenges (16c).
  */
-function sectionSummary(group: string, all: string, labels: string[], total: number) {
-  if (labels.length === total) return all;
-  return `${group}: ${labels.length <= 2 ? labels.join(', ') : labels.length}`;
+function sectionSummary(s: { group: string; many: string; all: string }, labels: string[], total: number) {
+  if (labels.length === total) return { text: s.all, name: s.all };
+  if (labels.length === 1) return { text: labels[0], name: `${s.group}: ${labels[0]}` };
+  return { text: `${labels.length} ${s.many}`, name: `${labels.length} ${s.many}` };
 }
 
-function Chip({ text, onEdit, onRemove }: { text: string; onEdit: () => void; onRemove: () => void }) {
+function Chip({ text, name, onEdit, onRemove }: { text: string; name: string; onEdit: () => void; onRemove: () => void }) {
   return (
     <li className="inline-flex min-h-7 max-w-full items-center rounded-[4px] border border-[#8590a2] bg-surface text-[13px] font-medium text-ink">
-      <button type="button" onClick={onEdit} aria-label={`${text}. Change in Filter`}
+      <button type="button" onClick={onEdit} aria-label={`${name}. Change in Filter`}
         className="min-h-7 truncate rounded-l-[3px] pl-2 pr-1 text-left hover:bg-hover active:bg-pressed">{text}</button>
-      <button type="button" aria-label={`Remove filter ${text}`} onClick={onRemove}
+      <button type="button" aria-label={`Remove filter ${name}`} onClick={onRemove}
         className="grid size-7 shrink-0 place-items-center rounded-r-[3px] text-ink-2 hover:bg-hover active:bg-pressed hover:text-ink">
         <IconX size={12} />
       </button>

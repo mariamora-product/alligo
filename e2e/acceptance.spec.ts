@@ -514,13 +514,13 @@ test('search beyond key and plate, applied filters as chips, the filter in the a
   const applied = page.getByRole('list', { name: 'Applied filters' });
   await expect(applied.getByRole('listitem')).toHaveCount(2); // All statuses + Clear filters
   await expect(applied).toContainText('All statuses');
-  // Three or more are counted; the chip's text opens Filter, its × clears the section.
+  // Two or more are counted; the chip's text opens Filter, its × clears the section.
   await page.getByRole('button', { name: 'All statuses. Change in Filter' }).click();
   const statusGroup = page.getByRole('group', { name: 'Status' });
   for (const s of ['Received', 'In review', 'Awaiting reply', 'Assigned', 'On the way']) await statusGroup.getByRole('checkbox', { name: new RegExp(s) }).uncheck();
   await page.keyboard.press('Escape');
-  await expect(applied).toContainText('Status: 3');
-  await page.getByRole('button', { name: 'Remove filter Status: 3' }).click();
+  await expect(applied).toContainText('3 statuses');
+  await page.getByRole('button', { name: 'Remove filter 3 statuses' }).click();
   await expect(applied).toHaveCount(0);
 
   // Nothing ticked shows no chips; one ticked status is named on its chip. Counts follow the search.
