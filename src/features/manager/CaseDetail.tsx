@@ -591,7 +591,6 @@ function Details({ c }: { c: Case }) {
       <Panel title="Problem">
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
           <dt className="text-ink-2">Type</dt><dd className="font-medium">{c.incident.type && INCIDENT_LABEL[c.incident.type]}</dd>
-          {c.incident.emergencyCalled && <><dt className="text-ink-2">Injuries</dt><dd><AttentionIndicator kind="hurt">She called 112 before asking for help: someone hurt or in danger</AttentionIndicator></dd></>}
           <dt className="text-ink-2">Needs</dt><dd className="font-medium">{c.incident.canContinue && CAN_CONTINUE_LABEL[c.incident.canContinue]}</dd>
           <dt className="text-ink-2">People</dt><dd className="font-medium">{occupantsLabel(c)}</dd>
           <dt className="text-ink-2">Description</dt><dd>{c.incident.description}</dd>

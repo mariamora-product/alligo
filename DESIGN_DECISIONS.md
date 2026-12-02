@@ -483,8 +483,9 @@ order, and the order also drives the queue pane, phone cards and J/K, which have
 3. **Then how late we are:** the deadline of the next step, then cases waiting on the driver. Closed cases last.
 - **The 112 tap is recorded.** The app stays on the safety screen after the call; the second option then reads
   "I've called 112 · Ask for help with the car" ("We'll tell the agent you called 112") and the case carries
-  `emergencyCalled`. The console shows "Hurt or in danger · 112 called" in red under the problem (inbox and case),
-  always, not as an alert: it is a fact about the case, not something to fix.
+  `emergencyCalled`. In the console it is an **alert**, "Hurt or in danger · 112 called", the first in the
+  Attention column (and in Filter's Attention section), for as long as the case is open. It first went under the
+  problem and was moved: each column says one kind of thing, and alerts only live in Attention.
 - No new visual marker: with the red cases on top, the order says it.
 **Assumption.** The gravity ladder is a proposal to agree with the insurer, like the SLA targets (12b).
 
@@ -577,10 +578,11 @@ eye, and the alerts in the same column didn't match each other (red filled, ambe
 icon and words without a fill: red when a person on the road is affected now, amber for our own deadlines and
 checks. The filled lozenge is for the status only. On a phone card a late tow reads "Tow late".
 
-**One alert per row.** A row in the inbox (card on a phone, Attention column, queue pane) shows only its most
-important alert: an urgent notice, then a late tow, an overdue step, an expired policy, a missing arrival time
-(`topAlert` in `src/domain/queues.ts`). The case shows all of them. Two tags side by side read as noise and push
-the status lozenge around.
+**Every alert, one per line, in Attention.** A row used to show only its most important alert (`topAlert`) and
+the case the rest. Now the Attention column (and the phone card, on its own line under the key) lists every alert
+the case has, most important first (`alertsOf` in `src/domain/queues.ts`): hurt or in danger, an urgent notice, a
+late tow, an overdue step, an expired policy, no arrival time. If there are two, there are two. Alerts never go
+in another column: Problem says the problem, People the people, Status the status.
 
 ### 16d. Board and Map: built, then taken out
 Both were tried as Jira-style views of the same list and removed after review.

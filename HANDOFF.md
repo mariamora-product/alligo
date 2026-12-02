@@ -55,7 +55,7 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
 
 ### Consola
 - **Un único Filter, sin colas** (§16c, §16h). Por defecto no hay nada marcado, lo que equivale a todos los casos abiertos. La búsqueda es amplia: nombre, teléfono, dirección, grúa, póliza… Los filtros aplicados se ven como chips con contorno. Los contadores son facetados. El filtro se guarda en la URL.
-- **Orden «Most urgent first» por gravedad** (§15e): primero heridos o peligro (pulsó 112 antes de pedir ayuda), luego accidente, niños o moto, luego el resto; dentro, primero lo rojo (afectado ahora) y luego el retraso. Una sola alerta por fila (`topAlert`). Nada de flechas en las cabeceras: el orden también lo usan el panel, el móvil y J/K.
+- **Orden «Most urgent first» por gravedad** (§15e): primero heridos o peligro (pulsó 112 antes de pedir ayuda), luego accidente, niños o moto, luego el resto; dentro, primero lo rojo (afectado ahora) y luego el retraso. Todas las alertas del caso van en la columna Attention, una por línea (`alertsOf`); si hay dos, son dos. Nada de flechas en las cabeceras: el orden también lo usan el panel, el móvil y J/K.
 - **La clave del caso es la primera columna**, la fila entera abre el caso y no hay botón por fila, como en Jira. J/K pasan al caso siguiente o al anterior.
 - **Tooltips en los estados** de la tabla, con una línea que explica cada uno.
 - **«Next step» va antes que la información**, con un único botón principal por tarjeta.
@@ -147,6 +147,7 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
   - tintes celestes;
   - iconos incoherentes;
   - redundancias, es decir, la misma información en dos sitios.
+- **Cada columna dice una sola cosa.** Nunca metas una alerta o un estado en otra columna (Problem, People…): las alertas van en Attention, el estado en Status.
 - **No traduzcas la interfaz al español** y no cambies el ocre.
 - **Cuando María pregunte «¿tú qué piensas?», da una recomendación clara con su motivo** y, si es visual, una captura con dos o tres opciones. Después aplica lo que elija. Anota cada decisión en `DESIGN_DECISIONS.md`, con el porqué y lo que se probó antes, porque va al case study.
 
@@ -158,3 +159,4 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
 - §17i: dice que en hover todas las acciones de texto se subrayan. «Cancel the service» es `ghost-danger`, con relleno y sin subrayado.
 - §17j: describe el botón «Open» de cada fila. Ya no hay botones en las filas.
 - §22: menciona «Filter and its Needs attention shortcut». Ese atajo ya no existe.
+- §17h: habla de una sola alerta por fila. Ahora salen todas, una por línea.
