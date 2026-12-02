@@ -57,7 +57,8 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
 - **Un único Filter, sin colas** (§16c, §16h). Por defecto no hay nada marcado, lo que equivale a todos los casos abiertos. La búsqueda es amplia: nombre, teléfono, dirección, grúa, póliza… Los filtros aplicados se ven como chips con contorno. Los contadores son facetados. El filtro se guarda en la URL.
 - **Orden «Most urgent first» por gravedad** (§15e): primero heridos o peligro (pulsó 112 antes de pedir ayuda), luego accidente, niños o moto, luego el resto; dentro, primero lo rojo (afectado ahora) y luego el retraso. Todas las alertas del caso van en la columna Attention, una por línea (`alertsOf`); si hay dos, son dos. Nada de flechas en las cabeceras: el orden también lo usan el panel, el móvil y J/K.
 - **La clave del caso es la primera columna**, la fila entera abre el caso y no hay botón por fila, como en Jira. J/K pasan al caso siguiente o al anterior.
-- **Tooltips en los estados** de la tabla, con una línea que explica cada uno.
+- **Tooltips en los estados** de la tabla, con una línea que explica cada uno (también con teclado).
+- **Vocabulario de la consola** (§16i): «Cases», nunca «Requests»; «provider» es la empresa y «tow» lo que va; nunca «help». El paso vencido lleva nombre: «Set-off 43 min overdue».
 - **«Next step» va antes que la información**, con un único botón principal por tarjeta.
 
 ### Descartado (no lo propongas otra vez sin un motivo nuevo)

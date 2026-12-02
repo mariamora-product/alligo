@@ -572,7 +572,7 @@ reviewed" = Received, "Waiting on the driver" = Awaiting reply, "Needs attention
 - What was repeated went: the Age header doesn't sort (the order is in Filter), there is one "Clear filters", and
   the count line doesn't repeat a queue's name.
 
-**Only statuses are tags.** A critical alert (a late tow, an urgent notice) was briefly a filled red pill, first in
+**Only statuses are tags.** (Filter says "Tow late", as the row does.) A critical alert (a late tow, an urgent notice) was briefly a filled red pill, first in
 sentence case and then with the status lozenge's anatomy. Either way the row had two filled tags fighting for the
 eye, and the alerts in the same column didn't match each other (red filled, amber plain). Now every alert is an
 icon and words without a fill: red when a person on the road is affected now, amber for our own deadlines and
@@ -676,6 +676,24 @@ sending a link lost everything; and next to an open case the search and Filter s
   current filter put back, so going to a case never loses it (`src/features/manager/filterStore.ts`).
 - **Queue pane next to a case:** search and Filter on one row, the chips and the count under them, all sticky at
   the top while the queue scrolls; the Filter panel opens leftwards so it stays inside the pane.
+
+### 16i. Console audit, 2 December: one vocabulary, nothing said twice
+An audit of the console (doc "allígo · Auditoría del back office") found the same thing called three names and
+several things said twice. Fixed:
+- **Words.** "Cases" everywhere in the console (the page, breadcrumb, back link); "request" stays for the driver's
+  side. "Provider" is the company, "tow" what goes: "Mark the tow as on its way", "Tow on its way" in the timeline,
+  "Assign a provider". Never "help" for the service.
+- **The overdue step is named**, with the same words in the inbox and the case: "Review 9 min overdue",
+  "Assignment 3 min overdue", "Set-off 43 min overdue" (`STEP_NAME` in `src/domain/sla.ts`).
+- **The provider list says what each sends for this case** ("North Madrid Towing · Flatbed tow truck · about
+  25 min"), and the crew fits the need: no mobile repair van for a car that needs towing, a flatbed for a
+  motorbike or a van (`crewFor`).
+- **Said once:** "Ask … a question" only in Messages; the next case only at the top; no photo counts in Problem; no
+  "With the driver" in Attention (Status says it); the red Messages counter only counts the driver's unread
+  messages, never the agent's own question; "No photos." on a closed case.
+- **Rail:** "Phone" for everyone, with "Relay line" under the masked numbers.
+- **Phones:** the driver's name and phone sit under the case title (the rail falls to the end of the page there).
+- **Keyboard:** status tooltips also show on focus.
 
 ## Identity and accessibility
 
