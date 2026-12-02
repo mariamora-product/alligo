@@ -115,8 +115,9 @@ export function CancelCase({ c, asButton, className }: { c: Case; asButton?: boo
   return (
     <>
       {/* Destructive: red text so it never reads as just another option. */}
-      {/* Red words that look like a quiet button: a soft red fill on hover, never an underline. */}
-      <Button variant="ghost-danger" className={clsx('-ml-4', asButton ? className : 'self-start')}
+      {/* Red words that look like a quiet button: a soft red fill on hover, never an underline. Its padding is
+          cancelled by an equal negative margin, so the words line up with the content at rest and on hover. */}
+      <Button variant="ghost-danger" className={clsx('-ml-3 px-3!', asButton ? className : 'self-start')}
         onClick={() => { setOpen(true); setCode(undefined); setOther(''); setError(undefined); }}>Cancel the service</Button>
       <Dialog open={open} onClose={() => setOpen(false)} title={`Are you sure you want to cancel the service for ${c.id}?`}
         footer={<>
