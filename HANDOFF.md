@@ -54,7 +54,7 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
 - **Sin «Undo»** en las acciones del agente (§12y).
 
 ### Consola
-- **Tres desplegables, sin colas** (§16c, §16h). Status, Attention y orden, uno junto a otro. Cada botón dice lo elegido («Status: Assigned»), así que no hay chips debajo. Por defecto no hay nada marcado, lo que equivale a todos los casos abiertos. La búsqueda es amplia: nombre, teléfono, dirección, grúa, póliza… Los contadores son facetados. El filtro se guarda en la URL.
+- **Tres desplegables, sin colas** (§16c, §16h). Status, Attention y orden, uno junto a otro. Cada botón dice lo elegido («Status: Assigned»), así que no hay chips debajo. En móvil sigue un único «Filter» con hoja inferior y chips. Por defecto no hay nada marcado, lo que equivale a todos los casos abiertos. La búsqueda es amplia: nombre, teléfono, dirección, grúa, póliza… Los contadores son facetados. El filtro se guarda en la URL.
 - **Orden «Most urgent first» por gravedad** (§15e): primero heridos o peligro (pulsó 112 antes de pedir ayuda), luego accidente, niños o moto, luego el resto; dentro, primero lo rojo (afectado ahora) y luego el retraso. Todas las alertas del caso van en la columna Attention, una por línea (`alertsOf`); si hay dos, son dos. Nada de flechas en las cabeceras: el orden también lo usan el panel, el móvil y J/K.
 - **La clave del caso es la primera columna**, la fila entera abre el caso y no hay botón por fila, como en Jira. J/K pasan al caso siguiente o al anterior.
 - **Tooltips en los estados** de la tabla, con una línea que explica cada uno (también con teclado).

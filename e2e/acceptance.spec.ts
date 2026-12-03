@@ -562,3 +562,19 @@ test('one message thread: the agent asks from the rail and the question lands in
   await expect(messages.getByText('Is the smoke still coming out?')).toBeVisible();
   await expect(messages.getByText('Waiting for Jorge’s answer')).toBeVisible();
 });
+
+test('phones keep one Filter with chips; larger screens get the three dropdowns', async ({ page }) => {
+  await fresh(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/index.html#/console');
+  await signIn(page);
+  await expect(page.getByRole('button', { name: 'Status', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Filter', exact: true }).click();
+  await page.getByRole('group', { name: 'Status' }).getByRole('checkbox', { name: /Assigned/ }).check();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('button', { name: 'Filter, 1 applied' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Applied filters' })).toContainText('Assigned');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.getByRole('button', { name: 'Status: Assigned' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Applied filters' })).toBeHidden();
+});

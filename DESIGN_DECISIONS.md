@@ -544,6 +544,10 @@ kind, not chat.
 > keeps the search (the search has its own ×). Choosing an order closes its list; the checkbox lists stay open to
 > tick several. Why: with one Filter the agent had to open it to see what could be narrowed and read the chips to see
 > what was; now both are on the buttons. Below, "Filter" means these dropdowns.
+>
+> **Phones keep one Filter.** Below 640 px the three would take two rows, so phones keep one "Filter" button (with
+> the number applied) that opens a bottom sheet with Status, Attention and Order, and the applied filters as
+> removable chips under it. One row, everything in thumb reach.
 
 Queues (a sidebar with "All open", "Needs attention", "Not reviewed", "Waiting on the driver", "Closed today",
 "All requests") were built, as in Jira Service Management, and taken out. In Jira and Zendesk, queues or views are
