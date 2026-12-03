@@ -548,6 +548,11 @@ kind, not chat.
 > **Phones keep one Filter.** Below 640 px the three would take two rows, so phones keep one "Filter" button (with
 > the number applied) that opens a bottom sheet with Status, Attention and Order, and the applied filters as
 > removable chips under it. One row, everything in thumb reach.
+>
+> **The rule is the width, not the device.** The queue pane next to an open case is as narrow as a phone, so it also
+> gets the one Filter and the chips (there the three dropdowns took two rows). Backed by Baymard (filters visible on
+> desktop, a drawer on mobile; always an overview of applied filters, not only a count) and by eBay's Playbook and
+> ServiceTitan's Anvil, whose filter bars collapse into an "All filters" sheet as the container narrows.
 
 Queues (a sidebar with "All open", "Needs attention", "Not reviewed", "Waiting on the driver", "Closed today",
 "All requests") were built, as in Jira Service Management, and taken out. In Jira and Zendesk, queues or views are

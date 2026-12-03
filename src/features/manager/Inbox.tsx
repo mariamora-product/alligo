@@ -19,8 +19,8 @@ import { AttentionIndicator, Button, StatusBadge, EmptyState } from '../../ui/pr
 
 /**
  * The inbox: a search box (key, plate, name, phone, address, tow, policy) and, on larger screens, one dropdown per
- * thing to choose (Status, Attention, order), each saying what is chosen in it. Phones keep one «Filter» with the
- * three in a bottom sheet and the applied filters as chips: one row instead of two, in thumb reach. No «Needs attention» group:
+ * thing to choose (Status, Attention, order), each saying what is chosen in it. Phones and the queue pane next to a
+ * case (narrow either way) keep one «Filter» with the three inside and the applied filters as chips: one row, not two. No «Needs attention» group:
  * it would lump a late tow with a form overdue by a minute. The order and the Attention column say which comes first.
  */
 
@@ -88,8 +88,8 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
                 </button>
               )}
             </div>
-            {/* Phones: one «Filter» that opens a sheet with the three; the chips under it say what is applied. */}
-            <div className="sm:hidden">
+            {/* Phones and the queue pane (narrow either way): one «Filter» with the three inside; chips say what is applied. */}
+            <div className={clsx(!compact && 'sm:hidden')}>
               <Dropdown title="Filter" open={sheetOpen} setOpen={setSheetOpen} active={applied > 0} badge={applied}
                 label={{ text: 'Filter', name: applied ? `Filter, ${applied} applied` : 'Filter' }}>
                 <SheetSection first title="Status">{statusList}</SheetSection>
@@ -98,8 +98,8 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
               </Dropdown>
             </div>
 
-            {/* Larger screens: one dropdown per category (Jira-style); what is chosen is written on the button itself. */}
-            <div className="contents max-sm:hidden">
+            {/* Wide lists: one dropdown per category (Jira-style); what is chosen is written on the button itself. */}
+            {!compact && <div className="contents max-sm:hidden">
               <Dropdown title="Status" active={statuses.size > 0} align="left"
                 label={buttonLabel('Status', ALL_STATUSES.filter((st) => statuses.has(st)).map((st) => STATUS_COPY[st].manager), ALL_STATUSES.length)}>
                 {statusList}
@@ -117,12 +117,12 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
                 <button type="button" onClick={clear}
                   className="min-h-9 rounded-[4px] px-2 text-[13px] font-medium text-ink-2 hover:bg-hover hover:text-ink">Clear filters</button>
               )}
-            </div>
+            </div>}
           </div>
 
-          {/* Phones only: what is applied, each removable on its own. Nothing ticked (every open case) shows nothing. */}
+          {/* With the one Filter: what is applied, each removable on its own (Baymard: not just a count). Nothing ticked shows nothing. */}
           {applied > 0 && (
-            <ul aria-label="Applied filters" className="mt-2 flex flex-wrap items-center gap-1.5 sm:hidden">
+            <ul aria-label="Applied filters" className={clsx('mt-2 flex flex-wrap items-center gap-1.5', !compact && 'sm:hidden')}>
               {statuses.size > 0 && (
                 <Chip {...sectionSummary({ group: 'Status', many: 'statuses', all: 'All statuses' }, ALL_STATUSES.filter((st) => statuses.has(st)).map((st) => STATUS_COPY[st].manager), ALL_STATUSES.length)}
                   onEdit={() => setSheetOpen(true)} onRemove={() => setStatuses(new Set())} />
@@ -342,7 +342,7 @@ function Dropdown({ title, label, active, badge = 0, align = 'left', narrow, chi
         <div className={clsx('z-40 border-line bg-surface py-2',
           'fixed inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-[12px] border-t pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(34,39,73,0.18)]',
           align === 'right' ? 'sm:right-0' : 'sm:left-0', narrow ? 'sm:w-[220px]' : 'sm:w-[280px]',
-          'sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-full sm:mt-1 sm:max-h-none sm:rounded-[4px] sm:border sm:pb-2 sm:shadow-[0_8px_16px_-4px_rgba(9,30,66,0.25),0_0_1px_rgba(9,30,66,0.31)]')}>
+          'sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-full sm:mt-1 sm:max-h-[min(720px,calc(100dvh-160px))] sm:rounded-[4px] sm:border sm:pb-2 sm:shadow-[0_8px_16px_-4px_rgba(9,30,66,0.25),0_0_1px_rgba(9,30,66,0.31)]')}>
           <div className="flex items-center justify-between px-4 pb-1 pt-1 sm:hidden">
             <p className="text-[17px] font-bold">{title}</p>
             <button type="button" onClick={close} className="min-h-11 rounded-[4px] px-3 text-[15px] font-semibold text-ink hover:bg-hover">Done</button>

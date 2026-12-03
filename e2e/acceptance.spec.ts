@@ -534,15 +534,16 @@ test('search beyond key and plate, what is chosen on the buttons, the filter in 
   await expect(page).toHaveURL(/q=north\+madrid&status=completed$/);
   await expect(page.getByRole('button', { name: 'Status: Completed' })).toBeVisible();
 
-  // The filter survives a reload and opening a case: the queue pane shows the same list and the same buttons.
+  // The filter survives a reload and opening a case: the queue pane (narrow) shows the same list, with one Filter and chips.
   await page.reload();
   await expect(search).toHaveValue('north madrid');
   await page.locator('tbody tr td:first-child a').first().click();
   const queue = page.getByRole('complementary', { name: 'Request queue' });
   await expect(queue.getByLabel(/^Search by key, plate/)).toHaveValue('north madrid');
-  await expect(queue.getByRole('button', { name: 'Status: Completed' })).toBeVisible();
+  await expect(queue.getByRole('button', { name: 'Filter, 1 applied' })).toBeVisible();
+  await expect(queue.getByRole('button', { name: 'Remove filter Status: Completed' })).toBeVisible();
   await expect(page).toHaveURL(/#\/console\/AG-\d+\?q=north\+madrid&status=completed$/);
-  await queue.getByRole('button', { name: 'Clear filters' }).click();
+  await queue.getByRole('button', { name: 'Remove filter Status: Completed' }).click();
   await expect(page).toHaveURL(/#\/console\/AG-\d+\?q=north\+madrid$/);
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(r.violations.map((v) => v.id)).toEqual([]);
@@ -563,7 +564,7 @@ test('one message thread: the agent asks from the rail and the question lands in
   await expect(messages.getByText('Waiting for Jorge’s answer')).toBeVisible();
 });
 
-test('phones keep one Filter with chips; larger screens get the three dropdowns', async ({ page }) => {
+test('phones and the queue pane keep one Filter with chips; wide lists get the three dropdowns', async ({ page }) => {
   await fresh(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/index.html#/console');
