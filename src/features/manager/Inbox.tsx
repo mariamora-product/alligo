@@ -178,8 +178,13 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
               {rows.map((c) => <CardRow key={c.id} c={c} now={now} query={query} />)}
             </ul>
             <div className="mt-2 overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface scrollbar-thin max-md:hidden">
-              <table className="w-full border-collapse text-left text-[15px]">
+              {/* Fixed columns: changing a filter or the order never moves them; long content wraps inside its cell. */}
+              <table className="w-full min-w-[1080px] table-fixed border-collapse text-left text-[15px]">
                 <caption className="sr-only">Solana Mutual cases, in the order chosen above.</caption>
+                <colgroup>
+                  <col className="w-[132px]" /><col className="w-[288px]" /><col /><col className="w-[208px]" />
+                  <col className="w-[124px]" /><col className="w-[156px]" /><col className="w-[136px]" />
+                </colgroup>
                 <thead className="border-b border-line bg-soft text-[13px] text-ink-2">
                   <tr>
                     <th scope="col" className="px-3 py-2 font-semibold">Key</th>
@@ -426,7 +431,7 @@ function Row({ c, now, selected, query }: { c: Case; now: number; selected: bool
         {isFresh && <span className="ml-2 inline-flex items-center gap-1 rounded-[4px] bg-counter px-1.5 text-[12px] font-semibold text-white">New</span>}
         <MatchLine c={c} query={query} className="mt-0.5 max-w-[220px] whitespace-normal" />
       </td>
-      <td className="whitespace-nowrap px-3 py-3 align-top"><Attention c={c} now={now} /></td>
+      <td className="px-3 py-3 align-top"><Attention c={c} now={now} /></td>
       <td className="px-3 py-3 align-top">
         <span className="block">{c.incident.type && INCIDENT_LABEL[c.incident.type]}</span>
         <span className="flex items-center gap-2 text-[13px] text-ink-2">
@@ -434,7 +439,7 @@ function Row({ c, now, selected, query }: { c: Case; now: number; selected: bool
         </span>
         <UpdateLine c={c} className="mt-1" />
       </td>
-      <td className="px-3 py-3 align-top">
+      <td className="break-words px-3 py-3 align-top">
         <span className="block font-medium tabular">{c.vehicle.plate}</span>
         <span className="block text-[13px] text-ink-2"><span className="font-medium text-ink">{vehicleTypeLabel(c.vehicle)}</span> · {c.vehicle.make} {c.vehicle.model}</span>
       </td>

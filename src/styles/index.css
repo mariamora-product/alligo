@@ -169,3 +169,27 @@ input[type='search']::-webkit-search-decoration { -webkit-appearance: none; appe
    the bottom: keep the last line of every screen clear of them, as iOS does with its bottom inset. */
 html.in-phone .action-bar { padding-bottom: 28px; }
 html.in-phone footer { padding-bottom: 32px; }
+
+/* Checkboxes, one look in both apps (instead of the browser's chunky tick): a thin square in the control edge colour;
+   checked, navy with a thin white check (Lucide «check», stroke 2.5). The switch (role=switch) is drawn separately. */
+input[type="checkbox"]:not([role="switch"]) {
+  appearance: none;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-content: center;
+  border: 1.5px solid var(--color-control);
+  border-radius: 4px;
+  background: var(--color-surface) center / 78% no-repeat;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+@media (hover: hover) {
+  html:not(.no-hover) input[type="checkbox"]:not([role="switch"]):not(:checked):hover { border-color: var(--color-control-hover); }
+}
+input[type="checkbox"]:not([role="switch"]):checked {
+  border-color: var(--color-indigo);
+  background-color: var(--color-indigo);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+input[type="checkbox"]:not([role="switch"]):focus-visible { outline: 2px solid var(--color-indigo); outline-offset: 2px; }
+input[type="checkbox"]:not([role="switch"]):disabled { opacity: .45; cursor: not-allowed; }
