@@ -924,6 +924,13 @@ running late" and "No tow available"; the driver app also gets "The driver no lo
 without photos" and the failures (send, photo, no signal, expired policy). The console never jumps to the driver app. Everything goes through the same repository and state
 machine as the app.
 
+### 21b. The driver app inside a drawn phone on wide screens
+On a laptop the driver app was a tall column on grey and read as a narrow website. Now, from 768 px wide (and 600 px
+tall), driver.html draws a phone on the brand navy, as the SRC demo does, with the real app inside at phone width (an
+iframe, so sheets, toasts and the action bar behave exactly as on a phone). Outside the phone: "Demo start" and "Agent
+console". On a phone, and inside the side-by-side view, there is no frame. The landing marks side by side as
+"Advanced": two screens at once only make sense once you know what each one is (no instructions inside it).
+
 ### 22. Tests that check behaviour
 - **Vitest (55):** valid and invalid transitions, role, single assignment, clarification, photos and status,
   seed data, idempotency, races between requests, notices, corrections, rating, cancellation (including on the

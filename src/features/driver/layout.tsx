@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { IS_EMBED, Link } from '../../lib/router';
+import { IN_PHONE, IS_EMBED, Link } from '../../lib/router';
 import { DemoControls } from '../../app/DemoControls';
 import { IconChevronLeft, IconSignalOff } from '../../ui/icons';
 import { useOnline } from '../../lib/network';
@@ -8,7 +8,7 @@ import { Logo, textActionCls } from '../../ui/primitives';
 
 /**
  * Driver surface: a single column sized for one-handed use (works from 360 px).
- * On a desktop it stays a centred phone-width column — no fake phone frame.
+ * On a wide screen the page draws a phone around it (PhoneShowcase), with the app inside at phone width.
  */
 export function DriverFrame({ children }: { children: ReactNode }) {
   // Wider than a phone, the app sits on a darker backdrop with a soft edge, so the column reads as the screen.
@@ -20,7 +20,7 @@ export function DriverFrame({ children }: { children: ReactNode }) {
           <Logo tone="white" className="w-[104px]" />
         </Link>
         <span className="ml-auto text-[14px] text-white/85">Solana Mutual</span>
-        {!IS_EMBED && <DemoControls surface="driver" tone="dark" />}
+        {(!IS_EMBED || IN_PHONE) && <DemoControls surface="driver" tone="dark" />}
         {/* Her account: details and every past request. Kept off the home, which is for asking for help. */}
         <Link to="/driver/account" aria-label="MM, your account and past requests"
           className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10">
