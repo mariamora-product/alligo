@@ -6,9 +6,8 @@ import { canEditPhotos } from '../../domain/machine';
 import type { Case } from '../../domain/types';
 import { track } from '../../lib/analytics';
 import { repo } from '../../state/cases';
-import { IconCamera, IconCheck, IconChevronLeft, IconChevronDown, IconChevronRight, IconEdit, IconImageOff, IconMessage, IconPhone, IconPin } from '../../ui/icons';
-import { PhotoThumb } from '../../ui/PhotoThumb';
-import { PHOTO_VIEW_LABEL, helpNoun } from '../../domain/labels';
+import { IconCamera, IconChevronLeft, IconChevronDown, IconChevronRight, IconEdit, IconMessage, IconPhone, IconPin } from '../../ui/icons';
+import { helpNoun } from '../../domain/labels';
 import { Button, Counter, Sheet, TextAction, TextArea } from '../../ui/primitives';
 import { toast } from '../../ui/toast';
 import { MessageThread, threadFor } from '../../ui/MessageThread';
@@ -18,14 +17,13 @@ import { MessageThread, threadFor } from '../../ui/MessageThread';
  * that reaches the manager, who decides what to change (tow, taxi, place).
  */
 
-const PHOTO_TOPIC = 'A photo was sent by mistake';
-type Topic = (typeof TOPICS)[number]['key'] | typeof PHOTO_TOPIC;
+type Topic = (typeof TOPICS)[number]['key'];
 /**
  * What can really change after sending: where the car is, and how to reach her. People and the problem were
  * answered in the form and don't change on the hard shoulder (a car that starts again is «I no longer need help»;
  * one that gets worse is 112). A mistake in them goes as «Something else».
- * She can add photos (that row opens the camera), but not delete one once sent: «A photo was sent by mistake»
- * tells the agent which, and the agent removes it. The sheet is two short steps:
+ * She can add photos (that row opens the camera). «A photo was sent by mistake» is no longer offered: rare, and
+ * «Something else» covers it. The sheet is two short steps:
  * pick what changed, then say how. The topic travels with the message, so the agent reads «Location: …».
  */
 const TOPICS = [
@@ -37,7 +35,6 @@ const PROMPT: Record<Topic, string> = {
   Location: 'Where is the car now?',
   Phone: 'Which number should we call?',
   'Something else': 'What should the agent know?',
-  'A photo was sent by mistake': 'Anything to add? (optional)',
 };
 
 export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
@@ -46,31 +43,21 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
   const [text, setText] = useState('');
   const [error, setError] = useState<string>();
   const [sending, setSending] = useState(false);
-  const [photoId, setPhotoId] = useState<string>();
   const area = useRef<HTMLTextAreaElement>(null);
   const writable = canWrite && canSendUpdate(c) && c.status !== 'needs_information';
-  useEffect(() => { if (open && topic && topic !== PHOTO_TOPIC) requestAnimationFrame(() => area.current?.focus()); }, [open, topic]);
-  // Her own photos, while they can still change: the ones she could have sent by mistake.
-  const ownPhotos = canEditPhotos(c) ? c.photos.filter((p) => p.addedBy !== 'gestor') : [];
+  useEffect(() => { if (open && topic) requestAnimationFrame(() => area.current?.focus()); }, [open, topic]);
   const thread = threadFor(c, 'driver');
   if (!writable && thread.length === 0) return null;
 
-  const close = () => { setOpen(false); setTopic(null); setText(''); setError(undefined); setPhotoId(undefined); };
+  const close = () => { setOpen(false); setTopic(null); setText(''); setError(undefined); };
 
   const send = async (e: FormEvent) => {
     e.preventDefault();
     if (sending || !topic) return;
-    let message: string;
-    if (topic === PHOTO_TOPIC) {
-      const p = ownPhotos.find((x) => x.id === photoId);
-      if (!p) return setError('Choose the photo.');
-      message = `Photo sent by mistake: ${PHOTO_VIEW_LABEL[p.view]}${text.trim() ? ` · ${text.trim()}` : ''}`;
-    } else {
-      if (text.trim().length < 3) return setError('Tell us what has changed.');
-      message = topic === 'Something else' ? text.trim() : `${topic}: ${text.trim()}`;
-    }
+    if (text.trim().length < 3) return setError('Tell us what has changed.');
+    const message = topic === 'Something else' ? text.trim() : `${topic}: ${text.trim()}`;
     setSending(true);
-    const r = await repo.addUpdate(c.id, message, topic === PHOTO_TOPIC ? photoId : undefined);
+    const r = await repo.addUpdate(c.id, message);
     setSending(false);
     if (!r.ok) return setError(r.error);
     track('driver_update_sent', { caseId: c.id });
@@ -107,21 +94,6 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
                   </button>
                 </li>
               ))}
-              {/* A photo sent by mistake: she can't delete it herself once sent (it may be part of the claim); she tells
-                  the agent which one, and the agent removes it if it isn't needed. */}
-              {ownPhotos.length > 0 && (
-                <li>
-                  <button type="button" onClick={() => { setTopic(PHOTO_TOPIC); setError(undefined); setPhotoId(ownPhotos.length === 1 ? ownPhotos[0].id : undefined); }}
-                    className="flex min-h-14 w-full items-center gap-3 rounded-[var(--radius-ui)] px-2 py-2 text-left hover:bg-hover active:bg-pressed">
-                    <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-soft text-ink"><IconImageOff size={20} /></span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[16px] font-medium">{PHOTO_TOPIC}</span>
-                      <span className="block text-[14px] text-ink-2">The agent removes it if it isn’t needed</span>
-                    </span>
-                    <IconChevronRight size={20} className="shrink-0 text-ink-2" />
-                  </button>
-                </li>
-              )}
               {/* Photos she changes herself: this goes straight to the camera instead of a message. */}
               {canEditPhotos(c) && (
                 <li>
@@ -140,23 +112,7 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
           ) : (
             <form id="upd-form" onSubmit={send} noValidate>
               <TextAction icon={<IconChevronLeft size={20} />} className="-mt-2 mb-1" onClick={() => { setTopic(null); setText(''); setError(undefined); }}>Back</TextAction>
-              {topic === PHOTO_TOPIC && (
-                <fieldset className="mb-4">
-                  <legend className="mb-2 text-[16px] font-semibold">Which photo?</legend>
-                  <div className="flex flex-wrap gap-3">
-                    {ownPhotos.map((p) => (
-                      <label key={p.id} className={clsx('relative cursor-pointer rounded-[8px] p-0.5 ring-2', photoId === p.id ? 'ring-indigo' : 'ring-transparent')}>
-                        <input type="radio" name="wrong-photo" value={p.id} checked={photoId === p.id} className="sr-only"
-                          onChange={() => { setPhotoId(p.id); setError(undefined); }} />
-                        <PhotoThumb photo={p} className="size-20 rounded-[6px]" alt="" />
-                        <span className="mt-1 block text-center text-[14px]">{PHOTO_VIEW_LABEL[p.view]}</span>
-                        {photoId === p.id && <span aria-hidden="true" className="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full bg-indigo text-white"><IconCheck size={16} /></span>}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-              )}
-              <TextArea ref={area} label={PROMPT[topic]} rows={topic === PHOTO_TOPIC ? 2 : 3} value={text} counter={MAX_MESSAGE}
+              <TextArea ref={area} label={PROMPT[topic]} rows={3} value={text} counter={MAX_MESSAGE}
                 onChange={(e) => { setText(e.target.value); if (error) setError(undefined); }} error={error} />
             </form>
           )}

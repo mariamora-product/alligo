@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useFreshIds } from './activity';
 import clsx from 'clsx';
 import { CAN_CONTINUE_LABEL, HelpNoun, INCIDENT_LABEL, STATUS_COPY, vehicleTypeLabel } from '../../domain/labels';
@@ -55,6 +55,8 @@ export function useInboxRows(f: InboxFilters) {
 export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact?: boolean; f: InboxFilters }) {
   const { rows, now, counts, elsewhere } = useInboxRows(f);
   const { query, setQuery, statuses, setStatuses, attn, setAttn, sort, setSort, isDefault, reset, widen } = f;
+  // Phones: a shorter placeholder, so it fits beside «Filter» (the label still names every field searched).
+  const narrow = useSyncExternalStore(subscribeNarrow, () => matchMedia(NARROW).matches, () => false);
   // Phones: one Filter; held here so a chip can open it.
   const [sheetOpen, setSheetOpen] = useState(false);
   const applied = statuses.size + attn.size + (sort !== 'urgent' ? 1 : 0);
@@ -71,13 +73,13 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
         <div className={clsx(compact && 'sticky top-0 z-20 -mx-4 -mt-5 border-b border-line bg-canvas px-4 pb-3 pt-5')}>
           <h1 id="inbox-h" className={clsx('font-bold', compact ? 'text-[22px] leading-8' : 'text-[28px] leading-9')}>Cases</h1>
 
-          {/* Phones and the queue pane: search on its own row, the filters under it. Wider: all on one row. */}
+          {/* One row everywhere: the search takes the room left, the filters sit beside it (one «Filter» when narrow). */}
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <div className={clsx('relative min-w-0 basis-full', !compact && 'sm:max-w-[400px] sm:flex-1 sm:basis-0')}>
+            <div className={clsx('relative min-w-0 flex-1 basis-0', !compact && 'sm:max-w-[400px]')}>
               <label htmlFor="q" className="sr-only">Search by key, plate, name, phone, address, tow or policy</label>
               <IconSearch size={16} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-2" />
               <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)}
-                placeholder={compact ? 'Key, plate, name…' : 'Key, plate, name, phone, address, tow, policy'}
+                placeholder={compact || narrow ? 'Key, plate, name…' : 'Key, plate, name, phone, address, tow, policy'}
                 spellCheck={false} autoComplete="off"
                 onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.preventDefault(); setQuery(''); } }}
                 className={clsx('block min-h-12 w-full rounded-[4px] border border-control bg-surface pl-8 text-[16px] sm:min-h-9 sm:text-[14px] text-ink placeholder:text-ink-2 focus:border-indigo focus:outline-1 focus:outline-indigo focus:outline-offset-0', query ? 'pr-9' : 'pr-2')} />
@@ -134,7 +136,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
               {sort !== 'urgent' && <Chip text={SORTS.find((o) => o.value === sort)!.label} name={`Order: ${SORTS.find((o) => o.value === sort)!.label}`} onEdit={() => setSheetOpen(true)} onRemove={() => setSort('urgent')} />}
               <li>
                 <button type="button" onClick={clear}
-                  className="min-h-11 rounded-[6px] px-3 text-[14px] font-medium text-ink-2 hover:bg-hover hover:text-ink active:bg-pressed">Clear filters</button>
+                  className="min-h-8 rounded-full px-3 text-[14px] font-medium text-ink-2 hover:bg-hover hover:text-ink active:bg-pressed">Clear filters</button>
               </li>
             </ul>
           )}
@@ -217,12 +219,14 @@ function sectionSummary(s: { group: string; many: string; all: string }, labels:
 }
 function Chip({ text, name, onEdit, onRemove }: { text: string; name: string; onEdit: () => void; onRemove: () => void }) {
   return (
-    <li className="inline-flex min-h-7 max-w-full items-center rounded-[4px] border border-control bg-surface text-[13px] font-medium text-ink">
+    // A chip is a value already applied, not a control to fill in: a filled pill in the «filtering» blue, no border,
+    // so it never reads as a field or a dropdown (those are white with an edge).
+    <li className="inline-flex min-h-8 max-w-full items-center rounded-full bg-selected text-[14px] font-medium text-accent">
       <button type="button" onClick={onEdit} aria-label={`${name}. Change in Filter`}
-        className="min-h-7 truncate rounded-l-[3px] pl-2 pr-1 text-left hover:bg-hover active:bg-pressed">{text}</button>
+        className="min-h-8 truncate rounded-l-full pl-3 pr-1 text-left hover:bg-selected-hover active:bg-selected-hover">{text}</button>
       <button type="button" aria-label={`Remove filter ${name}`} onClick={onRemove}
-        className="grid size-7 shrink-0 place-items-center rounded-r-[3px] text-ink-2 hover:bg-hover active:bg-pressed hover:text-ink">
-        <IconX size={12} />
+        className="grid size-8 shrink-0 place-items-center rounded-r-full text-accent hover:bg-selected-hover active:bg-selected-hover">
+        <IconX size={14} />
       </button>
     </li>
   );
@@ -526,4 +530,11 @@ function PeopleCell({ c }: { c: Case }) {
       {taxi && <span className="block text-[13px] text-ink-2">Needs a taxi</span>}
     </td>
   );
+}
+
+const NARROW = '(max-width: 639px)';
+function subscribeNarrow(cb: () => void) {
+  const m = matchMedia(NARROW);
+  m.addEventListener('change', cb);
+  return () => m.removeEventListener('change', cb);
 }

@@ -357,7 +357,7 @@ test('when things go wrong: late tow, no tow available and cancellation', async 
   await expect(driver.getByRole('heading', { name: 'Still looking for a tow' })).toBeVisible();
 });
 
-test('a failed photo upload doesn’t change the status; a photo sent by mistake goes through the agent', async ({ context, page }) => {
+test('a failed photo upload doesn’t change the status; a sent photo can’t be deleted from the driver app', async ({ page }) => {
   await fresh(page);
   await page.setViewportSize(MOBILE);
   await page.goto('/driver.html#/driver');
@@ -372,21 +372,12 @@ test('a failed photo upload doesn’t change the status; a photo sent by mistake
   await expect(page.getByRole('heading', { name: /^Received/ })).toBeVisible();
   await page.locator('input[type=file]').first().setInputFiles(PHOTO);
   await expect(page.getByRole('img', { name: 'Photo: Other photo' })).toBeVisible();
-  // Once sent she can't delete it herself: she tells the agent, who decides.
+  // Once sent she can't delete it herself, and the sheet no longer offers «A photo was sent by mistake».
   await expect(page.getByRole('button', { name: /^Remove photo/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Add or correct something' }).click();
-  await page.getByRole('button', { name: /^A photo was sent by mistake/ }).click();
-  await page.getByRole('button', { name: 'Send to the agent' }).click(); // her only photo is already chosen
-  await expect(page.getByText('Photo sent by mistake: Other photo', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^A photo was sent by mistake/ })).toHaveCount(0);
+  await page.keyboard.press('Escape');
 
-  const manager = await context.newPage();
-  await manager.setViewportSize({ width: 1440, height: 900 });
-  await manager.goto('/index.html#/console/AG-0141');
-  await signIn(manager);
-  await manager.getByRole('button', { name: 'Remove the photo' }).click();
-  await expect(manager.getByRole('button', { name: 'Remove the photo' })).toHaveCount(0);
-  await expect(page.getByRole('img', { name: 'Photo: Other photo' })).toHaveCount(0);
-  await expect(page.getByText('Photo removed', { exact: true })).toBeVisible();
 });
 
 test('start screen: each option opens its product; the console opens signed in', async ({ page }) => {
