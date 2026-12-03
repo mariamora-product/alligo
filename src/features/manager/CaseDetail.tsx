@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { availableActions, FINAL_STATUSES, MAX_MESSAGE, openClarification } from '../../domain/machine';
 import { CancelCase, NoProvider, ReopenCase, ReviseEta } from './CaseOps';
-import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, PHOTO_VIEW_LABEL, ROLE_LABEL, vehicleTypeLabel } from '../../domain/labels';
+import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, PHOTO_VIEW_LABEL, ROLE_LABEL, helpNoun, vehicleTypeLabel } from '../../domain/labels';
 import { PROVIDERS } from '../../domain/seed';
 import { CREW_RELAY_PHONE, crewFor, PROVIDERS as PROVIDER_LIST, TAXI_COMPANIES, TAXI_RELAY_PHONE, providerEstimate, taxiCompany, taxiPhone, telHref } from '../../domain/providers';
 import { RATING_LABEL } from '../../domain/rating';
@@ -306,11 +306,11 @@ function NextStep({ c }: { c: Case }) {
 
       {c.status === 'assigned' && (
         <>
-          <p className="mt-1 text-[15px]">{c.assignment?.providerName} has the job. Confirm when the tow has set off.</p>
+          <p className="mt-1 text-[15px]">{c.assignment?.providerName} has the job. Confirm when the {helpNoun(c)} has set off.</p>
           <div className={ACTION_ROW}>
             <Button variant={towLate ? "secondary" : "dark"} className={ROW_BTN} loading={act.pending === "mark_en_route"}
-              onClick={() => act.run({ type: 'mark_en_route' }, `${c.id}: tow on its way`, 'assistance_en_route')}>
-              Mark the tow as on its way
+              onClick={() => act.run({ type: 'mark_en_route' }, `${c.id}: ${helpNoun(c)} on its way`, 'assistance_en_route')}>
+              Mark the {helpNoun(c)} as on its way
             </Button>
             <CancelCase c={c} asButton />
           </div>
@@ -322,12 +322,12 @@ function NextStep({ c }: { c: Case }) {
         <>
           {/* In production the arrival is automatic (the truck enters a radius around her); here the agent marks it
               when the provider calls. Completing comes after, only once the tow is there. */}
-          <p className="mt-1 text-[15px]">When the provider tells you the tow is with {c.contact.name.split(' ')[0]}, mark it as arrived.</p>
+          <p className="mt-1 text-[15px]">When the provider tells you the {helpNoun(c)} is with {c.contact.name.split(' ')[0]}, mark it as arrived.</p>
           <ReviseEta c={c} />
           <div className={ACTION_ROW}>
             <Button variant={towLate ? 'secondary' : 'dark'} className={ROW_BTN} loading={act.pending === 'mark_on_scene'}
-              onClick={() => act.run({ type: 'mark_on_scene' }, `${c.id}: tow arrived`, 'tow_on_scene')}>
-              The tow has arrived
+              onClick={() => act.run({ type: 'mark_on_scene' }, `${c.id}: ${helpNoun(c)} arrived`, 'tow_on_scene')}>
+              The {helpNoun(c)} has arrived
             </Button>
             <CancelCase c={c} asButton />
           </div>
@@ -336,7 +336,7 @@ function NextStep({ c }: { c: Case }) {
 
       {c.status === 'on_scene' && (
         <>
-          <p className="mt-1 text-[15px]">The tow is with {c.contact.name.split(' ')[0]}. When the provider confirms the job is done, close the case.</p>
+          <p className="mt-1 text-[15px]">The {helpNoun(c)} is with {c.contact.name.split(' ')[0]}. When the provider confirms the job is done, close the case.</p>
           <div className={ACTION_ROW}>
             <Button variant="dark" className={ROW_BTN} onClick={() => setConfirmDone(true)}>Complete the service</Button>
             <CancelCase c={c} asButton />
@@ -439,7 +439,7 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
           setProvider(id);
           if (id) setErrors((x) => ({ ...x, provider: undefined }));
         }}
-        hint="Tow companies in the Solana Mutual network, with the vehicle each sends for this case.">
+        hint="Providers in the Solana Mutual network, with the vehicle each sends for this case.">
         <option value="">Choose a provider</option>
         {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name} · {crewFor(p.id, c)?.truckType ?? 'Tow'} · about {providerEstimate(p.id, c.id)} min</option>)}
       </Select>
@@ -460,7 +460,7 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
         {/* A taxi only when the tow truck's cab can't take everyone (more than 2, or children who need a seat). */}
         {taxiHint.suggested
           ? <p className="mb-2 text-[14px] font-medium">{taxiHint.reason}</p>
-          : <p className="mb-1 text-[14px] text-ink-2">{occupantsLabel(c)}: they fit in the tow truck’s cab, so no taxi is needed.</p>}
+          : <p className="mb-1 text-[14px] text-ink-2">{occupantsLabel(c)}: {helpNoun(c) === 'tow' ? 'they fit in the tow truck’s cab' : 'the car is fixed on the spot'}, so no taxi is needed.</p>}
         <label className="flex min-h-11 cursor-pointer items-center gap-3">
           <input type="checkbox" checked={taxi} onChange={(e) => setTaxi(e.target.checked)} className="size-5 accent-[var(--color-indigo)]" />
           <span className="text-[15px]">{taxiHint.suggested ? `Also send a ${taxiLabel(c).replace(/^Taxi/, 'taxi')}` : 'Send a taxi anyway'}</span>
@@ -656,16 +656,16 @@ function Rail({ c }: { c: Case }) {
       </section>
       <Messages c={c} id="msg-rail" className="hidden border-t border-line pt-5 lg:block" />
       <section aria-labelledby="assist-h" className="border-t border-line pt-5">
-        <h2 id="assist-h" className="text-[16px] font-bold">Tow</h2>
+        <h2 id="assist-h" className="text-[16px] font-bold">Assistance</h2>
         {c.assignment ? (
           <>
             <dl className={DL}>
               <dt className="text-ink-2">Company</dt><dd className="font-medium">{c.assignment.providerName}</dd>
               {providerPhone && <><dt className="text-ink-2">Dispatch</dt><dd><PhoneLink n={providerPhone} /></dd></>}
               {c.assignment.crew && <>
-                <dt className="text-ink-2">Tow driver</dt><dd>{c.assignment.crew.driverName}</dd>
+                <dt className="text-ink-2">{helpNoun(c) === 'tow' ? 'Tow driver' : 'Mechanic'}</dt><dd>{c.assignment.crew.driverName}</dd>
                 <dt className="text-ink-2">Phone</dt><dd><PhoneLink n={CREW_RELAY_PHONE} /><span className="block text-[13px] text-ink-2">Relay line</span></dd>
-                <dt className="text-ink-2">Truck</dt><dd>{c.assignment.crew.truckType} · <span className="tabular whitespace-nowrap">{c.assignment.crew.truckPlate}</span></dd>
+                <dt className="text-ink-2">Vehicle</dt><dd>{c.assignment.crew.truckType} · <span className="tabular whitespace-nowrap">{c.assignment.crew.truckPlate}</span></dd>
               </>}
               <dt className="text-ink-2">Arrival</dt><dd className="tabular">{c.assignment.eta ? `Around ${fmtTime(c.assignment.eta)}` : 'To be confirmed'}</dd>
             </dl>

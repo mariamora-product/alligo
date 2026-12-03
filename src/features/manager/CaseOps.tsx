@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import clsx from 'clsx';
 import { isTowLate } from '../../domain/sla';
+import { helpNoun } from '../../domain/labels';
 import type { Case } from '../../domain/types';
 import { track } from '../../lib/analytics';
 import { fmtTime } from '../../lib/time';
@@ -60,7 +61,7 @@ export function ReviseEta({ c, inline = false }: { c: Case; inline?: boolean }) 
   if (late) {
     return (
       <div className="mt-4 rounded-[var(--radius-ui)] bg-[var(--color-accent-bg)] p-4">
-        <p className="flex items-center gap-2 text-[15px] font-semibold"><IconTruck size={18} className="shrink-0" />The tow is running late</p>
+        <p className="flex items-center gap-2 text-[15px] font-semibold"><IconTruck size={18} className="shrink-0" />The {helpNoun(c)} is running late</p>
         <p className="mt-1 text-[15px]">It was due at {fmtTime(c.assignment!.eta!)}. {name} sees “Running late”: confirm the time with the provider, then send it below.</p>
         {form}
       </div>

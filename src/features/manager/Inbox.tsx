@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useFreshIds } from './activity';
 import clsx from 'clsx';
-import { CAN_CONTINUE_LABEL, INCIDENT_LABEL, STATUS_COPY, vehicleTypeLabel } from '../../domain/labels';
+import { CAN_CONTINUE_LABEL, HelpNoun, INCIDENT_LABEL, STATUS_COPY, vehicleTypeLabel } from '../../domain/labels';
 import type { Case, CaseStatus } from '../../domain/types';
 import { navigate, Link } from '../../lib/router';
 import { fmtAge, fmtMins } from '../../lib/time';
@@ -495,7 +495,7 @@ function DueChip({ c, now }: { c: Case; now: number }) {
   const attn = (kind: 'overdue' | 'late' | 'soon', t: string) => <AttentionIndicator kind={kind} className="text-[14px] tabular">{t}</AttentionIndicator>;
   if (c.status === 'en_route' && c.assignment?.eta) {
     const left = Date.parse(c.assignment.eta) - now;
-    return isTowLate(c, now) ? attn('late', `Tow ${mins(left)} late`) : plain(left > 0 ? `Arrives in ${mins(left)}` : 'Arriving now');
+    return isTowLate(c, now) ? attn('late', `${HelpNoun(c)} ${mins(left)} late`) : plain(left > 0 ? `Arrives in ${mins(left)}` : 'Arriving now');
   }
   // Nothing when there is no deadline: «Awaiting reply» in Status already says the driver has it.
   const d = nextStepDeadline(c);

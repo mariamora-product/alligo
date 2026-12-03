@@ -57,7 +57,7 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
   };
 
   return (
-    <div className="relative">
+    <div className="demo-tool relative">
       <button ref={trigger} aria-expanded={open} aria-controls="scenarios-panel" onClick={() => setOpen(!open)}
         aria-label={armed ? 'Scenarios (failure armed)' : 'Scenarios'}
         className={clsx(

@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
 /* Touch has no hover. Tailwind already limits hover to devices that have one; inside the phone drawn around the
-   driver app (html.no-hover) a mouse is still there, so hover is switched off too: taps give pressed feedback only. */
+   driver app (html.no-hover) a mouse is still there, so hover is switched off too: taps give pressed feedback only. Scenarios (.demo-tool) keep it: they are the
+   presenter's tool, used with a mouse, not part of the app. */
 @custom-variant hover {
   @media (hover: hover) {
-    html:not(.no-hover) &:hover {
+    :is(html:not(.no-hover), .demo-tool) &:hover {
       @slot;
     }
   }

@@ -36,7 +36,7 @@ export const STATUS_COPY: Record<CaseStatus, { driver: string; manager: string; 
   assigned: {
     driver: 'Assigned',
     manager: 'Assigned',
-    next: 'The provider will confirm when they set off. We’ll let you know here when they’re on the way.',
+    next: 'We’ll let you know here as soon as help sets off.',
     icon: 'assigned',
   },
   en_route: {
@@ -119,9 +119,9 @@ export const STATUS_MEANING: Partial<Record<CaseStatus, string>> = {
   submitted: 'New request. Nobody has looked at it yet.',
   reviewing: 'An agent is checking the cover and the details.',
   needs_information: 'We asked the driver something and are waiting for the reply.',
-  assigned: 'A tow is booked but hasn’t set off yet.',
-  en_route: 'The tow is driving to the car.',
-  on_scene: 'The tow is with the car.',
+  assigned: 'Help is booked but hasn’t set off yet.',
+  en_route: 'Help is on its way to the car.',
+  on_scene: 'Help is with the car.',
   completed: 'The service is done.',
   cancelled: 'Closed without a service.',
 };
@@ -130,6 +130,7 @@ export const STATUS_MEANING: Partial<Record<CaseStatus, string>> = {
  * What is coming for her, in her words: «tow» or «repair van» (a crew that fixes it on the spot). Before a crew is
  * known, from what she said it needs. The card's heading stays generic («Your assistance»); sentences name the thing.
  */
+export const HelpNoun = (c: Pick<Case, 'assignment' | 'incident'>) => (helpNoun(c) === 'tow' ? 'Tow' : 'Repair van');
 export function helpNoun(c: Pick<Case, 'assignment' | 'incident'>): 'tow' | 'repair van' {
   const t = c.assignment?.crew?.truckType;
   if (t) return t === 'Mobile repair van' ? 'repair van' : 'tow';
