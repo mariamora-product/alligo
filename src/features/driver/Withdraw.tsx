@@ -1,3 +1,4 @@
+import { helpNoun } from '../../domain/labels';
 import { useEffect, useRef, useState } from 'react';
 import type { Case } from '../../domain/types';
 import { track } from '../../lib/analytics';
@@ -65,8 +66,9 @@ export function Withdraw({ c }: { c: Case }) {
 function HelpIsClose({ c, etaLeft }: { c: Case; etaLeft: number | null }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, []);
-  const title = !c.assignment ? 'We’re still finding you a tow'
-    : etaLeft != null && etaLeft > 0 ? `Your tow is ${etaLeft} min away` : 'Your tow is about to arrive';
+  const noun = helpNoun(c);
+  const title = !c.assignment ? `We’re still finding you a ${noun}`
+    : etaLeft != null && etaLeft > 0 ? `Your ${noun} is ${etaLeft} min away` : `Your ${noun} is about to arrive`;
   return (
     <div ref={ref} role="status" className="flex gap-3 rounded-[var(--radius-ui)] bg-[var(--color-alert-bg)] p-4">
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-[var(--color-alert-ink)]">

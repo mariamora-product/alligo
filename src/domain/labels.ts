@@ -1,4 +1,4 @@
-import type { CanContinue, CaseStatus, IncidentType, PhotoView, Role } from './types';
+import type { Case, CanContinue, CaseStatus, IncidentType, PhotoView, Role } from './types';
 
 /**
  * All user-facing status language lives here, so both roles describe the same
@@ -125,3 +125,13 @@ export const STATUS_MEANING: Partial<Record<CaseStatus, string>> = {
   completed: 'The service is done.',
   cancelled: 'Closed without a service.',
 };
+
+/**
+ * What is coming for her, in her words: «tow» or «repair van» (a crew that fixes it on the spot). Before a crew is
+ * known, from what she said it needs. The card's heading stays generic («Your assistance»); sentences name the thing.
+ */
+export function helpNoun(c: Pick<Case, 'assignment' | 'incident'>): 'tow' | 'repair van' {
+  const t = c.assignment?.crew?.truckType;
+  if (t) return t === 'Mobile repair van' ? 'repair van' : 'tow';
+  return c.incident.canContinue === 'si' ? 'repair van' : 'tow';
+}

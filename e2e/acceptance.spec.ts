@@ -69,7 +69,7 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
   await expect(driver.getByRole('heading', { name: /^Received/ })).toBeVisible();
   await expect(driver.getByText('AG-0141').first()).toBeVisible();
   await expect(driver.getByText('Assigned', { exact: true })).toHaveCount(1); // only as a pending step, not as status
-  await expect(driver.getByRole('heading', { name: 'Your tow' })).toHaveCount(0);
+  await expect(driver.getByRole('heading', { name: 'Your assistance' })).toHaveCount(0);
 
   // Manager receives it without reloading, marked as new and announced.
   await expect(manager.getByText(/New request AG-0141/)).toBeVisible();

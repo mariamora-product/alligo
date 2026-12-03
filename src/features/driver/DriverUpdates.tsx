@@ -8,7 +8,7 @@ import { track } from '../../lib/analytics';
 import { repo } from '../../state/cases';
 import { IconCamera, IconCheck, IconChevronLeft, IconChevronDown, IconChevronRight, IconEdit, IconImageOff, IconMessage, IconPhone, IconPin } from '../../ui/icons';
 import { PhotoThumb } from '../../ui/PhotoThumb';
-import { PHOTO_VIEW_LABEL } from '../../domain/labels';
+import { PHOTO_VIEW_LABEL, helpNoun } from '../../domain/labels';
 import { Button, Counter, Sheet, TextAction, TextArea } from '../../ui/primitives';
 import { toast } from '../../ui/toast';
 import { MessageThread, threadFor } from '../../ui/MessageThread';
@@ -89,7 +89,7 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
       {writable && (
         <Sheet open={open} onClose={close} title={topic ?? 'What has changed?'}
           description={!topic
-            ? (c.status === 'en_route' ? <>Your tow is on its way, so the agent gets this <strong className="font-semibold text-ink">as urgent</strong>.</> : 'The agent updates your request. You don’t need to call.')
+            ? (c.status === 'en_route' ? <>Your {helpNoun(c)} is on its way, so the agent gets this <strong className="font-semibold text-ink">as urgent</strong>.</> : 'The agent updates your request. You don’t need to call.')
             : undefined}
           footer={topic ? <Button type="submit" form="upd-form" variant="primary" block loading={sending}>{sending ? 'Sending…' : 'Send to the agent'}</Button> : undefined}>
           {!topic ? (

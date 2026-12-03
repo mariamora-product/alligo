@@ -714,6 +714,14 @@ Small inline states ("No photos", "No messages yet", "Not assigned yet", upload 
 a picture inside a card would be noise. Tried first: a grey-only truck (too faint), navy and coral blobs (coral read
 as an error), a long truck and a strong coral bed (it pulled the eye away from the message).
 
+### 16k. "Your assistance", and sentences that name what comes
+The driver's card was titled "Your tow", wrong when a mobile repair van comes to fix the car on the spot. The heading
+is now generic, "Your assistance" (the insurer's own word, and true before and after anyone arrives); "Who came"
+was considered and dropped (false until they arrive). The sentences name the thing: "Your tow is on its way" or
+"Your repair van is on its way", in the page, the notifications and "Your … is 5 min away" (`helpNoun` in
+`src/domain/labels.ts`: from the crew's vehicle, or before a crew from what she said it needs). On arrival the
+workshop line only shows for a tow; a repair van says the mechanic will tell her when the car is ready.
+
 ## Identity and accessibility
 
 ### 17. One system for both apps, from the brand's Color System

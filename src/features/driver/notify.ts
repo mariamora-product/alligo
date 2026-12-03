@@ -1,3 +1,4 @@
+import { helpNoun } from '../../domain/labels';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { Case, CaseStatus } from '../../domain/types';
 import { track } from '../../lib/analytics';
@@ -17,9 +18,9 @@ function message(c: Case): string | null {
   const map: Partial<Record<CaseStatus, string>> = {
     reviewing: 'We’re reviewing your request.',
     needs_information: 'We need one more detail. Reply so we can carry on.',
-    assigned: `Tow assigned${a?.eta ? `: arriving around ${fmtTime(a.eta)}` : ''}.`,
-    en_route: a?.crew ? `Your tow is on its way: ${a.crew.truckType.toLowerCase()} ${a.crew.truckPlate}.` : 'Your tow is on its way.',
-    on_scene: a?.crew ? `Your tow is here: ${a.crew.truckType.toLowerCase()} ${a.crew.truckPlate}.` : 'Your tow is here.',
+    assigned: `${helpNoun(c) === 'tow' ? 'Tow' : 'Repair van'} assigned${a?.eta ? `: arriving around ${fmtTime(a.eta)}` : ''}.`,
+    en_route: a?.crew ? `Your ${helpNoun(c)} is on its way: ${a.crew.truckType.toLowerCase()} ${a.crew.truckPlate}.` : `Your ${helpNoun(c)} is on its way.`,
+    on_scene: a?.crew ? `Your ${helpNoun(c)} is here: ${a.crew.truckType.toLowerCase()} ${a.crew.truckPlate}.` : `Your ${helpNoun(c)} is here.`,
     completed: 'Service completed.',
     cancelled: 'Solana Mutual has cancelled your request.',
   };
@@ -86,9 +87,9 @@ export function useCaseUpdates() {
       let body: string | null = null;
       if (old.status !== c.status) body = message(c);
       else if (c.searching && !old.searching) body = 'Still looking for a tow. We’ll let you know as soon as we have one.';
-      else if (c.assignment?.eta && !old.eta && old.status === c.status) body = `Arrival time confirmed: your tow arrives around ${fmtTime(c.assignment.eta)}.`;
+      else if (c.assignment?.eta && !old.eta && old.status === c.status) body = `Arrival time confirmed: your ${helpNoun(c)} arrives around ${fmtTime(c.assignment.eta)}.`;
       else if (c.assignment?.eta && old.eta && c.assignment.eta !== old.eta && c.assignment.delayed) {
-        body = `Your tow is running late: new arrival around ${fmtTime(c.assignment.eta)}.`;
+        body = `Your ${helpNoun(c)} is running late: new arrival around ${fmtTime(c.assignment.eta)}.`;
       }
       if (!body) continue;
       toast(body, 'info');

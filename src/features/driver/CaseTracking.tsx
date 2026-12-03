@@ -9,7 +9,7 @@ import { TowMap } from './TowMap';
 import { askPermission, usePermission } from './notify';
 import { useNow } from '../../lib/useNow';
 import type { CaseStatus } from '../../domain/types';
-import { CAN_CONTINUE_LABEL, DRIVER_PROGRESS, INCIDENT_LABEL, PHOTO_VIEW_LABEL, STATUS_COPY } from '../../domain/labels';
+import { CAN_CONTINUE_LABEL, DRIVER_PROGRESS, INCIDENT_LABEL, PHOTO_VIEW_LABEL, STATUS_COPY, helpNoun } from '../../domain/labels';
 import type { Case } from '../../domain/types';
 import { track } from '../../lib/analytics';
 import { fmtDateTime, fmtTime } from '../../lib/time';
@@ -66,7 +66,8 @@ export function CaseTracking({ id }: { id: string }) {
         </PageHeading>
         {!mine && <Notice tone="neutral" className="mb-4 text-left">This request wasn’t sent from this device.</Notice>}
 
-        <p className="text-[17px]">{c.status === 'cancelled' && mine && canReopen(c) ? 'No help will be sent.' : copy.next}</p>
+        <p className="text-[17px]">{c.status === 'cancelled' && mine && canReopen(c) ? 'No help will be sent.'
+          : c.status === 'on_scene' && helpNoun(c) === 'repair van' ? 'The repair van is with you. The mechanic will tell you when the car is ready.' : copy.next}</p>
       </div>
       {searching && (
         <Notice tone="neutral" className="mt-4" title="In the meantime">
@@ -197,7 +198,7 @@ function AssignmentCard({ c }: { c: Case }) {
   return (
     <section aria-labelledby="asist" className="mt-5 overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">
       <div className="p-4">
-        <h2 id="asist" className="flex items-center gap-2 text-[18px] font-bold"><IconTruck /> Your tow</h2>
+        <h2 id="asist" className="flex items-center gap-2 text-[18px] font-bold"><IconTruck /> Your assistance</h2>
         {c.status === 'en_route' && (
           <div className="mt-3">
             {isTowLate(c, now) ? (
@@ -229,7 +230,7 @@ function AssignmentCard({ c }: { c: Case }) {
           <div className="mt-3">
             <p className="flex items-center gap-2 text-[28px] font-bold leading-8" style={{ fontFamily: 'var(--font-display)' }}>
               <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-badge-done-fg)] text-white"><IconCheck size={20} /></span>
-              Your tow is here
+              Your {helpNoun(c)} is here
             </p>
             <p className="mt-1 text-[15px] text-ink-2">Arrived at {fmtTime(c.timeline.findLast((e) => e.to === 'on_scene')?.at ?? c.updatedAt)}</p>
           </div>
