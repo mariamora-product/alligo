@@ -308,6 +308,13 @@ describe('when things go wrong', () => {
     if (w.ok) expect(applyAction(w.value, { type: 'cancel', reason: 'Duplicada' }, 'gestor', T0).ok).toBe(false);
   });
 
+  it('the driver can’t call off help that has already arrived; the agent still can', () => {
+    const here = run(draft(), [[{ type: 'submit' }, 'conductor'], [{ type: 'start_review' }, 'gestor'], [assign, 'gestor'],
+      [{ type: 'mark_en_route' }, 'gestor'], [{ type: 'mark_on_scene' }, 'gestor']]);
+    expect(applyAction(here, { type: 'withdraw', reason: 'The car starts now' }, 'conductor', T0).ok).toBe(false);
+    expect(applyAction(here, { type: 'cancel', reason: 'Duplicate request' }, 'gestor', T0).ok).toBe(true);
+  });
+
   it('records the reason code and the status it was cancelled from', () => {
     const sent = run(draft(), [[{ type: 'submit' }, 'conductor']]);
     const w = applyAction(sent, { type: 'withdraw', reason: 'It’s taking too long', code: 'too_long' }, 'conductor', T0);

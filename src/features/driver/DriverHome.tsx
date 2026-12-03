@@ -128,7 +128,7 @@ function ActiveRequest({ c, now }: { c: Case; now: number }) {
           {[1, 2, 3, 4, 5, 6].map((i) => <span key={i} className={clsx('h-1 rounded-full', i <= step ? 'bg-coral' : 'bg-white/20')} />)}
         </span>
         <span className={clsx('mt-2.5 block text-[14px]', asks ? 'font-semibold' : 'text-white/75')}>
-          {asks ? 'Solana Mutual needs an answer from you' : <>Step {step} of 6 · sent {fmtAge(c.submittedAt ?? c.createdAt, now)}</>}
+          {asks ? 'Solana Mutual needs a reply from you' : <>Step {step} of 6 · sent {fmtAge(c.submittedAt ?? c.createdAt, now)}</>}
         </span>
       </span>
       <IconChevronRight aria-hidden="true" className="shrink-0 text-white/80 transition-transform group-hover:translate-x-0.5" />

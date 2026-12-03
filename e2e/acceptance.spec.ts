@@ -72,7 +72,7 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
   await expect(driver.getByRole('heading', { name: 'Your assistance' })).toHaveCount(0);
 
   // Manager receives it without reloading, marked as new and announced.
-  await expect(manager.getByText(/New request AG-0141/)).toBeVisible();
+  await expect(manager.getByText(/AG-0141: new request/)).toBeVisible();
   await expect(manager.getByRole('row', { name: /AG-0141/ }).getByText('New', { exact: true })).toBeVisible();
   await manager.getByRole('link', { name: 'AG-0141' }).click();
   await manager.getByRole('button', { name: 'Start review' }).click();
@@ -85,8 +85,8 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
 
   await expect(driver.getByRole('heading', { name: /^Awaiting your reply/ })).toBeVisible();
   await expect(driver.getByText('Which direction of the road are you on exactly?')).toBeVisible();
-  await driver.getByLabel('Your answer').fill('Towards Madrid, just past the bridge.');
-  await driver.getByRole('button', { name: 'Send answer' }).click();
+  await driver.getByLabel('Your reply').fill('Towards Madrid, just past the bridge.');
+  await driver.getByRole('button', { name: 'Send reply' }).click();
   await expect(driver.getByRole('heading', { name: /^In review/ })).toBeVisible();
 
   await expect(manager.getByRole('region', { name: /^Messages/ }).getByText('Towards Madrid, just past the bridge.')).toBeVisible();
@@ -561,7 +561,7 @@ test('one message thread: the agent asks from the rail and the question lands in
   await page.getByLabel('Question', { exact: true }).fill('Is the smoke still coming out?');
   await page.getByRole('button', { name: 'Ask the question' }).click();
   await expect(messages.getByText('Is the smoke still coming out?')).toBeVisible();
-  await expect(messages.getByText('Waiting for Jorge’s answer')).toBeVisible();
+  await expect(messages.getByText('Waiting for Jorge’s reply')).toBeVisible();
 });
 
 test('phones and the queue pane keep one Filter with chips; wide lists get the three dropdowns', async ({ page }) => {

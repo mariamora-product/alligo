@@ -23,7 +23,7 @@ export const TRANSITIONS: Record<CaseActionType, { from: CaseStatus[]; to: CaseS
   mark_on_scene: { from: ['en_route'], to: 'on_scene', role: 'gestor' },
   complete: { from: ['on_scene'], to: 'completed', role: 'gestor' },
   // Either side can stop a request that no longer makes sense.
-  withdraw: { from: ['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route', 'on_scene'], to: 'cancelled', role: 'conductor' },
+  withdraw: { from: ['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route'], to: 'cancelled', role: 'conductor' },
   cancel: { from: ['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route', 'on_scene'], to: 'cancelled', role: 'gestor' },
   // Cancelled by mistake: either side can bring it back for a few minutes, without starting again.
   // It returns to review (a tow that was stood down has to be assigned again).
@@ -90,19 +90,19 @@ export function applyAction(c: Case, action: CaseAction, role: Role, now: Date =
     case 'request_information': {
       const message = action.message.trim();
       if (message.length < 5) return { ok: false, error: 'Write what you need to know (5 characters minimum).' };
-      if (message.length > MAX_MESSAGE) return { ok: false, error: `El mensaje no puede superar ${MAX_MESSAGE} caracteres.` };
+      if (message.length > MAX_MESSAGE) return { ok: false, error: `Keep it under ${MAX_MESSAGE} characters.` };
       const clar = { id: `CL-${c.clarifications.length + 1}`, message, requestedAt: at };
       timeline.push(event(at, role, { kind: 'clarification_requested', text: `Question sent: “${message}”`, from: c.status, to: t.to }));
       return { ok: true, value: { ...base, clarifications: [...c.clarifications, clar], timeline } };
     }
     case 'answer_information': {
       const answer = action.answer.trim();
-      if (answer.length < 2) return { ok: false, error: 'Write an answer before sending it.' };
-      if (answer.length > MAX_MESSAGE) return { ok: false, error: `La respuesta no puede superar ${MAX_MESSAGE} caracteres.` };
+      if (answer.length < 2) return { ok: false, error: 'Write a reply before sending it.' };
+      if (answer.length > MAX_MESSAGE) return { ok: false, error: `Keep it under ${MAX_MESSAGE} characters.` };
       const open = [...c.clarifications].reverse().find((x) => !x.answeredAt);
       if (!open) return { ok: false, error: 'There is no open question.' };
       const clarifications = c.clarifications.map((x) => (x.id === open.id ? { ...x, answer, answeredAt: at } : x));
-      timeline.push(event(at, role, { kind: 'clarification_answered', text: `Answer: “${answer}”`, from: c.status, to: t.to }));
+      timeline.push(event(at, role, { kind: 'clarification_answered', text: `Reply: “${answer}”`, from: c.status, to: t.to }));
       return { ok: true, value: { ...base, clarifications, timeline } };
     }
     case 'assign': {

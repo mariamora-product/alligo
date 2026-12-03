@@ -100,7 +100,8 @@ export function CaseTracking({ id }: { id: string }) {
 
       {!closed && (
         <div className="mt-6 flex flex-col gap-2">
-          {mine && <div className="mb-4"><Withdraw c={c} /></div>}
+          {/* Once help has arrived there is nothing left to call off: the button goes (the agent can still cancel). */}
+          {mine && c.status !== 'on_scene' && <div className="mb-4"><Withdraw c={c} /></div>}
           <InsurerLine />
           <p className="text-[14px] text-ink-2">
             If things change and there’s danger, call{' '}
@@ -155,24 +156,24 @@ function ClarificationAnswer({ c }: { c: Case }) {
   const send = async (e: FormEvent) => {
     e.preventDefault();
     if (sending) return;
-    if (answer.trim().length < 2) return setError('Write an answer before sending it.');
+    if (answer.trim().length < 2) return setError('Write a reply before sending it.');
     setSending(true);
     setError(undefined);
     const r = await repo.apply(c.id, { type: 'answer_information', answer }, 'conductor');
     setSending(false);
     if (!r.ok) return setError(r.error);
     track('clarification_answered', { caseId: c.id });
-    toast('Answer sent. The agent will carry on with your request.');
+    toast('Reply sent. The agent will carry on.');
   };
 
   return (
     <form onSubmit={send} noValidate className="mt-5 rounded-[12px] bg-[var(--color-accent-bg)] p-4">
       <p className="text-[14px] font-semibold text-ink-2">The Solana Mutual agent asks:</p>
       <p className="mt-1 text-[17px] font-medium">{open.message}</p>
-      <TextArea className="mt-4" label="Your answer" rows={3} value={answer} counter={MAX_MESSAGE}
+      <TextArea className="mt-4" label="Your reply" rows={3} value={answer} counter={MAX_MESSAGE}
         onChange={(e) => { setAnswer(e.target.value); if (error) setError(undefined); }} error={error} />
       <Button type="submit" variant="primary" size="lg" block className="mt-3" loading={sending}>
-        {sending ? 'Sending…' : 'Send answer'}
+        {sending ? 'Sending…' : 'Send reply'}
       </Button>
     </form>
   );

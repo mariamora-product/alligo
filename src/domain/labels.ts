@@ -30,7 +30,7 @@ export const STATUS_COPY: Record<CaseStatus, { driver: string; manager: string; 
   needs_information: {
     driver: 'Awaiting your reply',
     manager: 'Awaiting reply',
-    next: 'Answer the agent’s question. As soon as you do, we’ll carry on with your request.',
+    next: 'Reply to the agent’s question. As soon as you do, we’ll carry on with your request.',
     icon: 'question',
   },
   assigned: {
@@ -78,9 +78,9 @@ export const INCIDENT_LABEL: Record<IncidentType, string> = {
 
 /** Where the tow takes the car, in words both sides read the same way. */
 export function destinationLabel(i: { destination?: import('./types').TowDestination; workshop?: string }, make: string) {
-  if (i.destination === 'own') return i.workshop?.trim() ? `Her workshop: ${i.workshop.trim()}` : 'Her usual workshop (ask which)';
+  if (i.destination === 'own') return i.workshop?.trim() ? `Own workshop: ${i.workshop.trim()}` : 'Own usual workshop (ask which)';
   if (i.destination === 'dealer') return `Nearest ${make} dealer`;
-  if (i.destination === 'later') return 'Not decided: ask her before the tow sets off';
+  if (i.destination === 'later') return 'Not decided: ask the driver before the tow sets off';
   return 'Nearest suitable workshop';
 }
 /** Towing only matters when the car can't be driven, or she isn't sure. */
@@ -118,7 +118,7 @@ export const ROLE_LABEL: Record<Role, string> = {
 export const STATUS_MEANING: Partial<Record<CaseStatus, string>> = {
   submitted: 'New request. Nobody has looked at it yet.',
   reviewing: 'An agent is checking the cover and the details.',
-  needs_information: 'We asked the driver something and are waiting for her answer.',
+  needs_information: 'We asked the driver something and are waiting for the reply.',
   assigned: 'A tow is booked but hasn’t set off yet.',
   en_route: 'The tow is driving to the car.',
   on_scene: 'The tow is with the car.',

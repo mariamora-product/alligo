@@ -12,7 +12,7 @@ import { AttentionIndicator } from './primitives';
  */
 type Audience = 'driver' | 'manager';
 
-const KIND: Record<ThreadMessage['kind'], string> = { question: 'Question', answer: 'Answer', notice: 'Notice' };
+const KIND: Record<ThreadMessage['kind'], string> = { question: 'Question', answer: 'Reply', notice: 'Notice' };
 
 /** The driver's open question is shown once, where she answers it; her thread holds everything else. */
 export const threadFor = (c: Case, audience: Audience) =>
@@ -53,7 +53,7 @@ export function MessageThread({ c, audience, className }: { c: Case; audience: A
 
 function State({ m, audience, name }: { m: ThreadMessage; audience: Audience; name: string }) {
   if (m.kind === 'question' && m.pending) {
-    return <p className="mt-0.5 text-[13px] font-medium text-ink">{audience === 'driver' ? 'Waiting for your answer' : `Waiting for ${name}’s answer`}</p>;
+    return <p className="mt-0.5 text-[13px] font-medium text-ink">{audience === 'driver' ? 'Waiting for your reply' : `Waiting for ${name}’s reply`}</p>;
   }
   if (m.kind !== 'notice') return null;
   const resolution = m.resolution ? ` · ${m.resolution.charAt(0).toLowerCase()}${m.resolution.slice(1)}` : '';

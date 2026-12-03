@@ -52,7 +52,7 @@ export function ReviseEta({ c, inline = false }: { c: Case; inline?: boolean }) 
     return (
       <div className="mt-4 rounded-[var(--radius-ui)] bg-[var(--color-accent-bg)] p-4">
         <p className="flex items-center gap-2 text-[15px] font-semibold"><IconClockFading size={18} className="shrink-0" />No arrival time yet</p>
-        <p className="mt-1 text-[15px]">{c.assignment!.providerName} hasn’t given one. {name} sees “Arrival time to be confirmed”: ask them and send it to her.</p>
+        <p className="mt-1 text-[15px]">{c.assignment!.providerName} hasn’t given one. {name} sees “Arrival time to be confirmed”: ask the provider, then send it below.</p>
         {form}
       </div>
     );
@@ -61,7 +61,7 @@ export function ReviseEta({ c, inline = false }: { c: Case; inline?: boolean }) 
     return (
       <div className="mt-4 rounded-[var(--radius-ui)] bg-[var(--color-accent-bg)] p-4">
         <p className="flex items-center gap-2 text-[15px] font-semibold"><IconTruck size={18} className="shrink-0" />The tow is running late</p>
-        <p className="mt-1 text-[15px]">It was due at {fmtTime(c.assignment!.eta!)}. {name} sees “Running late”: confirm the time with the provider and send it to her.</p>
+        <p className="mt-1 text-[15px]">It was due at {fmtTime(c.assignment!.eta!)}. {name} sees “Running late”: confirm the time with the provider, then send it below.</p>
         {form}
       </div>
     );
@@ -109,7 +109,7 @@ export function CancelCase({ c, asButton, className }: { c: Case; asButton?: boo
     setSaving(false);
     if (!r.ok) return setError(r.error);
     track('request_cancelled', cancellationFacts(c, 'gestor', code));
-    toast(`${c.id} cancelled`);
+    toast(`${c.id}: cancelled`);
     setOpen(false);
   };
   return (
@@ -151,7 +151,7 @@ export function ReopenCase({ c }: { c: Case }) {
       setBusy(true);
       const r = await repo.apply(c.id, { type: 'reopen' }, 'gestor');
       setBusy(false);
-      if (r.ok) { track('request_reopened', { caseId: c.id, by: 'agent' }); toast(`${c.id} reopened`); }
+      if (r.ok) { track('request_reopened', { caseId: c.id, by: 'agent' }); toast(`${c.id}: reopened`); }
     }}>
       Reopen the case
     </TextAction>

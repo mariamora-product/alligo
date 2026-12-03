@@ -186,14 +186,26 @@ function MessagesCard({ c, className }: { c: Case; className?: string }) {
   }, []);
   const last = thread[thread.length - 1];
   const who = last.author === 'conductor' ? 'You' : 'Agent';
+  // The red counter means «unread», as in the console: agent messages she hasn't seen. Her own never count, and
+  // anything before her last message, or before she last opened the card, has been seen.
+  const seenKey = `alligo-driver-seen-${c.id}`;
+  const [seenAt, setSeenAt] = useState(() => { try { return Number(localStorage.getItem(seenKey)) || 0; } catch { return 0; } });
+  const ownLast = Math.max(0, ...thread.filter((m) => m.author === 'conductor').map((m) => Date.parse(m.at)));
+  const unread = thread.filter((m) => m.author !== 'conductor' && Date.parse(m.at) > Math.max(seenAt, ownLast)).length;
+  useEffect(() => {
+    if (!open || unread === 0) return;
+    const now = Date.now();
+    setSeenAt(now);
+    try { localStorage.setItem(seenKey, String(now)); } catch { /* private mode: it counts again next visit */ }
+  }, [open, unread, seenKey]);
   return (
     <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className={clsx('group rounded-[var(--radius-ui)] border border-line bg-surface', className)}>
       <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-[var(--radius-ui)] px-4 py-3 hover:bg-hover [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1">
-          {/* No icon tile: the avatars inside say who writes. The count as a red counter, as in messaging apps. */}
+          {/* No icon tile: the avatars inside say who writes. Unread ones as a red counter, as in messaging apps. */}
           <span className="flex items-center gap-2 text-[17px] font-bold">
             Messages
-            <Counter n={thread.length} label={thread.length === 1 ? 'message' : 'messages'} className="h-6 min-w-6 text-[13px]" />
+            {unread > 0 && <Counter n={unread} label={unread === 1 ? 'unread message' : 'unread messages'} className="h-6 min-w-6 text-[13px]" />}
           </span>
           <span className="block truncate text-[14px] text-ink-2">{who}: {last.text}</span>
         </span>

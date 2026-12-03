@@ -10,7 +10,7 @@ import type { Case, CaseAction, PhotoRef } from '../../domain/types';
 import { isTowLate, nextStepDeadline, STEP_NAME } from '../../domain/sla';
 import { taxiStatus, towStatus } from '../../domain/tow';
 import { TowMap } from '../driver/TowMap';
-import { occupantsLabel, taxiLabel, taxiSuggested } from '../../domain/occupants';
+import { occupantsLabel, seatsNeeded, taxiLabel, taxiSuggested } from '../../domain/occupants';
 import { policyActive } from '../../domain/policy';
 import { canSendUpdate, unseenUpdates } from '../../domain/updates';
 import { CoverageSummary } from '../../ui/Coverage';
@@ -20,7 +20,7 @@ import { fmtAge, fmtDateTime, fmtTime, fmtMins } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { repo, useCase, useCases } from '../../state/cases';
 import { byUrgency, HURT_LABEL } from '../../domain/priority';
-import { IconCar, IconChevronLeft, IconChevronRight, IconClock, IconColumns, IconEdit, IconHeadset, IconPhone, IconPin, IconTruck } from '../../ui/icons';
+import { IconCar, IconChevronLeft, IconChevronRight, IconClock, IconColumns, IconEdit, IconHeadset, IconPhone, IconPin } from '../../ui/icons';
 import { AttentionIndicator, Button, Counter, Dialog, LinkButton, Notice, Select, StatusTag, TextAction, TextArea, TextField, textActionCls, EmptyState } from '../../ui/primitives';
 import { PhotoThumb } from '../../ui/PhotoThumb';
 import { MessageThread } from '../../ui/MessageThread';
@@ -280,7 +280,7 @@ function NextStep({ c }: { c: Case }) {
           <p className="mt-1 text-[15px]">Nobody has reviewed this case yet. When you start the review, the driver’s phone shows “In review” too.</p>
           <div className={ACTION_ROW}>
             <Button variant="dark" className={ROW_BTN} loading={act.pending === 'start_review'}
-              onClick={() => act.run({ type: 'start_review' }, `Review started on ${c.id}`)}>
+              onClick={() => act.run({ type: 'start_review' }, `${c.id}: review started`)}>
               Start review
             </Button>
             <CancelCase c={c} asButton />
@@ -300,7 +300,7 @@ function NextStep({ c }: { c: Case }) {
         <div className="mt-1 text-[15px]">
           <p>Waiting for a reply since {fmtTime(openClarification(c)?.requestedAt ?? c.updatedAt)}.</p>
           <p className="mt-2 rounded-[var(--radius-ui)] bg-[var(--color-accent-bg)] p-3"><span className="font-semibold">Question sent:</span> {openClarification(c)?.message}</p>
-          <p className="mt-2 text-ink-2">When she replies, the case goes back to “In review”.</p>
+          <p className="mt-2 text-ink-2">When {c.contact.name.split(' ')[0]} replies, the case goes back to “In review”.</p>
         </div>
       )}
 
@@ -308,7 +308,7 @@ function NextStep({ c }: { c: Case }) {
         <>
           <p className="mt-1 text-[15px]">{c.assignment?.providerName} has the job. Confirm when the tow has set off.</p>
           <div className={ACTION_ROW}>
-            <Button variant={towLate ? "secondary" : "dark"} className={ROW_BTN} icon={<IconTruck />} loading={act.pending === "mark_en_route"}
+            <Button variant={towLate ? "secondary" : "dark"} className={ROW_BTN} loading={act.pending === "mark_en_route"}
               onClick={() => act.run({ type: 'mark_en_route' }, `${c.id}: tow on its way`, 'assistance_en_route')}>
               Mark the tow as on its way
             </Button>
@@ -325,8 +325,8 @@ function NextStep({ c }: { c: Case }) {
           <p className="mt-1 text-[15px]">When the provider tells you the tow is with {c.contact.name.split(' ')[0]}, mark it as arrived.</p>
           <ReviseEta c={c} />
           <div className={ACTION_ROW}>
-            <Button variant={towLate ? 'secondary' : 'dark'} className={ROW_BTN} icon={<IconPin />} loading={act.pending === 'mark_on_scene'}
-              onClick={() => act.run({ type: 'mark_on_scene' }, `${c.id}: the tow has arrived`, 'tow_on_scene')}>
+            <Button variant={towLate ? 'secondary' : 'dark'} className={ROW_BTN} loading={act.pending === 'mark_on_scene'}
+              onClick={() => act.run({ type: 'mark_on_scene' }, `${c.id}: tow arrived`, 'tow_on_scene')}>
               The tow has arrived
             </Button>
             <CancelCase c={c} asButton />
@@ -346,7 +346,7 @@ function NextStep({ c }: { c: Case }) {
               <>
                 <Button variant="secondary" onClick={() => setConfirmDone(false)}>Cancel</Button>
                 <Button variant="dark" loading={act.pending === 'complete'}
-                  onClick={async () => { if (await act.run({ type: 'complete' }, `${c.id} completed`, 'case_completed')) setConfirmDone(false); }}>
+                  onClick={async () => { if (await act.run({ type: 'complete' }, `${c.id}: completed`, 'case_completed')) setConfirmDone(false); }}>
                   Yes, complete
                 </Button>
               </>
@@ -423,7 +423,7 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
     setErrors(errs);
     if (Object.keys(errs).length) return;
     const p = PROVIDERS.find((x) => x.id === provider)!;
-    await act.run({ type: 'assign', providerId: p.id, providerName: p.name, etaMinutes: mins, taxi, taxiCompany: taxi ? taxiCo : undefined }, `${c.id} assigned to ${p.name}${taxi ? ` with a taxi from ${taxiCo}` : ''}`, 'assistance_assigned');
+    await act.run({ type: 'assign', providerId: p.id, providerName: p.name, etaMinutes: mins, taxi, taxiCompany: taxi ? taxiCo : undefined }, `${c.id}: assigned to ${p.name}${taxi ? `, with a taxi` : ''}`, 'assistance_assigned');
   };
 
   return (
@@ -448,7 +448,7 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
       {/* Assigning is a phone call first: the dispatch confirms they take the job and who goes. */}
       {chosen && (
         <p className="-mt-1 text-[14px]">Call {chosen.name} to confirm they take it: <PhoneLink n={chosen.phone} />
-          {c.incident.canContinue !== 'si' && <span className="block text-ink-2">Where to: she agrees it with the tow driver on arrival; nearest suitable workshop by default{c.policy.coverage ? ` (cover up to ${c.policy.coverage.towKm} km)` : ''}.</span>}
+          {c.incident.canContinue !== 'si' && <span className="block text-ink-2">Where to: {c.contact.name.split(' ')[0]} agrees it with the tow driver on arrival; nearest suitable workshop by default{c.policy.coverage ? ` (cover up to ${c.policy.coverage.towKm} km)` : ''}.</span>}
         </p>
       )}
       <TextField label="Estimated arrival, in minutes" optional inputMode="numeric" value={eta} onChange={(e) => { setEta(e.target.value); setErrors((x) => ({ ...x, eta: undefined })); }}
@@ -470,7 +470,7 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
             <Select label="Taxi company" value={taxiCo} onChange={(e) => setTaxiCo(e.target.value)}>
               {TAXI_COMPANIES.map((t) => <option key={t.name} value={t.name}>{t.name}</option>)}
             </Select>
-            <p className="text-[14px]">Book it by phone, with the child seats: <PhoneLink n={taxiPhone(taxiCo)!} /></p>
+            <p className="text-[14px]">{seatsNeeded(c) > 0 ? `Book it by phone, with ${seatsNeeded(c) === 1 ? 'the child seat' : `${seatsNeeded(c)} child seats`}:` : 'Book it by phone:'} <PhoneLink n={taxiPhone(taxiCo)!} /></p>
           </div>
         )}
         {c.policy.coverage && taxi && !c.policy.coverage.taxi && (
@@ -522,7 +522,7 @@ function ClarifyForm({ c, act, onCancel }: { c: Case; act: Act; onCancel?: () =>
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (msg.trim().length < 5) return setError('Write exactly what you need to know.');
-    const ok = await act.run({ type: 'request_information', message: msg }, `Question sent on ${c.id}`, 'clarification_requested');
+    const ok = await act.run({ type: 'request_information', message: msg }, `${c.id}: question sent`, 'clarification_requested');
     if (ok) setMsg('');
   };
 
@@ -530,7 +530,7 @@ function ClarifyForm({ c, act, onCancel }: { c: Case; act: Act; onCancel?: () =>
     <form onSubmit={submit} noValidate aria-labelledby="clar-h" className="flex flex-col gap-3">
       <h3 id="clar-h" className="font-sans text-[16px] font-semibold">Ask {c.contact.name.split(' ')[0]} a question</h3>
       <TextArea label="Question" rows={3} value={msg} counter={MAX_MESSAGE} error={error}
-        hint="One specific question. It appears in the tracking on her phone."
+        hint={`One specific question. It appears in the tracking on ${c.contact.name.split(' ')[0]}’s phone.`}
         onChange={(e) => { setMsg(e.target.value); if (error) setError(undefined); }} />
       <div>
         <p className="mb-1.5 text-[13px] text-ink-2" id="quick-h">Common questions</p>

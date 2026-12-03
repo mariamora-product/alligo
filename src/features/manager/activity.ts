@@ -26,7 +26,7 @@ export function useDriverActivity() {
       if (!old) {
         if (c.status === 'draft') continue;
         freshStore.set((s) => ({ ids: [...s.ids, c.id] }));
-        toast(`New request ${c.id} · ${c.incident.type ? INCIDENT_LABEL[c.incident.type] : ''} · ${c.vehicle.plate}`, 'info');
+        toast(`${c.id}: new request · ${c.incident.type ? INCIDENT_LABEL[c.incident.type] : ''} · ${c.vehicle.plate}`, 'info');
         continue;
       }
       if (old.status !== 'cancelled' && c.status === 'cancelled' && c.cancellation?.by === 'conductor') {
