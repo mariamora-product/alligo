@@ -64,9 +64,10 @@ export function DriverHome() {
             <dt className="sr-only">Policy</dt><dd className="text-[14px] text-ink-2">Policy <span className="whitespace-nowrap tabular">{policy.number}</span></dd>
           </dl>
         </div>
-        {/* The cover opens as a bottom sheet: it is reference, read once, and shouldn't push the page down. */}
+        {/* The cover opens as a bottom sheet: it is reference, read once, and shouldn't push the page down.
+            A list row across the whole card: a straight divider above, the card's own corners below, pressed on tap. */}
         <button type="button" onClick={() => setCoverOpen(true)}
-          className="-mx-1 mt-4 flex min-h-12 w-[calc(100%+8px)] items-center justify-between gap-3 rounded-[var(--radius-ui)] border-t border-line px-1 pt-1 text-left hover:bg-hover active:bg-pressed">
+          className="-mx-4 -mb-4 mt-4 flex min-h-14 w-[calc(100%+32px)] items-center justify-between gap-3 rounded-b-[var(--radius-ui)] border-t border-line px-4 py-3 text-left hover:bg-hover active:bg-pressed">
           <span>
             <span className="block text-[15px] font-semibold">Your roadside cover</span>
             <span className="block text-[13px] text-ink-2">{policyActive(policy) ? `Valid until ${policy.validUntil.split('-').reverse().join('/')}` : 'Policy expired'}</span>

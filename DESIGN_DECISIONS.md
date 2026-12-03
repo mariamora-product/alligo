@@ -988,6 +988,7 @@ Events are logged in `src/lib/analytics.ts`. They never leave the browser and ca
 - The tow's position and arrival estimates are calculated, not taken from a provider.
 - The console opens signed in; there are no accounts or permissions.
 - The example photos are AI-generated, not real photographs.
+- Brand: allígo is the platform an insurer buys. In production the driver's app would carry the insurer's brand (the driver knows Solana Mutual, not allígo; an unknown brand in an SMS link reads as a scam) with a discreet «Powered by allígo». The demo keeps the allígo brand on both apps so the product reads as one; the landing says what allígo is.
 
 ---
 
