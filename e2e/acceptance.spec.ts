@@ -91,7 +91,7 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
 
   await expect(manager.getByRole('region', { name: /^Messages/ }).getByText('Towards Madrid, just past the bridge.')).toBeVisible();
   await expect(manager.getByText('AG-0141: María has replied')).toBeVisible();
-  await manager.getByLabel('Provider', { exact: true }).selectOption('PR-1');
+  await manager.getByLabel('Provider', { exact: true }).click(); await manager.getByRole('option', { name: /^North Madrid Towing/ }).click();
   await manager.getByLabel(/Estimated arrival, in minutes/).fill('25');
   // Children on board → the taxi comes pre-selected, with the reason.
   await expect(manager.getByText('2 children without a child seat: the taxi must bring 2 child seats.')).toBeVisible();
@@ -169,7 +169,7 @@ test('asking for help without photos and recovering a failed send without duplic
   await page.getByRole('link', { name: 'AG-0141' }).click();
   await page.getByRole('button', { name: 'Start review' }).click();
   // Choosing a provider fills in its own estimate; emptying it leaves the arrival «to be confirmed».
-  await page.getByLabel('Provider', { exact: true }).selectOption({ index: 1 });
+  await page.getByLabel('Provider', { exact: true }).click(); await page.getByRole('option').nth(1).click();
   await expect(page.getByLabel(/Estimated arrival, in minutes/)).toHaveValue(/^\d+$/);
   await page.getByLabel(/Estimated arrival, in minutes/).fill('');
   await page.getByRole('button', { name: 'Assign provider' }).click();

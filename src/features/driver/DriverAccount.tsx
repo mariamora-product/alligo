@@ -26,10 +26,10 @@ export function DriverAccount() {
 
       <section aria-labelledby="me-h" className="rounded-[var(--radius-ui)] border border-line bg-surface p-4">
         <h2 id="me-h" className="sr-only">Your details</h2>
-        <dl className="grid grid-cols-[88px_1fr] gap-x-3 gap-y-2 text-[16px]">
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-[16px]">
           <dt className="text-ink-2">Name</dt><dd className="font-medium">{contact.name}</dd>
           <dt className="text-ink-2">Phone</dt><dd className="tabular">{contact.phone}</dd>
-          <dt className="text-ink-2">Email</dt><dd className="break-all">{email}</dd>
+          <dt className="text-ink-2">Email</dt><dd className="[overflow-wrap:anywhere]">{email}</dd>
           <dt className="text-ink-2">Car</dt><dd>{vehicle.make} {vehicle.model} · <span className="tabular">{vehicle.plate}</span></dd>
           <dt className="text-ink-2">Policy</dt><dd className="tabular">{policy.number}</dd>
         </dl>

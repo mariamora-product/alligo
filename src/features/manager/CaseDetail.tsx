@@ -160,14 +160,16 @@ function UpdatesNotice({ c }: { c: Case }) {
       <h2 id="notice-h" tabIndex={-1} className="text-[20px] font-bold outline-none">Next step</h2>
       <p className="mt-1 text-ink-2">Read {name}’s {pending.length > 1 ? 'notices' : 'notice'} before anything else.</p>
       {pending.map((u) => (
-        <div key={u.id} role="status" className="mt-4">
-          <p className="flex flex-wrap items-center gap-x-2 text-[14px]">
+        // The driver's words in the same grey block as «No arrival time yet»: what she said stands apart from the
+        // instructions around it, and its actions sit inside the block.
+        <div key={u.id} role="status" className="mt-4 rounded-[var(--radius-ui)] bg-[var(--color-accent-bg)] p-4">
+          <p className="flex flex-wrap items-center gap-x-2 text-[15px] font-semibold">
             {u.urgent ? <AttentionIndicator kind="urgent">Urgent notice from {name}</AttentionIndicator> : <span className="font-semibold">Notice from {name}</span>}
-            <span className="text-ink-2">{fmtTime(u.at)}</span>
+            <span className="font-normal text-ink-2">{fmtTime(u.at)}</span>
           </p>
           <p className="mt-1 text-[18px] leading-7">“{u.text}”</p>
           {u.photoId ? <PhotoMistake c={c} updateId={u.id} photoId={u.photoId} /> : <>
-          <p className="mt-1 text-[13px] text-ink-2">Changes you save show up in {name}’s tracking.</p>
+          <p className="mt-1 text-[14px] text-ink-2">Changes you save show up in {name}’s tracking.</p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Button variant="dark" loading={busy === u.id} onClick={async () => {
               setBusy(u.id);
@@ -371,8 +373,8 @@ function NextStep({ c }: { c: Case }) {
           «Cancel the service» at the far right, away from the primary. With a form (review) or a wait, Cancel stays
           in a quiet row of its own under it. */}
       {(c.status === 'reviewing' || c.status === 'needs_information') && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-6 border-t border-line pt-2">
-          <CancelCase c={c} />
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-x-6 border-t border-line pt-2">
+          <CancelCase c={c} asButton end />
         </div>
       )}
 
@@ -442,7 +444,7 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
           if (id) setErrors((x) => ({ ...x, provider: undefined }));
         }}
         hint="Providers in the Solana Mutual network, with the vehicle each sends for this case.">
-        <option value="">Choose a provider</option>
+        <option value="" disabled>Choose a provider</option>
         {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name} · {crewFor(p.id, c)?.truckType ?? 'Tow'} · about {providerEstimate(p.id, c.id)} min</option>)}
       </Select>
       {c.vehicle.type === 'motorbike' && <p className="-mt-1 text-[14px] font-medium">Motorbike: ask for a truck that can carry motorbikes (with wheel chocks).</p>}
@@ -468,7 +470,7 @@ function AssignForm({ c, act }: { c: Case; act: Act }) {
           <span className="text-[15px]">{taxiHint.suggested ? `Also send a ${taxiLabel(c).replace(/^Taxi/, 'taxi')}` : 'Send a taxi anyway'}</span>
         </label>
         {taxi && (
-          <div className="ml-8 mt-1 flex flex-col gap-1">
+          <div className="mt-2 flex flex-col gap-2">
             <Select label="Taxi company" value={taxiCo} onChange={(e) => setTaxiCo(e.target.value)}>
               {TAXI_COMPANIES.map((t) => <option key={t.name} value={t.name}>{t.name}</option>)}
             </Select>

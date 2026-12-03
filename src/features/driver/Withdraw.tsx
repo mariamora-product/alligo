@@ -8,7 +8,7 @@ import { IconClock, IconTruck } from '../../ui/icons';
 import { CANCEL_REASONS, DRIVER_CODES, NO_REASON, REOPEN_WINDOW_MIN, cancellationFacts, type CancelCode } from '../../domain/cancellation';
 import { useNow } from '../../lib/useNow';
 
-/** «I no longer need help»: a soft red button (easy to find, never mistaken for the main action), a confirmation and an optional one-tap reason. The tow is stood down by the manager. */
+/** «I no longer need help»: a red text action, no box, the same rule as «Cancel the service» in the console (16m), a confirmation and an optional one-tap reason. The tow is stood down by the manager. */
 export function Withdraw({ c }: { c: Case }) {
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState<CancelCode | undefined>();
@@ -31,7 +31,7 @@ export function Withdraw({ c }: { c: Case }) {
 
   return (
     <>
-      <Button variant="danger-soft" block onClick={() => { setOpen(true); setCode(undefined); setOther(''); setError(undefined); }}>
+      <Button variant="ghost-danger" block onClick={() => { setOpen(true); setCode(undefined); setOther(''); setError(undefined); }}>
         I no longer need help
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Cancel your request?"

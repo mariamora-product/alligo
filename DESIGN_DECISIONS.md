@@ -937,6 +937,12 @@ No underline on hover anywhere, and no box either: text actions («Change arriva
 turn grey-blue (`ink-2`) on hover, and «Cancel the service» turns a darker red. With no padding or box they line up
 exactly with the text around them (the light-red box stuck out past the card's content edge). Tap: a short fade.
 
+### 16n. Our own select
+The provider, taxi company and people selects no longer open the OS menu: the field is drawn like the other fields and
+the list like the filter dropdowns (white panel, soft shadow, hover tint, a check on the chosen one). The placeholder
+isn't listed as a choice. Keyboard: arrows, Home/End, Enter, Escape, type-ahead (ARIA combobox + listbox). The taxi
+company sits under the checkbox at the same left edge as everything else (no indent).
+
 ### 21b. The driver app inside a drawn phone on wide screens
 On a laptop the driver app was a tall column on grey and read as a narrow website. Now, from 768 px wide (and 600 px
 tall), driver.html draws a phone on the brand navy, as the SRC demo does, with the real app inside at phone width (an

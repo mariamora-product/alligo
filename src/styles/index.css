@@ -40,6 +40,7 @@
   /* Danger / critical (Coral family, darkened for text): errors, overdue, cancel, 112. */
   --color-danger: #b42318;         /* text on white 6.6:1; white on it 6.6:1 */
   --color-danger-hover: #912018;
+  --color-danger-strong: #6b150f;   /* a red text action under the pointer: clearly darker than #b42318, 11:1 on white */
   --color-danger-bg: #ffe5e5;
   --color-danger-bg-hover: #ffd6d6;
   --color-danger-bg-pressed: #ffc9c9;
@@ -68,10 +69,10 @@
   --color-surface: #ffffff;
   --color-soft: #f0f1f6;   /* static: table headers, panels, tracks. Never a hover. */
   /* Interaction states — one ramp, all tints of the navy so they read as one family.
-     Hover is lighter than the static soft grey, so a hovered row never looks like a header.
+     Hover is visible on the canvas as well as on white; a hovered row still differs from a header (no border, no caps).
      Text on any of them: ink ≥ 12:1, ink-2 ≥ 4.5:1. */
-  --color-hover: #f5f6f9;           /* pointer over a row, menu item, ghost or outline button */
-  --color-pressed: #eceef4;         /* while pressing */
+  --color-hover: #e8eaf1;           /* pointer over a row, menu item, ghost or outline button: visible on the canvas too (#f5f6f9 vanished on it) */
+  --color-pressed: #dde0ea;         /* while pressing: a step darker than hover */
   --color-selected: #e9ecf8;        /* the item that is open / chosen / filtering (bluer than hover) */
   --color-selected-hover: #e6e9f7;  /* pointer over the selected item */
   --color-accent: #222749;          /* interactive accent = navy: selection bar, checked, focus, active filter */

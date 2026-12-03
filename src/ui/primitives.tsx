@@ -1,11 +1,11 @@
 import clsx from 'clsx';
 import {
-  forwardRef, useEffect, useId, useRef, useState,
-  type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
+  Children, forwardRef, isValidElement, useEffect, useId, useRef, useState,
+  type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes,
 } from 'react';
 import type { CaseStatus } from '../domain/types';
 import { STATUS_COPY, STATUS_MEANING } from '../domain/labels';
-import { IconAlertCircle, IconChevronDown, IconClock, IconInfo, IconPhone, IconNoticeAlert, IconClockFading, IconShieldAlert, IconTruck, IconX, IconAlert, IconDone } from './icons';
+import { IconAlertCircle, IconCheck, IconChevronDown, IconClock, IconInfo, IconPhone, IconNoticeAlert, IconClockFading, IconShieldAlert, IconTruck, IconX, IconAlert, IconDone } from './icons';
 
 // ── Buttons ────────────────────────────────────────────────────────────────
 // Coral is reserved for the one primary action on a screen; text on coral is
@@ -20,7 +20,7 @@ const btn: Record<Variant, string> = {
   ghost: 'text-ink hover:bg-hover active:bg-pressed',
   // A destructive way out beside the main action: red words, no fill until the pointer is on it (soft red), no underline.
   // A destructive text action: no box and no padding, so it lines up with the text around it; hover darkens the red.
-  'ghost-danger': 'px-0! text-[var(--color-danger)] hover:text-[var(--color-danger-hover)] active:opacity-70',
+  'ghost-danger': 'px-0! text-[var(--color-danger)] hover:text-[var(--color-danger-strong)] active:opacity-70',
   // Only for the final step of something that can't be undone (white on #c4261d: 5.9:1).
   danger: 'bg-[var(--color-danger)] text-white hover:bg-[var(--color-danger-hover)]',
   // A destructive action shown beside the main one: red, but quieter than it (border 4:1, text 5.8:1).
@@ -177,19 +177,86 @@ export const TextArea = forwardRef<HTMLTextAreaElement, FieldBase & TextareaHTML
   );
 });
 
-export function Select({ label, hint, error, optional, hideLabel, className, children, ...rest }: FieldBase & SelectHTMLAttributes<HTMLSelectElement>) {
+/**
+ * Our own select (16n): the field looks like the other fields, and the list is drawn by us like the filter dropdowns
+ * (white panel, soft shadow, hover and selected tints, a check on the chosen one) instead of the OS menu. Same API as
+ * a native select: <option> children and onChange(e) with e.target.value. ARIA listbox: arrows, Home/End, Enter,
+ * Escape and typing the first letters.
+ */
+export function Select({ label, hint, error, optional, hideLabel, className, children, value, onChange, disabled }: FieldBase & { className?: string;
+  value?: string | number; onChange?: (e: { target: { value: string } }) => void; disabled?: boolean; children?: ReactNode;
+}) {
   const f = useFieldIds(error, hint);
+  const opts = Children.toArray(children).filter(isValidElement).map((el) => {
+    const p = el.props as { value?: string | number; children?: ReactNode; disabled?: boolean };
+    return { value: String(p.value ?? ''), label: p.children, disabled: !!p.disabled };
+  });
+  const cur = String(value ?? '');
+  const selIdx = Math.max(0, opts.findIndex((o) => o.value === cur));
+  const first = opts.findIndex((o) => !o.disabled);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(selIdx);
+  const btn = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+  const typed = useRef({ text: '', at: 0 });
+  const listId = `${f.id}-list`;
+  const pick = (i: number) => { const o = opts[i]; if (!o || o.disabled) return; onChange?.({ target: { value: o.value } }); setOpen(false); btn.current?.focus(); };
+  useEffect(() => {
+    if (!open) return;
+    setActive(opts[selIdx]?.disabled ? Math.max(0, first) : selIdx);
+    const out = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('pointerdown', out);
+    return () => document.removeEventListener('pointerdown', out);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) list.current?.querySelector<HTMLElement>(`[data-i="${active}"]`)?.scrollIntoView({ block: 'nearest' }); }, [open, active]);
+  const move = (d: number) => setActive((i) => { let n = i; for (let k = 0; k < opts.length; k++) { n = (n + d + opts.length) % opts.length; if (!opts[n].disabled) return n; } return i; });
+  const onKey = (e: React.KeyboardEvent) => {
+    if (!open) {
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); setOpen(true); }
+      return;
+    }
+    if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+    else if (e.key === 'Home') { e.preventDefault(); setActive(0); }
+    else if (e.key === 'End') { e.preventDefault(); setActive(opts.length - 1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(active); }
+    else if (e.key === 'Escape' || e.key === 'Tab') { if (e.key === 'Escape') e.preventDefault(); setOpen(false); }
+    else if (e.key.length === 1) {
+      const now = Date.now(); typed.current = { text: (now - typed.current.at < 700 ? typed.current.text : '') + e.key.toLowerCase(), at: now };
+      const i = opts.findIndex((o) => String(o.label).toLowerCase().startsWith(typed.current.text));
+      if (i >= 0) setActive(i);
+    }
+  };
   return (
     <div className={className}>
       <Label htmlFor={f.id} label={label} optional={optional} hidden={hideLabel} />
       {hint && <p id={f.hintId} className="-mt-0.5 mb-2 text-[14px] text-ink-2">{hint}</p>}
-      {/* Native list (best on phones), but drawn like the other fields: same height, border and chevron on every OS. */}
-      <div className="relative">
-        <select id={f.id} aria-invalid={!!error || undefined} aria-describedby={f.describedBy}
-          className={clsx(inputCls(error), 'min-h-12 cursor-pointer appearance-none pr-11')} {...rest}>
-          {children}
-        </select>
-        <IconChevronDown size={18} aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-2" />
+      <div ref={wrap} className="relative">
+        <button ref={btn} id={f.id} type="button" disabled={disabled} role="combobox" aria-haspopup="listbox" aria-expanded={open}
+          aria-controls={listId} aria-activedescendant={open ? `${listId}-${active}` : undefined}
+          aria-invalid={!!error || undefined} aria-describedby={f.describedBy}
+          onClick={() => setOpen((o) => !o)} onKeyDown={onKey}
+          className={clsx(inputCls(error), 'flex min-h-12 cursor-pointer items-center pr-11 text-left', !cur && 'text-ink-2')}>
+          <span className="truncate">{opts[selIdx]?.label}</span>
+        </button>
+        <IconChevronDown size={18} aria-hidden="true" className={clsx('pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-2 transition-transform duration-150', open && 'rotate-180')} />
+        {open && (
+          <ul ref={list} id={listId} role="listbox" aria-labelledby={f.id} tabIndex={-1}
+            className="anim-in absolute inset-x-0 top-full z-40 mt-1 max-h-72 overflow-y-auto rounded-[4px] border border-line bg-surface py-1 shadow-[0_8px_16px_-4px_rgba(9,30,66,0.25),0_0_1px_rgba(9,30,66,0.31)]">
+            {/* The placeholder («Choose a provider») is the empty field, not a choice: it isn't listed. */}
+            {opts.map((o, i) => o.value === '' && o.disabled ? null : (
+              <li key={o.value || `empty-${i}`} id={`${listId}-${i}`} data-i={i} role="option" aria-selected={o.value === cur} aria-disabled={o.disabled || undefined}
+                onPointerMove={() => !o.disabled && setActive(i)} onClick={() => pick(i)}
+                className={clsx('flex min-h-11 cursor-pointer items-center gap-2.5 px-3.5 text-[15px]',
+                  o.disabled && 'cursor-default text-ink-3',
+                  i === active && !o.disabled ? 'bg-hover' : '', o.value === cur && 'font-semibold')}>
+                <IconCheck size={18} aria-hidden="true" className={clsx('shrink-0 text-indigo', o.value === cur ? 'visible' : 'invisible')} />
+                <span className="min-w-0">{o.label}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <FieldError id={f.errId}>{error}</FieldError>
     </div>

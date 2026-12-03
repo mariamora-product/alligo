@@ -55,13 +55,13 @@ export function DriverHome() {
         <div className="mt-2 flex items-center gap-4">
           {vehicle.photo && (
             <img src={`./${vehicle.photo}`} alt={`${vehicle.make} ${vehicle.model} ${vehicle.color.toLowerCase()}`}
-              className="aspect-[3/2] w-[132px] shrink-0 object-contain" />
+              className="aspect-[3/2] w-[112px] shrink-0 object-contain" />
           )}
           <dl className="min-w-0 text-[16px]">
             <dt className="sr-only">Car</dt><dd className="font-semibold">{vehicle.make} {vehicle.model}</dd>
             <dt className="sr-only">Colour and year</dt><dd className="text-ink-2">{vehicle.color} · {vehicle.year}</dd>
             <dt className="sr-only">Plate</dt><dd className="tabular">{vehicle.plate}</dd>
-            <dt className="sr-only">Policy</dt><dd className="text-[15px] text-ink-2">Policy <span className="whitespace-nowrap tabular">{policy.number}</span></dd>
+            <dt className="sr-only">Policy</dt><dd className="whitespace-nowrap text-[15px] text-ink-2">Policy <span className="whitespace-nowrap tabular">{policy.number}</span></dd>
           </dl>
         </div>
         {/* The cover opens as a bottom sheet: it is reference, read once, and shouldn't push the page down.

@@ -145,5 +145,7 @@ export function TowMap({ driver, truck, start, ahead, taxi, taxiAhead, here, cla
     return () => { m.off('zoomend', redraw); };
   }, []);
 
-  return <div ref={el} className={`tow-map ${className ?? ''}`} role="figure" aria-label={label} />;
+  // isolate: Leaflet gives its panes and controls z-indexes of 400–1000; keep them inside the map so they never ride
+  // over the sticky headers of the page when it scrolls.
+  return <div ref={el} className={`tow-map isolate ${className ?? ''}`} role="figure" aria-label={label} />;
 }
