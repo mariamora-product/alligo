@@ -11,8 +11,10 @@ import { Logo, textActionCls } from '../../ui/primitives';
  * On a desktop it stays a centred phone-width column — no fake phone frame.
  */
 export function DriverFrame({ children }: { children: ReactNode }) {
+  // Wider than a phone, the app sits on a darker backdrop with a soft edge, so the column reads as the screen.
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col bg-canvas">
+    <div className="min-h-dvh bg-canvas min-[441px]:bg-[#E6E8F0]">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col bg-canvas min-[441px]:shadow-[0_0_0_1px_rgba(34,39,73,0.08),0_12px_40px_rgba(34,39,73,0.14)]">
       <header className="on-dark flex items-center gap-3 bg-indigo px-4 pb-2 pt-[max(8px,env(safe-area-inset-top))] text-white">
         <Link to="/driver" aria-label="allígo, home" className="flex min-h-11 items-center">
           <Logo tone="white" className="w-[104px]" />
@@ -30,6 +32,7 @@ export function DriverFrame({ children }: { children: ReactNode }) {
       <footer className="border-t border-line px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 text-center text-[13px] text-ink-2">
         Solana Mutual · <Link to="/driver/privacy" className="inline-flex min-h-11 items-center underline underline-offset-2">Privacy</Link> · <Link to="/driver/terms" className="inline-flex min-h-11 items-center underline underline-offset-2">Terms of service</Link>
       </footer>
+    </div>
     </div>
   );
 }
