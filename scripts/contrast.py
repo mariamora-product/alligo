@@ -24,6 +24,10 @@ for fg in ['ink', 'ink-2', 'danger', 'success', 'alert-ink', 'attn-neutral', 'ac
 check('ui', 'ink-3', 'surface', 3.0, 'ink-3: disabled text / minor icons only'); check('ui', 'ink-3', 'canvas', 3.0, 'ink-3: disabled text / minor icons only')
 check('text', '#ffffff', 'counter', 4.5, '«New» tag and unread counters')
 check('text', 'ink', 'highlight', 4.5, 'search match')
+check('text', 'accent', 'selected-hover', 4.5, 'active filter under the pointer')
+check('text', 'ink', 'selected-hover', 4.5, 'selected row under the pointer')
+check('text', 'ink-2', 'selected-hover', 4.5, 'secondary text, selected row under the pointer')
+check('text', 'ink-2', 'pressed', 4.5, 'secondary text while pressed')
 check('text', 'danger', 'danger-bg-pressed', 4.5, 'danger button pressed')
 # Tinted panels with their own text
 for fg, bg in [('alert-ink', 'alert-bg'), ('alert-ink', 'alert-bg-hover'), ('ink', 'alert-bg'), ('ink-2', 'alert-bg'),

@@ -612,8 +612,8 @@ function Details({ c }: { c: Case }) {
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
             {c.photos.map((p) => (
               <li key={p.id}>
-                <button onClick={() => setZoom(p)} className="block w-full text-left" aria-label={`Enlarge photo: ${PHOTO_VIEW_LABEL[p.view]}`}>
-                  <PhotoThumb photo={p} className="aspect-[4/3] w-full rounded-[6px]" />
+                <button onClick={() => setZoom(p)} className="group block w-full rounded-[6px] text-left" aria-label={`Enlarge photo: ${PHOTO_VIEW_LABEL[p.view]}`}>
+                  <PhotoThumb photo={p} className="aspect-[4/3] w-full rounded-[6px] transition-[filter,outline-color] outline outline-2 outline-transparent group-hover:outline-control-hover group-hover:brightness-95" />
                   <span className="mt-1 block text-[13px] text-ink-2">{PHOTO_VIEW_LABEL[p.view]}</span>
                 </button>
               </li>

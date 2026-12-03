@@ -115,7 +115,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
               {/* One way to undo everything, right after what it undoes (16c). The search has its own ×. */}
               {applied > 0 && (
                 <button type="button" onClick={clear}
-                  className="min-h-9 rounded-[4px] px-2 text-[13px] font-medium text-ink-2 hover:text-ink active:opacity-70">Clear filters</button>
+                  className="min-h-9 rounded-[6px] px-3 text-[13px] font-medium text-ink-2 hover:bg-hover hover:text-ink active:bg-pressed">Clear filters</button>
               )}
             </div>}
           </div>
@@ -134,7 +134,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
               {sort !== 'urgent' && <Chip text={SORTS.find((o) => o.value === sort)!.label} name={`Order: ${SORTS.find((o) => o.value === sort)!.label}`} onEdit={() => setSheetOpen(true)} onRemove={() => setSort('urgent')} />}
               <li>
                 <button type="button" onClick={clear}
-                  className="min-h-11 rounded-[4px] px-1.5 text-[14px] font-medium text-ink-2 hover:text-ink active:opacity-70">Clear filters</button>
+                  className="min-h-11 rounded-[6px] px-3 text-[14px] font-medium text-ink-2 hover:bg-hover hover:text-ink active:bg-pressed">Clear filters</button>
               </li>
             </ul>
           )}

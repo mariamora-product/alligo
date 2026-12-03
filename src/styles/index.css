@@ -74,7 +74,7 @@
   --color-hover: #e8eaf1;           /* pointer over a row, menu item, ghost or outline button: visible on the canvas too (#f5f6f9 vanished on it) */
   --color-pressed: #dde0ea;         /* while pressing: a step darker than hover */
   --color-selected: #e9ecf8;        /* the item that is open / chosen / filtering (bluer than hover) */
-  --color-selected-hover: #e6e9f7;  /* pointer over the selected item */
+  --color-selected-hover: #d9def3;  /* pointer over the selected item: a visible step darker (#e6e9f7 was imperceptible) */
   --color-accent: #222749;          /* interactive accent = navy: selection bar, checked, focus, active filter */
   --color-line: #d9dce6;
   --color-line-strong: #b9bdcc;     /* decorative only (kbd, track dots): never the only edge of a control */
@@ -199,3 +199,7 @@ input[type="checkbox"]:not([role="switch"]):disabled { opacity: .45; cursor: not
    hover the underline thickens, as GOV.UK does: the cue changes without moving the text. */
 a.underline { text-decoration-thickness: 1px; text-underline-offset: 3px; }
 @media (hover: hover) { html:not(.no-hover) a.underline:hover { text-decoration-thickness: 2px; } }
+
+/* Map zoom buttons: the same hover and pressed tints as every other control (Leaflet's #f4f4f4 barely showed). */
+.tow-map .leaflet-bar a:hover { background-color: var(--color-hover); }
+.tow-map .leaflet-bar a:active { background-color: var(--color-pressed); }
