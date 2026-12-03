@@ -537,6 +537,14 @@ in another block; the driver saw her notices under "What you sent" and the quest
 kind, not chat.
 
 ### 16c. One Filter, no queues
+> **Update (16l): three dropdowns instead of one Filter.** Status, Attention and the order are now one dropdown each,
+> next to the search (Jira's list view does the same). Each button says what is chosen in it ("Status: Assigned",
+> "Status: 3", "Status: All"; the order button reads "Most urgent first"), so the row of chips under the toolbar is
+> gone, and so is "· most urgent first" in the count line. One "Clear filters" sits right after the dropdowns and
+> keeps the search (the search has its own ×). Choosing an order closes its list; the checkbox lists stay open to
+> tick several. Why: with one Filter the agent had to open it to see what could be narrowed and read the chips to see
+> what was; now both are on the buttons. Below, "Filter" means these dropdowns.
+
 Queues (a sidebar with "All open", "Needs attention", "Not reviewed", "Waiting on the driver", "Closed today",
 "All requests") were built, as in Jira Service Management, and taken out. In Jira and Zendesk, queues or views are
 the team's prepared to-do lists and Filter is a temporary narrowing; that pays off with many agents and many

@@ -457,7 +457,7 @@ test('the console opens signed in; Sign out is switched off in the demo', async 
   await expect(page.getByRole('heading', { name: 'Cases' })).toBeVisible();
 });
 
-test('one Filter, open cases by default, the key column and J/K', async ({ page }) => {
+test('Status, Attention and Order dropdowns, open cases by default, the key column and J/K', async ({ page }) => {
   await fresh(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/index.html#/console');
@@ -467,16 +467,21 @@ test('one Filter, open cases by default, the key column and J/K', async ({ page 
 
   // No «Needs attention» shortcut or group: the order and the Attention column carry it. Nothing ticked = open cases.
   await expect(page.getByRole('button', { name: /^Needs attention/ })).toHaveCount(0);
-  await expect(page.getByText(/open cases · most urgent first$/)).toBeVisible();
+  await expect(page.getByText(/^\d+ open cases$/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Order: Most urgent first' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Clear filters' })).toHaveCount(0);
 
-  // Status as labels; closed cases by ticking Completed.
-  await page.getByRole('button', { name: /^Filter/ }).click();
+  // Status as labels; closed cases by ticking Completed. The button then says what is chosen.
+  await page.getByRole('button', { name: 'Status', exact: true }).click();
   await page.getByRole('group', { name: 'Status' }).getByRole('checkbox', { name: /Completed/ }).check();
-  await page.getByRole('radio', { name: 'Oldest first' }).check();
   await page.keyboard.press('Escape');
-  await expect(page.getByText(/oldest first$/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Status: Completed' })).toBeVisible();
+  await page.getByRole('button', { name: 'Order: Most urgent first' }).click();
+  await page.getByRole('radio', { name: 'Oldest first' }).click(); // a single choice closes the list
+  await expect(page.getByRole('radio', { name: 'Oldest first' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Order: Oldest first' })).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: 'COMPLETED' }).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Clear filters' }).click(); // next to the chips, the only one
+  await page.getByRole('button', { name: 'Clear filters' }).click(); // next to the dropdowns, the only one
   await expect(page.getByRole('row').filter({ hasText: 'COMPLETED' })).toHaveCount(0);
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(r.violations.map((v) => v.id)).toEqual([]);
@@ -492,7 +497,7 @@ test('one Filter, open cases by default, the key column and J/K', async ({ page 
   await expect(page).toHaveURL(new RegExp(`#/console/${ids[0]}$`));
 });
 
-test('search beyond key and plate, applied filters as chips, the filter in the address and in the queue pane', async ({ page }) => {
+test('search beyond key and plate, what is chosen on the buttons, the filter in the address and in the queue pane', async ({ page }) => {
   await fresh(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/index.html#/console');
@@ -510,38 +515,34 @@ test('search beyond key and plate, applied filters as chips, the filter in the a
   await expect(page.getByText('No open case matches “7702 MFT”.')).toBeVisible();
   await page.getByRole('button', { name: 'Search all cases (1)' }).click();
   await expect(page.locator('tbody tr')).toHaveCount(1);
-  // One chip per section: every status ticked reads «All statuses», not eight chips.
-  const applied = page.getByRole('list', { name: 'Applied filters' });
-  await expect(applied.getByRole('listitem')).toHaveCount(2); // All statuses + Clear filters
-  await expect(applied).toContainText('All statuses');
-  // Two or more are counted; the chip's text opens Filter, its × clears the section.
-  await page.getByRole('button', { name: 'All statuses. Change in Filter' }).click();
+  // The button says what is chosen: every status reads «Status: All»; two or more are counted.
+  await page.getByRole('button', { name: 'Status: All' }).click();
   const statusGroup = page.getByRole('group', { name: 'Status' });
   for (const s of ['Received', 'In review', 'Awaiting reply', 'Assigned', 'On the way']) await statusGroup.getByRole('checkbox', { name: new RegExp(s) }).uncheck();
   await page.keyboard.press('Escape');
-  await expect(applied).toContainText('3 statuses');
-  await page.getByRole('button', { name: 'Remove filter 3 statuses' }).click();
-  await expect(applied).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Status: 3 selected' })).toHaveText('Status: 3');
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page.getByRole('button', { name: 'Status', exact: true })).toBeVisible();
 
-  // Nothing ticked shows no chips; one ticked status is named on its chip. Counts follow the search.
+  // One ticked status is named on the button. Counts follow the search.
   await search.fill('north madrid');
-  await page.getByRole('button', { name: /^Filter/ }).click();
+  await page.getByRole('button', { name: 'Status', exact: true }).click();
   const status = page.getByRole('group', { name: 'Status' });
   await expect(status.getByRole('checkbox', { name: /Completed/ }).locator('xpath=..')).toContainText('1');
   await status.getByRole('checkbox', { name: /Completed/ }).check();
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/q=north\+madrid&status=completed$/);
-  await expect(page.getByRole('button', { name: 'Remove filter Status: Completed' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Status: Completed' })).toBeVisible();
 
-  // The filter survives a reload and opening a case: the queue pane shows the same list, with the same chips.
+  // The filter survives a reload and opening a case: the queue pane shows the same list and the same buttons.
   await page.reload();
   await expect(search).toHaveValue('north madrid');
   await page.locator('tbody tr td:first-child a').first().click();
   const queue = page.getByRole('complementary', { name: 'Request queue' });
   await expect(queue.getByLabel(/^Search by key, plate/)).toHaveValue('north madrid');
-  await expect(queue.getByRole('button', { name: 'Remove filter Status: Completed' })).toBeVisible();
+  await expect(queue.getByRole('button', { name: 'Status: Completed' })).toBeVisible();
   await expect(page).toHaveURL(/#\/console\/AG-\d+\?q=north\+madrid&status=completed$/);
-  await queue.getByRole('button', { name: 'Remove filter Status: Completed' }).click();
+  await queue.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page).toHaveURL(/#\/console\/AG-\d+\?q=north\+madrid$/);
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(r.violations.map((v) => v.id)).toEqual([]);

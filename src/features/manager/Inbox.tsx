@@ -18,15 +18,15 @@ import { useInboxFilters, type InboxFilters } from './filterStore';
 import { AttentionIndicator, Button, StatusBadge, EmptyState } from '../../ui/primitives';
 
 /**
- * The inbox: a search box (key, plate, name, phone, address, tow, policy), one «Filter» (statuses as their labels,
- * alerts, order) and the applied filters as removable chips under them. No «Needs attention» group:
+ * The inbox: a search box (key, plate, name, phone, address, tow, policy) and one dropdown per thing to choose:
+ * Status, Attention and the order. Each button says what is chosen in it, so there is no row of chips. No «Needs attention» group:
  * it would lump a late tow with a form overdue by a minute. The order and the Attention column say which comes first.
  */
 
-const SORTS: Array<{ value: SortMode; label: string; summary: string }> = [
-  { value: 'urgent', label: 'Most urgent first', summary: 'most urgent first' },
-  { value: 'old', label: 'Oldest first', summary: 'oldest first' },
-  { value: 'new', label: 'Newest first', summary: 'newest first' },
+const SORTS: Array<{ value: SortMode; label: string }> = [
+  { value: 'urgent', label: 'Most urgent first' },
+  { value: 'old', label: 'Oldest first' },
+  { value: 'new', label: 'Newest first' },
 ];
 
 export { useInboxFilters };
@@ -54,19 +54,17 @@ export function useInboxRows(f: InboxFilters) {
 export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact?: boolean; f: InboxFilters }) {
   const { rows, now, counts, elsewhere } = useInboxRows(f);
   const { query, setQuery, statuses, setStatuses, attn, setAttn, sort, setSort, isDefault, reset, widen } = f;
-  // Open here, not inside Filter, so a chip can open it.
-  const [filterOpen, setFilterOpen] = useState(false);
 
   return (
     <div className={clsx(compact && 'flex min-h-0 flex-col')}>
       <section aria-labelledby="inbox-h" className="flex min-h-0 min-w-0 flex-col">
-        {/* Next to an open case the queue scrolls, but the search, Filter and what is applied stay in view. */}
+        {/* Next to an open case the queue scrolls, but the search and the dropdowns stay in view. */}
         <div className={clsx(compact && 'sticky top-0 z-20 -mx-4 -mt-5 border-b border-line bg-canvas px-4 pb-3 pt-5')}>
           <h1 id="inbox-h" className={clsx('font-bold', compact ? 'text-[22px] leading-8' : 'text-[28px] leading-9')}>Cases</h1>
 
-          {/* Phones: search on its own row, Filter under it. Wider, and in the queue pane: both on one row. */}
+          {/* Phones and the queue pane: search on its own row, the dropdowns under it. Wider: all on one row. */}
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <div className={clsx('relative min-w-0 basis-full sm:flex-1 sm:basis-0', !compact && 'sm:max-w-[400px]')}>
+            <div className={clsx('relative min-w-0 basis-full', !compact && 'sm:max-w-[400px] sm:flex-1 sm:basis-0')}>
               <label htmlFor="q" className="sr-only">Search by key, plate, name, phone, address, tow or policy</label>
               <IconSearch size={16} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-2" />
               <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)}
@@ -81,38 +79,41 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
                 </button>
               )}
             </div>
-            <FilterPanel open={filterOpen} setOpen={setFilterOpen} align={compact ? 'right' : 'left'} activeCount={statuses.size + attn.size + (sort !== 'urgent' ? 1 : 0)}
-              sort={{ value: sort, onChange: (v) => setSort(v as SortMode), options: SORTS }}
-              sections={[
-                { label: 'Status', selected: statuses as ReadonlySet<string>, onChange: (v) => setStatuses(v as Set<CaseStatus>),
-                  options: ALL_STATUSES.map((st) => ({ value: st, node: <StatusBadge status={st} />, count: counts.status[st] })) },
-                { label: 'Attention', selected: attn as ReadonlySet<string>, onChange: (v) => setAttn(v as Set<AttnKind>),
-                  options: ATTENTION.map((k) => ({ value: k.value, node: <span>{k.label}</span>, count: counts.attn[k.value] })) },
-              ]} />
+            {/* One dropdown per category (Jira-style): what is chosen is written on the button itself. */}
+            <Dropdown title="Status" active={statuses.size > 0} align="left"
+              label={buttonLabel('Status', ALL_STATUSES.filter((st) => statuses.has(st)).map((st) => STATUS_COPY[st].manager), ALL_STATUSES.length)}>
+              <CheckList label="Status" selected={statuses as ReadonlySet<string>} onChange={(v) => setStatuses(v as Set<CaseStatus>)}
+                options={ALL_STATUSES.map((st) => ({ value: st, node: <StatusBadge status={st} />, count: counts.status[st] }))} />
+            </Dropdown>
+            <Dropdown title="Attention" active={attn.size > 0} align={compact ? 'right' : 'left'}
+              label={buttonLabel('Attention', ATTENTION.filter((k) => attn.has(k.value)).map((k) => k.label), ATTENTION.length)}>
+              <CheckList label="Attention" selected={attn as ReadonlySet<string>} onChange={(v) => setAttn(v as Set<AttnKind>)}
+                options={ATTENTION.map((k) => ({ value: k.value, node: <span>{k.label}</span>, count: counts.attn[k.value] }))} />
+            </Dropdown>
+            <Dropdown title="Order" active={false} align="right" narrow
+              label={{ text: SORTS.find((o) => o.value === sort)!.label, name: `Order: ${SORTS.find((o) => o.value === sort)!.label}` }}>
+              {(close) => (
+                <div role="radiogroup" aria-label="Order">
+                  {SORTS.map((o) => (
+                    <label key={o.value} className="flex min-h-12 cursor-pointer items-center gap-3 px-4 text-[16px] hover:bg-hover active:bg-pressed sm:min-h-9 sm:gap-2.5 sm:px-3 sm:text-[14px]">
+                      <input type="radio" name="inbox-order" checked={sort === o.value} onChange={() => { setSort(o.value); close(); }}
+                        className="size-5 accent-[var(--color-indigo)] sm:size-4" />
+                      {o.label}
+                    </label>
+                  ))}
+                </div>
+              )}
+            </Dropdown>
+            {/* One way to undo everything, right after what it undoes (16c). The search has its own ×. */}
+            {(statuses.size > 0 || attn.size > 0 || sort !== 'urgent') && (
+              <button type="button" onClick={() => { const q = query; reset(); setQuery(q); }}
+                className="min-h-12 rounded-[4px] px-2 text-[14px] font-medium text-ink-2 hover:bg-hover hover:text-ink sm:min-h-9 sm:text-[13px]">Clear filters</button>
+            )}
           </div>
-
-          {/* What is applied, each removable on its own. Nothing ticked (every open case) shows nothing here. */}
-          {(statuses.size > 0 || attn.size > 0 || sort !== 'urgent') && (
-            <ul aria-label="Applied filters" className="mt-2 flex flex-wrap items-center gap-1.5">
-              {statuses.size > 0 && (
-                <Chip {...sectionSummary({ group: 'Status', many: 'statuses', all: 'All statuses' }, ALL_STATUSES.filter((st) => statuses.has(st)).map((st) => STATUS_COPY[st].manager), ALL_STATUSES.length)}
-                  onEdit={() => setFilterOpen(true)} onRemove={() => setStatuses(new Set())} />
-              )}
-              {attn.size > 0 && (
-                <Chip {...sectionSummary({ group: 'Attention', many: 'alerts', all: 'Any alert' }, ATTENTION.filter((k) => attn.has(k.value)).map((k) => k.label), ATTENTION.length)}
-                  onEdit={() => setFilterOpen(true)} onRemove={() => setAttn(new Set())} />
-              )}
-              {sort !== 'urgent' && <Chip text={SORTS.find((o) => o.value === sort)!.label} name={`Order: ${SORTS.find((o) => o.value === sort)!.label}`} onEdit={() => setFilterOpen(true)} onRemove={() => setSort('urgent')} />}
-              <li>
-                <button type="button" onClick={reset}
-                  className="min-h-7 rounded-[4px] px-1.5 text-[13px] font-medium text-ink-2 underline-offset-2 hover:bg-hover hover:text-ink">Clear filters</button>
-              </li>
-            </ul>
-          )}
 
           {/* With no rows the empty state says it («No open cases»): the count isn't repeated above it. */}
           <p className={clsx('text-[13px] text-ink-2', compact ? 'mt-2' : 'mt-3', rows.length === 0 && 'sr-only')} aria-live="polite">
-            {rows.length} {statuses.size === 0 ? 'open ' : ''}{rows.length === 1 ? 'case' : 'cases'}{query.trim() ? ` matching “${query.trim()}”` : ''}{rows.length > 0 && ` · ${SORTS.find((o) => o.value === sort)!.summary}`}
+            {rows.length} {statuses.size === 0 ? 'open ' : ''}{rows.length === 1 ? 'case' : 'cases'}{query.trim() ? ` matching “${query.trim()}”` : ''}
           </p>
         </div>
 
@@ -129,7 +130,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
                 Search all cases ({elsewhere})
               </Button>
             ) : query.trim() && statuses.size === 0 && attn.size === 0 && sort === 'urgent' && (
-              /* Only the search narrows: clear it here. Otherwise «Clear filters» is next to the chips (one of it, 16c). */
+              /* Only the search narrows: clear it here. Otherwise «Clear filters» is next to the dropdowns (one of it, 16c). */
               <Button variant="secondary" className="mt-3" onClick={() => setQuery('')}>Clear search</Button>
             )}
           </EmptyState>
@@ -150,7 +151,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
             </ul>
             <div className="mt-2 overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface scrollbar-thin max-md:hidden">
               <table className="w-full border-collapse text-left text-[15px]">
-                <caption className="sr-only">Solana Mutual cases, in the order chosen in Filter.</caption>
+                <caption className="sr-only">Solana Mutual cases, in the order chosen above.</caption>
                 <thead className="border-b border-line bg-soft text-[13px] text-ink-2">
                   <tr>
                     <th scope="col" className="px-3 py-2 font-semibold">Key</th>
@@ -175,29 +176,13 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
 }
 
 /**
- * One chip per section, not per option, so even with everything ticked there are at most three (Status, Attention,
- * Order) and they fit on one line in the queue pane. No «Status:» on the chip: the text says it on its own. One
- * option is named («Assigned», «Tow late»), two or more are counted («3 statuses», «2 alerts»), all of
- * them read «All statuses» / «Any alert». Screen readers still hear the section («Status: Assigned»). The text opens
- * Filter to adjust; the × clears that section. Outlined, not filled: the only filled tags are status lozenges (16c).
+ * What a dropdown button says, so no chips are needed under it: nothing chosen reads just «Status»; one is named
+ * («Status: Assigned»); two or more are counted («Status: 3»); all of them read «Status: All».
  */
-function sectionSummary(s: { group: string; many: string; all: string }, labels: string[], total: number) {
-  if (labels.length === total) return { text: s.all, name: s.all };
-  if (labels.length === 1) return { text: labels[0], name: `${s.group}: ${labels[0]}` };
-  return { text: `${labels.length} ${s.many}`, name: `${labels.length} ${s.many}` };
-}
-
-function Chip({ text, name, onEdit, onRemove }: { text: string; name: string; onEdit: () => void; onRemove: () => void }) {
-  return (
-    <li className="inline-flex min-h-7 max-w-full items-center rounded-[4px] border border-[#8590a2] bg-surface text-[13px] font-medium text-ink">
-      <button type="button" onClick={onEdit} aria-label={`${name}. Change in Filter`}
-        className="min-h-7 truncate rounded-l-[3px] pl-2 pr-1 text-left hover:bg-hover active:bg-pressed">{text}</button>
-      <button type="button" aria-label={`Remove filter ${name}`} onClick={onRemove}
-        className="grid size-7 shrink-0 place-items-center rounded-r-[3px] text-ink-2 hover:bg-hover active:bg-pressed hover:text-ink">
-        <IconX size={12} />
-      </button>
-    </li>
-  );
+function buttonLabel(group: string, labels: string[], total: number) {
+  if (labels.length === 0) return { text: group, name: group };
+  const v = labels.length === total ? 'All' : labels.length === 1 ? labels[0] : String(labels.length);
+  return { text: `${group}: ${v}`, name: `${group}: ${labels.length > 1 && labels.length < total ? `${v} selected` : v}` };
 }
 
 /** Why a row is here when the key and plate don't say it: «Driver: Elena Ruiz», with the words found marked. */
@@ -231,72 +216,64 @@ function Highlight({ text, query }: { text: string; query: string }) {
 
 type Opt = { value: string; node: ReactNode; count: number };
 
+function CheckList({ label, options, selected, onChange }: { label: string; options: Opt[]; selected: ReadonlySet<string>; onChange: (v: Set<string>) => void }) {
+  return (
+    <div role="group" aria-label={label}>
+      {options.map((o) => (
+        <label key={o.value} className="flex min-h-12 cursor-pointer items-center gap-3 px-4 text-[16px] hover:bg-hover active:bg-pressed sm:min-h-9 sm:gap-2.5 sm:px-3 sm:text-[14px]">
+          <input type="checkbox" checked={selected.has(o.value)}
+            onChange={() => { const n = new Set(selected); if (n.has(o.value)) n.delete(o.value); else n.add(o.value); onChange(n); }}
+            className="size-5 accent-[var(--color-indigo)] sm:size-4" />
+          {o.node}
+          <span className="ml-auto pl-4 tabular text-[13px] text-ink-2">{o.count}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
 /**
- * Jira-style «Filter» button: one quiet outlined button that opens a panel with every filter
- * (status, attention) as checkbox lists. Once something narrows the list it turns light blue and shows how many.
- * «Clear filters» lives next to the chips, not in here: there is one of it (16c).
+ * One quiet outlined button per category that opens its own list. Once it narrows the list it turns light blue and
+ * says what is chosen. Opening another closes this one. Phones: a bottom sheet (thumb reach); larger: a dropdown.
  */
-function FilterPanel({ sections, sort, activeCount, align = 'left', open, setOpen }: {
-  sections: Array<{ label: string; options: Opt[]; selected: ReadonlySet<string>; onChange: (v: Set<string>) => void }>;
-  sort: { value: string; onChange: (v: string) => void; options: Array<{ value: string; label: string }> };
-  activeCount: number;
-  open: boolean; setOpen: (o: boolean | ((o: boolean) => boolean)) => void;
-  /** In the queue pane Filter sits at the right edge, so the panel opens leftwards and stays inside the pane. */
-  align?: 'left' | 'right';
+function Dropdown({ title, label, active, align = 'left', narrow, children }: {
+  title: string; label: { text: string; name: string }; active: boolean;
+  /** Near the right edge of the queue pane the panel opens leftwards and stays inside it. */
+  align?: 'left' | 'right'; narrow?: boolean;
+  children: ReactNode | ((close: () => void) => ReactNode);
 }) {
+  const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
     const close = (e: PointerEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) setOpen(false);
+      if (e instanceof KeyboardEvent) { if (e.key === 'Escape') { setOpen(false); btn.current?.focus(); } }
+      else if (!ref.current?.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener('pointerdown', close); document.addEventListener('keydown', close);
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', close); };
   }, [open]);
-  const on = activeCount > 0;
+  const close = () => { setOpen(false); btn.current?.focus(); };
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}
-        className={clsx('inline-flex min-h-12 items-center gap-1.5 rounded-[4px] border px-3.5 text-[16px] font-medium transition-colors sm:min-h-9 sm:px-3 sm:text-[14px]',
-          on ? 'border-accent/35 bg-selected text-accent hover:bg-selected-hover' : 'border-[#8590a2] bg-surface text-ink hover:bg-hover active:bg-pressed')}>
-        Filter
-        {on && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[12px] font-semibold leading-none text-white tabular">{activeCount}</span>}
-        <IconChevronDown size={16} className={clsx('transition-transform duration-150', open && 'rotate-180')} />
+      <button ref={btn} type="button" aria-expanded={open} aria-haspopup="true" aria-label={label.name} onClick={() => setOpen((o) => !o)}
+        className={clsx('inline-flex min-h-12 max-w-[260px] items-center gap-1.5 rounded-[4px] border px-3.5 text-[16px] font-medium transition-colors sm:min-h-9 sm:px-3 sm:text-[14px]',
+          active ? 'border-accent/35 bg-selected text-accent hover:bg-selected-hover' : 'border-[#8590a2] bg-surface text-ink hover:bg-hover active:bg-pressed')}>
+        <span className="truncate">{label.text}</span>
+        <IconChevronDown size={16} className={clsx('shrink-0 transition-transform duration-150', open && 'rotate-180')} />
       </button>
       {open && <div aria-hidden="true" className="fixed inset-0 z-30 bg-[rgb(34_39_73/0.4)] sm:hidden" onClick={() => setOpen(false)} />}
       {open && (
-        /* Phones: a bottom sheet across the full width (thumb reach, nothing cut off). Larger screens: a dropdown. */
         <div className={clsx('z-40 border-line bg-surface py-2',
           'fixed inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-[12px] border-t pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(34,39,73,0.18)]',
-          align === 'right' ? 'sm:right-0' : 'sm:left-0', 'sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-full sm:mt-1 sm:max-h-none sm:w-[300px] sm:rounded-[4px] sm:border sm:pb-2 sm:shadow-[0_8px_16px_-4px_rgba(9,30,66,0.25),0_0_1px_rgba(9,30,66,0.31)]')}>
+          align === 'right' ? 'sm:right-0' : 'sm:left-0', narrow ? 'sm:w-[220px]' : 'sm:w-[280px]',
+          'sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-full sm:mt-1 sm:max-h-none sm:rounded-[4px] sm:border sm:pb-2 sm:shadow-[0_8px_16px_-4px_rgba(9,30,66,0.25),0_0_1px_rgba(9,30,66,0.31)]')}>
           <div className="flex items-center justify-between px-4 pb-1 pt-1 sm:hidden">
-            <p className="text-[17px] font-bold">Filter</p>
-            <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-[4px] px-3 text-[15px] font-semibold text-ink hover:bg-hover">Done</button>
+            <p className="text-[17px] font-bold">{title}</p>
+            <button type="button" onClick={close} className="min-h-11 rounded-[4px] px-3 text-[15px] font-semibold text-ink hover:bg-hover">Done</button>
           </div>
-          {sections.map((sec, si) => (
-            <div key={sec.label} role="group" aria-label={sec.label} className={clsx(si > 0 && 'mt-2 border-t border-line pt-2')}>
-              <p className="px-4 pb-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-2 sm:px-3">{sec.label}</p>
-              {sec.options.map((o) => (
-                <label key={o.value} className="flex min-h-12 cursor-pointer items-center gap-3 px-4 text-[16px] hover:bg-hover active:bg-pressed sm:min-h-9 sm:gap-2.5 sm:px-3 sm:text-[14px]">
-                  <input type="checkbox" checked={sec.selected.has(o.value)}
-                    onChange={() => { const n = new Set(sec.selected); if (n.has(o.value)) n.delete(o.value); else n.add(o.value); sec.onChange(n); }}
-                    className="size-5 accent-[var(--color-indigo)] sm:size-4" />
-                  {o.node}
-                  <span className="ml-auto pl-4 tabular text-[13px] text-ink-2">{o.count}</span>
-                </label>
-              ))}
-            </div>
-          ))}
-          <div role="radiogroup" aria-label="Order" className="mt-2 border-t border-line pt-2">
-            <p className="px-4 pb-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-2 sm:px-3">Order</p>
-            {sort.options.map((o) => (
-              <label key={o.value} className="flex min-h-12 cursor-pointer items-center gap-3 px-4 text-[16px] hover:bg-hover active:bg-pressed sm:min-h-9 sm:gap-2.5 sm:px-3 sm:text-[14px]">
-                <input type="radio" name="inbox-order" checked={sort.value === o.value} onChange={() => sort.onChange(o.value)}
-                  className="size-5 accent-[var(--color-indigo)] sm:size-4" />
-                {o.label}
-              </label>
-            ))}
-          </div>
+          {typeof children === 'function' ? children(close) : children}
         </div>
       )}
     </div>

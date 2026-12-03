@@ -54,7 +54,7 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
 - **Sin «Undo»** en las acciones del agente (§12y).
 
 ### Consola
-- **Un único Filter, sin colas** (§16c, §16h). Por defecto no hay nada marcado, lo que equivale a todos los casos abiertos. La búsqueda es amplia: nombre, teléfono, dirección, grúa, póliza… Los filtros aplicados se ven como chips con contorno. Los contadores son facetados. El filtro se guarda en la URL.
+- **Tres desplegables, sin colas** (§16c, §16h). Status, Attention y orden, uno junto a otro. Cada botón dice lo elegido («Status: Assigned»), así que no hay chips debajo. Por defecto no hay nada marcado, lo que equivale a todos los casos abiertos. La búsqueda es amplia: nombre, teléfono, dirección, grúa, póliza… Los contadores son facetados. El filtro se guarda en la URL.
 - **Orden «Most urgent first» por gravedad** (§15e): primero heridos o peligro (pulsó 112 antes de pedir ayuda), luego accidente, niños o moto, luego el resto; dentro, primero lo rojo (afectado ahora) y luego el retraso. Todas las alertas del caso van en la columna Attention, una por línea (`alertsOf`); si hay dos, son dos. Nada de flechas en las cabeceras: el orden también lo usan el panel, el móvil y J/K.
 - **La clave del caso es la primera columna**, la fila entera abre el caso y no hay botón por fila, como en Jira. J/K pasan al caso siguiente o al anterior.
 - **Tooltips en los estados** de la tabla, con una línea que explica cada uno (también con teclado).
@@ -94,7 +94,6 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
   - `danger-soft` para «I no longer need help».
 - **Etiquetas:** **solo los estados son lozenges con relleno** (12 px, negrita, mayúsculas, radio de 3 px).
   - Las alertas son icono y texto, sin fondo: rojo si afecta ahora a alguien en la carretera, ocre para nuestros plazos.
-  - Las chips de filtro llevan contorno.
 - **Avisos:** cuatro tonos (neutral, success, warning, error), cada uno con su relleno y su icono de Lucide. **Nunca con borde.**
 - **Sin outlines para resaltar tarjetas.** Se resaltan con relleno: gris para algo que hacer, navy para la solicitud en curso.
 - **Sin líneas discontinuas.** Las de separación, las mínimas: en las filas de «What you sent» solo hay borde en la cabecera.
