@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { BatteryFull, Signal, Wifi } from 'lucide-react';
 import { IconChevronLeft } from '../../ui/icons';
 
 /**
@@ -48,26 +47,12 @@ export function PhoneShowcase() {
       </nav>
       <div className="flex shrink-0 flex-col rounded-[58px] bg-[#0e101e] p-3 shadow-[0_0_0_2px_rgba(110,116,150,0.5),0_30px_80px_rgba(0,0,0,0.45)]"
         style={{ width: PHONE_W, height: PHONE_H, transform: `translateY(24px) scale(${scale})` }}>
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[46px] bg-indigo">
-          <StatusBar />
-          <iframe ref={frame} src={src} title="allígo, the driver app" className="min-h-0 w-full flex-1 border-0 bg-canvas" />
-        </div>
+        {/* One surface for the screen: the status bar is drawn by the app itself (IN_PHONE), so there is no seam
+            between two layers, and the bezel meets the screen directly. */}
+        <iframe ref={frame} src={src} title="allígo, the driver app" className="block h-full w-full rounded-[46px] border-0 bg-indigo" />
       </div>
     </div>
   );
 }
 
 const PILL = 'inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/30 px-4 text-[14px] font-medium text-white transition-colors hover:border-white/60 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
-
-/** The phone's own top line, on the header's navy: the time, the camera island, signal and battery. Decorative. */
-function StatusBar() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => { const t = setInterval(() => setNow(new Date()), 15_000); return () => clearInterval(t); }, []);
-  return (
-    <div aria-hidden="true" className="relative flex h-11 shrink-0 items-center justify-between px-7 text-white">
-      <span className="text-[15px] font-semibold tabular">{now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>
-      <span className="absolute left-1/2 top-2 h-7 w-[118px] -translate-x-1/2 rounded-full bg-black" />
-      <span className="flex items-center gap-1.5"><Signal size={16} strokeWidth={2.5} /><Wifi size={16} strokeWidth={2.5} /><BatteryFull size={20} strokeWidth={2} /></span>
-    </div>
-  );
-}
