@@ -38,14 +38,13 @@ export function Landing() {
           </li>
         </ul>
 
-        {/* A third way in, quieter than the two cards and marked «Advanced»: two screens at once only make sense once
+        {/* A third way in, quieter than the two cards (a soft fill, no border, no arrow) and marked «Advanced»: two screens at once only make sense once
             you know what each one is. No instructions inside the split view: the label sets the expectation. */}
         <div className="mt-8 hidden flex-col items-center gap-2 lg:flex">
           <a href="./index.html#/split"
-            className="group inline-flex min-h-12 items-center gap-2.5 rounded-[var(--radius-ui)] border border-white/30 px-5 text-[15px] font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            className="inline-flex min-h-12 items-center gap-2.5 rounded-[var(--radius-ui)] bg-white/[0.08] px-5 text-[15px] font-semibold text-white transition-colors hover:bg-white/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
             <IconColumns size={18} /> See both side by side
-            <span className="rounded-full border border-white/40 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-white/85">Advanced</span>
-            <IconArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none" />
+            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[12px] font-medium text-white/75">Advanced</span>
           </a>
           <p className="text-[14px] text-white/70">Both apps at once. Best once you’ve tried one of them.</p>
         </div>
