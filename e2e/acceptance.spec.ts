@@ -145,11 +145,9 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
 test('asking for help without photos and recovering a failed send without duplicates', async ({ page }) => {
   await fresh(page);
   await page.setViewportSize(MOBILE);
+  // The one-shot failure is no longer offered in Scenarios (too technical for a demo); the test arms it directly.
+  await page.evaluate(() => localStorage.setItem('alligo-demo', JSON.stringify({ v: 5, data: { failNextSubmit: true, failNextPhoto: false, latencyMs: 700, offline: false, policyExpired: false } })));
   await page.goto('/driver.html#/driver');
-  await page.getByRole('button', { name: 'Scenarios' }).click();
-  await page.getByText('Fail the next send').click();
-  await expect(page.getByRole('switch', { name: /Fail the next send/ })).toBeChecked();
-  await page.getByRole('button', { name: 'Close scenarios' }).click();
   await expect(page.getByRole('button', { name: 'Scenarios (failure armed)' })).toBeVisible();
   await fillRequest(page, { photo: false });
   await expect(page.getByText('No photos. You can add them after sending.')).toBeVisible();

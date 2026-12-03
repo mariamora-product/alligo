@@ -103,7 +103,7 @@ export function CaseTracking({ id }: { id: string }) {
           {/* Once help has arrived there is nothing left to call off: the button goes (the agent can still cancel). */}
           {mine && c.status !== 'on_scene' && <div className="mb-4"><Withdraw c={c} /></div>}
           <InsurerLine />
-          <p className="text-[14px] text-ink-2">
+          <p className="text-[15px] text-ink-2">
             If things change and there’s danger, call{' '}
             <a href="tel:112" className="inline-flex min-h-6 items-center font-semibold text-ink underline underline-offset-2">112</a>.
           </p>
@@ -118,17 +118,17 @@ function NotifyOptIn() {
   const perm = usePermission();
   if (perm === 'unsupported' || perm === 'denied') return null;
   if (perm === 'granted') {
-    return <p className="mt-3 flex items-center gap-2 text-[14px] text-ink-2"><IconBell size={18} className="shrink-0" /> We’ll notify you on this phone when there’s news.</p>;
+    return <p className="mt-3 flex items-center gap-2 text-[15px] text-ink-2"><IconBell size={20} className="shrink-0" /> We’ll notify you on this phone when there’s news.</p>;
   }
   return (
     <button onClick={askPermission}
       className="mt-4 flex min-h-12 w-full items-center gap-3 rounded-[var(--radius-ui)] border border-line bg-surface px-3.5 py-2.5 text-left hover:bg-hover active:bg-pressed">
-      <IconBell size={20} className="shrink-0" />
+      <IconBell size={22} className="shrink-0" />
       <span className="flex-1">
-        <span className="block text-[15px] font-semibold">Notify me of updates</span>
-        <span className="block text-[13px] text-ink-2">We’ll tell you when we review your request or the tow sets off.</span>
+        <span className="block text-[16px] font-semibold">Notify me of updates</span>
+        <span className="block text-[14px] text-ink-2">We’ll tell you when we review your request or the tow sets off.</span>
       </span>
-      <IconChevronRight size={18} className="shrink-0 text-ink-2" />
+      <IconChevronRight size={20} className="shrink-0 text-ink-2" />
     </button>
   );
 }
@@ -168,7 +168,7 @@ function ClarificationAnswer({ c }: { c: Case }) {
 
   return (
     <form onSubmit={send} noValidate className="mt-5 rounded-[12px] bg-[var(--color-accent-bg)] p-4">
-      <p className="text-[14px] font-semibold text-ink-2">The Solana Mutual agent asks:</p>
+      <p className="text-[15px] font-semibold text-ink-2">The Solana Mutual agent asks:</p>
       <p className="mt-1 text-[17px] font-medium">{open.message}</p>
       <TextArea className="mt-4" label="Your reply" rows={3} value={answer} counter={MAX_MESSAGE}
         onChange={(e) => { setAnswer(e.target.value); if (error) setError(undefined); }} error={error} />
@@ -206,7 +206,7 @@ function AssignmentCard({ c }: { c: Case }) {
               <>
                 {/* Honest, not a countdown stuck at zero: say it is late and that a new time is coming. */}
                 <p className="text-[28px] font-bold leading-8" style={{ fontFamily: 'var(--font-display)' }}>Running late</p>
-                <p className="mt-1 text-[15px]">
+                <p className="mt-1 text-[16px]">
                   It was due around {fmtTime(a.eta!)}. Solana Mutual is confirming the new time with the tow company and will let you know here.
                 </p>
               </>
@@ -219,7 +219,7 @@ function AssignmentCard({ c }: { c: Case }) {
             ) : (
               <p className="text-[22px] font-bold leading-7" style={{ fontFamily: 'var(--font-display)' }}>On the way</p>
             )}
-            <p className={clsx('mt-1 text-[15px] text-ink-2', isTowLate(c, now) && 'hidden')}>
+            <p className={clsx('mt-1 text-[16px] text-ink-2', isTowLate(c, now) && 'hidden')}>
               {a.delayed && <AttentionIndicator kind="late" className="mr-1.5">Running late</AttentionIndicator>}
               {a.eta ? `${a.delayed ? 'new time: around ' : 'Around '}${fmtTime(a.eta)}` : 'Solana Mutual is confirming the arrival time with the tow. You’ll see it here.'}
               {a.eta && t.kmLeft != null && t.phase !== 'arriving' && ` · ${t.kmLeft.toLocaleString('en-GB', { maximumFractionDigits: 1 })} km away`}
@@ -230,14 +230,14 @@ function AssignmentCard({ c }: { c: Case }) {
         {c.status === 'on_scene' && (
           <div className="mt-3">
             <p className="flex items-center gap-2 text-[28px] font-bold leading-8" style={{ fontFamily: 'var(--font-display)' }}>
-              <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-badge-done-fg)] text-white"><IconCheck size={20} /></span>
+              <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-badge-done-fg)] text-white"><IconCheck size={22} /></span>
               Your {helpNoun(c)} is here
             </p>
-            <p className="mt-1 text-[15px] text-ink-2">Arrived at {fmtTime(c.timeline.findLast((e) => e.to === 'on_scene')?.at ?? c.updatedAt)}</p>
+            <p className="mt-1 text-[16px] text-ink-2">Arrived at {fmtTime(c.timeline.findLast((e) => e.to === 'on_scene')?.at ?? c.updatedAt)}</p>
           </div>
         )}
         {c.status === 'assigned' && (
-          <p className="mt-2 text-[15px]">
+          <p className="mt-2 text-[16px]">
             {a.eta
               ? <>Setting off shortly. Estimated arrival: <span className="font-semibold">around {fmtTime(a.eta)}</span></>
               : <>Setting off shortly. <span className="font-semibold">Arrival time to be confirmed</span>: you’ll see it here as soon as the tow gives it.</>}
@@ -247,37 +247,37 @@ function AssignmentCard({ c }: { c: Case }) {
             recognises the vehicle and its plate, and they call her. Avatars match the map pins. */}
         <ul className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
           <li className="flex items-center gap-3">
-            <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-indigo text-white"><IconTruck size={22} /></span>
+            <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-indigo text-white"><IconTruck size={24} className={clsx(c.status === 'en_route' && 'anim-drive')} /></span>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{a.crew ? <>{a.crew.truckType} · <span className="tabular">{a.crew.truckPlate}</span></> : 'Tow'}</span>
-              <span className="block text-[14px] text-ink-2">{a.providerName}</span>
+              <span className="block text-[15px] text-ink-2">{a.providerName}</span>
             </span>
           </li>
           {a.taxi && (
             <li className="flex items-center gap-3">
-              <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-taxi text-white"><IconTaxi size={22} /></span>
+              <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-taxi text-white"><IconTaxi size={24} className={clsx(c.status === 'en_route' && 'anim-drive [animation-delay:-0.45s]')} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">Taxi{a.taxiCompany ? ` · ${a.taxiCompany}` : ''}</span>
-                <span className="block text-[14px] text-ink-2">{taxiLine(c, tx)}</span>
+                <span className="block text-[15px] text-ink-2">{taxiLine(c, tx)}</span>
               </span>
             </li>
           )}
         </ul>
         {/* She doesn't call the tow or the taxi: they call her. */}
         {(c.status === 'assigned' || c.status === 'en_route') && (
-          <p className="mt-3 text-[14px] text-ink-2">{a.taxi && tx?.phase !== 'arrived' ? 'They’ll' : 'The tow will'} call you on <span className="tabular">{c.contact.phone}</span> if they need to find you.</p>
+          <p className="mt-3 text-[15px] text-ink-2">{a.taxi && tx?.phase !== 'arrived' ? 'They’ll' : 'The tow will'} call you on <span className="tabular">{c.contact.phone}</span> if they need to find you.</p>
         )}
         {/* Where the car goes is agreed with the tow driver on the spot, not asked in the form. */}
         {/* Once it has arrived, the status line above says it (and says «now»). */}
         {c.status !== 'completed' && c.status !== 'cancelled' && c.status !== 'on_scene' && c.incident.canContinue !== 'si' && (
-          <p className="mt-2 text-[14px] text-ink-2">Prefer your own workshop? Tell the tow driver{c.policy.coverage ? ` (covered up to ${c.policy.coverage.towKm} km)` : ''}.</p>
+          <p className="mt-2 text-[15px] text-ink-2">Prefer your own workshop? Tell the tow driver{c.policy.coverage ? ` (covered up to ${c.policy.coverage.towKm} km)` : ''}.</p>
         )}
       </div>
       {showMap && (
         <>
           <TowMap driver={t.driver!} here={c.status === 'on_scene'} truck={c.status === 'en_route' || c.status === 'on_scene' ? t.truck : undefined} start={t.start} route={t.route} ahead={t.ahead}
             taxi={tx?.taxi} taxiAhead={tx?.ahead} label={`Map showing your position${c.status === 'en_route' || c.status === 'on_scene' ? ', the tow truck' : ''}${tx?.taxi ? ' and the taxi' : ''}`} className="h-56 w-full border-t border-line" />
-          <ul className="flex gap-4 border-t border-line px-4 py-2 text-[13px] text-ink-2">
+          <ul className="flex gap-4 border-t border-line px-4 py-2 text-[14px] text-ink-2">
             <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-full border-2 border-white bg-coral shadow-[0_0_0_1px_var(--color-line)]" /> You</li>
             {(c.status === 'en_route' || c.status === 'on_scene') && <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-[3px] bg-indigo" /> Tow</li>}
             {tx?.taxi && <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-full bg-taxi" /> Taxi</li>}
@@ -328,7 +328,7 @@ function Progress({ c }: { c: Case }) {
               {/* Done: check. Now: solid indigo with a white core. Pending: small grey dot. Not a form control. */}
               <span aria-hidden="true" className="relative z-10 flex size-6 shrink-0 items-center justify-center">
                 {done ? (
-                  <span className="flex size-6 items-center justify-center rounded-full bg-indigo text-white"><IconCheck size={14} /></span>
+                  <span className="flex size-6 items-center justify-center rounded-full bg-indigo text-white"><IconCheck size={16} /></span>
                 ) : current ? (
                   <span className="relative flex size-6 items-center justify-center rounded-full bg-indigo shadow-[0_0_0_4px_var(--color-indigo-soft)]">
                     {/* A slow halo: the step is live, someone is on it. Static with reduced motion. */}
@@ -339,13 +339,13 @@ function Progress({ c }: { c: Case }) {
                   <span className="size-2.5 rounded-full bg-line-strong" />
                 )}
               </span>
-              <span className={clsx('text-[15px]', !done && !current && 'text-ink-2')}>
+              <span className={clsx('text-[16px]', !done && !current && 'text-ink-2')}>
                 <span className={clsx(current && 'font-semibold')}>{label}</span>
                 <span className="sr-only">{done ? ' (done)' : current ? ' (now)' : ' (pending)'}</span>
-                {when && (done || current) && <span className="block text-[13px] text-ink-2">{fmtTime(when)}</span>}
+                {when && (done || current) && <span className="block text-[14px] text-ink-2">{fmtTime(when)}</span>}
                 {!done && !current && hint && (
-                  <span className={clsx('mt-0.5 flex items-start gap-1.5 text-[13px] leading-5', isNext ? 'font-medium text-ink' : 'text-ink-2')}>
-                    {isNext && <IconClock size={16} className="mt-0.5 shrink-0" />}
+                  <span className={clsx('mt-0.5 flex items-start gap-1.5 text-[14px] leading-5', isNext ? 'font-medium text-ink' : 'text-ink-2')}>
+                    {isNext && <IconClock size={18} className="mt-0.5 shrink-0" />}
                     <span>{hint}</span>
                   </span>
                 )}
@@ -417,7 +417,7 @@ function PhotosSection({ c }: { c: Case }) {
 /** Always-available human channel. Quiet on purpose: the app is the main path, the phone is the fallback. */
 export function InsurerLine() {
   return (
-    <p className="text-[14px] text-ink-2">
+    <p className="text-[15px] text-ink-2">
       Prefer to talk to someone? Solana Mutual is available 24/7 on{' '}
       <a className="inline-flex min-h-6 items-center font-semibold text-indigo underline underline-offset-2" href={telHref(INSURER_PHONE)}>
         {INSURER_PHONE}
@@ -447,20 +447,20 @@ function SentDetails({ c }: { c: Case }) {
   const [open, setOpen] = useState(false);
   const row = (label: string, value: ReactNode) => (
     <div className="grid grid-cols-[96px_1fr] gap-x-3 py-1.5">
-      <dt className="text-[14px] text-ink-2">{label}</dt>
-      <dd className="text-[15px]">{value}</dd>
+      <dt className="text-[15px] text-ink-2">{label}</dt>
+      <dd className="text-[16px]">{value}</dd>
     </div>
   );
   return (
     // Collapsed: reference she rarely needs mid-breakdown.
     <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="group mt-6 rounded-[var(--radius-ui)] border border-line bg-surface">
       <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-[var(--radius-ui)] px-4 py-3 hover:bg-hover [&::-webkit-details-marker]:hidden">
-        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-indigo-soft text-indigo"><IconSummary size={20} /></span>
+        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-indigo-soft text-indigo"><IconSummary size={22} /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-[17px] font-bold">What you sent</span>
-          <span className="block text-[14px] text-ink-2">{c.photos.length ? `Location, problem, people · ${c.photos.length === 1 ? '1 photo' : `${c.photos.length} photos`}` : 'Location, problem, people and photos'}</span>
+          <span className="block text-[15px] text-ink-2">{c.photos.length ? `Location, problem, people · ${c.photos.length === 1 ? '1 photo' : `${c.photos.length} photos`}` : 'Location, problem, people and photos'}</span>
         </span>
-        <IconChevronDown size={20} aria-hidden="true" className="shrink-0 text-ink-2 transition-transform group-open:rotate-180" />
+        <IconChevronDown size={22} aria-hidden="true" className="shrink-0 text-ink-2 transition-transform group-open:rotate-180" />
       </summary>
       <dl className="border-t border-line px-4 py-2">
         {row('Location', <>{c.location.address}{c.location.reference && <span className="block text-ink-2">{c.location.reference}</span>}</>)}

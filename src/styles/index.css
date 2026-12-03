@@ -158,3 +158,18 @@ input[type='search']::-webkit-search-decoration { -webkit-appearance: none; appe
 @keyframes pin-arrived { 0% { box-shadow: 0 0 0 0 rgb(255 72 72 / 0.45); } 100% { box-shadow: 0 0 0 18px rgb(255 72 72 / 0); } }
 .pin-arrived > * { animation: pin-arrived 1.2s ease-out 2; border-radius: 9999px; }
 @media (prefers-reduced-motion: reduce) { .pin-arrived > * { animation: none; } }
+
+/* Inside the drawn phone there is no real safe area, but the screen's corners are round and a home indicator sits at
+   the bottom: keep the last line of every screen clear of them, as iOS does with its bottom inset. */
+html.in-phone .action-bar { padding-bottom: 28px; }
+html.in-phone footer { padding-bottom: 32px; }
+
+/* On the way: the tow and taxi icons rock gently, as if driving towards her. Only while they are on the way;
+   reduced motion stops it (rule above). */
+@keyframes drive {
+  0%, 100% { transform: translate(-1.5px, 0) rotate(-1deg); }
+  25% { transform: translate(0, -1px) rotate(0deg); }
+  50% { transform: translate(1.5px, 0) rotate(1deg); }
+  75% { transform: translate(0, -0.5px) rotate(0deg); }
+}
+.anim-drive { animation: drive 1.1s ease-in-out infinite; transform-origin: 50% 80%; }

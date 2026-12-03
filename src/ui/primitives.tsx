@@ -259,7 +259,8 @@ const NOTICE_TONE: Record<Tone, { box: string; icon: string }> = {
   error: { box: 'bg-[var(--color-danger-bg)]', icon: 'text-danger' },
   success: { box: 'bg-[var(--color-success-bg)]', icon: 'text-[var(--color-success)]' },
   warning: { box: 'bg-[var(--color-alert-bg)]', icon: 'text-[var(--color-alert-ink)]' },
-  neutral: { box: 'bg-soft', icon: 'text-ink-2' },
+  // A notch darker than the page and panels (#f0f1f6 almost vanished on the canvas): the brand grey, icon in ink.
+  neutral: { box: 'bg-[#e6e8f0]', icon: 'text-ink' },
 };
 
 export function Notice({ tone = 'neutral', title, children, action, className, live }: {
@@ -417,7 +418,7 @@ export function Sheet({ open, onClose, title, description, children, footer }: {
           </div>
           <button type="button" onClick={onClose} aria-label="Close"
             className="-mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-hover hover:text-ink active:bg-pressed">
-            <IconX size={22} />
+            <IconX size={24} />
           </button>
         </div>
         <div className="px-5 pt-4 sm:px-6">{children}</div>

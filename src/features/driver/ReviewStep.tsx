@@ -23,11 +23,11 @@ function Block({ title, edit, children }: { title: string; edit?: string; childr
         {edit && (
           <Link to={edit} className={textActionCls}
             aria-label={`Edit ${title.toLowerCase()}`}>
-            <IconEdit size={18} /> Edit
+            <IconEdit size={20} /> Edit
           </Link>
         )}
       </div>
-      <div className="mt-1.5 text-[15px]">{children}</div>
+      <div className="mt-1.5 text-[16px]">{children}</div>
     </section>
   );
 }

@@ -43,7 +43,7 @@ export function Withdraw({ c }: { c: Case }) {
           ? `A tow from ${c.assignment.providerName} is already assigned. We’ll let them know not to come.`
           : 'We’ll stop looking for help for you.'} You can reopen it in the next {REOPEN_WINDOW_MIN} minutes.</p>
         <fieldset className="mt-4">
-          <legend className="mb-2 text-[14px] font-semibold">Why? <span className="font-normal text-ink-2">(optional)</span></legend>
+          <legend className="mb-2 text-[15px] font-semibold">Why? <span className="font-normal text-ink-2">(optional)</span></legend>
           <Options>
             {DRIVER_CODES.flatMap((r) => {
               const item = <Option key={r} name="withdraw" value={r} checked={code === r} onChange={(v) => { setCode(v as CancelCode); setError(undefined); }}>{CANCEL_REASONS[r].driver}</Option>;
@@ -52,7 +52,7 @@ export function Withdraw({ c }: { c: Case }) {
           </Options>
           {code === 'other' && <TextField className="mt-3" label="Tell us why" optional value={other} onChange={(e) => { setOther(e.target.value); setError(undefined); }} />}
         </fieldset>
-        {error && <p role="alert" className="mt-3 text-[14px] font-medium text-danger">{error}</p>}
+        {error && <p role="alert" className="mt-3 text-[15px] font-medium text-danger">{error}</p>}
       </Dialog>
     </>
   );
@@ -72,9 +72,9 @@ function HelpIsClose({ c, etaLeft }: { c: Case; etaLeft: number | null }) {
   return (
     <div ref={ref} role="status" className="flex gap-3 rounded-[var(--radius-ui)] bg-[var(--color-alert-bg)] p-4">
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-[var(--color-alert-ink)]">
-        {c.assignment ? <IconTruck size={22} /> : <IconClock size={22} />}
+        {c.assignment ? <IconTruck size={24} /> : <IconClock size={24} />}
       </span>
-      <div className="min-w-0 text-[15px]">
+      <div className="min-w-0 text-[16px]">
         <p className="text-[18px] font-bold leading-6 text-ink">{title}</p>
         <p className="mt-1 text-ink">{c.assignment
           ? `${c.assignment.providerName} is on the way. If you cancel, they turn back, and a new tow could take longer.`

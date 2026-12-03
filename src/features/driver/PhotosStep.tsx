@@ -40,7 +40,7 @@ export function PhotosStep() {
       </Notice>
       {/* The usual uploader: one «Add a photo»; each photo appears as a thumbnail with ✕; then «Add more».
           Never empty boxes that read as things she has to fill. */}
-      <p className="mb-3 text-[15px] text-ink-2">One photo of the problem is enough, and it’s optional. Only the Solana Mutual team handling your request sees it.</p>
+      <p className="mb-3 text-[16px] text-ink-2">One photo of the problem is enough, and it’s optional. Only the Solana Mutual team handling your request sees it.</p>
       <PhotoGrid photos={photos} />
 
       <ActionBar>
@@ -84,15 +84,15 @@ function PhotoGrid({ photos }: { photos: PhotoRef[] }) {
               <PhotoThumb photo={p} className="aspect-square w-full rounded-[8px] object-cover" alt={`Photo ${i + 1}`} />
               <button type="button" onClick={() => driverActions.removeDraftPhoto(p.id)} aria-label={`Remove photo ${i + 1}`}
                 className="absolute right-1 top-1 flex size-7 items-center justify-center rounded-full border-2 border-white bg-ink text-white shadow-sm after:absolute after:-inset-2 after:content-['']">
-                <IconX size={14} strokeWidth={2.5} />
+                <IconX size={16} strokeWidth={2.5} />
               </button>
             </li>
           ))}
           {photos.length < MAX_PHOTOS && (
             <li>
               <button type="button" onClick={picker.open} disabled={busy}
-                className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-[8px] border border-dashed border-line-strong bg-surface text-[14px] font-semibold text-ink hover:bg-hover active:bg-pressed">
-                {busy ? <Spinner label="Saving…" /> : <><IconPlus size={20} />Add more</>}
+                className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-[8px] border border-dashed border-line-strong bg-surface text-[15px] font-semibold text-ink hover:bg-hover active:bg-pressed">
+                {busy ? <Spinner label="Saving…" /> : <><IconPlus size={22} />Add more</>}
               </button>
             </li>
           )}

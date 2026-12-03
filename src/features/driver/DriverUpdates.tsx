@@ -82,7 +82,7 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
   return (
     <section className="mt-5">
       {writable && (
-        <Button variant="secondary" block icon={<IconEdit size={18} />} onClick={() => setOpen(true)}>
+        <Button variant="secondary" block icon={<IconEdit size={20} />} onClick={() => setOpen(true)}>
           Add or correct something
         </Button>
       )}
@@ -98,12 +98,12 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
                 <li key={key}>
                   <button type="button" onClick={() => { setTopic(key); setError(undefined); }}
                     className="flex min-h-14 w-full items-center gap-3 rounded-[var(--radius-ui)] px-2 py-2 text-left hover:bg-hover active:bg-pressed">
-                    <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-soft text-ink"><Icon size={18} /></span>
+                    <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-soft text-ink"><Icon size={20} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[16px] font-medium">{key}</span>
-                      <span className="block text-[13px] text-ink-2">{hint}</span>
+                      <span className="block text-[14px] text-ink-2">{hint}</span>
                     </span>
-                    <IconChevronRight size={18} className="shrink-0 text-ink-2" />
+                    <IconChevronRight size={20} className="shrink-0 text-ink-2" />
                   </button>
                 </li>
               ))}
@@ -113,12 +113,12 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
                 <li>
                   <button type="button" onClick={() => { setTopic(PHOTO_TOPIC); setError(undefined); setPhotoId(ownPhotos.length === 1 ? ownPhotos[0].id : undefined); }}
                     className="flex min-h-14 w-full items-center gap-3 rounded-[var(--radius-ui)] px-2 py-2 text-left hover:bg-hover active:bg-pressed">
-                    <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-soft text-ink"><IconImageOff size={18} /></span>
+                    <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-soft text-ink"><IconImageOff size={20} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[16px] font-medium">{PHOTO_TOPIC}</span>
-                      <span className="block text-[13px] text-ink-2">The agent removes it if it isn’t needed</span>
+                      <span className="block text-[14px] text-ink-2">The agent removes it if it isn’t needed</span>
                     </span>
-                    <IconChevronRight size={18} className="shrink-0 text-ink-2" />
+                    <IconChevronRight size={20} className="shrink-0 text-ink-2" />
                   </button>
                 </li>
               )}
@@ -127,30 +127,30 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
                 <li>
                   <button type="button" onClick={() => { close(); window.dispatchEvent(new Event('alligo:add-photo')); }}
                     className="flex min-h-14 w-full items-center gap-3 rounded-[var(--radius-ui)] px-2 py-2 text-left hover:bg-hover active:bg-pressed">
-                    <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-soft text-ink"><IconCamera size={18} /></span>
+                    <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-soft text-ink"><IconCamera size={20} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[16px] font-medium">Add a photo</span>
-                      <span className="block text-[13px] text-ink-2">Opens your camera or photos</span>
+                      <span className="block text-[14px] text-ink-2">Opens your camera or photos</span>
                     </span>
-                    <IconChevronRight size={18} className="shrink-0 text-ink-2" />
+                    <IconChevronRight size={20} className="shrink-0 text-ink-2" />
                   </button>
                 </li>
               )}
             </ul>
           ) : (
             <form id="upd-form" onSubmit={send} noValidate>
-              <TextAction icon={<IconChevronLeft size={18} />} className="-ml-1 -mt-2 mb-1" onClick={() => { setTopic(null); setText(''); setError(undefined); }}>Back</TextAction>
+              <TextAction icon={<IconChevronLeft size={20} />} className="-ml-1 -mt-2 mb-1" onClick={() => { setTopic(null); setText(''); setError(undefined); }}>Back</TextAction>
               {topic === PHOTO_TOPIC && (
                 <fieldset className="mb-4">
-                  <legend className="mb-2 text-[15px] font-semibold">Which photo?</legend>
+                  <legend className="mb-2 text-[16px] font-semibold">Which photo?</legend>
                   <div className="flex flex-wrap gap-3">
                     {ownPhotos.map((p) => (
                       <label key={p.id} className={clsx('relative cursor-pointer rounded-[8px] p-0.5 ring-2', photoId === p.id ? 'ring-indigo' : 'ring-transparent')}>
                         <input type="radio" name="wrong-photo" value={p.id} checked={photoId === p.id} className="sr-only"
                           onChange={() => { setPhotoId(p.id); setError(undefined); }} />
                         <PhotoThumb photo={p} className="size-20 rounded-[6px]" alt="" />
-                        <span className="mt-1 block text-center text-[13px]">{PHOTO_VIEW_LABEL[p.view]}</span>
-                        {photoId === p.id && <span aria-hidden="true" className="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full bg-indigo text-white"><IconCheck size={14} /></span>}
+                        <span className="mt-1 block text-center text-[14px]">{PHOTO_VIEW_LABEL[p.view]}</span>
+                        {photoId === p.id && <span aria-hidden="true" className="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full bg-indigo text-white"><IconCheck size={16} /></span>}
                       </label>
                     ))}
                   </div>
@@ -205,14 +205,14 @@ function MessagesCard({ c, className }: { c: Case; className?: string }) {
           {/* No icon tile: the avatars inside say who writes. Unread ones as a red counter, as in messaging apps. */}
           <span className="flex items-center gap-2 text-[17px] font-bold">
             Messages
-            {unread > 0 && <Counter n={unread} label={unread === 1 ? 'unread message' : 'unread messages'} className="h-6 min-w-6 text-[13px]" />}
+            {unread > 0 && <Counter n={unread} label={unread === 1 ? 'unread message' : 'unread messages'} className="h-6 min-w-6 text-[14px]" />}
           </span>
-          <span className="block truncate text-[14px] text-ink-2">{who}: {last.text}</span>
+          <span className="block truncate text-[15px] text-ink-2">{who}: {last.text}</span>
         </span>
-        <IconChevronDown size={20} aria-hidden="true" className="shrink-0 text-ink-2 transition-transform group-open:rotate-180" />
+        <IconChevronDown size={22} aria-hidden="true" className="shrink-0 text-ink-2 transition-transform group-open:rotate-180" />
       </summary>
       <div className="border-t border-line px-4 pb-4 pt-3">
-        <p className="text-[14px] text-ink-2">With your Solana Mutual agent</p>
+        <p className="text-[15px] text-ink-2">With your Solana Mutual agent</p>
         <MessageThread c={c} audience="driver" className="mt-3" />
       </div>
     </details>

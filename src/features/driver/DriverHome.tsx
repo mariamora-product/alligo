@@ -43,7 +43,7 @@ export function DriverHome() {
       {/* A lapsed policy never blocks asking for help: the insurer decides cover, often with a cost. */}
       {lapsed && (
         <Notice tone="error" className="mb-4" title={`Your policy expired on ${policy.validUntil.split('-').reverse().join('/')}`}
-          action={<LinkButton href={telHref(INSURER_PHONE)} variant="secondary" icon={<IconPhone size={18} />}>Call Solana Mutual</LinkButton>}>
+          action={<LinkButton href={telHref(INSURER_PHONE)} variant="secondary" icon={<IconPhone size={20} />}>Call Solana Mutual</LinkButton>}>
           You can still ask for help: Solana Mutual will tell you whether it’s covered or has a cost. To renew it, call or go to your customer area.
         </Notice>
       )}
@@ -57,11 +57,11 @@ export function DriverHome() {
             <img src={`./${vehicle.photo}`} alt={`${vehicle.make} ${vehicle.model} ${vehicle.color.toLowerCase()}`}
               className="aspect-[3/2] w-[132px] shrink-0 object-contain" />
           )}
-          <dl className="min-w-0 text-[15px]">
+          <dl className="min-w-0 text-[16px]">
             <dt className="sr-only">Car</dt><dd className="font-semibold">{vehicle.make} {vehicle.model}</dd>
             <dt className="sr-only">Colour and year</dt><dd className="text-ink-2">{vehicle.color} · {vehicle.year}</dd>
             <dt className="sr-only">Plate</dt><dd className="tabular">{vehicle.plate}</dd>
-            <dt className="sr-only">Policy</dt><dd className="text-[14px] text-ink-2">Policy <span className="whitespace-nowrap tabular">{policy.number}</span></dd>
+            <dt className="sr-only">Policy</dt><dd className="text-[15px] text-ink-2">Policy <span className="whitespace-nowrap tabular">{policy.number}</span></dd>
           </dl>
         </div>
         {/* The cover opens as a bottom sheet: it is reference, read once, and shouldn't push the page down.
@@ -69,15 +69,15 @@ export function DriverHome() {
         <button type="button" onClick={() => setCoverOpen(true)}
           className="-mx-4 -mb-4 mt-4 flex min-h-14 w-[calc(100%+32px)] items-center justify-between gap-3 rounded-b-[var(--radius-ui)] border-t border-line px-4 py-3 text-left hover:bg-hover active:bg-pressed">
           <span>
-            <span className="block text-[15px] font-semibold">Your roadside cover</span>
-            <span className="block text-[13px] text-ink-2">{policyActive(policy) ? `Valid until ${policy.validUntil.split('-').reverse().join('/')}` : 'Policy expired'}</span>
+            <span className="block text-[16px] font-semibold">Your roadside cover</span>
+            <span className="block text-[14px] text-ink-2">{policyActive(policy) ? `Valid until ${policy.validUntil.split('-').reverse().join('/')}` : 'Policy expired'}</span>
           </span>
-          <IconChevronRight size={18} className="shrink-0" />
+          <IconChevronRight size={20} className="shrink-0" />
         </button>
         <Sheet open={coverOpen} onClose={() => setCoverOpen(false)} title="Your roadside cover"
           description={policyActive(policy) ? `Policy ${policy.number} · valid until ${policy.validUntil.split('-').reverse().join('/')}` : `Policy ${policy.number} · expired`}>
           <CoverageSummary policy={policy} hideValidity />
-          <p className="mb-5 mt-3 text-[13px] text-ink-2">Payments, renewal and the rest of your policy are in your Solana Mutual customer area.</p>
+          <p className="mb-5 mt-3 text-[14px] text-ink-2">Payments, renewal and the rest of your policy are in your Solana Mutual customer area.</p>
         </Sheet>
       </section>
       {!lapsed && <div className="mt-4 text-center"><InsurerLine /></div>}
@@ -92,7 +92,7 @@ export function DriverHome() {
               <Button variant="primary" size="lg" block onClick={() => navigate('/driver/request/location')}>
                 Continue my request
               </Button>
-              <p className="text-center text-[13px] text-ink-2">Your details are still saved on this device.</p>
+              <p className="text-center text-[14px] text-ink-2">Your details are still saved on this device.</p>
             </>
           ) : (
             <Button variant="primary" size="lg" block onClick={() => navigate('/driver/check')}>
@@ -120,15 +120,15 @@ function ActiveRequest({ c, now }: { c: Case; now: number }) {
       className="on-dark group mb-4 flex items-center gap-4 rounded-[12px] bg-indigo p-5 text-white shadow-[0_8px_24px_-12px_rgba(34,39,73,0.55)] transition-colors hover:bg-indigo-hover active:bg-[#1b1f3b]">
       <span className="min-w-0 flex-1">
         {/* The reference first and easy to read out: it is what the insurer asks for on the phone. */}
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-white/75">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-white/75">
           Your request
-          <span className="rounded-[4px] bg-white/12 px-1.5 py-0.5 text-[14px] font-semibold tracking-[0.04em] text-white tabular">{c.id}</span>
+          <span className="rounded-[4px] bg-white/12 px-1.5 py-0.5 text-[15px] font-semibold tracking-[0.04em] text-white tabular">{c.id}</span>
         </span>
         <span className="mt-2 block text-[20px] font-semibold leading-tight">{STATUS_COPY[c.status].driver}</span>
         <span aria-hidden="true" className="mt-4 grid grid-cols-6 gap-1.5">
           {[1, 2, 3, 4, 5, 6].map((i) => <span key={i} className={clsx('h-1 rounded-full', i <= step ? 'bg-coral' : 'bg-white/20')} />)}
         </span>
-        <span className={clsx('mt-2.5 block text-[14px]', asks ? 'font-semibold' : 'text-white/75')}>
+        <span className={clsx('mt-2.5 block text-[15px]', asks ? 'font-semibold' : 'text-white/75')}>
           {asks ? 'Solana Mutual needs a reply from you' : <>Step {step} of 6 · sent {fmtAge(c.submittedAt ?? c.createdAt, now)}</>}
         </span>
       </span>

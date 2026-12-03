@@ -23,10 +23,10 @@ export function SafetyCheck() {
           onClick={() => { track('emergency_call_tapped'); driverActions.markEmergencyCalled(); }}
           className="flex min-h-20 items-center gap-4 rounded-[var(--radius-ui)] border border-[var(--color-danger)] bg-[var(--color-danger-bg)] px-4 py-3 hover:bg-[var(--color-danger-bg-hover)]"
         >
-          <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-[var(--color-danger)] text-white"><IconPhone size={21} /></span>
+          <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-[var(--color-danger)] text-white"><IconPhone size={22} /></span>
           <span className="flex-1">
             <span className="block text-[17px] font-semibold">Yes · Call 112</span>
-            <span className="block text-[14px] text-ink-2">Injuries, fire or danger on the road</span>
+            <span className="block text-[15px] text-ink-2">Injuries, fire or danger on the road</span>
           </span>
         </a>
         <button
@@ -37,12 +37,12 @@ export function SafetyCheck() {
           <span className="flex-1">
             {/* After the call the same button reads as the next step, not as «No». */}
             <span className="block text-[17px] font-semibold">{called ? 'I’ve called 112 · Ask for help with the car' : 'No, I need help with the car'}</span>
-            <span className="block text-[14px] text-ink-2">{called ? 'We’ll tell the agent you called 112' : 'Breakdown, accident without injuries or another problem'}</span>
+            <span className="block text-[15px] text-ink-2">{called ? 'We’ll tell the agent you called 112' : 'Breakdown, accident without injuries or another problem'}</span>
           </span>
           <IconChevronRight className="shrink-0" />
         </button>
       </div>
-      <p className="mt-6 text-[14px] text-ink-2">
+      <p className="mt-6 text-[15px] text-ink-2">
         This question only helps point you the right way; it doesn’t assess your situation.
       </p>
     </>

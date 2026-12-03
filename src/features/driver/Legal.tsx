@@ -8,7 +8,7 @@ export function Legal({ page }: { page: 'privacy' | 'terms' }) {
       {page === 'privacy' ? (
         <>
           <PageHeading>Privacy</PageHeading>
-          <div className="flex flex-col gap-4 text-[15px]">
+          <div className="flex flex-col gap-4 text-[16px]">
             <p>Solana Mutual uses your data to provide the roadside assistance included in your policy.</p>
             <p><strong>What we use.</strong> Your location, what you tell us about the problem, any photos you choose to add and your contact phone number.</p>
             <p><strong>Who sees it.</strong> The Solana Mutual assistance team and the provider coming to help you, only what they need to reach you.</p>
@@ -19,7 +19,7 @@ export function Legal({ page }: { page: 'privacy' | 'terms' }) {
       ) : (
         <>
           <PageHeading>Terms of service</PageHeading>
-          <div className="flex flex-col gap-4 text-[15px]">
+          <div className="flex flex-col gap-4 text-[16px]">
             <p>Roadside assistance is included in your Solana Mutual policy, within the cover and limits it sets out.</p>
             <p>The times you see in the app are estimates and may change with traffic, weather or provider availability.</p>
             <p>In an emergency with injuries or danger on the road, always call 112.</p>

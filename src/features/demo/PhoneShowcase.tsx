@@ -49,7 +49,11 @@ export function PhoneShowcase() {
         style={{ width: PHONE_W, height: PHONE_H, transform: `translateY(24px) scale(${scale})` }}>
         {/* One surface for the screen: the status bar is drawn by the app itself (IN_PHONE), so there is no seam
             between two layers, and the bezel meets the screen directly. */}
-        <iframe ref={frame} src={src} title="allígo, the driver app" className="block h-full w-full rounded-[46px] border-0 bg-indigo" />
+        <div className="relative h-full w-full">
+          <iframe ref={frame} src={src} title="allígo, the driver app" className="block h-full w-full rounded-[46px] border-0 bg-indigo" />
+          {/* The home indicator, drawn over the screen like the real one; it never takes a tap. */}
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-2 left-1/2 h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-ink/80" />
+        </div>
       </div>
     </div>
   );

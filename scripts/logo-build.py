@@ -167,10 +167,14 @@ class _Shift:
         self.pen.endPath()
 
 
-# Optical spacing: the slanted «í» leans into the round «g». Open that gap to match the gaps between «a», «l», «l» and «í».
-GAP_IG = float(P.get("gap_ig", 0.0))
+# Optical spacing, measured horizontally: between two straight strokes the gap of the «ll» (~38); between a straight
+# stroke and a round one a little less (~30), because a curve already leaves air above and below.
+GAP_IG = float(P.get("gap_ig", 0.0))   # í → g
+GAP_GO = float(P.get("gap_go", 0.0))   # g → o
+SHIFT_A = float(P.get("shift_a", 0.0)) # a ← l
+glyph_a = shift(glyph_a, SHIFT_A, 0)
 glyph_g = shift(glyph_g, GAP_IG, 0)
-glyph_o = shift(glyph_o, GAP_IG, 0)
+glyph_o = shift(glyph_o, GAP_IG + GAP_GO, 0)
 indigo = U(U(U(glyph_a, i_stem), U(i_dot, glyph_g)), glyph_o)
 
 # Bounds of the whole mark
