@@ -194,3 +194,8 @@ input[type="checkbox"]:not([role="switch"]):checked {
 }
 input[type="checkbox"]:not([role="switch"]):focus-visible { outline: 2px solid var(--color-indigo); outline-offset: 2px; }
 input[type="checkbox"]:not([role="switch"]):disabled { opacity: .45; cursor: not-allowed; }
+
+/* Links inside a sentence (phone numbers, 112, Privacy) are always underlined (WCAG 1.4.1: never colour alone). On
+   hover the underline thickens, as GOV.UK does: the cue changes without moving the text. */
+a.underline { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+@media (hover: hover) { html:not(.no-hover) a.underline:hover { text-decoration-thickness: 2px; } }

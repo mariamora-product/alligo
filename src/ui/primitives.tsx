@@ -20,7 +20,7 @@ const btn: Record<Variant, string> = {
   ghost: 'text-ink hover:bg-hover active:bg-pressed',
   // A destructive way out beside the main action: red words, no fill until the pointer is on it (soft red), no underline.
   // A destructive text action: no box and no padding, so it lines up with the text around it; hover darkens the red.
-  'ghost-danger': 'px-0! text-[var(--color-danger)] hover:text-[var(--color-danger-strong)] active:opacity-70',
+  'ghost-danger': 'text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)] active:bg-[var(--color-danger-bg-hover)]',
   // Only for the final step of something that can't be undone (white on #c4261d: 5.9:1).
   danger: 'bg-[var(--color-danger)] text-white hover:bg-[var(--color-danger-hover)]',
   // A destructive action shown beside the main one: red, but quieter than it (border 4:1, text 5.8:1).
@@ -81,11 +81,12 @@ export function LinkButton({ variant = 'secondary', size = 'md', block, classNam
  * 44 px touch target is invisible padding, so nothing changes size or colour behind it.
  */
 export const textActionCls = clsx(
-  // Text actions (16m): no underline and no box on hover, only the colour changes, so they stay aligned with the text
-  // around them. Same rule as «Cancel the service».
-  'inline-flex min-h-11 items-center gap-1.5 self-start rounded-[4px] text-[15px] font-semibold text-ink',
-  'hover:text-ink-2 active:opacity-70',
-  'disabled:cursor-not-allowed disabled:text-ink-2/60',
+  // Text actions (16m) are subtle buttons, as in Jira: words with no box at rest, a soft fill on hover and a darker one
+  // when pressed. The fill keeps the button's own padding (px-3) inside the component, never past its edge, and no
+  // underline (that is for links inside a sentence).
+  'inline-flex min-h-11 items-center gap-1.5 self-start rounded-[6px] px-3 text-[15px] font-semibold text-ink',
+  'hover:bg-hover active:bg-pressed',
+  'disabled:cursor-not-allowed disabled:text-ink-2/60 disabled:bg-transparent',
 );
 
 export function TextAction({ icon, className, children, type = 'button', ...rest }:

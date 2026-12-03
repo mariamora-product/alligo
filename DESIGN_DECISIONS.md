@@ -932,10 +932,15 @@ actions). It replaced two rows with a divider, where Cancel sat right next to th
 arrival time" drops its field to a line of its own under the row. Phones: the primary takes the full width and the two
 quiet actions share the line under it. With a form (review) or a wait, Cancel keeps its quiet row under it.
 
-### 16m. Text actions change colour on hover, nothing else
-No underline on hover anywhere, and no box either: text actions («Change arrival time», «Ask María a question», «Back»)
-turn grey-blue (`ink-2`) on hover, and «Cancel the service» turns a darker red. With no padding or box they line up
-exactly with the text around them (the light-red box stuck out past the card's content edge). Tap: a short fade.
+### 16m. Links and text actions, by WCAG
+- **Links inside a sentence** (phone numbers, 112, Privacy): always underlined, never colour alone (WCAG 1.4.1; a cue
+  that only appears on hover still fails, F73). On hover the underline thickens (GOV.UK), so the text doesn't move.
+- **Text actions** («Change arrival time», «Ask María a question», «Cancel the service»): subtle buttons, as in Jira.
+  No box at rest; on hover a soft fill (red tint for Cancel), darker when pressed; no underline. The fill keeps the
+  button's own padding and stays inside the component: «Cancel the service» ends at the card's content edge, never
+  past it (the earlier box overflowed). Colour-only hovers were tried and were too subtle.
+- **Back links** at the top of a screen sit flush with the heading; their fill reaches into the page margin, which is
+  wider.
 
 ### 16n. Our own select
 The provider, taxi company and people selects no longer open the OS menu: the field is drawn like the other fields and

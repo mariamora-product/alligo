@@ -94,7 +94,7 @@ export function CaseDetail({ id, queueOpen, onToggleQueue }: { id: string; queue
             ? 'border-line/70 bg-canvas/72 shadow-[0_6px_20px_-8px_rgba(34,39,73,0.22)] backdrop-blur-xl backdrop-saturate-150'
             : 'border-line bg-canvas')}>
           <div className="mb-1 flex min-h-11 flex-wrap items-center justify-between gap-x-6">
-            <Link to="/console" className={clsx(textActionCls, 'gap-1 lg:hidden')}>
+            <Link to="/console" className={clsx(textActionCls, '-ml-3 gap-1 lg:hidden')}>
               <IconChevronLeft size={18} /> Cases
             </Link>
             <span className="hidden items-center gap-x-6 lg:flex">
@@ -758,7 +758,7 @@ function Timeline({ c }: { c: Case }) {
 }
 
 /** Next step: the main action, then «Cancel the service» as red text beside it (never a second button). */
-const ACTION_ROW = 'mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-x-6';
+const ACTION_ROW = 'mt-3 flex flex-wrap items-center gap-2';
 // Phones: the primary takes the full width; the quiet actions share the line under it.
 const ROW_BTN = 'max-sm:basis-full';
 

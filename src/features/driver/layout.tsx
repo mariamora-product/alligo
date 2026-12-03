@@ -66,7 +66,7 @@ export function PageHeading({ children, className, eyebrow }: { children: ReactN
 
 export function BackLink({ to, children = 'Back' }: { to: string; children?: ReactNode }) {
   return (
-    <Link to={to} className={clsx(textActionCls, 'mb-2 gap-1')}>
+    <Link to={to} className={clsx(textActionCls, '-ml-3 mb-2 gap-1')}>
       <IconChevronLeft size={20} /> {children}
     </Link>
   );
