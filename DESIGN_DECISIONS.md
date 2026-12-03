@@ -931,6 +931,10 @@ iframe, so sheets, toasts and the action bar behave exactly as on a phone). Outs
 console". On a phone, and inside the side-by-side view, there is no frame. The landing marks side by side as
 "Advanced": two screens at once only make sense once you know what each one is (no instructions inside it).
 
+**Inside the phone it behaves like a phone.** No hover (touch has none; the `hover` variant skips `html.no-hover`),
+taps keep their pressed state, no desktop scrollbar, and Scenarios opens as a full-screen panel under the status bar
+(on larger screens it stays a dashed dropdown, a demo tool apart from the product).
+
 ### 22. Tests that check behaviour
 - **Vitest (55):** valid and invalid transitions, role, single assignment, clarification, photos and status,
   seed data, idempotency, races between requests, notices, corrections, rating, cancellation (including on the

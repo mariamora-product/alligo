@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { navigate } from '../lib/router';
+import { IN_PHONE, navigate } from '../lib/router';
 import { resetDemo } from '../state/reset';
 import { demoStore, useDemo } from '../state/demo';
 import { driverWithdraws, incidentInProgress, incomingRequest, noProviderAvailable, requestWithoutPhotos, towAlmostThere, towRunningLate, towWithoutEta, urgentNotice } from '../state/scenarios';
@@ -70,7 +70,14 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
       </button>
       {open && (
         <div id="scenarios-panel" ref={panel} role="group" aria-label="Scenarios"
-          className="anim-in z-50 overflow-y-auto max-sm:fixed max-sm:inset-x-3 max-sm:top-[68px] max-sm:max-h-[calc(100dvh-80px)] sm:absolute sm:right-0 sm:top-13 sm:max-h-[calc(100dvh-80px)] sm:w-[380px] rounded-[var(--radius-ui)] border border-dashed border-ink-2 bg-canvas p-4 text-left text-ink shadow-[0_12px_32px_-12px_rgb(34_41_79/0.35)]">
+          className={clsx(
+            'anim-in z-50 overflow-y-auto bg-canvas p-4 text-left text-ink',
+            // Phones: the whole screen, as a native panel (inside the drawn phone, under its status bar).
+            'max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:px-5 max-sm:pb-[max(20px,env(safe-area-inset-bottom))]',
+            IN_PHONE ? 'max-sm:top-11 max-sm:pt-4 [scrollbar-width:none]' : 'max-sm:top-0 max-sm:pt-[max(16px,env(safe-area-inset-top))]',
+            // Larger screens: a dashed dropdown under the button, so it reads as a demo tool, apart from the product.
+            'sm:absolute sm:right-0 sm:top-13 sm:max-h-[calc(100dvh-80px)] sm:w-[380px] sm:rounded-[var(--radius-ui)] sm:border sm:border-dashed sm:border-ink-2 sm:shadow-[0_12px_32px_-12px_rgb(34_41_79/0.35)]',
+          )}>
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-[17px] font-semibold">Scenarios</p>

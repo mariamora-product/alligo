@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Touch has no hover. Tailwind already limits hover to devices that have one; inside the phone drawn around the
+   driver app (html.no-hover) a mouse is still there, so hover is switched off too: taps give pressed feedback only. */
+@custom-variant hover {
+  @media (hover: hover) {
+    html:not(.no-hover) &:hover {
+      @slot;
+    }
+  }
+}
+
 /* ── allígo design tokens ─────────────────────────────────────────────────────
    From the style guide (01/2026): Índigo #222749 is the base (text, structure,
    dark surfaces); Coral #ff4848 is the single accent (brand, primary action).
