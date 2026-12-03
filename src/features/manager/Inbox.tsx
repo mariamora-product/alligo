@@ -425,7 +425,7 @@ function Row({ c, now, selected, query }: { c: Case; now: number; selected: bool
       {/* The key first, as in Jira: it is what the driver reads out on the phone and what everyone searches by. */}
       <td className="whitespace-nowrap px-3 py-3 align-top">
         <Link to={`/console/${c.id}`} aria-current={selected ? 'page' : undefined} onClick={(e) => e.stopPropagation()}
-          className={clsx('tabular underline-offset-2 hover:underline', unreviewed ? 'font-bold' : 'font-semibold')}>
+          className={clsx('tabular', unreviewed ? 'font-bold' : 'font-semibold')}>
           {c.id}
         </Link>
         {isFresh && <span className="ml-2 inline-flex items-center gap-1 rounded-[4px] bg-counter px-1.5 text-[12px] font-semibold text-white">New</span>}

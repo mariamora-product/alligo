@@ -80,9 +80,11 @@ export function LinkButton({ variant = 'secondary', size = 'md', block, classNam
  * 44 px touch target is invisible padding, so nothing changes size or colour behind it.
  */
 export const textActionCls = clsx(
-  'inline-flex min-h-11 items-center gap-1.5 self-start rounded-[4px] text-[15px] font-semibold text-ink',
-  'decoration-1 underline-offset-4 hover:underline active:opacity-70',
-  'disabled:cursor-not-allowed disabled:text-ink-2/60 disabled:no-underline',
+  // No underline on hover (16m): a soft tint instead, like every other control. The negative margin keeps the text
+  // aligned with what is above and below it; the padding gives the tint room.
+  'inline-flex min-h-11 items-center gap-1.5 self-start -mx-2 rounded-[4px] px-2 text-[15px] font-semibold text-ink',
+  'hover:bg-hover active:bg-pressed',
+  'disabled:cursor-not-allowed disabled:text-ink-2/60 disabled:bg-transparent',
 );
 
 export function TextAction({ icon, className, children, type = 'button', ...rest }:

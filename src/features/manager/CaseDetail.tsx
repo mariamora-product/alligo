@@ -108,7 +108,7 @@ export function CaseDetail({ id, queueOpen, onToggleQueue }: { id: string; queue
               {/* Jira's breadcrumb: where this case sits, and the way back to that list. */}
               <nav aria-label="Breadcrumb">
                 <ol className="flex items-center gap-1.5 text-[14px] text-ink-2">
-                  <li><Link to="/console" className="rounded-[3px] hover:text-ink hover:underline">Cases</Link></li>
+                  <li><Link to="/console" className="rounded-[3px] hover:text-ink">Cases</Link></li>
                   <li className="flex items-center gap-1.5"><span aria-hidden="true">/</span><span aria-current="page" className="font-medium text-ink tabular">{c.id}</span></li>
                 </ol>
               </nav>
