@@ -247,3 +247,11 @@ open("cmp.svg", "w").write(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="
   <path fill="#ff4848" d="{d_of(coral)}"/>
 </svg>''')
 print("ok", W, H, "symbol side", side)
+
+# Pieces for the animated wordmark (src/ui/AnimatedLogo.tsx): «go» stay upright, «a í» lean, the two bars are paved.
+json.dump({
+    "viewBox": [round(W, 2), round(H, 2)],
+    "upright": d_of(shift(U(glyph_g, glyph_o), -bx0, -by0, SC)),
+    "slanted": d_of(shift(U(U(glyph_a, i_stem), i_dot), -bx0, -by0, SC)),
+    "bars": [d_of(shift(l1, -bx0, -by0, SC)), d_of(shift(l2, -bx0, -by0, SC))],
+}, open(os.path.join("out", "animated-pieces.json"), "w"), indent=1)

@@ -247,7 +247,7 @@ function AssignmentCard({ c }: { c: Case }) {
             recognises the vehicle and its plate, and they call her. Avatars match the map pins. */}
         <ul className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
           <li className="flex items-center gap-3">
-            <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-indigo text-white"><IconTruck size={24} className={clsx(c.status === 'en_route' && 'anim-drive')} /></span>
+            <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-indigo text-white"><IconTruck size={24} /></span>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{a.crew ? <>{a.crew.truckType} · <span className="tabular">{a.crew.truckPlate}</span></> : 'Tow'}</span>
               <span className="block text-[15px] text-ink-2">{a.providerName}</span>
@@ -255,7 +255,7 @@ function AssignmentCard({ c }: { c: Case }) {
           </li>
           {a.taxi && (
             <li className="flex items-center gap-3">
-              <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-taxi text-white"><IconTaxi size={24} className={clsx(c.status === 'en_route' && 'anim-drive [animation-delay:-0.45s]')} /></span>
+              <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-taxi text-white"><IconTaxi size={24} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">Taxi{a.taxiCompany ? ` · ${a.taxiCompany}` : ''}</span>
                 <span className="block text-[15px] text-ink-2">{taxiLine(c, tx)}</span>
