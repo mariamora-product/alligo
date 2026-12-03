@@ -57,12 +57,17 @@ export function CaseTracking({ id }: { id: string }) {
     <>
       <BackLink to="/driver">Home</BackLink>
       <StatusAnnouncer c={c} />
-      <PageHeading eyebrow={<>Request <span className="tabular">{c.id}</span></>}>
-        {copy.driver}
-      </PageHeading>
-      {!mine && <Notice tone="neutral" className="mb-4">This request wasn’t sent from this device.</Notice>}
+      {/* The service is done: a calm moment, the only one in the flow with a picture. The whole head is centred
+          (picture, request, title, sentence) like a closing screen; the cards under it stay left-aligned. */}
+      <div className={clsx(c.status === 'completed' && 'text-center')}>
+        {c.status === 'completed' && <img src="./illustrations/all-clear.svg" alt="" aria-hidden="true" className="mx-auto mb-4 w-[148px]" />}
+        <PageHeading eyebrow={<>Request <span className="tabular">{c.id}</span></>}>
+          {copy.driver}
+        </PageHeading>
+        {!mine && <Notice tone="neutral" className="mb-4 text-left">This request wasn’t sent from this device.</Notice>}
 
-      <p className="text-[17px]">{c.status === 'cancelled' && mine && canReopen(c) ? 'No help will be sent.' : copy.next}</p>
+        <p className="text-[17px]">{c.status === 'cancelled' && mine && canReopen(c) ? 'No help will be sent.' : copy.next}</p>
+      </div>
       {searching && (
         <Notice tone="neutral" className="mt-4" title="In the meantime">
           Stay somewhere safe, off the road. If you’re in danger, call{' '}
