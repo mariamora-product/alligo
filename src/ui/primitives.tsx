@@ -242,21 +242,31 @@ export function Select({ label, hint, error, optional, hideLabel, className, chi
           <span className="truncate">{opts[selIdx]?.label}</span>
         </button>
         <IconChevronDown size={18} aria-hidden="true" className={clsx('pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-2 transition-transform duration-150', open && 'rotate-180')} />
+        {/* Phones: a bottom sheet with a title and «Done», the same as the filter (16n); larger: a dropdown under the field. */}
+        {open && <div aria-hidden="true" className="fixed inset-0 z-30 bg-[rgb(34_39_73/0.4)] sm:hidden" onClick={() => setOpen(false)} />}
         {open && (
-          <ul ref={list} id={listId} role="listbox" aria-labelledby={f.id} tabIndex={-1}
-            className="anim-in absolute inset-x-0 top-full z-40 mt-1 max-h-72 overflow-y-auto rounded-[4px] border border-line bg-surface py-1 shadow-[0_8px_16px_-4px_rgba(9,30,66,0.25),0_0_1px_rgba(9,30,66,0.31)]">
-            {/* The placeholder («Choose a provider») is the empty field, not a choice: it isn't listed. */}
-            {opts.map((o, i) => o.value === '' && o.disabled ? null : (
-              <li key={o.value || `empty-${i}`} id={`${listId}-${i}`} data-i={i} role="option" aria-selected={o.value === cur} aria-disabled={o.disabled || undefined}
-                onPointerMove={() => !o.disabled && setActive(i)} onClick={() => pick(i)}
-                className={clsx('flex min-h-11 cursor-pointer items-center gap-2.5 px-3.5 text-[15px]',
-                  o.disabled && 'cursor-default text-ink-3',
-                  i === active && !o.disabled ? 'bg-hover' : '', o.value === cur && 'font-semibold')}>
-                <IconCheck size={18} aria-hidden="true" className={clsx('shrink-0 text-indigo', o.value === cur ? 'visible' : 'invisible')} />
-                <span className="min-w-0">{o.label}</span>
-              </li>
-            ))}
-          </ul>
+          <div className={clsx('anim-in z-40 bg-surface',
+            'fixed inset-x-0 bottom-0 max-h-[75dvh] overflow-y-auto rounded-t-[12px] pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(34,39,73,0.18)]',
+            'sm:absolute sm:inset-x-0 sm:bottom-auto sm:top-full sm:mt-1 sm:max-h-72 sm:rounded-[4px] sm:border sm:border-line sm:pb-0 sm:shadow-[0_8px_16px_-4px_rgba(9,30,66,0.25),0_0_1px_rgba(9,30,66,0.31)]')}>
+            <div className="flex items-center justify-between px-4 pb-1 pt-3 sm:hidden">
+              <p className="text-[17px] font-bold">{label}</p>
+              <button type="button" onClick={() => { setOpen(false); btn.current?.focus(); }} className="min-h-11 rounded-[6px] px-3 text-[15px] font-semibold text-ink hover:bg-hover">Done</button>
+            </div>
+            <ul ref={list} id={listId} role="listbox" aria-labelledby={f.id} tabIndex={-1} className="p-1">
+              {/* The placeholder («Choose a provider») is the empty field, not a choice: it isn't listed. */}
+              {opts.map((o, i) => o.value === '' && o.disabled ? null : (
+                <li key={o.value || `empty-${i}`} id={`${listId}-${i}`} data-i={i} role="option" aria-selected={o.value === cur} aria-disabled={o.disabled || undefined}
+                  onPointerMove={() => !o.disabled && setActive(i)} onClick={() => pick(i)}
+                  className={clsx('flex min-h-12 cursor-pointer items-center gap-3 rounded-[4px] px-3 py-2.5 text-[16px] leading-snug sm:min-h-10 sm:py-2 sm:text-[15px]',
+                    o.disabled && 'cursor-default text-ink-3',
+                    i === active && !o.disabled ? 'bg-hover' : '', o.value === cur && 'bg-selected font-semibold text-accent')}>
+                  {/* Check at the end of the row, as in the filter lists: no empty column before every option. */}
+                  <span className="min-w-0 flex-1">{o.label}</span>
+                  {o.value === cur && <IconCheck size={18} aria-hidden="true" className="shrink-0" />}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
       <FieldError id={f.errId}>{error}</FieldError>

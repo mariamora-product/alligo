@@ -373,7 +373,7 @@ function NextStep({ c }: { c: Case }) {
           «Cancel the service» at the far right, away from the primary. With a form (review) or a wait, Cancel stays
           in a quiet row of its own under it. */}
       {(c.status === 'reviewing' || c.status === 'needs_information') && (
-        <div className="mt-4 flex flex-wrap items-center justify-end gap-x-6 border-t border-line pt-2">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 border-t border-line pt-2 sm:justify-end">
           <CancelCase c={c} asButton end />
         </div>
       )}
@@ -659,7 +659,8 @@ function Rail({ c }: { c: Case }) {
         </dl>
       </section>
       <Messages c={c} id="msg-rail" className="hidden border-t border-line pt-5 lg:block" />
-      <section aria-labelledby="assist-h" className="border-t border-line pt-5">
+      {/* Below lg the rail starts here, under its own top border: no second divider. */}
+      <section aria-labelledby="assist-h" className="border-line lg:border-t lg:pt-5">
         <h2 id="assist-h" className="text-[16px] font-bold">Assistance</h2>
         {c.assignment ? (
           <>
@@ -758,7 +759,8 @@ function Timeline({ c }: { c: Case }) {
 }
 
 /** Next step: the main action, then «Cancel the service» as red text beside it (never a second button). */
-const ACTION_ROW = 'mt-3 flex flex-wrap items-center gap-2';
+// Phones: the primary takes the width and what is left on the line under it is centred under it.
+const ACTION_ROW = 'mt-3 flex flex-wrap items-center gap-2 max-sm:justify-center';
 // Phones: the primary takes the full width; the quiet actions share the line under it.
 const ROW_BTN = 'max-sm:basis-full';
 
