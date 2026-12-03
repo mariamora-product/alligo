@@ -19,7 +19,8 @@ const btn: Record<Variant, string> = {
   secondary: 'bg-surface text-ink border border-control hover:border-control-hover hover:bg-hover active:bg-pressed',
   ghost: 'text-ink hover:bg-hover active:bg-pressed',
   // A destructive way out beside the main action: red words, no fill until the pointer is on it (soft red), no underline.
-  'ghost-danger': 'text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)] active:bg-[var(--color-danger-bg-hover)]',
+  // A destructive text action: no box and no padding, so it lines up with the text around it; hover darkens the red.
+  'ghost-danger': 'px-0! text-[var(--color-danger)] hover:text-[var(--color-danger-hover)] active:opacity-70',
   // Only for the final step of something that can't be undone (white on #c4261d: 5.9:1).
   danger: 'bg-[var(--color-danger)] text-white hover:bg-[var(--color-danger-hover)]',
   // A destructive action shown beside the main one: red, but quieter than it (border 4:1, text 5.8:1).
@@ -80,11 +81,11 @@ export function LinkButton({ variant = 'secondary', size = 'md', block, classNam
  * 44 px touch target is invisible padding, so nothing changes size or colour behind it.
  */
 export const textActionCls = clsx(
-  // No underline on hover (16m): a soft tint instead, like every other control. The negative margin keeps the text
-  // aligned with what is above and below it; the padding gives the tint room.
-  'inline-flex min-h-11 items-center gap-1.5 self-start -mx-2 rounded-[4px] px-2 text-[15px] font-semibold text-ink',
-  'hover:bg-hover active:bg-pressed',
-  'disabled:cursor-not-allowed disabled:text-ink-2/60 disabled:bg-transparent',
+  // Text actions (16m): no underline and no box on hover, only the colour changes, so they stay aligned with the text
+  // around them. Same rule as «Cancel the service».
+  'inline-flex min-h-11 items-center gap-1.5 self-start rounded-[4px] text-[15px] font-semibold text-ink',
+  'hover:text-ink-2 active:opacity-70',
+  'disabled:cursor-not-allowed disabled:text-ink-2/60',
 );
 
 export function TextAction({ icon, className, children, type = 'button', ...rest }:

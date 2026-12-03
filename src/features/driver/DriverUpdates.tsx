@@ -139,7 +139,7 @@ export function DriverUpdates({ c, canWrite }: { c: Case; canWrite: boolean }) {
             </ul>
           ) : (
             <form id="upd-form" onSubmit={send} noValidate>
-              <TextAction icon={<IconChevronLeft size={20} />} className="-mt-2 mb-1" onClick={() => { setTopic(null); setText(''); setError(undefined); }}>Back</TextAction>
+              <TextAction icon={<IconChevronLeft size={20} />} className="-ml-1 -mt-2 mb-1" onClick={() => { setTopic(null); setText(''); setError(undefined); }}>Back</TextAction>
               {topic === PHOTO_TOPIC && (
                 <fieldset className="mb-4">
                   <legend className="mb-2 text-[16px] font-semibold">Which photo?</legend>

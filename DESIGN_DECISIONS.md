@@ -932,6 +932,11 @@ actions). It replaced two rows with a divider, where Cancel sat right next to th
 arrival time" drops its field to a line of its own under the row. Phones: the primary takes the full width and the two
 quiet actions share the line under it. With a form (review) or a wait, Cancel keeps its quiet row under it.
 
+### 16m. Text actions change colour on hover, nothing else
+No underline on hover anywhere, and no box either: text actions («Change arrival time», «Ask María a question», «Back»)
+turn grey-blue (`ink-2`) on hover, and «Cancel the service» turns a darker red. With no padding or box they line up
+exactly with the text around them (the light-red box stuck out past the card's content edge). Tap: a short fade.
+
 ### 21b. The driver app inside a drawn phone on wide screens
 On a laptop the driver app was a tall column on grey and read as a narrow website. Now, from 768 px wide (and 600 px
 tall), driver.html draws a phone on the brand navy, as the SRC demo does, with the real app inside at phone width (an

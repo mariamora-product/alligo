@@ -164,7 +164,8 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
           </EmptyState>
         ) : compact ? (
           <>
-            <ul className="mt-3 flex flex-col overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">
+            {/* shrink-0: in the queue pane the list keeps its full height and the pane scrolls; it must never be squeezed and clipped. */}
+            <ul className="mt-3 flex shrink-0 flex-col overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">
               {rows.map((c) => <QueueItem key={c.id} c={c} now={now} selected={c.id === selectedId} query={query} />)}
             </ul>
             <p className="mt-3 text-[12px] text-ink-2">
