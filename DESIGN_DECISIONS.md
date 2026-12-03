@@ -924,6 +924,14 @@ running late" and "No tow available"; the driver app also gets "The driver no lo
 without photos" and the failures (send, photo, no signal, expired policy). The console never jumps to the driver app. Everything goes through the same repository and state
 machine as the app.
 
+### 16l. The step's actions on one row
+Each step card has one row: the primary action, then what is sometimes needed ("Change arrival time", a quiet text
+action), and "Cancel the service" at the far right, away from the primary (where Jira and Atlassian put destructive
+actions). It replaced two rows with a divider, where Cancel sat right next to the primary. The primary labels are short
+("Mark as on its way", "Mark as arrived"): the sentence above names the provider and what is coming. Opening "Change
+arrival time" drops its field to a line of its own under the row. Phones: the primary takes the full width and the two
+quiet actions share the line under it. With a form (review) or a wait, Cancel keeps its quiet row under it.
+
 ### 21b. The driver app inside a drawn phone on wide screens
 On a laptop the driver app was a tall column on grey and read as a narrow website. Now, from 768 px wide (and 600 px
 tall), driver.html draws a phone on the brand navy, as the SRC demo does, with the real app inside at phone width (an

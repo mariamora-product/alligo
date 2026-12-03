@@ -109,14 +109,14 @@ test('acceptance path: driver and agent on the same case', async ({ context, pag
   await expect(driver.getByText(/(Flatbed|Wheel-lift) tow truck · \d{4} [A-Z]{3}/)).toBeVisible();
   await expect(driver.getByText(/around \d\d:\d\d/i).first()).toBeVisible();
 
-  await manager.getByRole('button', { name: 'Mark the tow as on its way' }).click();
+  await manager.getByRole('button', { name: 'Mark as on its way' }).click();
   await expect(driver.getByRole('heading', { name: /^On the way/ })).toBeVisible();
   await expect(driver.getByText(/Your tow is on its way/)).toBeVisible(); // notice of the manager's change
   await expect(driver.getByText(/Arriving in \d+ min/)).toBeVisible();
 
   // Arrival first (no confetti: a calm «Your tow is here»), then the service can be completed.
   await expect(manager.getByRole('button', { name: 'Complete the service' })).toHaveCount(0);
-  await manager.getByRole('button', { name: 'The tow has arrived' }).click();
+  await manager.getByRole('button', { name: 'Mark as arrived' }).click();
   await expect(driver.getByRole('heading', { name: /^Arrived/ })).toBeVisible();
   await expect(driver.getByText('Your tow is here', { exact: true })).toBeVisible();
   await manager.getByRole('button', { name: 'Complete the service' }).click();

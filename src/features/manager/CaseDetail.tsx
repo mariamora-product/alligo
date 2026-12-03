@@ -283,7 +283,7 @@ function NextStep({ c }: { c: Case }) {
               onClick={() => act.run({ type: 'start_review' }, `${c.id}: review started`)}>
               Start review
             </Button>
-            <CancelCase c={c} asButton />
+            <CancelCase c={c} asButton end />
           </div>
         </>
       )}
@@ -310,9 +310,10 @@ function NextStep({ c }: { c: Case }) {
           <div className={ACTION_ROW}>
             <Button variant={towLate ? "secondary" : "dark"} className={ROW_BTN} loading={act.pending === "mark_en_route"}
               onClick={() => act.run({ type: 'mark_en_route' }, `${c.id}: ${helpNoun(c)} on its way`, 'assistance_en_route')}>
-              Mark the {helpNoun(c)} as on its way
+              Mark as on its way
             </Button>
-            <CancelCase c={c} asButton />
+            <ReviseEta c={c} inline />
+            <CancelCase c={c} asButton end />
           </div>
           <ReviseEta c={c} />
         </>
@@ -327,9 +328,10 @@ function NextStep({ c }: { c: Case }) {
           <div className={ACTION_ROW}>
             <Button variant={towLate ? 'secondary' : 'dark'} className={ROW_BTN} loading={act.pending === 'mark_on_scene'}
               onClick={() => act.run({ type: 'mark_on_scene' }, `${c.id}: ${helpNoun(c)} arrived`, 'tow_on_scene')}>
-              The {helpNoun(c)} has arrived
+              Mark as arrived
             </Button>
-            <CancelCase c={c} asButton />
+            <ReviseEta c={c} inline />
+            <CancelCase c={c} asButton end />
           </div>
         </>
       )}
@@ -339,7 +341,7 @@ function NextStep({ c }: { c: Case }) {
           <p className="mt-1 text-[15px]">The {helpNoun(c)} is with {c.contact.name.split(' ')[0]}. When the provider confirms the job is done, close the case.</p>
           <div className={ACTION_ROW}>
             <Button variant="dark" className={ROW_BTN} onClick={() => setConfirmDone(true)}>Complete the service</Button>
-            <CancelCase c={c} asButton />
+            <CancelCase c={c} asButton end />
           </div>
           <Dialog open={confirmDone} onClose={() => setConfirmDone(false)} title={`Complete ${c.id}?`}
             footer={
@@ -365,12 +367,12 @@ function NextStep({ c }: { c: Case }) {
         </p>
       )}
       {c.status === 'cancelled' && <ReopenCase c={c} />}
-      {/* Secondary actions: one quiet row under the primary one, same style and spacing in every status. */}
-      {/* Cancel sits beside the main action when there is one button; with a form (review) or a wait, it stays in this quiet row. */}
-      {['assigned', 'en_route', 'reviewing', 'needs_information'].includes(c.status) && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-6 border-t border-line pt-2 empty:hidden">
-          {(c.status === 'assigned' || c.status === 'en_route') && <ReviseEta c={c} inline />}
-          {(c.status === 'reviewing' || c.status === 'needs_information') && <CancelCase c={c} />}
+      {/* One row per step (16l): the primary action, then what is sometimes needed («Change arrival time»), and
+          «Cancel the service» at the far right, away from the primary. With a form (review) or a wait, Cancel stays
+          in a quiet row of its own under it. */}
+      {(c.status === 'reviewing' || c.status === 'needs_information') && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 border-t border-line pt-2">
+          <CancelCase c={c} />
         </div>
       )}
 
@@ -754,8 +756,9 @@ function Timeline({ c }: { c: Case }) {
 }
 
 /** Next step: the main action, then «Cancel the service» as red text beside it (never a second button). */
-const ACTION_ROW = 'mt-3 flex flex-wrap items-center gap-x-6 gap-y-2';
-const ROW_BTN = '';
+const ACTION_ROW = 'mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-x-6';
+// Phones: the primary takes the full width; the quiet actions share the line under it.
+const ROW_BTN = 'max-sm:basis-full';
 
 const DL = 'mt-2 grid grid-cols-[104px_1fr] gap-x-3 gap-y-1.5 text-[15px] leading-6';
 /** Masked relay numbers: the agent calls through the insurer's line, as the driver does. */

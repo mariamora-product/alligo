@@ -39,11 +39,12 @@ export function ReviseEta({ c, inline = false }: { c: Case; inline?: boolean }) 
 
   const form = (
     // Field and button on one row, at every width: the short «Send» leaves room for the field on a phone.
-    <form onSubmit={save} noValidate className={clsx('flex basis-full items-end gap-x-3', prominent ? 'mt-3' : 'my-2')}>
+    // Inline (opened from the action row): it drops to its own line under the row, and «Cancel the service» keeps its place.
+    <form onSubmit={save} noValidate className={clsx('flex basis-full items-end gap-x-3', prominent ? 'mt-3' : 'order-last my-2')}>
       <TextField className="min-w-0 flex-1 sm:w-48 sm:flex-none" label={missing ? 'Arrival, in minutes' : 'New arrival, in minutes'} inputMode="numeric" value={mins} error={error}
         onChange={(e) => { setMins(e.target.value); setError(undefined); }} />
       <Button type="submit" variant={prominent ? 'dark' : 'secondary'} loading={saving} className="mb-[1px] shrink-0">Send</Button>
-      {!prominent && <TextAction className="mb-[1px]" onClick={() => { setOpen(false); setMins(''); setError(undefined); }}>Don’t change</TextAction>}
+      {!prominent && <TextAction className="self-end! mb-[1px]" onClick={() => { setOpen(false); setMins(''); setError(undefined); }}>Don’t change</TextAction>}
     </form>
   );
 
@@ -94,7 +95,8 @@ export function NoProvider({ c }: { c: Case }) {
 }
 
 /** Stop a request: a reason is required (the agent knows it), grouped by who decided, and the driver sees it. */
-export function CancelCase({ c, asButton, className }: { c: Case; asButton?: boolean; className?: string }) {
+/** `end`: at the far right of the step's action row, away from the primary action (text aligned to the card edge). */
+export function CancelCase({ c, asButton, end, className }: { c: Case; asButton?: boolean; end?: boolean; className?: string }) {
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState<CancelCode | undefined>();
   const [other, setOther] = useState('');
@@ -117,7 +119,7 @@ export function CancelCase({ c, asButton, className }: { c: Case; asButton?: boo
     <>
       {/* Destructive: red text so it never reads as just another option. */}
       {/* Red words that look like a quiet button: a soft red fill on hover, never an underline. */}
-      <Button variant="ghost-danger" className={clsx('-ml-4', asButton ? className : 'self-start')}
+      <Button variant="ghost-danger" className={clsx(end ? 'ml-auto -mr-4' : '-ml-4', asButton ? className : 'self-start')}
         onClick={() => { setOpen(true); setCode(undefined); setOther(''); setError(undefined); }}>Cancel the service</Button>
       <Dialog open={open} onClose={() => setOpen(false)} title={`Are you sure you want to cancel the service for ${c.id}?`}
         footer={<>
