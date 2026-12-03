@@ -6,11 +6,11 @@
   <path d="M36 112c-6-34 18-62 52-66 22-3 34 6 52 4 26-3 52 6 60 30 9 26-2 52-28 60-20 6-40 0-60 2-24 2-44 8-60-6-10-8-15-14-16-24Z" fill="#E6E8F0"/>
   <g stroke="#222749" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(18 0)">
     <!-- boom: a thick arm drawn as an outline, behind the cab -->
-    <path d="M118 100 158 50" stroke-width="16"/>
-    <path d="M118 100 158 50" stroke="#FFFFFF" stroke-width="9"/>
-    <!-- cable and hook -->
-    <path d="M161 48v36"/>
-    <path d="M161 84v6a6 6 0 1 1-11 3"/>
+    <!-- cable and hook, behind the boom: the cable comes out from under the tip, the hook hangs clear of the bed -->
+    <path d="M166 44v26"/>
+    <path d="M166 70v6a6 6 0 1 1-11 3"/>
+    <path d="M118 100 166 44" stroke-width="16"/>
+    <path d="M118 100 166 44" stroke="#FFFFFF" stroke-width="9"/>
     <!-- bed -->
     <path d="M104 100h66a4 4 0 0 1 4 4v22h-70z" fill="#FFCCCC"/>
     <!-- cab and bonnet -->
