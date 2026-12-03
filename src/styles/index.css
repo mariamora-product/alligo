@@ -25,7 +25,7 @@
   --color-indigo-hover: #2e3666;
   --color-indigo-soft: #e6e8f0;
   --color-coral: #ff4848;
-  --color-counter: #d92d2d;        /* message counter: white figure on it 4.8:1 (coral would be 3.4:1) */
+  --color-counter: #d92d2d;        /* unread: message counters and the «New» tag. White on it 4.8:1 (on coral only 3.4:1) */
   --color-read: #1592d8;           /* read ticks, as in WhatsApp: 3.4:1 on white (graphics) */
   --color-taxi: #bf8a00;           /* the taxi on the map: white icon on it 3.1:1 (graphics). Never text or a warning */
   /* Coral is a brand accent only (logo, map pin, «New» marker). Actions are navy in both apps. */
@@ -42,6 +42,8 @@
   --color-danger-hover: #912018;
   --color-danger-bg: #ffe5e5;
   --color-danger-bg-hover: #ffd6d6;
+  --color-danger-bg-pressed: #ffc9c9;
+  --color-highlight: #fff3c4;       /* search matches: ink on it 13:1 */
   /* Info (Blue) and success (Teal). */
   --color-info-bg: #e4eefe;
   --color-accent-bg: #f0f1f6;       /* neutral grey for a block that needs doing. Not a warning: the text says it */
@@ -50,7 +52,7 @@
   /* Attention indicators use the same two levels. */
   --color-attn-critical: var(--color-danger);
   --color-attn-warning: var(--color-alert-ink);
-  --color-attn-neutral: #667085;
+  --color-attn-neutral: var(--color-ink-2); /* one secondary grey in both apps (#667085 fell to 4.1:1 on tints) */
   /* Status tags: allígo Color System text colours on the brand fills, drawn as compact uppercase lozenges (Jira-style) (brand fills stay for brand surfaces). Same tokens in the console and the app.
      Text on each fill ≥ 5:1. Status = stage, never urgency. */
   --color-badge-received-bg: #dfe0e5;  --color-badge-received-fg: #494b58;  /* Graphite */
@@ -74,11 +76,15 @@
   --color-selected-hover: #e6e9f7;  /* pointer over the selected item */
   --color-accent: #222749;          /* interactive accent = navy: selection bar, checked, focus, active filter */
   --color-line: #d9dce6;
-  --color-line-strong: #b9bdcc;
+  --color-line-strong: #b9bdcc;     /* decorative only (kbd, track dots): never the only edge of a control */
+  /* Edge of anything you type in or pick (fields, selects, option cards, outline buttons, the off switch):
+     ≥ 3:1 on every surface it sits on (WCAG 1.4.11). 3.7:1 on white, 3.5:1 on the canvas, 3.3:1 on soft. */
+  --color-control: #7e8598;
+  --color-control-hover: #5b627c;   /* darker under the pointer */
 
   --color-ink: #222749;
-  --color-ink-2: #626982;
-  --color-ink-3: #7c8299;
+  --color-ink-2: #5b627c;           /* ≥ 4.9:1 on every light surface, tints and hovers included (was #626982: 4.4:1 on tints) */
+  --color-ink-3: #7c8299;           /* only for disabled text and non-essential icons (3.8:1 on white) */
 
   --radius-ui: 8px;
 

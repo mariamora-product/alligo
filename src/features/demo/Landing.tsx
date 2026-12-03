@@ -18,7 +18,7 @@ export function Landing() {
 
         <ul className="mt-8 grid gap-4 sm:grid-cols-2">
           <li>
-            <a href="./driver.html" className="group flex h-full flex-col rounded-[16px] bg-white p-8 text-ink transition-[background-color,transform] duration-200 ease-out hover:-translate-y-1 hover:bg-indigo-soft active:translate-y-0 active:bg-[#dcdfea] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+            <a href="./driver.html" className="group flex h-full flex-col rounded-[16px] bg-white p-8 text-ink transition-[background-color,transform] duration-200 ease-out hover:-translate-y-1 hover:bg-indigo-soft active:translate-y-0 active:bg-pressed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:translate-y-0">
               <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconCar size={27} /></span>
               <span className="mt-4 text-[22px] font-bold leading-7" style={{ fontFamily: 'var(--font-display)' }}>María, driver</span>
               <span className="mt-1 text-[15px] text-ink-2">Her car broke down. She asks for help from her phone.</span>
@@ -26,7 +26,7 @@ export function Landing() {
             </a>
           </li>
           <li>
-            <a href="./index.html#/console" className="group flex h-full flex-col rounded-[16px] bg-white p-8 text-ink transition-[background-color,transform] duration-200 ease-out hover:-translate-y-1 hover:bg-indigo-soft active:translate-y-0 active:bg-[#dcdfea] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+            <a href="./index.html#/console" className="group flex h-full flex-col rounded-[16px] bg-white p-8 text-ink transition-[background-color,transform] duration-200 ease-out hover:-translate-y-1 hover:bg-indigo-soft active:translate-y-0 active:bg-pressed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:translate-y-0">
               <span className="flex items-start justify-between gap-3">
                 <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconHeadset size={22} /></span>
                 <span className="inline-flex items-center rounded-[4px] bg-[var(--color-badge-received-bg)] px-2 py-1 text-[13px] font-semibold text-[var(--color-badge-received-fg)] lg:hidden">Best on a computer</span>

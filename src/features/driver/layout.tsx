@@ -14,7 +14,7 @@ import { Logo, textActionCls } from '../../ui/primitives';
 export function DriverFrame({ children }: { children: ReactNode }) {
   // Wider than a phone, the app sits on a darker backdrop with a soft edge, so the column reads as the screen.
   return (
-    <div className="min-h-dvh bg-canvas min-[441px]:bg-[#E6E8F0]">
+    <div className="min-h-dvh bg-canvas min-[441px]:bg-indigo-soft">
     <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col bg-canvas min-[441px]:shadow-[0_0_0_1px_rgba(34,39,73,0.08),0_12px_40px_rgba(34,39,73,0.14)]">
       {IN_PHONE && <PhoneStatusBar />}
       <header className="on-dark flex items-center gap-3 bg-indigo px-4 pb-2 pt-[max(8px,env(safe-area-inset-top))] text-white">

@@ -943,6 +943,20 @@ console". On a phone, and inside the side-by-side view, there is no frame. The l
 taps keep their pressed state, no desktop scrollbar, and Scenarios opens as a full-screen panel under the status bar
 (on larger screens it stays a dashed dropdown, a demo tool apart from the product).
 
+### 21c. Contrast pass on every colour, the same in both apps
+Every token pair measured (docs/CONTRAST.md, `scripts/contrast.py`) and axe run on 40 screens of both apps. Fixed at the
+token level, so the driver app and the console change together:
+- `ink-2` (all secondary text) #626982 → **#5b627c**: it fell to 4.4:1 on the tints (notice grey, selected rows, hover
+  cards). Now ≥ 4.9:1 on every light surface. `attn-neutral` (#667085) is now an alias of it: one secondary grey.
+- New `control` token **#7e8598** for the edge of everything you type in or pick: fields, selects, option cards, safety
+  cards, rating buttons, photo boxes, outline buttons, filter dropdowns and chips, the off switch. ≥ 3:1 on white, canvas
+  and soft (WCAG 1.4.11). It replaces `line-strong` (#b9bdcc, 1.9:1) in the driver app and #8590a2 / #868b9e in the
+  console, which didn't match. Hover edge: `control-hover` (#5b627c).
+- «New» tag: white on coral was 3.4:1; now white on the unread red (`counter`, 4.8:1), the same colour as the unread
+  counters. Coral stays for graphics only (logo, map pin, progress, the new-row bar).
+- Hard-coded colours turned into tokens (`indigo-soft`, `highlight`, `danger-bg-pressed`, `danger` edge).
+- `line-strong` stays only for decorative marks (kbd, sheet grabber, pending dots).
+
 ### 22. Tests that check behaviour
 - **Vitest (55):** valid and invalid transitions, role, single assignment, clarification, photos and status,
   seed data, idempotency, races between requests, notices, corrections, rating, cancellation (including on the

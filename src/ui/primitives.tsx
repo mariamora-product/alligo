@@ -16,16 +16,16 @@ const btn: Record<Variant, string> = {
   // One primary for both apps: navy. Coral is the brand accent, never an action.
   primary: 'bg-indigo text-white hover:bg-indigo-hover',
   dark: 'bg-indigo text-white hover:bg-indigo-hover',
-  secondary: 'bg-surface text-ink border border-line-strong hover:bg-hover active:bg-pressed',
+  secondary: 'bg-surface text-ink border border-control hover:border-control-hover hover:bg-hover active:bg-pressed',
   ghost: 'text-ink hover:bg-hover active:bg-pressed',
   // A destructive way out beside the main action: red words, no fill until the pointer is on it (soft red), no underline.
   'ghost-danger': 'text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)] active:bg-[var(--color-danger-bg-hover)]',
   // Only for the final step of something that can't be undone (white on #c4261d: 5.9:1).
   danger: 'bg-[var(--color-danger)] text-white hover:bg-[var(--color-danger-hover)]',
   // A destructive action shown beside the main one: red, but quieter than it (border 4:1, text 5.8:1).
-  'danger-outline': 'bg-surface text-[var(--color-danger)] border border-[#d4554e] hover:bg-[var(--color-danger-bg)]',
+  'danger-outline': 'bg-surface text-[var(--color-danger)] border border-danger hover:bg-[var(--color-danger-bg)]',
   // A way out that must be found but never mistaken for the main action: a soft red fill, no outline.
-  'danger-soft': 'bg-[var(--color-danger-bg)] text-[var(--color-danger)] hover:bg-[var(--color-danger-bg-hover)] active:bg-[#ffc9c9]',
+  'danger-soft': 'bg-[var(--color-danger-bg)] text-[var(--color-danger)] hover:bg-[var(--color-danger-bg-hover)] active:bg-[var(--color-danger-bg-pressed)]',
 };
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -133,7 +133,7 @@ export const inputCls = (error?: string) =>
     'block w-full rounded-[var(--radius-ui)] border bg-surface px-3.5 text-[16px] text-ink placeholder:text-ink-2',
     'focus:outline-offset-0',
     // Error: a 1 px red border; on focus it only thickens to 2 px (border + 1 px outline), never a heavy frame.
-    error ? 'border-danger focus:outline-1 focus:outline-danger' : 'border-line-strong focus:border-indigo focus:outline-1 focus:outline-indigo',
+    error ? 'border-danger focus:outline-1 focus:outline-danger' : 'border-control hover:border-control-hover focus:border-indigo focus:outline-1 focus:outline-indigo',
   );
 
 export const TextField = forwardRef<HTMLInputElement, FieldBase & InputHTMLAttributes<HTMLInputElement>>(function TextField(
@@ -209,7 +209,7 @@ export function ChoiceGroup<T extends string>({ legend, name, value, options, on
               'flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ui)] border px-3.5 py-2.5',
               'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo',
               value === o.value ? 'border-accent/45 bg-selected hover:bg-selected-hover'
-                : clsx('bg-surface hover:border-[#868b9e] hover:bg-hover', error ? 'border-danger' : 'border-line-strong'),
+                : clsx('bg-surface hover:border-control-hover hover:bg-hover', error ? 'border-danger' : 'border-control'),
             )}>
             <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)}
               className="size-5 shrink-0 accent-[var(--color-indigo)] focus:outline-none" />
@@ -240,7 +240,7 @@ export function Option({ name, value, checked, onChange, children, invalid, comp
       'flex cursor-pointer items-center gap-3 rounded-[var(--radius-ui)] border px-3.5 py-2',
       compact ? 'min-h-11 text-[15px]' : 'min-h-12 text-[16px]',
       'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo',
-      checked ? 'border-accent/45 bg-selected hover:bg-selected-hover' : clsx('bg-surface hover:border-[#868b9e] hover:bg-hover', invalid ? 'border-danger' : 'border-line-strong'),
+      checked ? 'border-accent/45 bg-selected hover:bg-selected-hover' : clsx('bg-surface hover:border-control-hover hover:bg-hover', invalid ? 'border-danger' : 'border-control'),
     )}>
       <input type="radio" name={name} value={value} checked={checked} onChange={() => onChange(value)}
         className="size-5 shrink-0 accent-[var(--color-indigo)] focus:outline-none" />
@@ -260,7 +260,7 @@ const NOTICE_TONE: Record<Tone, { box: string; icon: string }> = {
   success: { box: 'bg-[var(--color-success-bg)]', icon: 'text-[var(--color-success)]' },
   warning: { box: 'bg-[var(--color-alert-bg)]', icon: 'text-[var(--color-alert-ink)]' },
   // A notch darker than the page and panels (#f0f1f6 almost vanished on the canvas): the brand grey, icon in ink.
-  neutral: { box: 'bg-[#e6e8f0]', icon: 'text-ink' },
+  neutral: { box: 'bg-indigo-soft', icon: 'text-ink' },
 };
 
 export function Notice({ tone = 'neutral', title, children, action, className, live }: {

@@ -62,7 +62,7 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
         aria-label={armed ? 'Scenarios (failure armed)' : 'Scenarios'}
         className={clsx(
           'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-dashed px-2.5 text-[14px] font-medium',
-          tone === 'dark' ? 'border-white/50 text-white hover:bg-white/10' : 'border-line-strong text-ink-2 hover:bg-hover active:bg-pressed',
+          tone === 'dark' ? 'border-white/50 text-white hover:bg-white/10' : 'border-control text-ink-2 hover:bg-hover active:bg-pressed',
         )}>
         <IconFlask size={18} />
         <span className={clsx(tone === 'light' && 'sr-only', 'max-md:sr-only')}>Scenarios</span>
@@ -213,7 +213,7 @@ function SwitchRow({ checked, onChange, title, hint }: { checked: boolean; onCha
           <span className="block text-[13px] leading-[18px] text-ink-2">{hint}</span>
         </span>
         <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
-        <span aria-hidden="true" className={clsx('relative h-7 w-12 shrink-0 rounded-full transition-colors', checked ? 'bg-indigo' : 'bg-line-strong')}>
+        <span aria-hidden="true" className={clsx('relative h-7 w-12 shrink-0 rounded-full transition-colors', checked ? 'bg-indigo' : 'bg-control')}>
           <span className={clsx('absolute top-0.5 size-6 rounded-full bg-white shadow-[0_1px_2px_rgb(34_41_79/0.3)] transition-[left]', checked ? 'left-[22px]' : 'left-0.5')} />
         </span>
       </label>

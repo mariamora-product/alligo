@@ -60,7 +60,7 @@ export function RateService({ c, canWrite }: { c: Case; canWrite: boolean }) {
           {([1, 2, 3, 4, 5] as const).map((n) => (
             <label key={n} className={clsx(
               'flex min-h-12 cursor-pointer items-center justify-center rounded-[var(--radius-ui)] border text-[17px] font-semibold tabular has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo',
-              score === n ? 'border-indigo bg-indigo text-white' : 'border-line-strong bg-surface hover:bg-hover active:bg-pressed',
+              score === n ? 'border-indigo bg-indigo text-white' : 'border-control bg-surface hover:bg-hover active:bg-pressed',
             )}>
               <input type="radio" name="score" value={n} checked={score === n} onChange={() => { setScore(n); setError(undefined); }} className="sr-only" aria-label={`${n}, ${RATING_LABEL[n]}`} />
               {n}

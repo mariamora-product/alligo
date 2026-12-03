@@ -80,7 +80,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
                 placeholder={compact ? 'Key, plate, name…' : 'Key, plate, name, phone, address, tow, policy'}
                 spellCheck={false} autoComplete="off"
                 onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.preventDefault(); setQuery(''); } }}
-                className={clsx('block min-h-12 w-full rounded-[4px] border border-[#8590a2] bg-surface pl-8 text-[16px] sm:min-h-9 sm:text-[14px] text-ink placeholder:text-ink-2 focus:border-indigo focus:outline-1 focus:outline-indigo focus:outline-offset-0', query ? 'pr-9' : 'pr-2')} />
+                className={clsx('block min-h-12 w-full rounded-[4px] border border-control bg-surface pl-8 text-[16px] sm:min-h-9 sm:text-[14px] text-ink placeholder:text-ink-2 focus:border-indigo focus:outline-1 focus:outline-indigo focus:outline-offset-0', query ? 'pr-9' : 'pr-2')} />
               {query && (
                 <button type="button" aria-label="Clear search" onClick={() => setQuery('')}
                   className="absolute right-1 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-[4px] text-ink-2 hover:bg-hover active:bg-pressed hover:text-ink">
@@ -211,7 +211,7 @@ function sectionSummary(s: { group: string; many: string; all: string }, labels:
 }
 function Chip({ text, name, onEdit, onRemove }: { text: string; name: string; onEdit: () => void; onRemove: () => void }) {
   return (
-    <li className="inline-flex min-h-7 max-w-full items-center rounded-[4px] border border-[#8590a2] bg-surface text-[13px] font-medium text-ink">
+    <li className="inline-flex min-h-7 max-w-full items-center rounded-[4px] border border-control bg-surface text-[13px] font-medium text-ink">
       <button type="button" onClick={onEdit} aria-label={`${name}. Change in Filter`}
         className="min-h-7 truncate rounded-l-[3px] pl-2 pr-1 text-left hover:bg-hover active:bg-pressed">{text}</button>
       <button type="button" aria-label={`Remove filter ${name}`} onClick={onRemove}
@@ -258,7 +258,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
     const last = parts[parts.length - 1];
     if (last && last.on === marks[i]) last.t += text[i]; else parts.push({ t: text[i], on: marks[i] });
   }
-  return <>{parts.map((p, i) => (p.on ? <mark key={i} className="rounded-[2px] bg-[#fff3c4] px-px text-ink">{p.t}</mark> : <span key={i}>{p.t}</span>))}</>;
+  return <>{parts.map((p, i) => (p.on ? <mark key={i} className="rounded-[2px] bg-highlight px-px text-ink">{p.t}</mark> : <span key={i}>{p.t}</span>))}</>;
 }
 
 type Opt = { value: string; node: ReactNode; count: number };
@@ -332,7 +332,7 @@ function Dropdown({ title, label, active, badge = 0, align = 'left', narrow, chi
     <div ref={ref} className="relative">
       <button ref={btn} type="button" aria-expanded={open} aria-haspopup="true" aria-label={label.name} onClick={() => setOpen((o) => !o)}
         className={clsx('inline-flex min-h-12 max-w-[260px] items-center gap-1.5 rounded-[4px] border px-3.5 text-[16px] font-medium transition-colors sm:min-h-9 sm:px-3 sm:text-[14px]',
-          active ? 'border-accent/35 bg-selected text-accent hover:bg-selected-hover' : 'border-[#8590a2] bg-surface text-ink hover:bg-hover active:bg-pressed')}>
+          active ? 'border-accent/35 bg-selected text-accent hover:bg-selected-hover' : 'border-control bg-surface text-ink hover:border-control-hover hover:bg-hover active:bg-pressed')}>
         <span className="truncate">{label.text}</span>
         {badge > 0 && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[12px] font-semibold leading-none text-white tabular">{badge}</span>}
         <IconChevronDown size={16} className={clsx('shrink-0 transition-transform duration-150', open && 'rotate-180')} />
@@ -366,7 +366,7 @@ function QueueItem({ c, now, selected, query }: { c: Case; now: number; selected
         <span className="flex items-center justify-between gap-2">
           <span className="flex shrink-0 items-center gap-2">
             <span className={clsx('tabular whitespace-nowrap', c.status === 'submitted' ? 'font-bold' : 'font-semibold')}>{c.id}</span>
-            {isFresh && <span className="rounded-[4px] bg-coral px-1.5 text-[12px] font-semibold text-on-coral">New</span>}
+            {isFresh && <span className="rounded-[4px] bg-counter px-1.5 text-[12px] font-semibold text-white">New</span>}
           </span>
           <StatusBadge status={c.status} />
         </span>
@@ -389,7 +389,7 @@ function CardRow({ c, now, query }: { c: Case; now: number; query: string }) {
         <span className="flex items-start justify-between gap-3">
           <span className="flex shrink-0 items-center gap-2">
             <span className={clsx('tabular whitespace-nowrap', c.status === 'submitted' ? 'font-bold' : 'font-semibold')}>{c.id}</span>
-            {isFresh && <span className="rounded-[4px] bg-coral px-1.5 text-[12px] font-semibold text-on-coral">New</span>}
+            {isFresh && <span className="rounded-[4px] bg-counter px-1.5 text-[12px] font-semibold text-white">New</span>}
           </span>
           <StatusBadge status={c.status} />
         </span>
@@ -423,7 +423,7 @@ function Row({ c, now, selected, query }: { c: Case; now: number; selected: bool
           className={clsx('tabular underline-offset-2 hover:underline', unreviewed ? 'font-bold' : 'font-semibold')}>
           {c.id}
         </Link>
-        {isFresh && <span className="ml-2 inline-flex items-center gap-1 rounded-[4px] bg-coral px-1.5 text-[12px] font-semibold text-on-coral">New</span>}
+        {isFresh && <span className="ml-2 inline-flex items-center gap-1 rounded-[4px] bg-counter px-1.5 text-[12px] font-semibold text-white">New</span>}
         <MatchLine c={c} query={query} className="mt-0.5 max-w-[220px] whitespace-normal" />
       </td>
       <td className="whitespace-nowrap px-3 py-3 align-top"><Attention c={c} now={now} /></td>

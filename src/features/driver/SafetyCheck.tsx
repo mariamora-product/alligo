@@ -30,7 +30,7 @@ export function SafetyCheck() {
           </span>
         </a>
         <button
-          className="flex min-h-20 items-center gap-4 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-4 py-3 text-left hover:bg-hover active:bg-pressed"
+          className="flex min-h-20 items-center gap-4 rounded-[var(--radius-ui)] border border-control bg-surface px-4 py-3 text-left hover:bg-hover active:bg-pressed"
           onClick={() => { driverActions.passSafetyCheck(); navigate('/driver/request/location'); }}
         >
           <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconCar size={27} /></span>

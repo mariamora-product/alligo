@@ -74,7 +74,7 @@ function PhotoGrid({ photos }: { photos: PhotoRef[] }) {
       {picker.input}
       {first ? (
         <button type="button" onClick={picker.open} disabled={busy}
-          className="flex min-h-32 w-full flex-col items-center justify-center gap-2 rounded-[12px] border border-dashed border-line-strong bg-surface text-ink hover:bg-hover active:bg-pressed">
+          className="flex min-h-32 w-full flex-col items-center justify-center gap-2 rounded-[12px] border border-dashed border-control bg-surface text-ink hover:bg-hover active:bg-pressed">
           {busy ? <Spinner label="Saving photo…" /> : <><IconCamera size={28} /><span className="text-[16px] font-semibold">Add a photo</span></>}
         </button>
       ) : (
@@ -91,7 +91,7 @@ function PhotoGrid({ photos }: { photos: PhotoRef[] }) {
           {photos.length < MAX_PHOTOS && (
             <li>
               <button type="button" onClick={picker.open} disabled={busy}
-                className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-[8px] border border-dashed border-line-strong bg-surface text-[15px] font-semibold text-ink hover:bg-hover active:bg-pressed">
+                className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-[8px] border border-dashed border-control bg-surface text-[15px] font-semibold text-ink hover:bg-hover active:bg-pressed">
                 {busy ? <Spinner label="Saving…" /> : <><IconPlus size={22} />Add more</>}
               </button>
             </li>
