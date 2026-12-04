@@ -19,7 +19,11 @@ export function Landing() {
         <ul className="mt-8 grid gap-4 sm:grid-cols-2">
           <li>
             <a href="./driver.html" className="group flex h-full flex-col rounded-[16px] bg-white p-8 text-ink transition-[background-color,transform] duration-200 ease-out hover:-translate-y-1 hover:bg-indigo-soft active:translate-y-0 active:bg-pressed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-              <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconCar size={27} /></span>
+              {/* Both cards say where each product is meant to be used, as in SRC: the pair reads as a choice of device too. */}
+              <span className="flex items-start justify-between gap-3">
+                <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconCar size={27} /></span>
+                <span className="inline-flex items-center rounded-[4px] bg-[var(--color-badge-received-bg)] px-2 py-1 text-[13px] font-semibold text-[var(--color-badge-received-fg)]">Best on a phone</span>
+              </span>
               <span className="mt-4 text-[22px] font-bold leading-7" style={{ fontFamily: 'var(--font-display)' }}>María, driver</span>
               <span className="mt-1 text-[15px] text-ink-2">Her car broke down. She asks for help from her phone.</span>
               <span className="mt-auto inline-flex items-center gap-1.5 pt-5 font-semibold">Open the app <IconArrowRight size={18} className="transition-transform duration-200 group-hover:translate-x-1" /></span>
@@ -29,7 +33,7 @@ export function Landing() {
             <a href="./index.html#/console" className="group flex h-full flex-col rounded-[16px] bg-white p-8 text-ink transition-[background-color,transform] duration-200 ease-out hover:-translate-y-1 hover:bg-indigo-soft active:translate-y-0 active:bg-pressed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:translate-y-0">
               <span className="flex items-start justify-between gap-3">
                 <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconHeadset size={22} /></span>
-                <span className="inline-flex items-center rounded-[4px] bg-[var(--color-badge-received-bg)] px-2 py-1 text-[13px] font-semibold text-[var(--color-badge-received-fg)] lg:hidden">Best on a computer</span>
+                <span className="inline-flex items-center rounded-[4px] bg-[var(--color-badge-received-bg)] px-2 py-1 text-[13px] font-semibold text-[var(--color-badge-received-fg)]">Best on a computer</span>
               </span>
               <span className="mt-4 text-[22px] font-bold leading-7" style={{ fontFamily: 'var(--font-display)' }}>Javier, agent</span>
               <span className="mt-1 text-[15px] text-ink-2">He handles her request from the insurer’s console.</span>

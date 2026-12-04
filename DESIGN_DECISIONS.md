@@ -28,7 +28,7 @@ it looked like a presentation, not a product.
   appears after "Sign out", so the product reads as one that has accounts.
 - The project's first screen only asks "What would you like to see?": two white cards on navy ("María, driver"
   and "Javier, agent") with one line each of the same length, so neither card is taller, plus an outlined
-  "See both side by side" button. The agent card carries a grey "Best on a computer" tag. Hovering a card lifts it
+  "See both side by side" button. Each card carries a grey tag for its device, "Best on a phone" and "Best on a computer", as in SRC. Hovering a card lifts it
   4 px and tints it the soft navy. It is the portfolio's front door, not part of either app.
 - The interface never says "demo" or "simulated": that is explained in this document and the README, as in SRC.
 **Cost.** The brief asked for a visible role switcher and for the app to be identified as a demo. That is
@@ -671,14 +671,14 @@ sending a link lost everything; and next to an open case the search and Filter s
   `src/domain/inboxFilter.ts`.
 - **Why a row is there.** When the match isn't the key or plate (both are on every row), one grey line under the
   key says where: "Driver: Jorge **Peña**", "Tow driver: **Rocío** T.", with the words found marked.
-- **Applied filters as chips** under the search, one per section, never one per option: with everything ticked
-  there would be 15 and, in the queue pane, the sticky header would cover the list. No "Status:" or "Attention:" on
-  the chip, the text says it on its own (screen readers still hear the section): one option is named ("Assigned",
-  "Tow running late"), two or more are counted ("3 statuses", "2 alerts"), all of them read "All statuses" or "Any
-  alert"; a non-default order is its own chip ("Oldest first"). So the chips almost always fit on one line in the
-  queue pane. The chip's text opens Filter to adjust it, its × clears that section; "Clear filters" follows them
-  (the only one: it left the panel). Nothing ticked shows no chips, as nothing is narrowing. Chips are outlined,
-  never filled: only status lozenges are filled tags.
+- **Applied filters as chips** under the search, one per applied value ("Received", "In review", "Overdue"),
+  each removable on its own. It used to be one chip per section ("2 statuses"); María asked whether showing the
+  values was better, and it is: Baymard's applied-filters research says not to only show how many filters are on.
+  Two exceptions keep the row short: a whole section ticked is one chip ("All statuses", "Any alert"), and a
+  non-default order is its own chip ("Oldest first"). No "Status:" on the chip, the values say it on their own
+  (screen readers hear "Status: Received"). The chip's text opens Filter, its × removes just that value; "Clear
+  filters" follows them. Nothing ticked shows no chips. Chips are filled pills in the "filtering" blue with no
+  border, so they never read as a field or a dropdown (those are white with an edge).
 - **The button counts values**, not sections ("Filter 3" = Assigned, Completed, Oldest first).
 - **Counts in Filter say what you'd get by ticking**, given everything else: Status counts follow the search and
   the alerts; Attention counts follow the search and the statuses. A section never shrinks its own counts, since

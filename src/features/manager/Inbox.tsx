@@ -90,7 +90,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
                 </button>
               )}
             </div>
-            {/* Phones and the queue pane (narrow either way): one «Filter» with the three inside; chips say what is applied. */}
+            {/* Phones and the queue pane (narrow either way): one «Filter» with the three inside; one chip per applied value. */}
             <div className={clsx(!compact && 'sm:hidden')}>
               <Dropdown title="Filter" open={sheetOpen} setOpen={setSheetOpen} active={applied > 0} badge={applied}
                 label={{ text: 'Filter', name: applied ? `Filter, ${applied} applied` : 'Filter' }}>
@@ -125,14 +125,19 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
           {/* With the one Filter: what is applied, each removable on its own (Baymard: not just a count). Nothing ticked shows nothing. */}
           {applied > 0 && (
             <ul aria-label="Applied filters" className={clsx('mt-2 flex flex-wrap items-center gap-1.5', !compact && 'sm:hidden')}>
-              {statuses.size > 0 && (
-                <Chip {...sectionSummary({ group: 'Status', many: 'statuses', all: 'All statuses' }, ALL_STATUSES.filter((st) => statuses.has(st)).map((st) => STATUS_COPY[st].manager), ALL_STATUSES.length)}
-                  onEdit={() => setSheetOpen(true)} onRemove={() => setStatuses(new Set())} />
-              )}
-              {attn.size > 0 && (
-                <Chip {...sectionSummary({ group: 'Attention', many: 'alerts', all: 'Any alert' }, ATTENTION.filter((k) => attn.has(k.value)).map((k) => k.label), ATTENTION.length)}
-                  onEdit={() => setSheetOpen(true)} onRemove={() => setAttn(new Set())} />
-              )}
+              {/* One chip per value (Baymard: not a count such as «2 statuses»); all of a group ticked is one chip. */}
+              {statuses.size === ALL_STATUSES.length
+                ? <Chip text="All statuses" name="All statuses" onEdit={() => setSheetOpen(true)} onRemove={() => setStatuses(new Set())} />
+                : ALL_STATUSES.filter((st) => statuses.has(st)).map((st) => (
+                  <Chip key={st} text={STATUS_COPY[st].manager} name={`Status: ${STATUS_COPY[st].manager}`} onEdit={() => setSheetOpen(true)}
+                    onRemove={() => { const n = new Set(statuses); n.delete(st); setStatuses(n); }} />
+                ))}
+              {attn.size === ATTENTION.length
+                ? <Chip text="Any alert" name="Any alert" onEdit={() => setSheetOpen(true)} onRemove={() => setAttn(new Set())} />
+                : ATTENTION.filter((k) => attn.has(k.value)).map((k) => (
+                  <Chip key={k.value} text={k.label} name={`Attention: ${k.label}`} onEdit={() => setSheetOpen(true)}
+                    onRemove={() => { const n = new Set(attn); n.delete(k.value); setAttn(n); }} />
+                ))}
               {sort !== 'urgent' && <Chip text={SORTS.find((o) => o.value === sort)!.label} name={`Order: ${SORTS.find((o) => o.value === sort)!.label}`} onEdit={() => setSheetOpen(true)} onRemove={() => setSort('urgent')} />}
               <li>
                 <button type="button" onClick={clear}
@@ -211,12 +216,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
   );
 }
 
-/** Phones: one chip per section («Assigned», «3 statuses», «All statuses»); the text opens Filter, the × clears it. */
-function sectionSummary(s: { group: string; many: string; all: string }, labels: string[], total: number) {
-  if (labels.length === total) return { text: s.all, name: s.all };
-  if (labels.length === 1) return { text: labels[0], name: `${s.group}: ${labels[0]}` };
-  return { text: `${labels.length} ${s.many}`, name: `${labels.length} ${s.many}` };
-}
+/** Phones: one chip per applied value; the text opens Filter, the × removes just that value. */
 function Chip({ text, name, onEdit, onRemove }: { text: string; name: string; onEdit: () => void; onRemove: () => void }) {
   return (
     // A chip is a value already applied, not a control to fill in: a filled pill in the «filtering» blue, no border,

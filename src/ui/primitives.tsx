@@ -252,7 +252,7 @@ export function Select({ label, hint, error, optional, hideLabel, className, chi
               <p className="text-[17px] font-bold">{label}</p>
               <button type="button" onClick={() => { setOpen(false); btn.current?.focus(); }} className="min-h-11 rounded-[6px] px-3 text-[15px] font-semibold text-ink hover:bg-hover">Done</button>
             </div>
-            <ul ref={list} id={listId} role="listbox" aria-labelledby={f.id} tabIndex={-1} className="p-1">
+            <ul ref={list} id={listId} role="listbox" aria-labelledby={f.id} tabIndex={-1} className="px-4 pb-2 sm:p-1">
               {/* The placeholder («Choose a provider») is the empty field, not a choice: it isn't listed. */}
               {opts.map((o, i) => o.value === '' && o.disabled ? null : (
                 <li key={o.value || `empty-${i}`} id={`${listId}-${i}`} data-i={i} role="option" aria-selected={o.value === cur} aria-disabled={o.disabled || undefined}
