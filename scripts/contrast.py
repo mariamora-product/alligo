@@ -24,6 +24,9 @@ for fg in ['ink', 'ink-2', 'danger', 'success', 'alert-ink', 'attn-neutral', 'ac
 check('ui', 'ink-3', 'surface', 3.0, 'ink-3: disabled text / minor icons only'); check('ui', 'ink-3', 'canvas', 3.0, 'ink-3: disabled text / minor icons only')
 check('text', '#ffffff', 'counter', 4.5, '«New» tag and unread counters')
 check('text', 'ink', 'highlight', 4.5, 'search match')
+check('text', 'indigo', 'indigo-tint', 4.5, 'landing device tags')
+for a in [0.80, 0.75, 0.70]:
+    check('text', blend('#ffffff', a, T['stage']), 'stage', 4.5, f'white/{int(a*100)} on the stage (landing, showcase)')
 check('text', 'accent', 'selected-hover', 4.5, 'active filter under the pointer')
 check('text', 'ink', 'selected-hover', 4.5, 'selected row under the pointer')
 check('text', 'ink-2', 'selected-hover', 4.5, 'secondary text, selected row under the pointer')
@@ -43,8 +46,8 @@ for bg in ['indigo', 'indigo-hover', 'danger', 'danger-hover', 'counter', 'succe
     check('text', '#ffffff', bg, 4.5, 'white text on fill')
 for a in [0.85, 0.80, 0.75, 0.70]:
     check('text', blend('#ffffff', a, T['indigo']), 'indigo', 4.5, f'white/{int(a*100)} on navy')
-check('text', blend('#ffffff', .75, blend('#ffffff', .10, T['indigo'])), blend('#ffffff', .10, T['indigo']), 4.5, 'white/75 on white/10 pill (landing «Advanced»)')
-check('text', '#ffffff', blend('#ffffff', .08, T['indigo']), 4.5, 'white on white/8 button (landing)')
+check('text', blend('#ffffff', .75, blend('#ffffff', .10, T['stage'])), blend('#ffffff', .10, T['stage']), 4.5, 'white/75 on white/10 pill (landing «Advanced»)')
+check('text', '#ffffff', blend('#ffffff', .08, T['stage']), 4.5, 'white on white/8 button (landing)')
 # Graphics / non-text (3:1)
 for fg, bg, w in [('#ffffff', 'coral', 'white «New» on coral'), ('#ffffff', 'taxi', 'white taxi icon'), ('read', 'surface', 'read ticks'),
                   ('alert', 'surface', 'warning icon'), ('coral', 'canvas', 'map pin / logo bars'),

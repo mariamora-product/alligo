@@ -28,8 +28,8 @@ it looked like a presentation, not a product.
   appears after "Sign out", so the product reads as one that has accounts.
 - The project's first screen only asks "What would you like to see?": two white cards on navy ("María, driver"
   and "Javier, agent") with one line each of the same length, so neither card is taller, plus an outlined
-  "See both side by side" button. Each card carries a grey tag for its device, "Best on a phone" and "Best on a computer", as in SRC. Hovering a card lifts it
-  4 px and tints it the soft navy. It is the portfolio's front door, not part of either app.
+  "See both side by side" button. Each card carries a tag for its device, in a light tint made from the navy background (#dfe1f1, navy text 11:1), "Best on a phone" and "Best on a computer", as in SRC. Hovering a card lifts it
+  4 px with a soft shadow; the card stays pure white (a tint made the grey device tag disappear into it). It is the portfolio's front door, not part of either app.
 - The interface never says "demo" or "simulated": that is explained in this document and the README, as in SRC.
 **Cost.** The brief asked for a visible role switcher and for the app to be identified as a demo. That is
 covered by the first screen, the "Scenarios" button and the documentation, in exchange for an interface that

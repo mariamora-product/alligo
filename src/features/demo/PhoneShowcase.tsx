@@ -40,7 +40,7 @@ export function PhoneShowcase() {
   }, []);
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-indigo">
+    <div className="fixed inset-0 flex items-center justify-center bg-stage">
       <nav aria-label="Demo" className="absolute inset-x-6 top-6 flex justify-between">
         <a href="./index.html#/" className={PILL}><IconChevronLeft size={16} /> Demo start</a>
         <a href="./index.html#/console" className={PILL}>Agent console <IconChevronLeft size={16} className="rotate-180" /></a>

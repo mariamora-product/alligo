@@ -24,6 +24,11 @@
   --color-indigo: #222749;
   --color-indigo-hover: #2e3666;
   --color-indigo-soft: #e6e8f0;
+  /* The landing's navy lightened (same hue 232° and saturation): the device tags on the cards. Navy text on it 11:1. */
+  --color-indigo-tint: #dfe1f1;
+  /* The stage behind the products (landing, phone showcase): the navy a touch darker, so the apps' own navy header
+     stands apart from it. Same hue and saturation. */
+  --color-stage: #1b1f3b;
   --color-coral: #ff4848;
   --color-counter: #d92d2d;        /* unread: message counters and the «New» tag. White on it 4.8:1 (on coral only 3.4:1) */
   --color-read: #1592d8;           /* read ticks, as in WhatsApp: 3.4:1 on white (graphics) */

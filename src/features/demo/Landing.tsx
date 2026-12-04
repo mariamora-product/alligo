@@ -8,7 +8,7 @@ import { AnimatedLogo } from '../../ui/AnimatedLogo';
  */
 export function Landing() {
   return (
-    <main className="on-dark flex min-h-dvh flex-col items-center justify-center bg-indigo px-4 py-12 text-white">
+    <main className="on-dark flex min-h-dvh flex-col items-center justify-center bg-stage px-4 py-12 text-white">
       <div className="w-full max-w-[720px]">
         <AnimatedLogo tone="white" className="mx-auto w-[180px]" />
         <h1 className="mt-10 text-center text-[32px] font-bold leading-[38px] text-white">What would you like to see?</h1>
@@ -18,11 +18,11 @@ export function Landing() {
 
         <ul className="mt-8 grid gap-4 sm:grid-cols-2">
           <li>
-            <a href="./driver.html" className="group flex h-full flex-col rounded-[16px] bg-white p-8 text-ink transition-[background-color,transform] duration-200 ease-out hover:-translate-y-1 hover:bg-indigo-soft active:translate-y-0 active:bg-pressed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+            <a href="./driver.html" className="group flex h-full flex-col rounded-[16px] bg-white p-8 text-ink transition-[box-shadow,transform] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(0,0,0,0.35)] active:translate-y-0 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:translate-y-0">
               {/* Both cards say where each product is meant to be used, as in SRC: the pair reads as a choice of device too. */}
               <span className="flex items-start justify-between gap-3">
                 <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconCar size={27} /></span>
-                <span className="inline-flex items-center rounded-[4px] bg-[var(--color-badge-received-bg)] px-2 py-1 text-[13px] font-semibold text-[var(--color-badge-received-fg)]">Best on a phone</span>
+                <span className="inline-flex items-center rounded-[4px] bg-indigo-tint px-2 py-1 text-[13px] font-semibold text-indigo">Best on a phone</span>
               </span>
               <span className="mt-4 text-[22px] font-bold leading-7" style={{ fontFamily: 'var(--font-display)' }}>María, driver</span>
               <span className="mt-1 text-[15px] text-ink-2">Her car broke down. She asks for help from her phone.</span>
@@ -30,10 +30,10 @@ export function Landing() {
             </a>
           </li>
           <li>
-            <a href="./index.html#/console" className="group flex h-full flex-col rounded-[16px] bg-white p-8 text-ink transition-[background-color,transform] duration-200 ease-out hover:-translate-y-1 hover:bg-indigo-soft active:translate-y-0 active:bg-pressed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+            <a href="./index.html#/console" className="group flex h-full flex-col rounded-[16px] bg-white p-8 text-ink transition-[box-shadow,transform] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(0,0,0,0.35)] active:translate-y-0 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:translate-y-0">
               <span className="flex items-start justify-between gap-3">
                 <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-[var(--radius-ui)] bg-indigo text-white"><IconHeadset size={22} /></span>
-                <span className="inline-flex items-center rounded-[4px] bg-[var(--color-badge-received-bg)] px-2 py-1 text-[13px] font-semibold text-[var(--color-badge-received-fg)]">Best on a computer</span>
+                <span className="inline-flex items-center rounded-[4px] bg-indigo-tint px-2 py-1 text-[13px] font-semibold text-indigo">Best on a computer</span>
               </span>
               <span className="mt-4 text-[22px] font-bold leading-7" style={{ fontFamily: 'var(--font-display)' }}>Javier, agent</span>
               <span className="mt-1 text-[15px] text-ink-2">He handles her request from the insurer’s console.</span>
