@@ -19,8 +19,8 @@ import { AttentionIndicator, Button, StatusBadge, EmptyState } from '../../ui/pr
 
 /**
  * The inbox: a search box (key, plate, name, phone, address, tow, policy) and, on larger screens, one dropdown per
- * thing to choose (Status, Attention, order), each saying what is chosen in it. Phones and the queue pane next to a
- * case (narrow either way) keep one «Filter» with the three inside and the applied filters as chips: one row, not two. No «Needs attention» group:
+ * thing to choose (Status, Attention, order), each saying what is chosen in it, at a fixed width. Below 1024 px and in
+ * the queue pane next to a case (narrow either way) one «Filter» with the three inside and the applied filters as chips: one row, not two. No «Needs attention» group:
  * it would lump a late tow with a form overdue by a minute. The order and the Attention column say which comes first.
  */
 
@@ -75,7 +75,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
 
           {/* One row everywhere: the search takes the room left, the filters sit beside it (one «Filter» when narrow). */}
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <div className={clsx('relative min-w-0 flex-1 basis-0', !compact && 'sm:max-w-[400px]')}>
+            <div className={clsx('relative min-w-0 flex-1 basis-0', !compact && 'lg:max-w-[400px]')}>
               <label htmlFor="q" className="sr-only">Search by key, plate, name, phone, address, tow or policy</label>
               <IconSearch size={16} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-2" />
               <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)}
@@ -91,8 +91,8 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
               )}
             </div>
             {/* Phones and the queue pane (narrow either way): one «Filter» with the three inside; one chip per applied value. */}
-            <div className={clsx(!compact && 'sm:hidden')}>
-              <Dropdown title="Filter" open={sheetOpen} setOpen={setSheetOpen} active={applied > 0} badge={applied}
+            <div className={clsx(!compact && 'lg:hidden')}>
+              <Dropdown title="Filter" width="w-[124px] sm:w-[112px]" align="right" open={sheetOpen} setOpen={setSheetOpen} active={applied > 0} badge={applied}
                 label={{ text: 'Filter', name: applied ? `Filter, ${applied} applied` : 'Filter' }}>
                 <SheetSection first title="Status">{statusList}</SheetSection>
                 <SheetSection title="Attention">{attnList}</SheetSection>
@@ -101,16 +101,16 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
             </div>
 
             {/* Wide lists: one dropdown per category (Jira-style); what is chosen is written on the button itself. */}
-            {!compact && <div className="contents max-sm:hidden">
-              <Dropdown title="Status" active={statuses.size > 0} align="left"
+            {!compact && <div className="contents max-lg:hidden">
+              <Dropdown title="Status" width="w-[200px]" active={statuses.size > 0} align="left"
                 label={buttonLabel('Status', ALL_STATUSES.filter((st) => statuses.has(st)).map((st) => STATUS_COPY[st].manager), ALL_STATUSES.length)}>
                 {statusList}
               </Dropdown>
-              <Dropdown title="Attention" active={attn.size > 0} align={compact ? 'right' : 'left'}
+              <Dropdown title="Attention" width="w-[224px]" active={attn.size > 0} align={compact ? 'right' : 'left'}
                 label={buttonLabel('Attention', ATTENTION.filter((k) => attn.has(k.value)).map((k) => k.label), ATTENTION.length)}>
                 {attnList}
               </Dropdown>
-              <Dropdown title="Order" active={false} align="right" narrow
+              <Dropdown title="Order" width="w-[176px]" active={false} align="right" narrow
                 label={{ text: SORTS.find((o) => o.value === sort)!.label, name: `Order: ${SORTS.find((o) => o.value === sort)!.label}` }}>
                 {(close) => <OrderList name="inbox-order" value={sort} onPick={(v) => { setSort(v); close(); }} />}
               </Dropdown>
@@ -124,7 +124,7 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
 
           {/* With the one Filter: what is applied, each removable on its own (Baymard: not just a count). Nothing ticked shows nothing. */}
           {applied > 0 && (
-            <ul aria-label="Applied filters" className={clsx('mt-2 flex flex-wrap items-center gap-1.5', !compact && 'sm:hidden')}>
+            <ul aria-label="Applied filters" className={clsx('mt-2 flex flex-wrap items-center gap-1.5', !compact && 'lg:hidden')}>
               {/* One chip per value (Baymard: not a count such as «2 statuses»); all of a group ticked is one chip. */}
               {statuses.size === ALL_STATUSES.length
                 ? <Chip text="All statuses" name="All statuses" onEdit={() => setSheetOpen(true)} onRemove={() => setStatuses(new Set())} />
@@ -182,16 +182,18 @@ export function Inbox({ selectedId, compact, f }: { selectedId?: string; compact
           </>
         ) : (
           <>
-            <ul className="mt-2 flex flex-col gap-2 md:hidden">
+            <ul className="mt-2 flex flex-col gap-2 lg:hidden">
               {rows.map((c) => <CardRow key={c.id} c={c} now={now} query={query} />)}
             </ul>
-            <div className="mt-2 overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface scrollbar-thin max-md:hidden">
-              {/* Fixed columns: changing a filter or the order never moves them; long content wraps inside its cell. */}
-              <table className="w-full min-w-[1080px] table-fixed border-collapse text-left text-[15px]">
+            <div className="mt-2 overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface scrollbar-thin max-lg:hidden">
+              {/* Fixed columns: changing a filter or the order never moves them; long content wraps inside its cell. From 1024 px
+                  only (below, the cards): the fixed columns leave Problem at least 150 px, so no column runs into the next.
+                  Wider screens give every column back its room. */}
+              <table className="w-full min-w-[958px] table-fixed border-collapse text-left text-[15px]">
                 <caption className="sr-only">Solana Mutual cases, in the order chosen above.</caption>
                 <colgroup>
-                  <col className="w-[132px]" /><col className="w-[288px]" /><col /><col className="w-[208px]" />
-                  <col className="w-[124px]" /><col className="w-[156px]" /><col className="w-[136px]" />
+                  <col className="w-[96px] xl:w-[132px]" /><col className="w-[208px] xl:w-[288px]" /><col /><col className="w-[168px] xl:w-[208px]" />
+                  <col className="w-[96px] xl:w-[124px]" /><col className="w-[128px] xl:w-[156px]" /><col className="w-[112px] xl:w-[136px]" />
                 </colgroup>
                 <thead className="border-b border-line bg-soft text-[13px] text-ink-2">
                   <tr>
@@ -316,8 +318,10 @@ function OrderList({ name, value, onPick }: { name: string; value: SortMode; onP
  * One quiet outlined button per category that opens its own list. Once it narrows the list it turns light blue and
  * says what is chosen. Opening another closes this one. Phones: a bottom sheet (thumb reach); larger: a dropdown.
  */
-function Dropdown({ title, label, active, badge = 0, align = 'left', narrow, children, ...ctl }: {
+function Dropdown({ title, label, active, badge = 0, align = 'left', narrow, width, children, ...ctl }: {
   title: string; label: { text: string; name: string }; active: boolean; badge?: number;
+  /** The button's fixed width: what is chosen never makes it grow or shrink (a long value is cut with «…»). */
+  width: string;
   /** Optional: held by the parent when something else (a chip) opens it. */
   open?: boolean; setOpen?: (o: boolean | ((o: boolean) => boolean)) => void;
   /** Near the right edge of the queue pane the panel opens leftwards and stays inside it. */
@@ -339,11 +343,11 @@ function Dropdown({ title, label, active, badge = 0, align = 'left', narrow, chi
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const close = () => { setOpen(false); btn.current?.focus(); };
   return (
-    <div ref={ref} className="relative">
-      <button ref={btn} type="button" aria-expanded={open} aria-haspopup="true" aria-label={label.name} onClick={() => setOpen((o) => !o)}
-        className={clsx('inline-flex min-h-12 max-w-[260px] items-center gap-1.5 rounded-[4px] border px-3.5 text-[16px] font-medium transition-colors sm:min-h-9 sm:px-3 sm:text-[14px]',
+    <div ref={ref} className={clsx('relative shrink-0', width)}>
+      <button ref={btn} type="button" aria-expanded={open} aria-haspopup="true" aria-label={label.name} title={label.text !== title ? label.text : undefined} onClick={() => setOpen((o) => !o)}
+        className={clsx('inline-flex min-h-12 w-full items-center gap-1.5 rounded-[4px] border px-3.5 text-[16px] font-medium transition-colors sm:min-h-9 sm:px-3 sm:text-[14px]',
           active ? 'border-accent/35 bg-selected text-accent hover:bg-selected-hover' : 'border-control bg-surface text-ink hover:border-control-hover hover:bg-hover active:bg-pressed')}>
-        <span className="truncate">{label.text}</span>
+        <span className="min-w-0 flex-1 truncate text-left">{label.text}</span>
         {badge > 0 && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[12px] font-semibold leading-none text-white tabular">{badge}</span>}
         <IconChevronDown size={16} className={clsx('shrink-0 transition-transform duration-150', open && 'rotate-180')} />
       </button>

@@ -198,6 +198,25 @@ input[type="checkbox"]:not([role="switch"]):checked {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
 }
 input[type="checkbox"]:not([role="switch"]):focus-visible { outline: 2px solid var(--color-indigo); outline-offset: 2px; }
+/* Radios drawn by us too, as the checkboxes: Chrome paints a native radio with a dark accent-color as a filled grey
+   disc when unchecked. Unchecked: white with the control edge; checked: navy ring with a navy dot. */
+input[type="radio"]:not(.sr-only) {
+  appearance: none;
+  flex-shrink: 0;
+  border: 1.5px solid var(--color-control);
+  border-radius: 9999px;
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: border-color 120ms ease-out, background 120ms ease-out;
+}
+@media (hover: hover) {
+  html:not(.no-hover) input[type="radio"]:not(.sr-only):not(:checked):hover { border-color: var(--color-control-hover); }
+}
+input[type="radio"]:not(.sr-only):checked {
+  border-color: var(--color-indigo);
+  background: radial-gradient(circle, var(--color-indigo) 0 42%, var(--color-surface) calc(42% + 0.5px));
+}
+input[type="radio"]:not(.sr-only):focus-visible { outline: 2px solid var(--color-indigo); outline-offset: 2px; }
 input[type="checkbox"]:not([role="switch"]):disabled { opacity: .45; cursor: not-allowed; }
 
 /* Links inside a sentence (phone numbers, 112, Privacy) are always underlined (WCAG 1.4.1: never colour alone). On

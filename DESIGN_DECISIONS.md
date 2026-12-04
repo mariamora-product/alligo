@@ -1026,3 +1026,14 @@ Events are logged in `src/lib/analytics.ts`. They never leave the browser and ca
 
 - Nothing pending from the last round: the message thread, the queues and views and the key column are built
   (16b to 16e).
+
+### 16o. Fixed-width filter buttons, the table from 1024 px, our own radios
+
+- **Filter buttons never change width.** Status 200 px, Attention 224 px, order 176 px, Filter 124 px (112 in the
+  queue pane, with room for its count). A long choice is cut with «…» («Attention: Hurt or in dan…»); the full text is
+  in the tooltip and read out by screen readers. María: "el ancho del componente no debe cambiar".
+- **Three dropdowns and the table from 1024 px; below, one Filter, chips and the cards.** At 820 px the table's fixed
+  columns left Problem 36 px and it ran into Vehicle. The columns are narrower up to 1280 px and get their room back
+  above it, so Problem always keeps at least 150 px. The same width rule as before (16c): width, not device.
+- **Radios drawn by us**, like the checkboxes: Chrome painted a native radio with a dark accent colour as a filled
+  grey disc when unchecked. Now white with the control edge; checked is a navy ring with a navy dot.
