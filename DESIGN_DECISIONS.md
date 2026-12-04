@@ -1037,3 +1037,13 @@ Events are logged in `src/lib/analytics.ts`. They never leave the browser and ca
   above it, so Problem always keeps at least 150 px. The same width rule as before (16c): width, not device.
 - **Radios drawn by us**, like the checkboxes: Chrome painted a native radio with a dark accent colour as a filled
   grey disc when unchecked. Now white with the control edge; checked is a navy ring with a navy dot.
+
+### 16p. No impossible times: the demo starts over, and lateness stops counting at 2 h
+
+- **The demo starts over after 3 hours.** Its cases are dated from when it started and saved in the browser, so their
+  clocks kept running between visits: the next day a tow read «Tow 23 h 53 min late». Now, when a page loads and the
+  demo is older than 3 h, the cases and the driver's own requests start fresh (Scenarios settings and the signed-in
+  agent are kept). Scenarios › reset also restarts the count.
+- **Lateness is exact up to 2 h, then «over 2 h»**: «Tow over 2 h late», «Review over 2 h overdue», in the list and in
+  the case. Past that the minutes don't change what the agent does, and a real case would have been escalated long
+  before. The colour stays red for a late tow: someone is still waiting on the roadside (amber is for our own steps).

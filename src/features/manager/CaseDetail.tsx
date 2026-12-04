@@ -16,7 +16,7 @@ import { canSendUpdate, unseenUpdates } from '../../domain/updates';
 import { CoverageSummary } from '../../ui/Coverage';
 import { track, type AnalyticsEvent } from '../../lib/analytics';
 import { Link } from '../../lib/router';
-import { fmtAge, fmtDateTime, fmtTime, fmtMins } from '../../lib/time';
+import { fmtAge, fmtDateTime, fmtTime, fmtLate } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { repo, useCase, useCases } from '../../state/cases';
 import { byUrgency, HURT_LABEL } from '../../domain/priority';
@@ -400,7 +400,7 @@ function Deadline({ c }: { c: Case }) {
     <p className="mt-1 text-[14px] text-ink-2">
       {/* The same words as the inbox: «Set-off 43 min overdue», then when it was due and the target. */}
       {late
-        ? <><AttentionIndicator kind="overdue" className="mr-2 align-[-2px]">{STEP_NAME[d.step]} {fmtMins(now - d.dueAt)} overdue</AttentionIndicator>due <span className="font-semibold text-ink tabular">{due}</span></>
+        ? <><AttentionIndicator kind="overdue" className="mr-2 align-[-2px]">{STEP_NAME[d.step]} {fmtLate(now - d.dueAt)} overdue</AttentionIndicator>due <span className="font-semibold text-ink tabular">{due}</span></>
         : <>{STEP_NAME[d.step]} due by <span className="font-semibold text-ink tabular">{due}</span></>}
       {' '}· target {d.targetMin} min
     </p>

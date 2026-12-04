@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { CAN_CONTINUE_LABEL, HelpNoun, INCIDENT_LABEL, STATUS_COPY, vehicleTypeLabel } from '../../domain/labels';
 import type { Case, CaseStatus } from '../../domain/types';
 import { navigate, Link } from '../../lib/router';
-import { fmtAge, fmtMins } from '../../lib/time';
+import { fmtAge, fmtLate, fmtMins } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { useCases } from '../../state/cases';
 import { IconChevronDown, IconSearch, IconX } from '../../ui/icons';
@@ -509,7 +509,7 @@ function DueChip({ c, now }: { c: Case; now: number }) {
   const attn = (kind: 'overdue' | 'late' | 'soon', t: string) => <AttentionIndicator kind={kind} className="text-[14px] tabular">{t}</AttentionIndicator>;
   if (c.status === 'en_route' && c.assignment?.eta) {
     const left = Date.parse(c.assignment.eta) - now;
-    return isTowLate(c, now) ? attn('late', `${HelpNoun(c)} ${mins(left)} late`) : plain(left > 0 ? `Arrives in ${mins(left)}` : 'Arriving now');
+    return isTowLate(c, now) ? attn('late', `${HelpNoun(c)} ${fmtLate(left)} late`) : plain(left > 0 ? `Arrives in ${mins(left)}` : 'Arriving now');
   }
   // Nothing when there is no deadline: «Awaiting reply» in Status already says the driver has it.
   const d = nextStepDeadline(c);
@@ -517,7 +517,7 @@ function DueChip({ c, now }: { c: Case; now: number }) {
   // Name the step, so nobody has to work it out from the status: «Review 9 min overdue», «Set-off due in 4 min».
   const step = STEP_NAME[d.step] ?? 'Next step';
   const left = d.dueAt - now;
-  if (left < 0) return attn('overdue', `${step} ${mins(left)} overdue`);
+  if (left < 0) return attn('overdue', `${step} ${fmtLate(left)} overdue`);
   return left <= SOON_MIN * 60_000 ? attn('soon', `${step} due in ${mins(left)}`) : plain(`${step} due in ${mins(left)}`);
 }
 

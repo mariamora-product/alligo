@@ -27,3 +27,7 @@ export const fmtMins = (ms: number) => {
   const m = Math.max(1, Math.round(Math.abs(ms) / 60_000));
   return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
 };
+
+/** How far past a deadline. Exact up to 2 h; beyond that «over 2 h»: the minutes no longer change what the agent does. */
+export const LATE_CAP_MIN = 120;
+export const fmtLate = (ms: number) => (Math.abs(ms) / 60_000 > LATE_CAP_MIN ? `over ${LATE_CAP_MIN / 60} h` : fmtMins(ms));

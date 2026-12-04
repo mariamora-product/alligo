@@ -6,7 +6,7 @@ import { caseNumber, FIRST_LIVE_NUMBER, generateSeed } from '../domain/seed';
 import type { Case, CaseAction, CasePatch, PhotoRef, Result, Role, TimelineEvent } from '../domain/types';
 import { eventId } from '../domain/machine';
 import { PHOTO_VIEW_LABEL } from '../domain/labels';
-import { createStore, type Store } from '../lib/store';
+import { createStore, renewDemo, type Store } from '../lib/store';
 import { consume, demoStore } from './demo';
 
 /**
@@ -201,6 +201,7 @@ export class LocalCaseRepository implements CaseRepository {
   }
 
   reset() {
+    renewDemo();
     this.store.replace(fresh());
   }
 }
