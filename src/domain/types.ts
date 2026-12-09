@@ -75,7 +75,7 @@ export interface Incident {
   children?: number;
   /** The family has its own child seats in the car and will take them. */
   ownSeats?: boolean;
-  /** She tapped «Yes · Call 112» before asking for help: someone was hurt or in danger. Ranks the case first. */
+  /** She tapped «Yes, call 112» before asking for help: someone was hurt or in danger. Ranks the case first. */
   emergencyCalled?: boolean;
   /** If it needs towing, where to. Missing = the nearest suitable workshop. */
   destination?: TowDestination;

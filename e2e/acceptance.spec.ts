@@ -257,7 +257,7 @@ test('the emergency branch points to 112 without calling automatically', async (
   await fresh(page);
   await page.goto('/driver.html#/driver/check');
   // One tap: the option itself is the call to 112 (the phone asks to confirm; nothing is automatic).
-  const call = page.getByRole('link', { name: /Yes · Call 112/ });
+  const call = page.getByRole('link', { name: /Yes, call 112/ });
   await expect(call).toHaveAttribute('href', 'tel:112');
   // No intermediate screen: after the call she is still here and can ask for the tow.
   await page.getByRole('button', { name: /No, I need help with the car/ }).click();

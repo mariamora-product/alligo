@@ -42,7 +42,7 @@ What is left out (multiple insurers, billing, claims, loss adjustment, chat, ana
 
 ### 3. Safety comes before the form
 **Decision.** Before asking for any details, one question: "Is anyone hurt or in immediate danger?". The
-"Yes" answer **is** the call: "Yes · Call 112", a `tel:` link the phone asks to confirm. One tap, no other
+"Yes" answer **is** the call: "Yes, call 112", a `tel:` link the phone asks to confirm. One tap, no other
 screen to read at the moment of greatest stress (see 3b). No automatic calls and no medical instructions.
 **Why.** In an emergency, the product must not compete with the emergency services.
 **Cost.** One extra step for most people, who are not in an emergency. It is kept short, with two large buttons,
@@ -417,7 +417,7 @@ After an accident there is no confetti and no "Great!". Messages say what happen
 ("A Solana Mutual agent will review it. You don't need to keep this screen open.").
 
 ### 3b. 112 calls directly, with no screen in between
-"Yes · Call 112" is the call link: one tap and the phone asks for confirmation. The "Call emergency services"
+"Yes, call 112" is the call link: one tap and the phone asks for confirmation. The "Call emergency services"
 screen that used to follow was removed; it added nothing at the most stressful moment. Coming back from the
 call, the same screen is still there, with the option to request the tow by hand. The card is red (light red
 fill, red border and a red tile with a white phone) because it is the most important option on the screen; the
@@ -425,6 +425,14 @@ car option sits below it in white with an indigo tile.
 **Considered: the question on the home.** A mockup put "Is anyone hurt…?" and its two cards straight on the
 home, one tap fewer. It was kept as it is: the home stays about her car and her request, and the question is the
 first thing after "I need help".
+
+### 3b-2. "Yes, call 112", with a comma
+The label was "Yes · Call 112". A comma reads as one sentence, the way it would be said. Checked at the same time
+and kept: "danger on the road" (more concrete than repeating "immediate danger" from the question) and "No, I need
+help with the car" ("roadside assistance" is insurer jargon, and the car may be in a garage at home). A suggested
+restyle was also turned down: a pale tile for the car card (every tile in both apps is navy), a red title on the 112
+card (the fill, edge and tile already carry the red), a fainter card edge (controls keep ≥3:1) and a second phone icon
+on the right (the card already shows one and says "call").
 
 ### 3c. Waiting safely and checking the tow: changed by research
 **Context.** Desk research on 9 December 2026 into how Spanish insurers and assistance services handle roadside
@@ -501,7 +509,7 @@ on the road, in red) could sit under a form overdue for longer (ochre), and noth
 above a flat tyre. Arrows on the column headers were considered and rejected: only three columns have a useful
 order, and the order also drives the queue pane, phone cards and J/K, which have no headers (16c).
 **Decision.** One order, explainable in a sentence:
-1. **Gravity:** someone hurt or in danger (she tapped "Yes · Call 112" before asking for help), then an accident,
+1. **Gravity:** someone hurt or in danger (she tapped "Yes, call 112" before asking for help), then an accident,
    children in the car or a motorbike (a rider on the hard shoulder), then everything else (`gravity` in
    `src/domain/priority.ts`).
 2. **Within the same gravity, whoever is affected right now:** an unread urgent notice or a late tow (the red alerts).

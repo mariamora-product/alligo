@@ -39,7 +39,7 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
 ## 3. Decisiones (y descartes)
 
 ### Producto
-- **Seguridad antes que el formulario** (§3, §3b). La primera pregunta es «Is anyone hurt or in immediate danger?». El «Yes · Call 112» es la llamada directamente, sin pantalla intermedia. Fue idea de María: en pleno susto la gente no recuerda a quién llamar.
+- **Seguridad antes que el formulario** (§3, §3b). La primera pregunta es «Is anyone hurt or in immediate danger?». El «Yes, call 112» es la llamada directamente, sin pantalla intermedia. Fue idea de María: en pleno susto la gente no recuerda a quién llamar.
 - **Dos productos y ninguno sabe del otro** (§1b). No hay selector de rol. La conductora no inicia sesión: la identifica el enlace de su aseguradora. La consola se abre ya con la sesión iniciada. La interfaz nunca dice «demo»; lo de la demo va detrás de «Scenarios».
 - **Una solicitud abierta a la vez.** El historial va detrás del avatar, no en la home: nadie tiene varias averías al día (§12w).
 - **«What do you think it needs?»** (A tow / A fix here / I'm not sure) en lugar de «¿Se puede conducir?»: si se pudiera conducir, no estaría pidiendo ayuda (§12z).

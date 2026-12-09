@@ -25,7 +25,7 @@ export function SafetyCheck() {
         >
           <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-[var(--radius-ui)] bg-[var(--color-danger)] text-white"><IconPhone size={22} /></span>
           <span className="flex-1">
-            <span className="block text-[17px] font-semibold">Yes · Call 112</span>
+            <span className="block text-[17px] font-semibold">Yes, call 112</span>
             <span className="block text-[15px] text-ink-2">Injuries, fire or danger on the road</span>
           </span>
         </a>

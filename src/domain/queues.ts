@@ -17,7 +17,7 @@ export type AttnKind = 'hurt' | 'urgent' | 'unread' | 'tow_late' | 'overdue' | '
 export const noEta = (c: Case) => (c.status === 'assigned' || c.status === 'en_route') && !c.assignment?.eta;
 
 export const ATTENTION: Array<{ value: AttnKind; label: string; match: (c: Case, now: number) => boolean }> = [
-  // She tapped «Yes · Call 112» before asking for help. Stays for the whole case: it is why the case ranks first.
+  // She tapped «Yes, call 112» before asking for help. Stays for the whole case: it is why the case ranks first.
   { value: 'hurt', label: 'Hurt or in danger · 112 called', match: (c) => !FINAL_STATUSES.includes(c.status) && !!c.incident.emergencyCalled },
   { value: 'urgent', label: 'Urgent notice', match: (c) => unseenUpdates(c).some((u) => u.urgent) },
   { value: 'unread', label: 'Unread notice', match: (c) => unseenUpdates(c).some((u) => !u.urgent) },
