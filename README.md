@@ -4,6 +4,9 @@ A working prototype of a B2B2C roadside-assistance platform that insurers offer 
 It connects the insured driver's mobile experience with an operations console for the insurer's agent,
 through **one shared case**.
 
+Designed by **María Mora**, Lead Product Designer, and built with Claude. Every product and UX decision, with
+what was tried before and why it changed, is in the case study: [`DESIGN_DECISIONS.md`](DESIGN_DECISIONS.md).
+
 This is a portfolio project: it uses a fictional insurer ("Solana Mutual"), sends no real requests and
 dispatches no real help. Providers, crews, cover and times are invented.
 
