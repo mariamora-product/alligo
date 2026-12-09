@@ -11,6 +11,7 @@ export type AnalyticsEvent =
   | 'emergency_call_tapped'
   | 'step_completed'
   | 'photo_added'
+  | 'photo_removed'
   | 'photo_upload_failed'
   | 'photos_skipped'
   | 'request_submitted'
@@ -24,11 +25,13 @@ export type AnalyticsEvent =
   | 'service_rated'
   | 'request_withdrawn'
   | 'request_cancelled'
+  | 'request_reopened'
   | 'eta_revised'
   | 'no_provider_marked'
   | 'driver_update_seen'
   | 'assistance_assigned'
   | 'assistance_en_route'
+  | 'tow_on_scene'
   | 'case_completed';
 
 export interface TrackedEvent { name: AnalyticsEvent; at: string; props: Record<string, string | number | boolean | undefined> }

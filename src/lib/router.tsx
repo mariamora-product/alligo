@@ -15,6 +15,8 @@ export const IS_DRIVER_APP =
 
 /** Inside the split view each side is an iframe with ?embed=1 — no outer demo chrome. */
 export const IS_EMBED = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('embed');
+/** Inside the phone drawn around the driver app on wide screens (?embed=phone): embedded, but with its Scenarios. */
+export const IN_PHONE = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('embed') === 'phone';
 
 /** True when the page was opened with no route, i.e. straight from the link. */
 export const OPENED_WITHOUT_ROUTE = typeof window !== 'undefined' && !window.location.hash.replace(/^#\/?/, '');

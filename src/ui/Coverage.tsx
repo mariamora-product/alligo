@@ -17,7 +17,7 @@ export function CoverageSummary({ policy, compact = false, hideValidity = false 
         {lines.map((l, i) => (
           <li key={l} className={clsx('flex items-start gap-2', !included[i] && 'text-ink-2')}>
             {included[i]
-              ? <IconCheck size={18} className="mt-0.5 shrink-0 text-st-done-fg" aria-hidden="true" />
+              ? <IconCheck size={18} className="mt-0.5 shrink-0 text-[var(--color-success)]" aria-hidden="true" />
               : <IconX size={18} className="mt-0.5 shrink-0 text-ink-3" aria-hidden="true" />}
             <span>{l}</span>
           </li>

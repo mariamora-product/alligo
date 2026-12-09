@@ -18,7 +18,7 @@ export function validateLocation(c: Pick<Case, 'location'>): DraftErrors {
 export function validateDetails(c: Pick<Case, 'incident' | 'contact'>): DraftErrors {
   const e: DraftErrors = {};
   if (!c.incident.type) e.type = 'Choose what kind of problem it is.';
-  if (!c.incident.canContinue) e.canContinue = 'Tell us whether the car can still be driven. If you’re not sure, choose “I don’t know”.';
+  if (!c.incident.canContinue) e.canContinue = 'Tell us what you think it needs. If you’re not sure, choose “I’m not sure”.';
   const d = c.incident.description.trim();
   if (d.length < 5) e.description = 'Tell us in a few words what happened.';
   else if (d.length > MAX_DESCRIPTION) e.description = `Use ${MAX_DESCRIPTION} characters at most.`;

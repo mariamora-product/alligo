@@ -23,11 +23,11 @@ function Block({ title, edit, children }: { title: string; edit?: string; childr
         {edit && (
           <Link to={edit} className={textActionCls}
             aria-label={`Edit ${title.toLowerCase()}`}>
-            <IconEdit size={18} /> Edit
+            <IconEdit size={20} /> Edit
           </Link>
         )}
       </div>
-      <div className="mt-1.5 text-[15px]">{children}</div>
+      <div className="mt-1.5 text-[16px]">{children}</div>
     </section>
   );
 }
@@ -119,7 +119,7 @@ export function ReviewStep() {
 
       <ActionBar>
         {queued && (
-          <Notice tone="info" live="polite" title="No connection. Your request is saved.">
+          <Notice tone="warning" live="polite" title="No connection. Your request is saved.">
             It will send itself as soon as your phone gets a signal back; you don’t need to do anything.
             If it’s urgent and you can call, dial <a className="font-semibold underline" href={`tel:${INSURER_PHONE.replace(/\s/g, '')}`}>{INSURER_PHONE}</a>.
           </Notice>

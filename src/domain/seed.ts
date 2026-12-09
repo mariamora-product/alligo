@@ -1,5 +1,5 @@
 import { applyAction } from './machine';
-import type { Case, CaseAction, CaseLocation, Contact, Coverage, Incident, Policy, Role, Vehicle } from './types';
+import type { Case, CaseAction, CaseLocation, Contact, Coverage, Incident, Policy, Role, Vehicle, VehicleType } from './types';
 
 /**
  * Demo data. Everything here is fictional and labelled as such in the UI:
@@ -13,8 +13,10 @@ const BASIC_COVERAGE: Coverage = { towKm: 50, taxi: false, replacementCarDays: 0
 
 export const DEMO_DRIVER = {
   policy: { insurer: 'Solana Mutual', number: 'MS-2024-4821', holder: 'María Martín', validUntil: '2027-03-31', coverage: STANDARD_COVERAGE } satisfies Policy,
-  vehicle: { plate: '4821 LKM', make: 'SEAT', model: 'León', color: 'Grey', year: 2019, photo: 'vehicles/seat-leon.jpg' } satisfies Vehicle,
-  contact: { name: 'María Martín', phone: '648 215 309' } satisfies Contact,
+  vehicle: { type: 'car', plate: '4821 LKM', make: 'SEAT', model: 'León', color: 'Grey', year: 2019, photo: 'vehicles/seat-leon.jpg' } satisfies Vehicle,
+  contact: { name: 'María Martín', phone: '600 000 000' } satisfies Contact,
+  /** Fictional. Where the post-service survey goes. */
+  email: 'maria.martin@example.com',
 };
 
 export { PROVIDERS } from './providers';
@@ -47,32 +49,32 @@ interface SeedSpec {
   steps: Array<[CaseAction, Role, number]>;
 }
 
-const p = (name: string, plate: string, make: string, model: string, color: string, year: number) => ({
-  vehicle: { plate, make, model, color, year },
+const p = (name: string, plate: string, make: string, model: string, color: string, year: number, type: VehicleType = 'car') => ({
+  vehicle: { type, plate, make, model, color, year },
   contact: { name, phone: `6${plate.slice(0, 2)} 41${plate.slice(2, 3)} ${plate.slice(0, 3)}` },
 });
 
 const SPECS: SeedSpec[] = [
   {
-    minutesAgo: 6, ...p('Andrés Gil', '7310 KTB', 'Renault', 'Clio', 'White', 2017),
-    location: { address: 'A-6, km 23, towards Madrid', reference: 'Right hard shoulder, past the bridge', source: 'manual' },
+    minutesAgo: 6, ...p('Andrés Gil', '7310 KTB', 'Kawasaki', 'Z650', 'Black', 2021, 'motorbike'),
+    location: { address: 'A-6, km 23, towards Madrid', reference: 'Right hard shoulder, past the bridge', source: 'geolocation', coords: { lat: 40.5283, lng: -3.8991 } },
     incident: { type: 'averia', canContinue: 'no', description: 'Flat rear tyre and no spare wheel.' },
     photos: ['rueda'], steps: [],
   },
   {
-    minutesAgo: 14, ...p('Marta Ruiz', '1187 JRM', 'Toyota', 'Corolla', 'Azul', 2021),
-    location: { address: 'Avenida de la Albufera 210, Madrid', reference: 'Opposite number 210', source: 'manual' },
+    minutesAgo: 14, ...p('Marta Ruiz', '1187 JRM', 'Toyota', 'Corolla', 'Blue', 2021),
+    location: { address: 'Avenida de la Albufera 210, Madrid', reference: 'Opposite number 210', source: 'geolocation', coords: { lat: 40.3893, lng: -3.6287 } },
     incident: { type: 'accidente', canContinue: 'no_se', description: 'Rear-ended at traffic lights. Nobody hurt.', occupants: 3, children: 1, ownSeats: false },
     photos: [], steps: [],
   },
   {
-    minutesAgo: 22, ...p('Jorge Peña', '5562 HZF', 'Volkswagen', 'Golf', 'Black', 2016),
-    location: { address: 'A-4, km 52, towards Córdoba', reference: 'Right hard shoulder, past the Aranjuez sign', source: 'manual' },
+    minutesAgo: 22, ...p('Jorge Peña', '5562 HZF', 'Volkswagen', 'Transporter', 'White', 2016, 'van'),
+    location: { address: 'A-4, km 52, towards Córdoba', reference: 'Right hard shoulder, past the Aranjuez sign', source: 'geolocation', coords: { lat: 40.0487, lng: -3.6214 } },
     incident: { type: 'averia', canContinue: 'no', description: 'Smoke coming from the bonnet and a burning smell.', occupants: 4 },
     photos: ['capo'], steps: [[{ type: 'start_review' }, 'gestor', 4]],
   },
   {
-    minutesAgo: 35, ...p('Elena Soto', '9034 LCN', 'Peugeot', '208', 'Rojo', 2020),
+    minutesAgo: 35, ...p('Elena Soto', '9034 LCN', 'Peugeot', '208', 'Red', 2020),
     location: { address: 'Calle de Bravo Murillo 300, Madrid', reference: 'Double-parked', source: 'manual' },
     incident: { type: 'otro', canContinue: 'si', description: 'I’ve locked my keys in the car.' },
     photos: [],
@@ -83,7 +85,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     minutesAgo: 48, ...p('Raúl Ortega', '2245 MPD', 'Ford', 'Focus', 'Silver', 2015),
-    location: { address: 'Carretera M-607, km 18', reference: 'Rest area', source: 'manual' },
+    location: { address: 'Carretera M-607, km 18', reference: 'Rest area', source: 'geolocation', coords: { lat: 40.5912, lng: -3.7118 } },
     incident: { type: 'averia', canContinue: 'no', description: 'Flat battery, it won’t start.' },
     photos: ['bateria'],
     steps: [
@@ -92,9 +94,9 @@ const SPECS: SeedSpec[] = [
     ],
   },
   {
-    minutesAgo: 63, ...p('Nuria Campos', '6678 KWS', 'Kia', 'Ceed', 'Blanco', 2022),
-    location: { address: 'Paseo de la Castellana 95, Madrid', reference: 'Bus lane', source: 'manual' },
-    incident: { type: 'accidente', canContinue: 'no', description: 'Side collision while merging. The other driver has the claim form.', occupants: 2 },
+    minutesAgo: 63, ...p('Nuria Campos', '6678 KWS', 'Kia', 'Ceed', 'White', 2022),
+    location: { address: 'Paseo de la Castellana 95, Madrid', reference: 'Bus lane', source: 'geolocation', coords: { lat: 40.4485, lng: -3.6918 } },
+    incident: { type: 'accidente', canContinue: 'no', description: 'Side collision while merging. My passenger hurt his neck; the ambulance has been and gone.', occupants: 2, emergencyCalled: true },
     photos: ['lateral', 'frontal'],
     steps: [
       [{ type: 'start_review' }, 'gestor', 4],
@@ -103,7 +105,7 @@ const SPECS: SeedSpec[] = [
   },
   {
     minutesAgo: 81, ...p('Iván Lara', '3391 JDX', 'Dacia', 'Sandero', 'Grey', 2018),
-    location: { address: 'A-3, km 12, towards Valencia', reference: '', source: 'manual' },
+    location: { address: 'A-3, km 12, towards Valencia', reference: '', source: 'geolocation', coords: { lat: 40.3741, lng: -3.5846 } },
     incident: { type: 'averia', canContinue: 'no', description: 'The clutch isn’t responding.' },
     photos: [],
     steps: [
@@ -113,8 +115,8 @@ const SPECS: SeedSpec[] = [
     ],
   },
   {
-    minutesAgo: 140, ...p('Carmen Vidal', '8120 LBR', 'Hyundai', 'i30', 'Azul', 2019),
-    location: { address: 'Calle de Arturo Soria 120, Madrid', reference: 'Residents’ car park, space 14', source: 'manual' },
+    minutesAgo: 140, ...p('Carmen Vidal', '8120 LBR', 'Honda', 'PCX 125', 'Blue', 2019, 'motorbike'),
+    location: { address: 'Calle de Arturo Soria 120, Madrid', reference: 'Residents’ car park, space 14', source: 'geolocation', coords: { lat: 40.4502, lng: -3.6531 } },
     incident: { type: 'averia', canContinue: 'no', description: 'Flat tyre in the car park.' },
     photos: [],
     steps: [
@@ -123,11 +125,12 @@ const SPECS: SeedSpec[] = [
       [{ type: 'answer_information', answer: '1.90 m according to the sign.' }, 'conductor', 15],
       [{ type: 'assign', providerId: 'PR-2', providerName: 'Central 24h Assistance', etaMinutes: 30 }, 'gestor', 18],
       [{ type: 'mark_en_route' }, 'gestor', 25],
+      [{ type: 'mark_on_scene' }, 'gestor', 45],
       [{ type: 'complete' }, 'gestor', 70],
     ],
   },
   {
-    minutesAgo: 205, ...p('Pablo Herrera', '4456 HVG', 'Opel', 'Corsa', 'Negro', 2014),
+    minutesAgo: 205, ...p('Pablo Herrera', '4456 HVG', 'Ford', 'Transit Custom', 'Black', 2014, 'van'),
     location: { address: 'Carretera de Colmenar M-607, km 31', reference: '', source: 'manual' },
     incident: { type: 'otro', canContinue: 'no', description: 'I’ve run out of fuel.' },
     photos: [],
@@ -135,11 +138,12 @@ const SPECS: SeedSpec[] = [
       [{ type: 'start_review' }, 'gestor', 3],
       [{ type: 'assign', providerId: 'PR-1', providerName: 'North Madrid Towing', etaMinutes: 45 }, 'gestor', 7],
       [{ type: 'mark_en_route' }, 'gestor', 15],
+      [{ type: 'mark_on_scene' }, 'gestor', 37],
       [{ type: 'complete' }, 'gestor', 62],
     ],
   },
   {
-    minutesAgo: 290, ...p('Sara Molina', '7702 MFT', 'Citroën', 'C3', 'Verde', 2023),
+    minutesAgo: 290, ...p('Sara Molina', '7702 MFT', 'Yamaha', 'MT-07', 'Green', 2023, 'motorbike'),
     location: { address: 'Calle de Embajadores 180, Madrid', reference: '', source: 'manual' },
     incident: { type: 'accidente', canContinue: 'si', description: 'Scraped a pillar in the car park. Only minor damage.' },
     photos: [],
@@ -147,6 +151,7 @@ const SPECS: SeedSpec[] = [
       [{ type: 'start_review' }, 'gestor', 10],
       [{ type: 'assign', providerId: 'PR-2', providerName: 'Central 24h Assistance', etaMinutes: 50 }, 'gestor', 16],
       [{ type: 'mark_en_route' }, 'gestor', 22],
+      [{ type: 'mark_on_scene' }, 'gestor', 55],
       [{ type: 'complete' }, 'gestor', 80],
     ],
   },
@@ -205,6 +210,8 @@ export function generateSeed(nowMs = Date.now()): Case[] {
       if (!r.ok) throw new Error(`Seed ${id}: ${r.error}`);
       c = r.value;
     }
+    // The agent opened the case a minute after each answer (two blue ticks on the driver's side).
+    c = { ...c, clarifications: c.clarifications.map((q) => (q.answeredAt ? { ...q, answerSeenAt: new Date(Date.parse(q.answeredAt) + 60_000).toISOString() } : q)) };
     return c;
   });
 }

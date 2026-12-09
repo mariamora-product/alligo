@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 18 192 134" fill="none" role="img" aria-label="">
+  <!-- allígo · empty state «All clear» (no open cases). An empty road and a traffic cone; the badge top left is a
+       check. Same family as «No results» and «Not found»: navy line with round ends, grey blob #E6E8F0, white,
+       light red #FFCCCC, one coral accent #FF4848 (the cone's tip). -->
+  <path d="M36 112c-6-34 18-62 52-66 22-3 34 6 52 4 26-3 52 6 60 30 9 26-2 52-28 60-20 6-40 0-60 2-24 2-44 8-60-6-10-8-15-14-16-24Z" fill="#E6E8F0"/>
+  <g stroke="#222749" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M74 142 112 70h18l38 72z" fill="#FFFFFF"/>
+    <path d="M121 78v7M121 94v10M121 114v15" stroke-width="3"/>
+    <path d="M100 70h48" stroke-width="3"/>
+    <path d="M180 136 190 96h8l10 40z" fill="#FFCCCC"/>
+    <path d="M184 118h20l2 8h-24z" fill="#FFFFFF" stroke-width="3"/>
+    <path d="M190 96l3-12h2l3 12z" fill="#FF4848" stroke-width="3"/>
+    <path d="M176 138h36"/>
+  </g>
+  <!-- badge: a check -->
+  <circle cx="72" cy="46" r="22" fill="#FFFFFF" stroke="#222749" stroke-width="3.5"/>
+  <path d="m62 46 7 7 13-14" stroke="#222749" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

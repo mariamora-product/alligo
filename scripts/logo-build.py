@@ -167,6 +167,16 @@ class _Shift:
         self.pen.endPath()
 
 
+# Optical spacing, measured horizontally: between two straight strokes the gap of the «ll» (~38); between a straight
+# stroke and a round one a little less (~30), because a curve already leaves air above and below.
+GAP_IG = float(P.get("gap_ig", 0.0))   # í → g
+GAP_GO = float(P.get("gap_go", 0.0))   # g → o
+SHIFT_A = float(P.get("shift_a", 0.0)) # a ← l
+glyph_a = shift(glyph_a, SHIFT_A, 0)
+glyph_g = shift(glyph_g, GAP_IG, 0)
+glyph_o = shift(glyph_o, GAP_IG + GAP_GO, 0)
+indigo = U(U(U(glyph_a, i_stem), U(i_dot, glyph_g)), glyph_o)
+
 # Bounds of the whole mark
 bx0 = min(indigo.bounds[0], coral.bounds[0])
 by0 = min(indigo.bounds[1], coral.bounds[1])
@@ -183,13 +193,13 @@ svgs = {}
 
 svgs["alligo-logo.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.2f} {H:.2f}" role="img" aria-label="allígo">
   <path fill="#22294F" d="{d_of(ind_n)}"/>
-  <path fill="#FF4E45" d="{d_of(cor_n)}"/>
+  <path fill="#ff4848" d="{d_of(cor_n)}"/>
 </svg>
 '''
 
 svgs["alligo-logo-white.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.2f} {H:.2f}" role="img" aria-label="allígo">
   <path fill="#FFFFFF" d="{d_of(ind_n)}"/>
-  <path fill="#FF4E45" d="{d_of(cor_n)}"/>
+  <path fill="#ff4848" d="{d_of(cor_n)}"/>
 </svg>
 '''
 
@@ -209,20 +219,20 @@ ll_d = d_of(ll)
 
 svgs["alligo-symbol.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {side:.2f} {side:.2f}" role="img" aria-label="allígo">
   <rect width="{side:.2f}" height="{side:.2f}" fill="#22294F"/>
-  <path fill="#FF4E45" d="{ll_d}"/>
+  <path fill="#ff4848" d="{ll_d}"/>
 </svg>
 '''
 
 svgs["alligo-symbol-light.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {side:.2f} {side:.2f}" role="img" aria-label="allígo">
   <rect width="{side:.2f}" height="{side:.2f}" fill="#FFFFFF"/>
-  <path fill="#FF4E45" d="{ll_d}"/>
+  <path fill="#ff4848" d="{ll_d}"/>
 </svg>
 '''
 
 # «ll» alone, tight bounds (for use where the box is drawn by the UI)
 ll_tight = shift(coral, -cx0, -cy0)
 svgs["alligo-ll.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {lw:.2f} {lh:.2f}" role="img" aria-label="allígo">
-  <path fill="#FF4E45" d="{d_of(ll_tight)}"/>
+  <path fill="#ff4848" d="{d_of(ll_tight)}"/>
 </svg>
 '''
 
@@ -234,6 +244,14 @@ for name, s in svgs.items():
 # Overlay version in source coordinates for comparison
 open("cmp.svg", "w").write(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1774 887" width="1774" height="887">
   <path fill="#22294F" d="{d_of(indigo)}"/>
-  <path fill="#FF4E45" d="{d_of(coral)}"/>
+  <path fill="#ff4848" d="{d_of(coral)}"/>
 </svg>''')
 print("ok", W, H, "symbol side", side)
+
+# Pieces for the animated wordmark (src/ui/AnimatedLogo.tsx): «go» stay upright, «a í» lean, the two bars are paved.
+json.dump({
+    "viewBox": [round(W, 2), round(H, 2)],
+    "upright": d_of(shift(U(glyph_g, glyph_o), -bx0, -by0, SC)),
+    "slanted": d_of(shift(U(U(glyph_a, i_stem), i_dot), -bx0, -by0, SC)),
+    "bars": [d_of(shift(l1, -bx0, -by0, SC)), d_of(shift(l2, -bx0, -by0, SC))],
+}, open(os.path.join("out", "animated-pieces.json"), "w"), indent=1)

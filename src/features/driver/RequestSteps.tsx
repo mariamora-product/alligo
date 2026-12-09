@@ -65,7 +65,7 @@ export function LocationStep() {
       <Button variant="secondary" block icon={<IconLocate />} onClick={locate} loading={geo === 'locating'}>
         {geo === 'locating' ? 'Finding your position…' : 'Use my location'}
       </Button>
-      <p className="mt-2 text-[13px] text-ink-2">We only use your location to send you help. We don’t keep it once the service is over.</p>
+      <p className="mt-2 text-[14px] text-ink-2">We only use your location to send you help. We don’t keep it once the service is over.</p>
       <div aria-live="polite" className="mt-3 empty:hidden">
         {geo === 'denied' && (
           <Notice tone="neutral">
@@ -137,28 +137,28 @@ function Occupants({ value, onChange }: { value: People; onChange: (p: People) =
   return (
     <fieldset className="flex flex-col gap-4">
       <div>
-        <legend className="mb-1 text-[14px] font-semibold text-ink">How many people are in the car?</legend>
-        <p id="occ-hint" className="mb-2 text-[14px] text-ink-2">Including you. It helps us know whether a taxi is needed as well as the tow.</p>
+        <legend className="mb-1 text-[15px] font-semibold text-ink">How many people are in the car?</legend>
+        <p id="occ-hint" className="mb-2 text-[15px] text-ink-2">Including you. It helps us know whether a taxi is needed as well as the tow.</p>
         <Counter value={occupants} min={1} max={9} unit={['person', 'people']} less="One person fewer" more="One more person"
           describedBy="occ-hint" onChange={setPeople} />
       </div>
       {occupants > 1 && (
         <div>
-          <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ui)] border border-line-strong bg-surface px-3.5 py-2.5 hover:bg-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo">
+          <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ui)] border border-control bg-surface px-3.5 py-2.5 hover:bg-hover active:bg-pressed has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo">
             <input type="checkbox" checked={children > 0}
               onChange={(e) => onChange({ occupants, children: e.target.checked ? 1 : 0, ownSeats: false })}
               className="size-5 shrink-0 accent-[var(--color-indigo)] focus:outline-none" />
             <span>
-              <span className="block text-[15px] font-medium leading-5">Children who need a child seat</span>
-              <span className="block text-[13px] text-ink-2">135 cm tall or under</span>
+              <span className="block text-[16px] font-medium leading-5">Children who need a child seat</span>
+              <span className="block text-[14px] text-ink-2">135 cm tall or under</span>
             </span>
           </label>
           {children > 0 && (
             <div className="mt-2 rounded-[var(--radius-ui)] border border-line bg-surface p-3.5">
-              <p id="kids-hint" className="mb-2 text-[14px] font-semibold text-ink">How many?</p>
+              <p id="kids-hint" className="mb-2 text-[15px] font-semibold text-ink">How many?</p>
               <Counter value={children} min={1} max={occupants - 1} unit={['child', 'children']} less="One child fewer" more="One more child"
                 describedBy="kids-hint" onChange={(k) => onChange({ occupants, children: k, ownSeats: false })} />
-              <p className="mt-2 text-[13px] text-ink-2">Outside towns, child seats are required in taxis too. We’ll ask for one that has them.</p>
+              <p className="mt-2 text-[14px] text-ink-2">Outside towns, child seats are required in taxis too. We’ll ask for one that has them.</p>
             </div>
           )}
         </div>
@@ -201,10 +201,13 @@ export function DetailsStep() {
           }))}
         />
         <ChoiceGroup<CanContinue>
-          legend="Can the car still be driven?" name="canContinue" value={incident.canContinue} error={errors.canContinue}
+          legend="What do you think it needs?" name="canContinue" value={incident.canContinue} error={errors.canContinue}
           onChange={(canContinue) => update({ incident: { ...incident, canContinue } })}
-          options={(['no', 'si', 'no_se'] as const).map((v) => ({ value: v, label: v === 'si' ? 'Yes' : v === 'no' ? 'No' : 'Not sure' }))}
-          columns={3}
+          options={[
+            { value: 'no', label: 'A tow', hint: 'It won’t move, or it isn’t safe to drive' },
+            { value: 'si', label: 'A fix here', hint: 'Battery, tyre, fuel or keys' },
+            { value: 'no_se', label: 'I’m not sure', hint: 'The agent will decide with you' },
+          ]}
         />
         <Occupants
           value={{ occupants: incident.occupants ?? 1, children: incident.children ?? 0, ownSeats: !!incident.ownSeats }}

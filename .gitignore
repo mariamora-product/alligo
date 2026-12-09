@@ -4,3 +4,6 @@ dist
 .netlify
 test-results
 playwright-report
+
+# Local capture and debug scripts
+scripts/_*
