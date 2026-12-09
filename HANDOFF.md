@@ -115,7 +115,7 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
 
 ## 5. Qué falta y siguiente paso
 
-1. **Publicar con pull requests, no con push a `main`.** María quiere las insignias de GitHub (Pull Shark, YOLO, Pair Extraordinaire), así que todo llega a `main` por pull request que ella abre y fusiona desde su cuenta. Cada commit lleva la línea `Co-authored-by: María Mora <design@mariamoragarcia.com>` (ella diseña y decide). La web pública es https://alligo.netlify.app (proyecto «alligo» en Netlify, desde `main`). Los dos primeros pull requests se fusionaron el 9 de diciembre de 2026.
+1. **Todo llega a `main` por pull request**, que María abre y fusiona desde su cuenta: así cada cambio pasa la CI (build, pruebas, contraste y axe) y tiene su vista previa en Netlify. Cada commit lleva `Co-authored-by: María Mora <design@mariamoragarcia.com>`: ella diseña y decide. La web pública es https://alligo.netlify.app (proyecto «alligo» en Netlify, desde `main`).
 2. **Pendiente abierto (§17h).** «Overdue» mide nuestro retraso frente a objetivos supuestos, no lo que la conductora lleva esperando de verdad. El texto podría ser más honesto.
 3. **Decisiones abiertas, no bloquean:** navegación caso anterior / siguiente en la consola (propuesta: un «siguiente» que sigue la lista del agente, con flechas y «3 of 7»); jerarquía de botones del aviso («Edit details» principal, «Call María» secundario, «Nothing to change» como acción de texto); el mensaje de María en la tabla (cita de dos líneas como máximo).
 4. **Mejoras a futuro:** una app o un enlace para el operario de la grúa (hoy la empresa llama al agente).
