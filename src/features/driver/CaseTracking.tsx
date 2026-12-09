@@ -255,7 +255,7 @@ function AssignmentCard({ c }: { c: Case }) {
           </p>
         )}
         {/* Who is coming, one row each, the same shape: what to look for and when. No names: on the road she
-            recognises the vehicle and its plate, and they call her. Avatars match the map pins. */}
+            recognises the vehicle and its plate, and they call her. Avatars match the map pins: vehicles square, the driver (on the map) round. */}
         <ul className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
           <li className="flex items-center gap-3">
             <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-indigo text-white"><IconTruck size={24} /></span>
@@ -266,7 +266,7 @@ function AssignmentCard({ c }: { c: Case }) {
           </li>
           {a.taxi && (
             <li className="flex items-center gap-3">
-              <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-taxi text-white"><IconTaxi size={24} /></span>
+              <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-taxi text-white"><IconTaxi size={24} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">Taxi{a.taxiCompany ? ` · ${a.taxiCompany}` : ''}</span>
                 <span className="block text-[15px] text-ink-2">{taxiLine(c, tx)}</span>
@@ -295,7 +295,7 @@ function AssignmentCard({ c }: { c: Case }) {
           <ul className="flex gap-4 border-t border-line px-4 py-2 text-[14px] text-ink-2">
             <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-full border-2 border-white bg-coral shadow-[0_0_0_1px_var(--color-line)]" /> You</li>
             {(c.status === 'en_route' || c.status === 'on_scene') && <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-[3px] bg-indigo" /> Tow</li>}
-            {tx?.taxi && <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-full bg-taxi" /> Taxi</li>}
+            {tx?.taxi && <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-[3px] bg-taxi" /> Taxi</li>}
           </ul>
         </>
       )}

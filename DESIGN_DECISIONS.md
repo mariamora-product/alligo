@@ -434,6 +434,11 @@ restyle was also turned down: a pale tile for the car card (every tile in both a
 card (the fill, edge and tile already carry the red), a fainter card edge (controls keep ≥3:1) and a second phone icon
 on the right (the card already shows one and says "call").
 
+### 12c-2. Vehicles square, the driver round
+The taxi's avatar and map pin were round and the tow's square; on the map the driver is also a round pin, so the
+taxi read as a person. One rule now: vehicles (tow, repair van, taxi) are rounded squares, in the card, on the map
+and in the legend; only the driver is round. Colour still tells them apart (navy tow, ochre taxi).
+
 ### 3c. Waiting safely and checking the tow: changed by research
 **Context.** Desk research on 9 December 2026 into how Spanish insurers and assistance services handle roadside
 help (Mapfre, Línea Directa, Zurich, RACE) and what the DGT tells drivers. Until then the driver only read "Stay

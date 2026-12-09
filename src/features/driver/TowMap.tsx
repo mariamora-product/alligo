@@ -23,9 +23,10 @@ const TRUCK_ICON = pin(
   'flex size-9 items-center justify-center rounded-[8px] border-2 border-white bg-indigo text-white shadow-[0_2px_6px_rgb(34_41_79/0.35)]',
   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"><path d="M2 6h11v10H2ZM13 9h4l4 4v3h-8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
 );
-// Lucide's «car-taxi-front», white on the taxi yellow, the same build as the truck pin.
+// Lucide's «car-taxi-front», white on the taxi yellow, the same build as the truck pin: vehicles are square, only
+// the driver is round.
 const TAXI_ICON = pin(
-  'flex size-9 items-center justify-center rounded-full border-2 border-white bg-taxi text-white shadow-[0_2px_6px_rgb(34_41_79/0.35)]',
+  'flex size-9 items-center justify-center rounded-[8px] border-2 border-white bg-taxi text-white shadow-[0_2px_6px_rgb(34_41_79/0.35)]',
   '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4"/><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"/><path d="M7 14h.01"/><path d="M17 14h.01"/><rect width="18" height="8" x="3" y="10" rx="2"/><path d="M5 18v2"/><path d="M19 18v2"/></svg>',
 );
 const ll = (p: LatLng): L.LatLngTuple => [p.lat, p.lng];
