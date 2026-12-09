@@ -426,6 +426,31 @@ car option sits below it in white with an indigo tile.
 home, one tap fewer. It was kept as it is: the home stays about her car and her request, and the question is the
 first thing after "I need help".
 
+### 3c. Waiting safely and checking the tow: changed by research
+**Context.** Desk research on 9 December 2026 into how Spanish insurers and assistance services handle roadside
+help (Mapfre, Línea Directa, Zurich, RACE) and what the DGT tells drivers. Until then the driver only read "Stay
+somewhere safe, off the road", and only while a tow was being looked for.
+**What we found.**
+- DGT (press release, 25 Nov 2025): about 25 people a year die in Spain run over after getting out of their
+  vehicle, many while signalling the breakdown. Since 1 January 2026 the connected V-16 light is the only legal way to
+  signal a stopped vehicle; it is turned on and placed from inside the car. Occupants get out only if there is a safe
+  place off the roadway, on the side away from traffic; otherwise they stay inside with the seatbelt on. The V-16
+  does not call 112 or the insurer: the driver does.
+- RACE (Autoclub, 2026): "pirate" tows turn up unrequested. Advice: check the identification of the driver and the
+  assistance vehicle, make no advance payments on the road for covered services, sign nothing unless the service was
+  officially activated.
+- Confirmed, no change: real-time tow tracking with an arrival time is the norm (Mapfre, Zurich, Línea Directa); a
+  mechanic first and the tow as the last resort (RACE), as our "repair van"; asking for help is the driver's job,
+  which the V-16 doesn't do (DGT).
+**Decision.**
+- "While you wait" notice in every state until help arrives: "Turn on your V-16 light from inside the car. Get out
+  only if there's a safe place off the road, on the side away from traffic; if not, stay inside with your seatbelt
+  on." It sits under what she must look at first: the agent's question, or the tow card once one is assigned. The
+  en-route line no longer repeats it ("You can follow it on the map").
+- Under the tow's plate: "Check the plate before handing over your car. Don't pay or sign anything without checking
+  with Solana Mutual." For a repair van: "Check the van's plate when it arrives."
+**Cost.** A longer tracking screen. Spanish rules: another country would need its own wording.
+
 ---
 
 ## Agent UX

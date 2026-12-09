@@ -31,6 +31,9 @@ import { RateService } from './RateService';
  * Case follow-up for the driver. It reads the shared case, so it updates when
  * the manager acts (also from another tab) and works when reopened later.
  */
+
+/** Before help is with her: the states in which she waits by the road. */
+const WAITING: Case['status'][] = ['submitted', 'reviewing', 'needs_information', 'assigned', 'en_route'];
 export function CaseTracking({ id }: { id: string }) {
   const c = useCase(id);
   const mine = useDriver((s) => s.myCaseIds.includes(id));
@@ -49,6 +52,17 @@ export function CaseTracking({ id }: { id: string }) {
   const closed = FINAL_STATUSES.includes(c.status);
   // «Still looking for a tow» is not a status of its own: it is «reviewing» with a note, told plainly.
   const searching = c.status === 'reviewing' && !!c.searching;
+  /* Waiting safely, in the DGT's words, until help is with her: about 25 people a year are run over in Spain after
+     getting out of a broken-down car (DGT, Nov 2025), and since 2026 the V-16 light replaces the triangles and is turned
+     on from inside the car. It sits under what she has to look at first: the agent's question, or the tow coming.
+     DESIGN_DECISIONS 3c. */
+  const waitAt = !WAITING.includes(c.status) ? null : c.assignment ? 'assistance' : c.status === 'needs_information' ? 'question' : 'top';
+  const waitNotice = (
+    <Notice tone="neutral" className="mt-4" title="While you wait">
+      Turn on your V-16 light from inside the car. Get out only if there’s a safe place off the road, on the side away
+      from traffic; if not, stay inside with your seatbelt on.
+    </Notice>
+  );
   const copy = searching
     ? { driver: 'Still looking for a tow', next: 'There isn’t one available nearby right now. We’ll let you know as soon as we have one; you don’t need to do anything.' }
     : STATUS_COPY[c.status];
@@ -69,12 +83,7 @@ export function CaseTracking({ id }: { id: string }) {
         <p className="text-[17px]">{c.status === 'cancelled' && mine && canReopen(c) ? 'No help will be sent.'
           : c.status === 'on_scene' && helpNoun(c) === 'repair van' ? 'The repair van is with you. The mechanic will tell you when the car is ready.' : copy.next}</p>
       </div>
-      {searching && (
-        <Notice tone="neutral" className="mt-4" title="In the meantime">
-          Stay somewhere safe, off the road. If you’re in danger, call{' '}
-          <a href="tel:112" className="font-semibold underline underline-offset-2">112</a>.
-        </Notice>
-      )}
+      {waitAt === 'top' && waitNotice}
       {c.status === 'cancelled' && c.cancellation && (
         <Notice tone="neutral" className="mt-4"
           title={c.cancellation.by === 'conductor' ? 'You cancelled it' : c.cancellation.onBehalf ? 'Cancelled at your request' : 'Solana Mutual cancelled it'}
@@ -89,8 +98,10 @@ export function CaseTracking({ id }: { id: string }) {
 
       {mine && !closed && <NotifyOptIn />}
       {c.status === 'needs_information' && <ClarificationAnswer c={c} />}
+      {waitAt === 'question' && waitNotice}
       <RateService c={c} canWrite={mine} />
       {c.assignment && <AssignmentCard c={c} />}
+      {waitAt === 'assistance' && waitNotice}
       <DriverUpdates c={c} canWrite={mine} />
       {mine && <PhotoAdder c={c} />}
 
@@ -263,6 +274,10 @@ function AssignmentCard({ c }: { c: Case }) {
             </li>
           )}
         </ul>
+        {/* Pirate tows (RACE, 2026): only hand the car to the vehicle the insurer sent, and pay or sign nothing on the spot. */}
+        {(c.status === 'assigned' || c.status === 'en_route' || c.status === 'on_scene') && (
+          <p className="mt-3 text-[15px] text-ink-2">{helpNoun(c) === 'repair van' ? 'Check the van’s plate when it arrives.' : 'Check the plate before handing over your car.'} Don’t pay or sign anything without checking with Solana Mutual.</p>
+        )}
         {/* She doesn't call the tow or the taxi: they call her. */}
         {(c.status === 'assigned' || c.status === 'en_route') && (
           <p className="mt-3 text-[15px] text-ink-2">{a.taxi && tx?.phase !== 'arrived' ? 'They’ll' : 'The tow will'} call you on <span className="tabular">{c.contact.phone}</span> if they need to find you.</p>

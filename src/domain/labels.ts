@@ -42,7 +42,7 @@ export const STATUS_COPY: Record<CaseStatus, { driver: string; manager: string; 
   en_route: {
     driver: 'On the way',
     manager: 'On the way',
-    next: 'Stay somewhere safe, off the road, until it arrives.',
+    next: 'You can follow it on the map.',
     icon: 'truck',
   },
   on_scene: {
