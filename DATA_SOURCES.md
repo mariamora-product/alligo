@@ -8,7 +8,7 @@ itself as a real product, and the sources are documented here.
 | Data | Source | Where |
 |---|---|---|
 | Insurer | "Solana Mutual", the only insurer; phone 900 000 000 | `src/domain/seed.ts`, `providers.ts` |
-| Driver | María Martín, policy MS-2024-4821 (valid until 31/03/2027, standard cover), grey SEAT León 4821 LKM (photo in `public/vehicles/`, plate blanked) | `DEMO_DRIVER` |
+| Driver | María Martín, policy MS-2024-4821 (valid until 31/03/2027, standard cover), grey SEAT León 4821 LKM (AI-generated photo, made with ChatGPT, in `public/vehicles/`, plate blanked) | `DEMO_DRIVER` |
 | Cover | Standard (150 km tow, taxi, replacement car for 3 days, from km 0) and basic (50 km, no taxi or car, from 25 km) | `STANDARD_COVERAGE`, `BASIC_COVERAGE` |
 | Background cases | 10 cases (AG-0131 … AG-0140) in varied statuses, with dates relative to load time | `generateSeed()` |
 | Providers and crews | North Madrid Towing, Central 24h Assistance, South Recovery, with invented drivers and truck plates; a stable arrival estimate per case | `providers.ts` |
