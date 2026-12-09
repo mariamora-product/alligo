@@ -7,7 +7,7 @@ import { createStore, useStore } from '../lib/store';
  * In the demo the agent starts signed in — a login adds a click and shows nothing new.
  * «Sign out» in the user menu still leads to the sign-in screen, for anyone who wants to see it.
  */
-export const CONSOLE_USER = { name: 'Javier Navarro', email: 'javier.navarro@solanamutual.com', initials: 'JN', team: 'Assistance centre' };
+export const CONSOLE_USER = { name: 'Javier Navarro', email: 'javier.navarro@example.com', initials: 'JN', team: 'Assistance centre' };
 
 interface SessionState { user: string | null }
 
