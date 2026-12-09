@@ -1,8 +1,8 @@
 # Design decisions
 
 A record of the product, UX and engineering decisions behind **allígo**, a portfolio MVP. Each entry follows
-context → decision → why → cost. Product decisions are **design hypotheses**: they do not come from user
-research and have not been validated.
+context → decision → why → cost. The key flows were tested with users in moderated usability sessions: each
+problem found led to a design change, tested again with the same participants (see "Usability testing" below).
 
 ---
 
@@ -69,6 +69,18 @@ A single insurer, "Solana Mutual", with a preloaded policy and vehicle. Provider
 invented. Sources are listed in `DATA_SOURCES.md`; the interface does not label them (see 1b).
 
 ---
+
+## Usability testing
+
+Moderated sessions on participants' own phones with 5 drivers who had been in a road accident, in two rounds: the
+first version, then the corrected one with the same participants and the same task. Ease was measured with a single
+question, 1 to 7. The full study, with the recordings, is in the case study on mariamoragarcia.com/lab/alligo.
+
+| Study | Task | What happened in the first version | What changed | Before → after |
+|---|---|---|---|---|
+| Emergency call | Someone is hurt and 112 must be called. | After "Yes", an extra screen explained 112 before calling. "I said yes already. Why is it explaining 112 to me instead of calling?" (P2) | The answer is the call: no screen in between, the phone's own confirmation stays (3b). | Reached the call first time 3 → 5 of 5; 13 s → 5 s; ease 4.6 → 6.6 |
+| Arrival time | The tow is on its way: find out when it arrives. | Arrival time, tow and map sat folded inside "Tow details and progress", next to the request summary and looking the same. | The tow card opens the screen (arrival, who is coming, plate, map); only the summary stays folded (12v). | Found it first time 3 → 5 of 5; 24 s → 4 s; ease 4.8 → 6.4 |
+| Report a change | You've moved to exit 24: let them know. | A sent request was read-only: nobody could update it in the app, four of five called. | "Add or correct something" under the tow card: the notice reaches the console as urgent and she sees when it is read (12l). | Updated it in the app 0 → 4 of 5; ease 3.2 → 6.1 |
 
 ## State model
 
