@@ -9,7 +9,8 @@ research and have not been validated.
 ## Product and scope
 
 ### 1. Two roles, one case
-**Context.** The brief defines the driver experience and suggests a minimal console for the agent.
+**Context.** The project is María's own idea, and so is its brief: it defined the driver experience and suggested a
+minimal console for the agent. The brief was a starting point, and it changed as the product took shape.
 **Decision.** Both roles read and write the **same** `Case` object. There are no copies and no messages
 between views: what the agent changes is, literally, what the driver reads.
 **Why.** It is the simplest way to keep state consistent and the timeline single.
@@ -32,7 +33,7 @@ it looked like a presentation, not a product.
   "See both side by side" entry marked «Advanced» (a soft fill, no border, no arrow). Each card carries a tag for its device, in a light tint made from the navy background (#dfe1f1, navy text 11:1), "Best on a phone" and "Best on a computer", as in SRC. Hovering a card lifts it
   4 px with a soft shadow; the card stays pure white (a tint made the grey device tag disappear into it). It is the portfolio's front door, not part of either app.
 - The interface never says "demo" or "simulated": that is explained in this document and the README, as in SRC.
-**Cost.** The brief asked for a visible role switcher and for the app to be identified as a demo. That is
+**Cost.** The first brief had a visible role switcher and labelled the app as a demo. That is
 covered by the first screen, the "Scenarios" button and the documentation, in exchange for an interface that
 reads like a real product.
 
@@ -825,7 +826,7 @@ The interface stays in Inter. Plus Jakarta Sans, Manrope, Inter Tight and Sora w
 **Cost.** It departs from the 01/2026 guide; the guide would need updating if adopted.
 
 ### 17c. "Solana Mutual" instead of "Demo Mutual"
-The brief asked for a fictional insurer called "Demo Mutual". The name gave the demo away on every screen, so
+The first brief named the fictional insurer "Demo Mutual". The name gave the demo away on every screen, so
 another fictional name is used, "Solana Mutual", checked so that it does not match a real insurer. No real
 insurer is used, so as not to suggest a commission or endorsement that does not exist.
 
