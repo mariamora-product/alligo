@@ -53,7 +53,9 @@
   /* Info (Blue) and success (Teal). */
   --color-info-bg: #e4eefe;
   --color-accent-bg: #f0f1f6;       /* neutral grey for a block that needs doing. Not a warning: the text says it */
-  --color-success: #204e47;
+  /* The brand's green (María chose A · Teal, 9 Dec 2026): the navy's restraint, a teal that sits beside it. For graphics:
+     completed steps (white check 5.1:1), success icons, coverage checks. Text on a green fill stays #204e47. */
+  --color-success: #2d7b69;
   --color-success-bg: #dceee9;
   /* Attention indicators use the same two levels. */
   --color-attn-critical: var(--color-danger);

@@ -439,6 +439,15 @@ The taxi's avatar and map pin were round and the tow's square; on the map the dr
 taxi read as a person. One rule now: vehicles (tow, repair van, taxi) are rounded squares, in the card, on the map
 and in the legend; only the driver is round. Colour still tells them apart (navy tow, ochre taxi).
 
+### 12v-2. Completed steps in the brand's green
+The tracking checks were navy, like the current step. María asked for completed steps in green, and for a green
+that belongs to the brand rather than a generic one. Three were drawn with the navy's restraint (teal, emerald,
+sage) and she chose **teal, #2d7b69**: it leans blue, so it sits beside the navy, and it is the family of the
+Color System's teal. It becomes the system's one success green (`--color-success`), so both apps say "done" with
+one colour: completed steps and their line in the driver's tracking, the icon of success notices, the coverage
+checks. It is for graphics only (white check on it 5.1:1; ≥3:1 on every light surface); text on a green fill,
+such as the console's "Completed" badge, stays #204e47. The current step stays navy: it is where she is now.
+
 ### 3c. Waiting safely and checking the tow: changed by research
 **Context.** Desk research on 9 December 2026 into how Spanish insurers and assistance services handle roadside
 help (Mapfre, Línea Directa, Zurich, RACE) and what the DGT tells drivers. Until then the driver only read "Stay

@@ -339,11 +339,11 @@ function Progress({ c }: { c: Case }) {
           const hint = stepHint(c, s, isNext, now);
           return (
             <li key={s} className="relative flex gap-3 pb-5 last:pb-0" aria-current={current ? 'step' : undefined}>
-              {i < DRIVER_PROGRESS.length - 1 && <span aria-hidden="true" className={clsx('absolute left-[11px] top-6 h-full w-0.5', done ? 'bg-indigo' : 'bg-line')} />}
+              {i < DRIVER_PROGRESS.length - 1 && <span aria-hidden="true" className={clsx('absolute left-[11px] top-6 h-full w-0.5', done ? 'bg-success' : 'bg-line')} />}
               {/* Done: check. Now: solid indigo with a white core. Pending: small grey dot. Not a form control. */}
               <span aria-hidden="true" className="relative z-10 flex size-6 shrink-0 items-center justify-center">
                 {done ? (
-                  <span className="flex size-6 items-center justify-center rounded-full bg-indigo text-white"><IconCheck size={16} /></span>
+                  <span className="flex size-6 items-center justify-center rounded-full bg-success text-white"><IconCheck size={16} /></span>
                 ) : current ? (
                   <span className="relative flex size-6 items-center justify-center rounded-full bg-indigo shadow-[0_0_0_4px_var(--color-indigo-soft)]">
                     {/* A slow halo: the step is live, someone is on it. Static with reduced motion. */}

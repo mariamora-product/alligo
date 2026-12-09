@@ -19,12 +19,17 @@ rows = []
 def check(kind, fg, bg, need, where):
     r = ratio(t(fg), t(bg)); rows.append((kind, fg, bg, round(r, 2), need, r >= need, where))
 # Body text tokens on every light surface
-for fg in ['ink', 'ink-2', 'danger', 'success', 'alert-ink', 'attn-neutral', 'accent']:
+for fg in ['ink', 'ink-2', 'danger', 'alert-ink', 'attn-neutral', 'accent']:
     for bg in LIGHT: check('text', fg, bg, 4.5, 'text on light surfaces')
+# The green is for graphics only (icons, completed steps): never text, so 3:1 on every light surface
+for bg in LIGHT: check('ui', 'success', bg, 3.0, 'success green: icons and completed steps')
 check('ui', 'ink-3', 'surface', 3.0, 'ink-3: disabled text / minor icons only'); check('ui', 'ink-3', 'canvas', 3.0, 'ink-3: disabled text / minor icons only')
 check('text', '#ffffff', 'counter', 4.5, '«New» tag and unread counters')
 check('text', 'ink', 'highlight', 4.5, 'search match')
 check('text', 'indigo', 'indigo-tint', 4.5, 'landing device tags')
+check('ui', 'success', 'success-bg', 3.0, 'success icon in its notice')
+check('ui', 'success', 'surface', 3.0, 'completed step and its line (driver tracking)')
+check('ui', '#ffffff', 'success', 4.5, 'white check on a completed step')
 for a in [0.80, 0.75, 0.70]:
     check('text', blend('#ffffff', a, T['stage']), 'stage', 4.5, f'white/{int(a*100)} on the stage (landing, showcase)')
 check('text', 'accent', 'selected-hover', 4.5, 'active filter under the pointer')
@@ -35,7 +40,7 @@ check('text', 'danger', 'danger-bg-pressed', 4.5, 'danger button pressed')
 # Tinted panels with their own text
 for fg, bg in [('alert-ink', 'alert-bg'), ('alert-ink', 'alert-bg-hover'), ('ink', 'alert-bg'), ('ink-2', 'alert-bg'),
                ('danger', 'danger-bg'), ('danger', 'danger-bg-hover'), ('ink', 'danger-bg'), ('ink-2', 'danger-bg'),
-               ('success', 'success-bg'), ('ink', 'success-bg'), ('ink-2', 'success-bg'), ('ink', 'info-bg'), ('ink-2', 'info-bg'),
+               ('ink', 'success-bg'), ('ink-2', 'success-bg'), ('ink', 'info-bg'), ('ink-2', 'info-bg'),
                ('ink', '#e6e8f0'), ('ink-2', '#e6e8f0'), ('ink', '#fff3c4')]:
     check('text', fg, bg, 4.5, 'tinted panel')
 # Status lozenges (bold 12-13px uppercase: small text → 4.5)

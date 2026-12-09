@@ -6,9 +6,9 @@ One palette for both products, in `src/styles/index.css`. Checked with `python3 
 - Dividers (`line`), the sheet grabber and keyboard hints (`line-strong`) are decorative and not counted.
 - `ink-3` is only for disabled text (exempt) and minor icons (3:1).
 
-**124 pairs, 0 failing.**
+**130 pairs, 0 failing.**
 
-Hover states: `scripts/hover-audit.mjs` hovers every button, link, option, row and label on 20 screens of both apps and measures each text against the background it has while hovered (555 samples, 0 failing), and how visible the hover step is (every tint ≥ 1.1:1 against its rest state).
+Hover states: `scripts/hover-audit.mjs` hovers every button, link, option, row and label on 20 screens of both apps and measures each text against the background it has while hovered (556 samples, 0 failing), and how visible the hover step is (every tint ≥ 1.1:1 against its rest state).
 
 | Kind | Foreground | Background | Ratio | Needs | Where |
 |---|---|---|---|---|---|
@@ -39,15 +39,6 @@ Hover states: `scripts/hover-audit.mjs` hovers every button, link, option, row a
 | text | `danger` | `selected-hover` | 4.91:1 | 4.5:1 | text on light surfaces |
 | text | `danger` | `indigo-soft` | 5.37:1 | 4.5:1 | text on light surfaces |
 | text | `danger` | `accent-bg` | 5.83:1 | 4.5:1 | text on light surfaces |
-| text | `success` | `canvas` | 8.97:1 | 4.5:1 | text on light surfaces |
-| text | `success` | `surface` | 9.37:1 | 4.5:1 | text on light surfaces |
-| text | `success` | `soft` | 8.3:1 | 4.5:1 | text on light surfaces |
-| text | `success` | `hover` | 7.79:1 | 4.5:1 | text on light surfaces |
-| text | `success` | `pressed` | 7.1:1 | 4.5:1 | text on light surfaces |
-| text | `success` | `selected` | 7.95:1 | 4.5:1 | text on light surfaces |
-| text | `success` | `selected-hover` | 7.0:1 | 4.5:1 | text on light surfaces |
-| text | `success` | `indigo-soft` | 7.66:1 | 4.5:1 | text on light surfaces |
-| text | `success` | `accent-bg` | 8.3:1 | 4.5:1 | text on light surfaces |
 | text | `alert-ink` | `canvas` | 6.67:1 | 4.5:1 | text on light surfaces |
 | text | `alert-ink` | `surface` | 6.97:1 | 4.5:1 | text on light surfaces |
 | text | `alert-ink` | `soft` | 6.18:1 | 4.5:1 | text on light surfaces |
@@ -75,10 +66,26 @@ Hover states: `scripts/hover-audit.mjs` hovers every button, link, option, row a
 | text | `accent` | `selected-hover` | 10.79:1 | 4.5:1 | text on light surfaces |
 | text | `accent` | `indigo-soft` | 11.8:1 | 4.5:1 | text on light surfaces |
 | text | `accent` | `accent-bg` | 12.8:1 | 4.5:1 | text on light surfaces |
+| ui | `success` | `canvas` | 4.85:1 | 3.0:1 | success green: icons and completed steps |
+| ui | `success` | `surface` | 5.06:1 | 3.0:1 | success green: icons and completed steps |
+| ui | `success` | `soft` | 4.49:1 | 3.0:1 | success green: icons and completed steps |
+| ui | `success` | `hover` | 4.21:1 | 3.0:1 | success green: icons and completed steps |
+| ui | `success` | `pressed` | 3.84:1 | 3.0:1 | success green: icons and completed steps |
+| ui | `success` | `selected` | 4.29:1 | 3.0:1 | success green: icons and completed steps |
+| ui | `success` | `selected-hover` | 3.78:1 | 3.0:1 | success green: icons and completed steps |
+| ui | `success` | `indigo-soft` | 4.14:1 | 3.0:1 | success green: icons and completed steps |
+| ui | `success` | `accent-bg` | 4.49:1 | 3.0:1 | success green: icons and completed steps |
 | ui | `ink-3` | `surface` | 3.81:1 | 3.0:1 | ink-3: disabled text / minor icons only |
 | ui | `ink-3` | `canvas` | 3.65:1 | 3.0:1 | ink-3: disabled text / minor icons only |
 | text | `#ffffff` | `counter` | 4.81:1 | 4.5:1 | «New» tag and unread counters |
 | text | `ink` | `highlight` | 12.97:1 | 4.5:1 | search match |
+| text | `indigo` | `indigo-tint` | 11.12:1 | 4.5:1 | landing device tags |
+| ui | `success` | `success-bg` | 4.21:1 | 3.0:1 | success icon in its notice |
+| ui | `success` | `surface` | 5.06:1 | 3.0:1 | completed step and its line (driver tracking) |
+| ui | `#ffffff` | `success` | 5.06:1 | 4.5:1 | white check on a completed step |
+| text | `#d1d2d8` | `stage` | 10.66:1 | 4.5:1 | white/80 on the stage (landing, showcase) |
+| text | `#c6c7ce` | `stage` | 9.54:1 | 4.5:1 | white/75 on the stage (landing, showcase) |
+| text | `#bbbcc4` | `stage` | 8.5:1 | 4.5:1 | white/70 on the stage (landing, showcase) |
 | text | `accent` | `selected-hover` | 10.79:1 | 4.5:1 | active filter under the pointer |
 | text | `ink` | `selected-hover` | 10.79:1 | 4.5:1 | selected row under the pointer |
 | text | `ink-2` | `selected-hover` | 4.51:1 | 4.5:1 | secondary text, selected row under the pointer |
@@ -92,7 +99,6 @@ Hover states: `scripts/hover-audit.mjs` hovers every button, link, option, row a
 | text | `danger` | `danger-bg-hover` | 4.96:1 | 4.5:1 | tinted panel |
 | text | `ink` | `danger-bg` | 12.09:1 | 4.5:1 | tinted panel |
 | text | `ink-2` | `danger-bg` | 5.05:1 | 4.5:1 | tinted panel |
-| text | `success` | `success-bg` | 7.78:1 | 4.5:1 | tinted panel |
 | text | `ink` | `success-bg` | 12.0:1 | 4.5:1 | tinted panel |
 | text | `ink-2` | `success-bg` | 5.01:1 | 4.5:1 | tinted panel |
 | text | `ink` | `info-bg` | 12.35:1 | 4.5:1 | tinted panel |
@@ -113,15 +119,15 @@ Hover states: `scripts/hover-audit.mjs` hovers every button, link, option, row a
 | text | `#ffffff` | `danger` | 6.57:1 | 4.5:1 | white text on fill |
 | text | `#ffffff` | `danger-hover` | 8.66:1 | 4.5:1 | white text on fill |
 | text | `#ffffff` | `counter` | 4.81:1 | 4.5:1 | white text on fill |
-| text | `#ffffff` | `success` | 9.37:1 | 4.5:1 | white text on fill |
+| text | `#ffffff` | `success` | 5.06:1 | 4.5:1 | white text on fill |
 | text | `#ffffff` | `badge-done-fg` | 9.37:1 | 4.5:1 | white text on fill |
 | text | `#ffffff` | `#1b1f3b` | 16.08:1 | 4.5:1 | white text on fill |
 | text | `#dedfe4` | `indigo` | 10.85:1 | 4.5:1 | white/85 on navy |
 | text | `#d3d4db` | `indigo` | 9.77:1 | 4.5:1 | white/80 on navy |
 | text | `#c8c9d2` | `indigo` | 8.76:1 | 4.5:1 | white/75 on navy |
 | text | `#bdbec8` | `indigo` | 7.81:1 | 4.5:1 | white/70 on navy |
-| text | `#cdced6` | `#383d5b` | 6.74:1 | 4.5:1 | white/75 on white/10 pill (landing «Advanced») |
-| text | `#ffffff` | `#343858` | 11.34:1 | 4.5:1 | white on white/8 button (landing) |
+| text | `#ccccd3` | `#32354f` | 7.48:1 | 4.5:1 | white/75 on white/10 pill (landing «Advanced») |
+| text | `#ffffff` | `#2d314b` | 12.71:1 | 4.5:1 | white on white/8 button (landing) |
 | ui | `#ffffff` | `coral` | 3.35:1 | 3.0:1 | white «New» on coral |
 | ui | `#ffffff` | `taxi` | 3.07:1 | 3.0:1 | white taxi icon |
 | ui | `read` | `surface` | 3.42:1 | 3.0:1 | read ticks |
