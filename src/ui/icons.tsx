@@ -1,7 +1,7 @@
 import type { LucideIcon, LucideProps } from 'lucide-react';
 import {
   PhoneCall, MessageCircleWarning, ClockFading, ShieldAlert,
-  ArrowRight, Bell, Camera, Car, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Clock,
+  ArrowRight, Bell, Camera, CarFront, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Clock,
   ClipboardList, Columns3, Copy, Eye, EyeOff, FilePen, FlaskConical, Headset, House, Inbox, Info, Laptop, List, LocateFixed,
   MapPin, MessageCircleQuestion, MessageSquareWarning, Pencil, Phone, Plus, Repeat, RotateCcw, Search, Send, ShieldCheck,
   CarTaxiFront, ImageOff, Lock, MessageSquare, Timer, Trash2, TriangleAlert, Truck, User, UserCheck, WifiOff, X,
@@ -46,7 +46,8 @@ export const IconEyeOff = wrap(EyeOff);
 export const IconClock = wrap(Clock);
 export const IconTimer = wrap(Timer);
 export const IconUser = wrap(User);
-export const IconCar = wrap(Car);
+// The car from the front: compact in a square tile, and the same view as the taxi (car-taxi-front).
+export const IconCar = wrap(CarFront);
 export const IconFlask = wrap(FlaskConical);
 export const IconReset = wrap(RotateCcw);
 export const IconColumns = wrap(Columns3);
