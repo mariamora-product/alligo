@@ -15,7 +15,7 @@ export function Login() {
   const [emailError, setEmailError] = useState<string>();
   const [pwError, setPwError] = useState<string>();
   const validEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
-  const emailMsg = (v: string) => (!v.trim() ? 'Enter your work email.' : validEmail(v) ? undefined : 'Enter a valid email, like name@solanamutual.com.');
+  const emailMsg = (v: string) => (!v.trim() ? 'Enter your work email.' : validEmail(v) ? undefined : 'Enter a valid email, like name@example.com.');
   const [busy, setBusy] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);

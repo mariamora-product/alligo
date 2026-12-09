@@ -64,3 +64,6 @@ The interface only depends on `CaseRepository` (`src/state/repository.ts`): `lis
 `correct`, `rate`, `reviseEta`, `markSearching` and `reset`. The methods are already asynchronous and can fail,
 as an API would. Connecting a backend means implementing an `ApiCaseRepository` and changing one line in
 `src/state/cases.ts`. Photos would then be uploaded to object storage and `PhotoRef.src` would point to their URL.
+
+**Emails.** Every address in the demo uses `example.com`, the domain reserved for examples, so none can reach a real
+inbox, even if a company with the insurer's invented name exists.
