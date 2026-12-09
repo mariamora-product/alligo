@@ -9,9 +9,9 @@ dispatches no real help. Providers, crews, cover and times are invented.
 
 ## Live
 
-- Front door ("What would you like to see?"): https://alligo-demo.netlify.app
-- Driver app (mobile): https://alligo-demo.netlify.app/driver.html
-- Insurer console (desktop, with sign-in): https://alligo-demo.netlify.app/#/console
+- Front door ("What would you like to see?"): https://alligo.netlify.app
+- Driver app (mobile): https://alligo.netlify.app/driver.html
+- Insurer console (desktop): https://alligo.netlify.app/#/console
 
 Deployed on Netlify from `main` (configuration in `netlify.toml`).
 
