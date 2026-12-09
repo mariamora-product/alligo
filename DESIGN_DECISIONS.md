@@ -24,11 +24,12 @@ it looked like a presentation, not a product.
 - The driver does not sign in: the link from her insurer identifies her, and a password would be a barrier in an emergency.
 - Opening the link with nothing in progress starts on the first question ("moment zero").
 - The console opens already signed in as Javier, the agent. An earlier version had a sign-in screen with the
-  details pre-filled; it was removed because it added a click and showed nothing a reviewer needed. It still
-  appears after "Sign out", so the product reads as one that has accounts.
+  details pre-filled; it was removed because it added a click and showed nothing a reviewer needed. "Sign out" is
+  in the account menu, switched off with "Not available in the demo", so the product still reads as one that has
+  accounts.
 - The project's first screen only asks "What would you like to see?": two white cards on navy ("María, driver"
-  and "Javier, agent") with one line each of the same length, so neither card is taller, plus an outlined
-  "See both side by side" button. Each card carries a tag for its device, in a light tint made from the navy background (#dfe1f1, navy text 11:1), "Best on a phone" and "Best on a computer", as in SRC. Hovering a card lifts it
+  and "Javier, agent") with one line each of the same length, so neither card is taller, plus a quieter
+  "See both side by side" entry marked «Advanced» (a soft fill, no border, no arrow). Each card carries a tag for its device, in a light tint made from the navy background (#dfe1f1, navy text 11:1), "Best on a phone" and "Best on a computer", as in SRC. Hovering a card lifts it
   4 px with a soft shadow; the card stays pure white (a tint made the grey device tag disappear into it). It is the portfolio's front door, not part of either app.
 - The interface never says "demo" or "simulated": that is explained in this document and the README, as in SRC.
 **Cost.** The brief asked for a visible role switcher and for the app to be identified as a demo. That is
@@ -119,7 +120,7 @@ gets "This case already has a provider assigned".
 - The main action is fixed at the bottom, within thumb reach.
 - Touch targets of at least 44 × 44 px (52 px for the main action).
 - Four steps with a "Step 2 of 4" indicator.
-- Few fields: location, type, whether the car can be driven, a short description and a prefilled phone number.
+- Few fields: location, type, "What do you think it needs?", a short description and a prefilled phone number.
 - No insurance questionnaire.
 
 ### 10. Location: real GPS, always editable
@@ -448,6 +449,11 @@ one colour: completed steps and their line in the driver's tracking, the icon of
 checks. It is for graphics only (white check on it 5.1:1; ≥3:1 on every light surface); text on a green fill,
 such as the console's "Completed" badge, stays #204e47. The current step stays navy: it is where she is now.
 
+### 12c-3. The car seen from the front
+The car icon was Lucide's side view. María preferred the front view (`car-front`): it fills a square tile better
+than a long side profile, and it is the same view as the taxi (`car-taxi-front`). Changed everywhere at once
+through `IconCar`: the front door, the safety question, the home, and the driver's avatar in both message threads.
+
 ### 3c. Waiting safely and checking the tow: changed by research
 **Context.** Desk research on 9 December 2026 into how Spanish insurers and assistance services handle roadside
 help (Mapfre, Línea Directa, Zurich, RACE) and what the DGT tells drivers. Until then the driver only read "Stay
@@ -584,17 +590,17 @@ in another block; the driver saw her notices under "What you sent" and the quest
 kind, not chat.
 
 ### 16c. One Filter, no queues
-> **Update (16l): three dropdowns instead of one Filter.** Status, Attention and the order are now one dropdown each,
-> next to the search (Jira's list view does the same). Each button says what is chosen in it ("Status: Assigned",
-> "Status: 3", "Status: All"; the order button reads "Most urgent first"), so the row of chips under the toolbar is
-> gone, and so is "· most urgent first" in the count line. One "Clear filters" sits right after the dropdowns and
+> **Update (16l, 16o): three dropdowns instead of one Filter, from 1024 px.** Status, Attention and the order are one
+> dropdown each, next to the search (Jira's list view does the same), each at a fixed width. Each button says what is
+> chosen in it ("Status: Assigned", "Status: 3", "Status: All"; the order button reads "Most urgent first"), so there
+> are no chips under the toolbar there, and no "· most urgent first" in the count line. One "Clear filters" sits right after the dropdowns and
 > keeps the search (the search has its own ×). Choosing an order closes its list; the checkbox lists stay open to
 > tick several. Why: with one Filter the agent had to open it to see what could be narrowed and read the chips to see
 > what was; now both are on the buttons. Below, "Filter" means these dropdowns.
 >
-> **Phones keep one Filter.** Below 640 px the three would take two rows, so phones keep one "Filter" button (with
-> the number applied) that opens a bottom sheet with Status, Attention and Order, and the applied filters as
-> removable chips under it. One row, everything in thumb reach.
+> **Narrow screens keep one Filter.** Below 1024 px the three would squeeze the search, so one "Filter" button (with
+> the number applied) sits beside the search and opens Status, Attention and Order (a bottom sheet on phones), with
+> one removable chip per applied value under it (16 chips: "Received", "Overdue"; a whole group ticked is one chip).
 >
 > **The rule is the width, not the device.** The queue pane next to an open case is as narrow as a phone, so it also
 > gets the one Filter and the chips (there the three dropdowns took two rows). Backed by Baymard (filters visible on
@@ -606,8 +612,8 @@ Queues (a sidebar with "All open", "Needs attention", "Not reviewed", "Waiting o
 the team's prepared to-do lists and Filter is a temporary narrowing; that pays off with many agents and many
 views. Here, with one kind of agent and a few dozen cases, our queues were the filter under other names ("Not
 reviewed" = Received, "Waiting on the driver" = Awaiting reply, "Needs attention" = the Attention section).
-- **One way to narrow:** search, and one Filter with the statuses as their lozenges (the open ones ticked by
-  default; tick Completed or Cancelled to see closed cases), the alerts, and the order.
+- **One way to narrow:** search, and Filter with the statuses as their lozenges (nothing ticked by default, which
+  shows every open case; tick Completed or Cancelled to see closed cases), the alerts, and the order.
 - **No "Needs attention", neither as a shortcut nor as a group.** It was a button with a red counter beside Filter
   (a second control competing with Filter), then a group heading in the table with that counter (a notification
   shape on a heading), then a plain group heading. Taken out: one bucket lumps a late tow with a form overdue by a
@@ -854,11 +860,11 @@ component. The text stays dark on every fill for contrast; the icon carries the 
 **Context.** Status says where the case stands; attention says something is wrong with it. Mixing both in tags
 made the list noisy. Several options were tried and audited: tags, coloured dots, circles, grouping the list
 by urgency.
-**Decision.** Each row has one status lozenge and, in a separate "Attention" column, **one** alert: the most
-important it has (`topAlert`: an urgent notice, a late tow, an overdue step, an expired policy, a missing arrival
-time); the case shows all of them. **Two levels**, so a list doesn't read as alarm and the worst stands out:
-- Critical, red on a soft red fill, semibold: what affects a person on the road right now ("Urgent notice",
-  "Tow running late").
+**Decision.** Each row has one status lozenge and, in a separate "Attention" column, every alert it has, one per
+line, the most important first (someone hurt, an urgent notice, a late tow, an overdue step, an expired policy, a
+missing arrival time). **Two levels**, so a list doesn't read as alarm and the worst stands out:
+- Critical, red text with its icon, no fill (only statuses carry a fill): what affects a person on the road right
+  now ("Hurt or in danger · 112 called", "Tow 6 min late"). Lateness reads "over 2 h" beyond two hours (16p).
 - Warning, amber text (#725500), no fill: our own deadlines and checks ("Overdue", "No arrival time", "Policy
   expired").
 The icon is not the only cue: the words are always there. On phone cards the alert sits next to the lozenge, top
@@ -870,9 +876,9 @@ minutes measure our delay, not the driver's real wait. The wording could say so 
 ### 17i. One rule for text actions
 Secondary actions ("Cancel the service", "I no longer need help", "Change arrival time", "No provider available
 right now", "Edit") and back navigation ("‹ Home", "‹ Requests") share one component (`TextAction` /
-`textActionCls`): navy text, semibold, no container and no permanent underline. Hover adds the underline and the
-pointer; pressing dims it; keyboard focus keeps the 2 px outline. The 44 px touch target is invisible padding, so
-nothing shifts. Disabled actions turn light grey, so an available action never looks disabled. Links inside
+`textActionCls`): navy text, semibold, no border and no underline. They are subtle buttons: hover fills their own
+padding (`hover`), pressing darkens it, keyboard focus keeps the 2 px outline; "Cancel the service" fills light red
+(see 16m, which replaced the first rule of underlining on hover). Back links sit flush with the page edge. Disabled actions turn light grey, so an available action never looks disabled. Links inside
 sentences (112, the insurer's phone, Privacy, Terms) stay underlined, and large clickable surfaces (inbox rows,
 choice cards) keep their hover fill. Buttons now show the pointer everywhere (Tailwind v4 had dropped it).
 
@@ -920,11 +926,11 @@ tow driver is who is at the wheel. Tow and taxi numbers are the insurer's masked
 900 000 222), as in the driver app. Taxi companies are fictional.
 
 ### 17j. Hover, pressed and selected, worked as a set
-- Hover `#F5F6F9`, pressed `#ECEEF4`: neutral and slightly cool, so they never read as selection.
-- Selected `#E9ECF8` with a 3 px navy bar on the left; hovering a selected row darkens it a little, so the
+- Hover `#E8EAF1`, pressed `#DDE0EA`: neutral and slightly cool, so they never read as selection (strengthened in
+  the contrast pass, 21c, so every hover step is at least 1.1:1 against its rest state).
+- Selected `#E9ECF8` with a 3 px navy bar on the left; hovering a selected row darkens it (`#D9DEF3`), so the
   pointer is still felt.
-- The row's outlined "Open" button turns its border navy when the row is hovered (it almost disappeared on the
-  hover fill) and fills navy on its own hover.
+- Rows have no buttons: the whole row opens the case.
 - The same states apply to options, menus, filters and the front-door cards.
 
 ### 17k. Radix tried and dropped
@@ -1021,12 +1027,13 @@ token level, so the driver app and the console change together:
 - `line-strong` stays only for decorative marks (kbd, sheet grabber, pending dots).
 
 ### 22. Tests that check behaviour
-- **Vitest (55):** valid and invalid transitions, role, single assignment, clarification, photos and status,
+- **Vitest (57):** valid and invalid transitions, role, single assignment, clarification, photos and status,
   seed data, idempotency, races between requests, notices, corrections, rating, cancellation (including on the
-  driver's behalf and reopening) and late tows; the message thread, attention, the taxi's position, arrival and a photo sent by mistake.
-- **Playwright (24):** the full acceptance journey with two synced tabs (including a double click on assign),
+  driver's behalf and reopening) and late tows; the message thread, attention, the taxi's position, arrival, and lateness capped at 2 h.
+- **Playwright (26):** the full acceptance journey with two synced tabs (including a double click on assign),
   plus help without photos; send error and retry without duplicates; location without geolocation; data kept
-  when going back and switching views; the emergency branch; photo failure without a status change; Filter and its Needs attention shortcut, J/K and the message thread; and axe.
+  when going back and switching views; the emergency branch; photo failure without a status change; the three dropdowns and the one Filter with chips (by width), J/K and the
+  message thread; the phone frame; and axe.
 
 ---
 

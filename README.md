@@ -37,8 +37,8 @@ To see it: on the front door, "See both side by side" opens the app and the cons
 can also open `driver.html` and `#/console` in two tabs of the same browser: they stay in sync.
 
 **Two products.** The driver app and the insurer console are separate products: neither has a role
-switcher. The driver gets in without a password (the link from her insurer identifies her). The agent signs
-in with a work account (simulated sign-in, pre-filled). Presentation tools live behind a discreet
+switcher. The driver gets in without a password (the link from her insurer identifies her). The console opens
+already signed in as the agent. Presentation tools live behind a discreet
 "Scenarios" button, and each product only shows its own.
 
 ## What works today
@@ -47,19 +47,20 @@ in with a work account (simulated sign-in, pre-filled). Presentation tools live 
 - Home with her car, the policy's validity and what the roadside cover includes (collapsed), the insurer's
   phone always at hand and "I need help" in a fixed bottom bar.
 - "Is anyone hurt or in immediate danger?": "Yes" calls 112 in one tap (the phone asks to confirm).
-- A 4-step request: location by real GPS (with permission) or typed; problem, whether the car can be driven,
+- A 4-step request: location by real GPS (with permission) or typed; problem, what they think it needs,
   people and children who need a child seat; optional photos (2 suggested, camera or gallery); review and send.
 - Sending with no signal: queued and sent automatically when the signal returns. Retries never duplicate.
 - Tracking: six steps with the usual time for each; who is coming (tow vehicle and plate, taxi and when, no names);
-  map with the tow (and the taxi) approaching and a countdown, then "Your tow is here"; one message thread with
-  the agent (read ticks); "Add or correct something", including a photo sent by mistake; a rating at the end.
+  map with the tow (and the taxi) approaching and a countdown, then "Your tow is here"; how to wait safely (the DGT's
+  V-16 guidance) and a plate check against unrequested tows; one message thread with the agent (read ticks);
+  "Add or correct something"; a rating at the end.
 - When things go wrong: tow running late, still looking for a tow, cancelling, expired policy (warned, never blocked).
 - Browser notifications for changes made by the agent.
 
 **Agent (desktop and mobile)**
-- Inbox with search by case or plate, one Filter (statuses as labels, alerts, order) and a "Needs attention"
-  shortcut with a counter; one alert per row, the most important; the case key as the first column; and J / K
-  to move between cases.
+- Inbox with a broad search (key, plate, name, phone, address, tow, policy); Status, Attention and order as three
+  dropdowns on wide screens, one Filter with a chip per applied value on narrow ones; every alert of a case in the
+  Attention column, most important first; the case key as the first column; and J / K to move between cases.
 - Detail: next step with its deadline; assignment with each provider's estimate and a taxi suggestion;
   clarifications with frequent questions; one message thread with the driver (questions, answers, notices) in the rail and in her app; driver notices with "Mark as read", "Edit details" and "Call";
   location with a map; policy cover; late-tow and no-provider actions; cancellation; rating; timeline with role and time.
@@ -68,12 +69,13 @@ in with a work account (simulated sign-in, pre-filled). Presentation tools live 
 - A single state machine (`src/domain/machine.ts`) validates every status change. Notices, corrections,
   photos and ratings never change the status.
 - Persistence in localStorage (cases) and IndexedDB (photos), synced across tabs.
-- Tests: 44 unit tests (Vitest) and 24 end-to-end tests with a WCAG 2.1 AA audit (Playwright + axe).
+- Tests: 57 unit tests (Vitest) and 26 end-to-end tests with a WCAG 2.1 AA audit (Playwright + axe). Colour
+  contrast checked token by token (`docs/CONTRAST.md`) and every hover state measured (`scripts/hover-audit.mjs`).
 
 **Scenarios**
 - Console: a new request arrives, case in progress, urgent notice from the driver, tow running late, no tow available.
-- App: the same cases plus the driver cancelling, a request without photos and triggered failures (send,
-  photo, no signal, expired policy).
+- App: the same cases plus the tow almost there, no arrival time yet, the driver cancelling, a request without
+  photos, and triggered failures (no signal, expired policy).
 - Shared: split view (desktop), back to the front door and reset data.
 
 ## Structure
@@ -87,7 +89,7 @@ src/
   lib/         store with cross-tab sync, hash router, photos (IndexedDB), analytics, time
   ui/          design-system primitives, icons, notices, photo thumbnails
   app/         console header, scenarios
-  features/    driver, manager (agent, sign-in), demo (front door, split view)
+  features/    driver, manager (agent), demo (front door, phone frame, split view)
 e2e/           acceptance journey, error cases and axe audit
 public/brand/  SVG logo and symbol, used following the brand styleguide
 ```
