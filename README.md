@@ -1,5 +1,12 @@
 # allígo — Roadside assistance (MVP)
 
+[![CI](https://github.com/mariamora-product/alligo/actions/workflows/ci.yml/badge.svg)](https://github.com/mariamora-product/alligo/actions/workflows/ci.yml)
+[![Netlify Status](https://api.netlify.com/api/v1/badges/f070c4c7-8141-44e4-a308-59cc9bf6642b/deploy-status)](https://alligo.netlify.app)
+[![WCAG 2.1 AA: axe in every test run](https://img.shields.io/badge/WCAG_2.1_AA-axe_in_every_test_run-204e47)](e2e/acceptance.spec.ts)
+[![Colour contrast: 130 pairs, 0 failing](https://img.shields.io/badge/contrast-130_pairs%2C_0_failing-204e47)](docs/CONTRAST.md)
+[![Tests: 57 unit, 26 end-to-end](https://img.shields.io/badge/tests-57_unit_%C2%B7_26_end--to--end-222749)](https://github.com/mariamora-product/alligo/actions/workflows/ci.yml)
+![React 19](https://img.shields.io/badge/React-19-222749) ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-222749) ![Tailwind v4](https://img.shields.io/badge/Tailwind-v4-222749)
+
 A working prototype of a B2B2C roadside-assistance platform that insurers offer to their policyholders.
 It connects the insured driver's mobile experience with an operations console for the insurer's agent,
 through **one shared case**.
@@ -16,7 +23,9 @@ dispatches no real help. Providers, crews, cover and times are invented.
 - Driver app (mobile): https://alligo.netlify.app/driver.html
 - Insurer console (desktop): https://alligo.netlify.app/#/console
 
-Deployed on Netlify from `main` (configuration in `netlify.toml`).
+Deployed on Netlify from `main` (configuration in `netlify.toml`). Every pull request runs the build, the unit
+tests, the contrast check and the end-to-end tests with an axe audit (`.github/workflows/ci.yml`), and gets
+its own Netlify preview.
 
 ## Getting started
 
