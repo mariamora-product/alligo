@@ -68,3 +68,5 @@ json.dump(out, open(sys.argv[1] if len(sys.argv) > 1 else '/tmp/contrast.json', 
 for r in rows:
     if not r[5] or '-v' in sys.argv: print(('FAIL ' if not r[5] else 'ok   ') + f'{r[0]:4} {r[1]:>22} on {r[2]:<20} {r[3]:5}:1 (need {r[4]})  {r[6]}')
 print(f'{len(rows)} pairs, {len(fails)} failing')
+
+sys.exit(1 if fails else 0)
