@@ -2,7 +2,7 @@
 
 Para la IA que continúa el trabajo. Léelo entero antes de tocar nada. Después, `DESIGN_DECISIONS.md` es la fuente de cada decisión (por número de sección). Cuando este documento y ese registro no coinciden, manda este: abajo está la lista de párrafos del registro que se han quedado viejos.
 
-Estado al escribir esto: rama `design-system-and-driver-flow`, commit `61f6650`, en el repo `mariamora-product/alligo`.
+Estado al escribir esto (9 de diciembre de 2026): rama `design-system-and-driver-flow`, lista para publicarse en `main` con un pull request, en el repo `mariamora-product/alligo` (el remoto local puede seguir llamándose `nimijita90/alligo`: GitHub redirige).
 
 ---
 
@@ -43,9 +43,11 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
 - **Dos productos y ninguno sabe del otro** (§1b). No hay selector de rol. La conductora no inicia sesión: la identifica el enlace de su aseguradora. La consola se abre ya con la sesión iniciada. La interfaz nunca dice «demo»; lo de la demo va detrás de «Scenarios».
 - **Una solicitud abierta a la vez.** El historial va detrás del avatar, no en la home: nadie tiene varias averías al día (§12w).
 - **«What do you think it needs?»** (A tow / A fix here / I'm not sure) en lugar de «¿Se puede conducir?»: si se pudiera conducir, no estaría pidiendo ayuda (§12z).
-- **Fotos:** una sola y opcional, con «Add more» hasta 5. Nunca bloquean la ayuda. Después de enviarlas no se pueden borrar: se avisa de que «A photo was sent by mistake» y decide el agente (§4, §16f).
+- **Fotos:** una sola y opcional, con «Add more» hasta 5. Nunca bloquean la ayuda. Después de enviarlas no se pueden borrar, y ya no existe el aviso «A photo was sent by mistake»: si pasa, usa «Something else» (§4, §16f).
 - **Después de enviar no se edita: se avisa** (§12l). Lo que se puede añadir o corregir: ubicación, teléfono, «otra cosa» y fotos. Las personas y el problema no cambian.
 - **Los estados son idénticos** en la app y en la consola (§12u).
+- **Esperar con seguridad, según la DGT** (§3c): aviso «While you wait» hasta que llega la ayuda (encender la V-16 desde dentro; salir solo si hay un sitio seguro fuera de la calzada, por el lado contrario al tráfico; si no, dentro con el cinturón). Bajo la matrícula de la grúa: comprobarla antes de entregar el coche y no pagar ni firmar nada (RACE, grúas pirata). Es la decisión que salió de investigar, con fuentes.
+- **Vehículos cuadrados, la conductora redonda** (§12c-2): grúa y taxi van en cuadrados con esquinas redondeadas en tarjeta, mapa y leyenda. El coche se dibuja de frente (`car-front`, §12c-3).
 - **La grúa y el taxi la llaman a ella**, no al revés. No hay botones de llamar en la app; el agente tiene los teléfonos (relay 900 000 111 y 900 000 222) (§17i-c0).
 - **El destino del coche se acuerda con el gruista** al llegar, no en el formulario (§12x).
 - **Taxi solo si hace falta.** Si son dos, caben en la grúa (§12d).
@@ -54,7 +56,7 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
 - **Sin «Undo»** en las acciones del agente (§12y).
 
 ### Consola
-- **Tres desplegables, sin colas** (§16c, §16h). Status, Attention y orden, uno junto a otro. Cada botón dice lo elegido («Status: Assigned»), así que no hay chips debajo. En móvil y en la cola junto a un caso (estrechas las dos) hay un único «Filter» con chips: la regla es el ancho, no el dispositivo. Por defecto no hay nada marcado, lo que equivale a todos los casos abiertos. La búsqueda es amplia: nombre, teléfono, dirección, grúa, póliza… Los contadores son facetados. El filtro se guarda en la URL.
+- **Tres desplegables desde 1024 px, sin colas** (§16c, §16h, §16o). Status, Attention y orden, uno junto a otro, cada uno con ancho fijo (lo elegido largo se corta con «…»). Cada botón dice lo elegido («Status: Assigned»), así que no hay chips debajo. Por debajo de 1024 px y en la cola junto a un caso hay un único «Filter» al lado de la búsqueda, con una etiqueta por valor aplicado («Received», «Overdue»; un grupo entero es una sola etiqueta): la regla es el ancho, no el dispositivo. La tabla también empieza en 1024 px; por debajo, tarjetas. Por defecto no hay nada marcado, lo que equivale a todos los casos abiertos. La búsqueda es amplia: nombre, teléfono, dirección, grúa, póliza… Los contadores son facetados. El filtro se guarda en la URL.
 - **Orden «Most urgent first» por gravedad** (§15e): primero heridos o peligro (pulsó 112 antes de pedir ayuda), luego accidente, niños o moto, luego el resto; dentro, primero lo rojo (afectado ahora) y luego el retraso. Todas las alertas del caso van en la columna Attention, una por línea (`alertsOf`); si hay dos, son dos. Nada de flechas en las cabeceras: el orden también lo usan el panel, el móvil y J/K.
 - **La clave del caso es la primera columna**, la fila entera abre el caso y no hay botón por fila, como en Jira. J/K pasan al caso siguiente o al anterior.
 - **Tooltips en los estados** de la tabla, con una línea que explica cada uno (también con teclado).
@@ -84,7 +86,10 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
 - **Coral `#FF4848`:** solo acento de marca (logo, chincheta del mapa, «New»). **Nunca texto ni botón.**
 - **Peligro `#B42318`**, con fondo `#FFE5E5`. **Ocre `#725500`** para los avisos ámbar: María ha decidido mantenerlo.
 - **Gris neutro `#F0F1F6`** para un bloque «que hay que hacer». No hay tintes celestes ni azules de selección para resaltar.
-- **Estados de interacción:** hover `#F5F6F9`, pulsado `#ECEEF4`, seleccionado `#E9ECF8` con una barra navy de 3 px.
+- **Verde de éxito `#2d7b69`** (teal, lo eligió María): pasos completados del seguimiento, iconos de éxito, checks de cobertura. Solo gráficos; el texto sobre relleno verde va en `#204e47`.
+- **Escenario `#1b1f3b`** (el navy un poco más oscuro) detrás de los productos en la portada y el móvil; etiquetas de dispositivo en `#dfe1f1`.
+- **Estados de interacción:** hover `#E8EAF1`, pulsado `#DDE0EA`, seleccionado `#E9ECF8` con una barra navy de 3 px (hover sobre seleccionado `#D9DEF3`).
+- **Retrasos:** exactos hasta 2 h; después «over 2 h». La demo se reinicia sola si tiene más de 3 h (§16p).
 - **Contraste AA comprobado.** Cada token lleva su ratio en un comentario.
 
 ### Componentes
@@ -110,14 +115,10 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
 
 ## 5. Qué falta y siguiente paso
 
-1. **Mudanza al repositorio nuevo (siguiente paso).**
-   - Lleva la rama `design-system-and-driver-flow` completa, no `main`, que está muy atrás.
-   - Comprueba que `npm install && npm test && npm run test:e2e && npm run build` pasan.
-   - Si cambia la URL, apunta Netlify al repo nuevo. **No hagas merge a `main` ni despliegues sin que María lo pida.**
-2. **Limpiar el registro.** Actualiza los párrafos viejos de `DESIGN_DECISIONS.md` y `README.md` (lista en 6) para que digan lo que hay.
-3. **Ilustración del estado vacío** de la bandeja («No cases with these filters» / «No open requests»). El hueco ya existe. María la está generando a partir de un prompt con los colores de marca. Cuando la pase, va encima del texto, sin fondo y a unos 160 px de ancho.
-4. **Pendiente abierto (§17h).** «Overdue» mide nuestro retraso frente a objetivos supuestos, no lo que la conductora lleva esperando de verdad. El texto podría ser más honesto.
-5. **Merge a `main` y despliegue**, solo cuando María lo diga.
+1. **Publicar con pull requests, no con push a `main`.** María quiere las insignias de GitHub (Pull Shark, YOLO, Pair Extraordinaire), así que todo llega a `main` por pull request abierto y fusionado desde su cuenta. No fusiones sin que lo pida.
+2. **Pendiente abierto (§17h).** «Overdue» mide nuestro retraso frente a objetivos supuestos, no lo que la conductora lleva esperando de verdad. El texto podría ser más honesto.
+3. **Decisiones abiertas, no bloquean:** navegación caso anterior / siguiente en la consola (propuesta: un «siguiente» que sigue la lista del agente, con flechas y «3 of 7»); jerarquía de botones del aviso («Edit details» principal, «Call María» secundario, «Nothing to change» como acción de texto); el mensaje de María en la tabla (cita de dos líneas como máximo).
+4. **Mejoras a futuro:** una app o un enlace para el operario de la grúa (hoy la empresa llama al agente).
 
 ## 6. Lo que harías mal si lo adivinaras
 
@@ -125,8 +126,8 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
 - **No abras pull requests, no hagas merge a `main` ni publiques nada sin preguntar.** Commit y push a la rama de trabajo, sí.
 - **Puede haber otra conversación** trabajando en la misma rama: haz `git fetch` antes de empezar y antes de cada push.
 - **Comprueba cada cambio visual antes de enseñarlo:** compila, pasa las pruebas, haz una captura y mírala.
-- **Sitio de demo:** Netlify despliega `main`, que está desactualizada. Si María dice que «en la web no está», es por eso.
-- **Datos viejos:** los datos de demo se generan en relación con el momento de la carga y se quedan en `localStorage`. Si ves «30 h overdue», no es un bug: se arregla con Scenarios → Reset. Si cambias la forma de los datos, sube la versión del store en `repository.ts`.
+- **Sitio de demo:** Netlify despliega `main`. Si María dice que «en la web no está», mira si el último pull request está fusionado.
+- **Datos viejos:** los datos de demo se generan en relación con el momento de la carga y se quedan en `localStorage`; a las 3 h la demo empieza de cero sola (§16p), y Scenarios → Reset lo hace al momento. Si cambias la forma de los datos, sube la versión del store en `repository.ts`.
 
 **Herramientas**
 - Para las capturas hay que reiniciar `vite preview` (puerto 4173) antes de cada script. El nombre del asset siempre se lee con `ls dist/assets`; no lo adivines.
@@ -151,12 +152,4 @@ npm run dev | npm test (Vitest) | npm run test:e2e (Playwright + axe) | npm run 
 - **No traduzcas la interfaz al español** y no cambies el ocre.
 - **Cuando María pregunte «¿tú qué piensas?», da una recomendación clara con su motivo** y, si es visual, una captura con dos o tres opciones. Después aplica lo que elija. Anota cada decisión en `DESIGN_DECISIONS.md`, con el porqué y lo que se probó antes, porque va al case study.
 
-**Párrafos viejos del registro (no los sigas; arréglalos)**
-- §1b y README: dicen que «Sign out» lleva a la pantalla de inicio de sesión y que el agente inicia sesión. Ahora «Sign out» está desactivado.
-- §9: menciona «whether the car can be driven». Ahora es «What do you think it needs?».
-- §16c: el primer punto dice «the open ones ticked by default». Ahora no hay nada marcado.
-- §17h: dice que lo crítico va en rojo sobre fondo rojo suave. Ahora no lleva fondo; solo los estados llevan relleno.
-- §17i: dice que en hover todas las acciones de texto se subrayan. «Cancel the service» es `ghost-danger`, con relleno y sin subrayado.
-- §17j: describe el botón «Open» de cada fila. Ya no hay botones en las filas.
-- §22: menciona «Filter and its Needs attention shortcut». Ese atajo ya no existe.
-- §17h: habla de una sola alerta por fila. Ahora salen todas, una por línea.
+**Registro al día.** Los párrafos viejos de `DESIGN_DECISIONS.md` se corrigieron el 9 de diciembre. Si encuentras otro, corrígelo allí y no lo anotes aquí.
