@@ -42,9 +42,12 @@ export function DemoControls({ surface, tone = 'dark', goFrame }: { surface: Sur
     const onDown = (e: PointerEvent) => {
       if (!panel.current?.contains(e.target as Node) && !trigger.current?.contains(e.target as Node)) setOpen(false);
     };
+    // Inside the phone frame: a tap outside the phone (in the parent page) closes it too.
+    const onMsg = (e: MessageEvent) => { if (e.origin === window.location.origin && e.data?.type === 'alligo:outside') setOpen(false); };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onDown);
-    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown); };
+    window.addEventListener('message', onMsg);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown); window.removeEventListener('message', onMsg); };
   }, [open]);
 
   const armed = surface !== 'console' && (failSubmit || failPhoto || offline);
