@@ -6,10 +6,13 @@
   <g stroke="#222749" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
     <path d="M74 142 112 70h18l38 72z" fill="#FFFFFF"/>
     <path d="M121 78v7M121 94v10M121 114v15" stroke-width="3"/>
-    <path d="M100 70h48" stroke-width="3"/>
-    <path d="M180 136 190 96h8l10 40z" fill="#FFCCCC"/>
-    <path d="M184 118h20l2 8h-24z" fill="#FFFFFF" stroke-width="3"/>
-    <path d="M190 96l3-12h2l3 12z" fill="#FF4848" stroke-width="3"/>
+    <path d="M97 70h48"/>
+    <!-- cone: fills first, then one outline and the two bands inside it, so nothing sticks out -->
+    <path d="M193 84h2l13.5 54h-29z" fill="#FFCCCC" stroke="none"/>
+    <path d="M184.5 118h19l2 8h-23z" fill="#FFFFFF" stroke="none"/>
+    <path d="M193 84h2l3 12h-8z" fill="#FF4848" stroke="none"/>
+    <path d="M190 96h8M184.5 118h19M182.5 126h23" stroke-width="3" stroke-linecap="butt"/>
+    <path d="M193 84h2l13.5 54h-29z"/>
     <path d="M176 138h36"/>
   </g>
   <!-- badge: a check -->

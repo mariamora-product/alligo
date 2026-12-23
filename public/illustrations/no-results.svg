@@ -8,7 +8,7 @@
     <!-- boom: a thick arm drawn as an outline, behind the cab -->
     <!-- cable and hook, behind the boom: the cable comes out from under the tip, the hook hangs clear of the bed -->
     <path d="M166 44v26"/>
-    <path d="M166 70v6a6 6 0 1 1-11 3"/>
+    <path d="M166 70v6a6 6 0 1 1-12 0"/>
     <path d="M118 100 166 44" stroke-width="16"/>
     <path d="M118 100 166 44" stroke="#FFFFFF" stroke-width="9"/>
     <!-- bed -->
@@ -17,7 +17,7 @@
     <path d="M32 126v-17a7 7 0 0 1 6-7l20-4 10-19a8 8 0 0 1 7-4h29v51z" fill="#FFFFFF"/>
     <path d="M72 96l8-15h16v15z" fill="#D9DCE6"/>
     <path d="M86 108h8"/>
-    <path d="M32 108h6"/>
+    <path d="M33 109h5"/>
     <!-- light bar: the one coral accent -->
     <rect x="78" y="65" width="22" height="10" rx="5" fill="#FF4848"/>
     <!-- chassis -->
