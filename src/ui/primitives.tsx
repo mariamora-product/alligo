@@ -512,7 +512,7 @@ export function Sheet({ open, onClose, title, description, children, footer }: {
 // ── Brand ──────────────────────────────────────────────────────────────────
 
 export function Logo({ tone = 'color', className }: { tone?: 'color' | 'white'; className?: string }) {
-  return <img src={`./brand/${tone === 'white' ? 'alligo-logo-white' : 'alligo-logo'}.svg`} alt="allígo" className={clsx('block h-auto', className)} />;
+  return <img src={`./brand/${tone === 'white' ? 'alligo-logo-white' : 'alligo-logo'}.svg`} alt="Alligo" className={clsx('block h-auto', className)} />;
 }
 
 export function Symbol({ className }: { className?: string }) {

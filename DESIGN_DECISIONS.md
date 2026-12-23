@@ -1,6 +1,6 @@
 # Design decisions
 
-A record of the product, UX and engineering decisions behind **allígo**, a portfolio MVP. Each entry follows
+A record of the product, UX and engineering decisions behind **Alligo**, a portfolio MVP. Each entry follows
 context → decision → why → cost. Product decisions are **design hypotheses**: they do not come from user
 research and have not been validated.
 
@@ -232,7 +232,7 @@ agent sees "Taxi with 2 child seats" and the driver, in tracking, that the taxi 
 validated with the DGT and the insurer's taxi network.
 
 ### 12k. Policy: only what matters on the road
-allígo does not manage the policy (payments, renewal, documents): that belongs to the insurer's customer area
+Alligo does not manage the policy (payments, renewal, documents): that belongs to the insurer's customer area
 and would turn an emergency app into something else. In "Your car" it does show the validity date and what
 the roadside cover includes in four lines (tow distance, taxi, replacement car, from km 0), which is what
 people ask stopped on the hard shoulder. The block is collapsed by default so it does not push the main
@@ -664,7 +664,7 @@ at 16 px) were tried first.
 
 ### 16d. Board and Map: built, then taken out
 Both were tried as Jira-style views of the same list and removed after review.
-- **Map:** it showed where the open cases are, but no decision in allígo depends on that: the agent picks a provider
+- **Map:** it showed where the open cases are, but no decision in Alligo depends on that: the agent picks a provider
   from a list and the provider sends the truck, so there are no trucks or providers to place next to the cases.
   Without tiles (as in the claude.ai viewer) it was labels on a drawn grid, and they overlapped. The map stays where
   it helps: inside each case, with the driver and the tow (and taxi) coming.
@@ -672,7 +672,7 @@ Both were tried as Jira-style views of the same list and removed after review.
   status is an action with its own checks and its own message to the driver), so it was the list grouped by status,
   and what it added (how many cases are at each step) the queue counts already say. On a phone it showed a column
   and a half with sideways scrolling.
-**Would come back if:** allígo dispatches by proximity (then a map of cases and free trucks), or statuses can be
+**Would come back if:** Alligo dispatches by proximity (then a map of cases and free trucks), or statuses can be
 changed in bulk.
 
 ### 16e. The key first, a breadcrumb and J/K
@@ -749,7 +749,7 @@ sending a link lost everything; and next to an open case the search and Filter s
   the top while the queue scrolls; the Filter panel opens leftwards so it stays inside the pane.
 
 ### 16i. Console audit, 2 December: one vocabulary, nothing said twice
-An audit of the console (doc "allígo · Auditoría del back office") found the same thing called three names and
+An audit of the console (doc "Alligo · Auditoría del back office") found the same thing called three names and
 several things said twice. Fixed:
 - **Words.** "Cases" everywhere in the console (the page, breadcrumb, back link); "request" stays for the driver's
   side. "Provider" is the company, "tow" what goes: "Mark the tow as on its way", "Tow on its way" in the timeline,
@@ -1073,7 +1073,7 @@ Events are logged in `src/lib/analytics.ts`. They never leave the browser and ca
 - The tow's position and arrival estimates are calculated, not taken from a provider.
 - The console opens signed in; there are no accounts or permissions.
 - The example photos are AI-generated, not real photographs.
-- Brand: allígo is the platform an insurer buys. In production the driver's app would carry the insurer's brand (the driver knows Solana Mutual, not allígo; an unknown brand in an SMS link reads as a scam) with a discreet «Powered by allígo». The demo keeps the allígo brand on both apps so the product reads as one; the landing says what allígo is.
+- Brand: Alligo is the platform an insurer buys. In production the driver's app would carry the insurer's brand (the driver knows Solana Mutual, not Alligo; an unknown brand in an SMS link reads as a scam) with a discreet «Powered by Alligo». The demo keeps the Alligo brand on both apps so the product reads as one; the landing says what Alligo is.
 
 ---
 

@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react';
 import clsx from 'clsx';
 
 /**
- * The allígo wordmark with the «ll» as a road: with the word upright, the two coral bars are
+ * The Alligo wordmark with the «ll» as a road: with the word upright, the two coral bars are
  * laid from the bottom up; then «a ll í» lean into the logo's italic with a small bounce, as if
  * setting off («go» are upright in the logo, so they stay still). It always ends exactly as the
  * styleguide logo. Plays on mount and again on hover; prefers-reduced-motion shows it static.
@@ -22,7 +22,7 @@ export function AnimatedLogo({ className, tone = 'color' }: { className?: string
       key={run}
       viewBox="0 0 1444.63 527.57"
       role="img"
-      aria-label="allígo"
+      aria-label="Alligo"
       className={clsx('logo-road block h-auto overflow-visible', className)}
       onPointerEnter={() => { if (!playing.current) { playing.current = true; setRun((n) => n + 1); } }}
       onAnimationEnd={(e) => { if ((e.target as Element).classList.contains('logo-lean')) playing.current = false; }}

@@ -396,7 +396,7 @@ test('start screen: each option opens its product; the console opens signed in',
   // On a wide screen the driver app is drawn inside a phone, with a way back and over to the console.
   await expect(page.getByRole('navigation', { name: 'Demo' }).getByRole('link', { name: 'Agent console' })).toBeVisible();
   // «Moment zero»: the driver app opens on the first question.
-  await expect(page.frameLocator('iframe[title="allígo, the driver app"]').getByRole('heading', { name: 'Is anyone hurt or in immediate danger?' })).toBeVisible();
+  await expect(page.frameLocator('iframe[title="Alligo, the driver app"]').getByRole('heading', { name: 'Is anyone hurt or in immediate danger?' })).toBeVisible();
 
   // Back in the console: it only offers its own scenarios and never jumps to the driver app.
   await page.goto('/index.html#/console');

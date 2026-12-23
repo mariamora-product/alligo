@@ -1,4 +1,4 @@
-// Domain model for an allígo assistance case.
+// Domain model for an Alligo assistance case.
 // Pure types: no React, no storage. Both roles read and write the same Case.
 
 export type CaseStatus =

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="28 18 192 134" fill="none" role="img" aria-label="">
-  <!-- allígo · empty state «Not found» (a case or request that doesn't exist). A case card with its key unreadable;
+  <!-- Alligo · empty state «Not found» (a case or request that doesn't exist). A case card with its key unreadable;
        the badge top left is a question mark. Same family as «No results» and «All clear»: navy line with round ends,
        grey blob #E6E8F0, white, light red #FFCCCC, grey #D9DCE6 for the blank lines, one coral accent #FF4848. -->
   <path d="M36 112c-6-34 18-62 52-66 22-3 34 6 52 4 26-3 52 6 60 30 9 26-2 52-28 60-20 6-40 0-60 2-24 2-44 8-60-6-10-8-15-14-16-24Z" fill="#E6E8F0"/>

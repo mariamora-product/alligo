@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
  * Tiny dependency-free store (same API as SRC) on top of useSyncExternalStore,
  * with versioned localStorage persistence.
  *
- * Addition for allígo: cross-tab sync. When another tab (or the split-view
+ * Addition for Alligo: cross-tab sync. When another tab (or the split-view
  * iframes) writes the same key, the browser fires a `storage` event here and
  * the store reloads, so driver and manager see each other's changes live.
  */

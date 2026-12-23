@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "allígo — prototipo de asistencia al conductor (B2B2C para mutuas). Demostración de portfolio: datos ficticios, sin envíos reales.",
+  "description": "Alligo — prototipo de asistencia al conductor (B2B2C para mutuas). Demostración de portfolio: datos ficticios, sin envíos reales.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
