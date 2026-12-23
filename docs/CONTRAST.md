@@ -1,4 +1,4 @@
-# Colour contrast — allígo (driver app and console)
+# Colour contrast — Alligo (driver app and console)
 
 One palette for both products, in `src/styles/index.css`. Checked with `python3 scripts/contrast.py` (every token pair below) and axe `color-contrast` on 40 screens of both apps (`scripts/_axe_contrast.mjs`).
 

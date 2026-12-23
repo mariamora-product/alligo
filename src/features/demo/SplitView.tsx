@@ -21,8 +21,8 @@ export function SplitView() {
   return (
     <div className="flex min-h-dvh flex-col bg-soft">
       <header className="flex items-center gap-3 border-b border-line bg-surface px-4 py-2">
-        <a href="./index.html#/" className="flex min-h-11 items-center" aria-label="allígo, start screen">
-          <img src="./brand/alligo-logo.svg" alt="allígo" className="w-[96px]" />
+        <a href="./index.html#/" className="flex min-h-11 items-center" aria-label="Alligo, start screen">
+          <img src="./brand/alligo-logo.svg" alt="Alligo" className="w-[96px]" />
         </a>
         <h1 className="text-[15px] font-semibold" style={{ fontFamily: 'var(--font-sans)' }}>Driver and agent side by side</h1>
         <div className="ml-auto"><DemoControls surface="split" tone="light" goFrame={goDriverFrame} /></div>

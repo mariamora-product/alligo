@@ -1,4 +1,4 @@
-"""Geometric reconstruction of the allígo logotype and «ll» symbol.
+"""Geometric reconstruction of the Alligo logotype and «ll» symbol.
 
 All coordinates are in the pixel space of the raster logo embedded in the
 style guide (1774 x 887), y pointing down. Every shape is a primitive
@@ -191,19 +191,19 @@ W, H = (bx1 - bx0) * SC, (by1 - by0) * SC
 
 svgs = {}
 
-svgs["alligo-logo.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.2f} {H:.2f}" role="img" aria-label="allígo">
+svgs["alligo-logo.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.2f} {H:.2f}" role="img" aria-label="Alligo">
   <path fill="#22294F" d="{d_of(ind_n)}"/>
   <path fill="#ff4848" d="{d_of(cor_n)}"/>
 </svg>
 '''
 
-svgs["alligo-logo-white.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.2f} {H:.2f}" role="img" aria-label="allígo">
+svgs["alligo-logo-white.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.2f} {H:.2f}" role="img" aria-label="Alligo">
   <path fill="#FFFFFF" d="{d_of(ind_n)}"/>
   <path fill="#ff4848" d="{d_of(cor_n)}"/>
 </svg>
 '''
 
-svgs["alligo-logo-indigo-1ink.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.2f} {H:.2f}" role="img" aria-label="allígo">
+svgs["alligo-logo-indigo-1ink.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.2f} {H:.2f}" role="img" aria-label="Alligo">
   <path fill="#22294F" d="{d_of(U(ind_n, cor_n))}"/>
 </svg>
 '''
@@ -217,13 +217,13 @@ oy = (side - lh) / 2 - cy0
 ll = shift(coral, ox, oy)
 ll_d = d_of(ll)
 
-svgs["alligo-symbol.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {side:.2f} {side:.2f}" role="img" aria-label="allígo">
+svgs["alligo-symbol.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {side:.2f} {side:.2f}" role="img" aria-label="Alligo">
   <rect width="{side:.2f}" height="{side:.2f}" fill="#22294F"/>
   <path fill="#ff4848" d="{ll_d}"/>
 </svg>
 '''
 
-svgs["alligo-symbol-light.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {side:.2f} {side:.2f}" role="img" aria-label="allígo">
+svgs["alligo-symbol-light.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {side:.2f} {side:.2f}" role="img" aria-label="Alligo">
   <rect width="{side:.2f}" height="{side:.2f}" fill="#FFFFFF"/>
   <path fill="#ff4848" d="{ll_d}"/>
 </svg>
@@ -231,7 +231,7 @@ svgs["alligo-symbol-light.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" vi
 
 # «ll» alone, tight bounds (for use where the box is drawn by the UI)
 ll_tight = shift(coral, -cx0, -cy0)
-svgs["alligo-ll.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {lw:.2f} {lh:.2f}" role="img" aria-label="allígo">
+svgs["alligo-ll.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {lw:.2f} {lh:.2f}" role="img" aria-label="Alligo">
   <path fill="#ff4848" d="{d_of(ll_tight)}"/>
 </svg>
 '''

@@ -14,8 +14,8 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
       </a>
       <header className="on-dark bg-indigo text-white">
         <div className="flex items-center gap-4 px-4 py-2 md:px-8">
-          <Link to="/console" className="flex min-h-11 items-center" aria-label="allígo, cases">
-            <img src="./brand/alligo-logo-white.svg" alt="allígo" className="w-[104px]" />
+          <Link to="/console" className="flex min-h-11 items-center" aria-label="Alligo, cases">
+            <img src="./brand/alligo-logo-white.svg" alt="Alligo" className="w-[104px]" />
           </Link>
           <span aria-hidden="true" className="hidden h-6 w-px bg-white/25 sm:block" />
           <p className="hidden text-[14px] text-white/85 sm:block">Solana Mutual · {CONSOLE_USER.team}</p>

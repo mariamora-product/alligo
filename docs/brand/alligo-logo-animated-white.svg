@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1444.63 527.57" role="img" aria-label="allígo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1444.63 527.57" role="img" aria-label="Alligo">
 <style>
-  /* allígo — the «ll» is a road: it is laid bottom-up, then the word leans into its italic and sets off. */
+  /* Alligo — the «ll» is a road: it is laid bottom-up, then the word leans into its italic and sets off. */
   .alligo-lean { transform-box: view-box; transform-origin: 0 395px; }
   .alligo-pave { transform-box: fill-box; transform-origin: 50% 100%; }
   .alligo-pave { animation: alligo-pave 650ms cubic-bezier(.2,.8,.2,1) both; }

@@ -60,7 +60,7 @@ export async function askPermission() {
 function systemNotify(c: Case, body: string) {
   if (permission() !== 'granted' || !document.hidden) return;
   try {
-    const n = new Notification(`allígo · ${c.id}`, { body, icon: './brand/icon-192.png', tag: c.id });
+    const n = new Notification(`Alligo · ${c.id}`, { body, icon: './brand/icon-192.png', tag: c.id });
     n.onclick = () => { window.focus(); window.location.hash = `/driver/case/${c.id}`; };
   } catch {
     /* some browsers only allow notifications from a service worker */

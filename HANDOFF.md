@@ -1,4 +1,4 @@
-# allígo: documento de traspaso
+# Alligo: documento de traspaso
 
 Para la IA que continúa el trabajo. Léelo entero antes de tocar nada. Después, `DESIGN_DECISIONS.md` es la fuente de cada decisión (por número de sección). Cuando este documento y ese registro no coinciden, manda este: abajo está la lista de párrafos del registro que se han quedado viejos.
 

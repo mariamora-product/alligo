@@ -11,7 +11,7 @@
   }
 }
 
-/* ── allígo design tokens ─────────────────────────────────────────────────────
+/* ── Alligo design tokens ─────────────────────────────────────────────────────
    From the style guide (01/2026): Índigo #222749 is the base (text, structure,
    dark surfaces); Coral #ff4848 is the single accent (brand, primary action).
    Neutrals carry everything else. There is deliberately NO status palette:
@@ -34,7 +34,7 @@
   --color-read: #1592d8;           /* read ticks, as in WhatsApp: 3.4:1 on white (graphics) */
   --color-taxi: #bf8a00;           /* the taxi on the map: white icon on it 3.1:1 (graphics). Never text or a warning */
   /* Coral is a brand accent only (logo, map pin, «New» marker). Actions are navy in both apps. */
-  /* One system for both apps. Every functional colour below comes from the allígo Color System:
+  /* One system for both apps. Every functional colour below comes from the Alligo Color System:
      soft fill = the brand fill mixed with white, ink = the Color System text colour. */
   /* Warning (Yellow): «no connection», a tow that is close, things about to be late. */
   --color-alert: #8a6800;          /* icons on white: 5.4:1 */
@@ -61,7 +61,7 @@
   --color-attn-critical: var(--color-danger);
   --color-attn-warning: var(--color-alert-ink);
   --color-attn-neutral: var(--color-ink-2); /* one secondary grey in both apps (#667085 fell to 4.1:1 on tints) */
-  /* Status tags: allígo Color System text colours on the brand fills, drawn as compact uppercase lozenges (Jira-style) (brand fills stay for brand surfaces). Same tokens in the console and the app.
+  /* Status tags: Alligo Color System text colours on the brand fills, drawn as compact uppercase lozenges (Jira-style) (brand fills stay for brand surfaces). Same tokens in the console and the app.
      Text on each fill ≥ 5:1. Status = stage, never urgency. */
   --color-badge-received-bg: #dfe0e5;  --color-badge-received-fg: #494b58;  /* Graphite */
   --color-badge-review-bg: #e1d2fa;    --color-badge-review-fg: #593394;    /* Violet */

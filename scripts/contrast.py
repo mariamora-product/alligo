@@ -1,4 +1,4 @@
-"""Contrast audit of the allígo palette (WCAG 2.1): text pairs need 4.5:1 (3:1 if large/bold ≥ 18.66px),
+"""Contrast audit of the Alligo palette (WCAG 2.1): text pairs need 4.5:1 (3:1 if large/bold ≥ 18.66px),
 UI boundaries and meaningful icons 3:1. Reads the tokens from src/styles/index.css."""
 import re, sys, json
 css = open('src/styles/index.css').read()
