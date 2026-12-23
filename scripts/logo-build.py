@@ -7,6 +7,7 @@ then combined with boolean operations so the output has clean outlines.
 """
 import json
 import math
+import os
 import pathops
 
 K = 0.2837          # slant of «allí»: horizontal shift per unit of height (~15.8°)
@@ -74,17 +75,23 @@ def I(a, b):
     return pathops.op(a, b, pathops.PathOp.INTERSECTION)
 
 
-P = json.load(open("params.json"))
+P = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo-params.json")))
 
 # --- coral «ll» -----------------------------------------------------------
 L_W = P["ll_width"]
 l1 = slanted(P["l1_left"], L_W, ASC)
-l2 = slanted(P["l2_left"], L_W, ASC)
+# Space between letters, in strokes of an «l»: one gap between two slanted strokes, and a smaller one
+# next to the round letters, because a curve already leaves air above and below.
+GAP_S = P["gap_straight"] * L_W
+GAP_R = P["gap_round"] * L_W
+L2_LEFT = P["l1_left"] + L_W + GAP_S
+I_LEFT = L2_LEFT + L_W + GAP_S
+l2 = slanted(L2_LEFT, L_W, ASC)
 
 # --- í: stem + dot cut from the same slanted bar ----------------------------
 I_W = P["i_width"]
-i_stem = slanted(P["i_left"], I_W, P["i_top"])
-i_dot = slanted(P["i_left"], I_W, ASC, P["i_dot_bottom"])
+i_stem = slanted(I_LEFT, I_W, P["i_top"])
+i_dot = slanted(I_LEFT, I_W, ASC, P["i_dot_bottom"])
 
 # --- a: rotated elliptic bowl + slanted stem ------------------------------
 a_bowl = ellipse(*P["a_bowl"])
@@ -167,14 +174,28 @@ class _Shift:
         self.pen.endPath()
 
 
-# Optical spacing, measured horizontally: between two straight strokes the gap of the «ll» (~38); between a straight
-# stroke and a round one a little less (~30), because a curve already leaves air above and below.
-GAP_IG = float(P.get("gap_ig", 0.0))   # í → g
-GAP_GO = float(P.get("gap_go", 0.0))   # g → o
-SHIFT_A = float(P.get("shift_a", 0.0)) # a ← l
-glyph_a = shift(glyph_a, SHIFT_A, 0)
-glyph_g = shift(glyph_g, GAP_IG, 0)
-glyph_o = shift(glyph_o, GAP_IG + GAP_GO, 0)
+def to_slant(path, x_at_base):
+    """Smallest horizontal distance from a slanted edge to the outline, between the x-height and the baseline."""
+    best, cur = math.inf, None
+    for verb, pts in path.segments:
+        if verb == "curveTo":
+            q = [cur, *pts]
+            for n in range(2001):
+                t = n / 2000
+                w = ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3)
+                x, y = (sum(k * v[i] for k, v in zip(w, q)) for i in (0, 1))
+                if XH < y < BASE:
+                    best = min(best, x - x_at_base - K * (BASE - y))
+        if pts:
+            cur = pts[-1]
+    return best
+
+
+# Place «a», «g» and «o» at those exact gaps.
+glyph_a = shift(glyph_a, P["l1_left"] - GAP_S - max(x for x, y in P["a_stem_quad"] if y == BASE), 0)
+g_dx = GAP_R - to_slant(glyph_g, I_LEFT + I_W)
+glyph_g = shift(glyph_g, g_dx, 0)
+glyph_o = shift(glyph_o, gs_r + g_dx + GAP_R - glyph_o.bounds[0], 0)
 indigo = U(U(U(glyph_a, i_stem), U(i_dot, glyph_g)), glyph_o)
 
 # Bounds of the whole mark
@@ -192,7 +213,7 @@ W, H = (bx1 - bx0) * SC, (by1 - by0) * SC
 svgs = {}
 
 svgs["alligo-logo.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.2f} {H:.2f}" role="img" aria-label="allígo">
-  <path fill="#22294F" d="{d_of(ind_n)}"/>
+  <path fill="#222749" d="{d_of(ind_n)}"/>
   <path fill="#ff4848" d="{d_of(cor_n)}"/>
 </svg>
 '''
@@ -204,7 +225,7 @@ svgs["alligo-logo-white.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" view
 '''
 
 svgs["alligo-logo-indigo-1ink.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.2f} {H:.2f}" role="img" aria-label="allígo">
-  <path fill="#22294F" d="{d_of(U(ind_n, cor_n))}"/>
+  <path fill="#222749" d="{d_of(U(ind_n, cor_n))}"/>
 </svg>
 '''
 
@@ -218,7 +239,7 @@ ll = shift(coral, ox, oy)
 ll_d = d_of(ll)
 
 svgs["alligo-symbol.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {side:.2f} {side:.2f}" role="img" aria-label="allígo">
-  <rect width="{side:.2f}" height="{side:.2f}" fill="#22294F"/>
+  <rect width="{side:.2f}" height="{side:.2f}" fill="#222749"/>
   <path fill="#ff4848" d="{ll_d}"/>
 </svg>
 '''
@@ -236,14 +257,13 @@ svgs["alligo-ll.svg"] = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
 </svg>
 '''
 
-import os
 os.makedirs("out", exist_ok=True)
 for name, s in svgs.items():
     open(os.path.join("out", name), "w").write(s)
 
 # Overlay version in source coordinates for comparison
 open("cmp.svg", "w").write(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1774 887" width="1774" height="887">
-  <path fill="#22294F" d="{d_of(indigo)}"/>
+  <path fill="#222749" d="{d_of(indigo)}"/>
   <path fill="#ff4848" d="{d_of(coral)}"/>
 </svg>''')
 print("ok", W, H, "symbol side", side)
